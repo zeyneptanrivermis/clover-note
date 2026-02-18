@@ -1,0 +1,21 @@
+# Node
+node_modules/
+dist/
+
+# .NET
+bin/
+obj/
+
+# Flutter
+build/
+.dart_tool/
+ios/Pods/
+
+# IDE
+.vscode/
+.idea/
+
+# Documents
+*.docx
+*.pdf
+
