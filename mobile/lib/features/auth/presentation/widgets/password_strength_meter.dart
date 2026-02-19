@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
+
+class PasswordStrengthMeter extends StatelessWidget {
+  final String password;
+
+  const PasswordStrengthMeter({super.key, required this.password});
+
+  int _calculateStrength(String password) {
+    if (password.isEmpty) return 0;
+    int score = 0;
+    if (password.length >= 6) score++;
+    if (password.length >= 8) score++;
+    if (RegExp(r'[0-9]').hasMatch(password)) score++;
+    if (RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(password)) score++;
+    
+    // Cap at 4
+    if (score > 4) score = 4;
+    // Ensure at least 1 if not empty but very weak
+    if (score == 0 && password.isNotEmpty) score = 1;
+    
+    return score;
+  }
+
+  Color _getColor(int strength) {
+    switch (strength) {
+      case 1:
+        return AppColors.statusError;
+      case 2:
+        return AppColors.statusWarning;
+      case 3:
+        return Colors.blue; 
+      case 4:
+        return AppColors.statusSuccess;
+      default:
+        return AppColors.bgDarkSecondary;
+    }
+  }
+
+  String _getText(int strength) {
+    switch (strength) {
+      case 1:
+        return 'WEAK';
+      case 2:
+        return 'FAIR';
+      case 3:
+        return 'GOOD';
+      case 4:
+        return 'STRONG';
+      default:
+        return '';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strength = _calculateStrength(password);
+    final color = _getColor(strength);
+    final text = _getText(strength);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: List.generate(4, (index) {
+                  return Expanded(
+                    child: Container(
+                      height: 4,
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      decoration: BoxDecoration(
+                        color: index < strength ? color : AppColors.bgDarkSecondary,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
+            if (text.isNotEmpty) ...[
+              const SizedBox(width: 12),
+              Text(
+                text,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
