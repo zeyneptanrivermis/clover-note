@@ -5,11 +5,7 @@ class AvatarPicker extends StatelessWidget {
   final VoidCallback onTap;
   final ImageProvider? image;
 
-  const AvatarPicker({
-    super.key,
-    required this.onTap,
-    this.image,
-  });
+  const AvatarPicker({super.key, required this.onTap, this.image});
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +21,8 @@ class AvatarPicker extends StatelessWidget {
                   height: 96,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.bgDarkSecondary,
-                    border: Border.all(color: AppColors.borderColor),
+                    color: AppColors.darkSurface,
+                    border: Border.all(color: AppColors.lightBorder),
                     image: image != null
                         ? DecorationImage(image: image!, fit: BoxFit.cover)
                         : null,
@@ -35,7 +31,7 @@ class AvatarPicker extends StatelessWidget {
                       ? const Icon(
                           Icons.person_rounded,
                           size: 48,
-                          color: AppColors.textSecondary,
+                          color: AppColors.lightBody,
                         )
                       : null,
                 ),
@@ -45,9 +41,12 @@ class AvatarPicker extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      gradient: AppColors.brandGradient,
+                      color: AppColors.lightPrimary,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.bgDarkPrimary, width: 2),
+                      border: Border.all(
+                        color: AppColors.darkBackground,
+                        width: 2,
+                      ),
                     ),
                     child: const Icon(
                       Icons.camera_alt_rounded,
@@ -61,10 +60,7 @@ class AvatarPicker extends StatelessWidget {
             const SizedBox(height: 12),
             const Text(
               'Upload profile photo',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: AppColors.lightBody, fontSize: 12),
             ),
           ],
         ),

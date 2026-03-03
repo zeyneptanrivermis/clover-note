@@ -1,77 +1,216 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../features/notifications/presentation/pages/notifications_page.dart';
+import '../../../features/calendar/presentation/pages/academic_calendar_page.dart';
+import '../../../features/profile/presentation/pages/profile_page.dart';
+
+enum AppBarAction { calendar, notifications, none }
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
+  final Widget? leading;
   final List<Widget>? actions;
+  final AppBarAction selectedAction;
 
   const CustomAppBar({
     super.key,
-    this.title = 'NoteShare',
+    this.title = 'CloverNote',
+    this.leading,
     this.actions,
+    this.selectedAction = AppBarAction.none,
   });
 
   @override
   Widget build(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.bgDarkPrimary,
-      surfaceTintColor: Colors.transparent, // Disable Material 3 tint
-      elevation: 0,
-      title: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: AppColors.primaryBlue,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.book, size: 16, color: Colors.white),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-      actions: actions ??
-          [
-            Stack(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.notifications_none_rounded, color: AppColors.textSecondary),
-                  onPressed: () {
-                     // Navigate to Notifications
-                     Navigator.push(
-                       context,
-                       MaterialPageRoute(builder: (context) => const NotificationsPage()),
-                     );
-                  },
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return SafeArea(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Container(
+          height: 52,
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
                 ),
-                Positioned(
-                  right: 12,
-                  top: 12,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppColors.statusError,
-                      shape: BoxShape.circle,
-                    ),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppColors.lightHeading.withOpacity(0.7)
+                      : Colors.white.withOpacity(0.7),
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(
+                    color: isDark
+                        ? AppColors.darkPrimary.withOpacity(0.5)
+                        : AppColors.lightPrimary.withOpacity(0.3),
+                    width: 0.8,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 15,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-              ],
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Logo (LEFT)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SvgPicture.asset(
+                          isDark
+                              ? 'assets/images/dark_mode.svg'
+                              : 'assets/images/light_mode.svg',
+                          height: 28,
+                          fit: BoxFit.contain,
+                          placeholderBuilder: (context) => Text(
+                            title,
+                            style: const TextStyle(
+                              color: AppColors.lightPrimary,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    // Actions (RIGHT)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (actions != null)
+                          ...actions!
+                        else ...[
+                          // Calendar Icon
+                          _buildAppBarAction(
+                            context,
+                            icon: Icons.calendar_today_outlined,
+                            size: 20,
+                            isSelected: selectedAction == AppBarAction.calendar,
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const AcademicCalendarPage(),
+                                ),
+                              );
+                            },
+                            isDark: isDark,
+                          ),
+                          const SizedBox(width: 12),
+                          // Notification Icon
+                          _buildAppBarAction(
+                            context,
+                            icon: Icons.notifications_outlined,
+                            size: 22,
+                            isSelected: selectedAction == AppBarAction.notifications,
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const NotificationsPage(),
+                                ),
+                              );
+                            },
+                            isDark: isDark,
+                          ),
+                          const SizedBox(width: 16),
+                          // User Avatar
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const ProfilePage(),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: (isDark
+                                          ? AppColors.darkPrimary
+                                          : AppColors.lightPrimary)
+                                      .withOpacity(0.15),
+                                  width: 1,
+                                ),
+                                image: const DecorationImage(
+                                  image: NetworkImage(
+                                    'https://lh3.googleusercontent.com/aida-public/AB6AXuBWIuxplhesC19wbj1z44tQLRPKW5NyVbmab_LhaVEAtzj73h20JX5LBHAKk27KsAXV1Uy89oYDbyJxg-xw1auYqVSEjbW9GW-CudfwN1V1aWOsBP3sP2vO9mfkJccRqUNNZv2jddFPhsyiMBarqT_wLmNZPEMFy5LjiPylaMeTtge1nsSokNPTtIdRTec_IOhuB9OjHCnIv_bit9_Qr5odb91juN_QBv9VqLxEkzrLuJEo3fjBiBYJPIdReo0Mllum0J67vCUuRGA5',
+                                  ),
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(width: 8),
-          ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBarAction(
+    BuildContext context, {
+    required IconData icon,
+    required double size,
+    required VoidCallback onPressed,
+    required bool isDark,
+    bool isSelected = false,
+  }) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (isDark
+                  ? AppColors.darkPrimary.withOpacity(0.12)
+                  : AppColors.lightPrimary.withOpacity(0.1))
+              : Colors.transparent,
+          shape: BoxShape.circle,
+          boxShadow: isSelected ? [
+            BoxShadow(
+              color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
+                  .withOpacity(0.05),
+              blurRadius: 8,
+              spreadRadius: 1,
+            ),
+          ] : null,
+        ),
+        child: Icon(
+          icon,
+          color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+          size: size,
+        ),
+      ),
     );
   }
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(68);
 }

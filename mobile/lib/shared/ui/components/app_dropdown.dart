@@ -27,7 +27,7 @@ class AppDropdown<T> extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            color: AppColors.textPrimary,
+            color: AppColors.lightHeading,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -37,20 +37,20 @@ class AppDropdown<T> extends StatelessWidget {
           value: value,
           items: items,
           onChanged: onChanged,
-          dropdownColor: AppColors.bgDarkSecondary,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 15,
+          dropdownColor: AppColors.darkSurface,
+          style: const TextStyle(color: AppColors.lightHeading, fontSize: 15),
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: AppColors.lightBody,
           ),
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary),
           decoration: InputDecoration(
             hintText: hintText,
             hintStyle: const TextStyle(
-              color: AppColors.textSecondary,
+              color: AppColors.lightBody,
               fontSize: 14,
             ),
             filled: true,
-            fillColor: AppColors.bgDarkSecondary,
+            fillColor: AppColors.darkSurface,
             prefixIcon: prefixIcon,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -67,7 +67,7 @@ class AppDropdown<T> extends StatelessWidget {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(
-                color: AppColors.primaryBlue,
+                color: AppColors.lightPrimary,
                 width: 1.5,
               ),
             ),

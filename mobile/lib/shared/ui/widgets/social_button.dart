@@ -22,9 +22,9 @@ class SocialButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.bgDarkSecondary,
-          foregroundColor: AppColors.textPrimary,
-          side: const BorderSide(color: AppColors.borderColor),
+          backgroundColor: AppColors.darkSurface,
+          foregroundColor: AppColors.lightHeading,
+          side: const BorderSide(color: AppColors.lightBorder),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -33,18 +33,14 @@ class SocialButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: icon,
-            ),
+            SizedBox(width: 24, height: 24, child: icon),
             const SizedBox(width: 12),
             Text(
               text,
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: AppColors.lightHeading,
               ),
             ),
           ],

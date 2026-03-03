@@ -44,7 +44,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
         Text(
           widget.label,
           style: const TextStyle(
-            color: AppColors.textPrimary,
+            color: AppColors.lightHeading,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -55,18 +55,15 @@ class _CustomTextFieldState extends State<CustomTextField> {
           obscureText: widget.isPassword ? _obscureText : false,
           keyboardType: widget.keyboardType,
           onChanged: widget.onChanged,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 15,
-          ),
+          style: const TextStyle(color: AppColors.lightHeading, fontSize: 15),
           decoration: InputDecoration(
             hintText: widget.hintText,
             hintStyle: const TextStyle(
-              color: AppColors.textSecondary,
+              color: AppColors.lightBody,
               fontSize: 14,
             ),
             filled: true,
-            fillColor: AppColors.bgDarkSecondary,
+            fillColor: AppColors.darkSurface,
             errorText: widget.errorText,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -83,16 +80,13 @@ class _CustomTextFieldState extends State<CustomTextField> {
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(
-                color: AppColors.primaryBlue,
+                color: AppColors.lightPrimary,
                 width: 1.5,
               ),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AppColors.statusError,
-                width: 1.5,
-              ),
+              borderSide: const BorderSide(color: AppColors.error, width: 1.5),
             ),
             suffixIcon: widget.isPassword
                 ? IconButton(
@@ -100,7 +94,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                       _obscureText
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
-                      color: AppColors.textSecondary,
+                      color: AppColors.lightBody,
                       size: 20,
                     ),
                     onPressed: () {

@@ -1,141 +1,226 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/notification_item.dart';
+import '../../../../shared/ui/widgets/custom_app_bar.dart';
+import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
+import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 
 class NotificationsPage extends StatelessWidget {
   const NotificationsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        backgroundColor: AppColors.bgDarkPrimary,
-        appBar: AppBar(
-          backgroundColor: AppColors.bgDarkPrimary,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
-            onPressed: () => Navigator.pop(context),
+    return Scaffold(
+      backgroundColor: AppColors.lightBackground,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 80), // Space for CustomAppBar
+                  _buildFilterChips(),
+                  const SizedBox(height: 24),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.only(bottom: 100),
+                      physics: const BouncingScrollPhysics(),
+                      children: [
+                        _buildSectionHeader('YENİ', onAction: () {}),
+                        const SizedBox(height: 16),
+                        NotificationItem(
+                          type: NotificationType.social,
+                          category: 'Sosyal',
+                          avatarUrl: 'https://i.pravatar.cc/150?u=Alex',
+                          title: 'Alex, Kalkülüs Notlarını beğendi',
+                          subtitle: '',
+                          timeAgo: '2dk önce',
+                          isUnread: true,
+                        ),
+                        NotificationItem(
+                          type: NotificationType.academic,
+                          category: 'Akademik',
+                          avatarUrl: '',
+                          title:
+                              'Sınav hatırlatıcısı: Yarın 10:00\'da Fizik Vizesi',
+                          subtitle: '',
+                          timeAgo: '15dk önce',
+                          isUnread: true,
+                        ),
+                        const SizedBox(height: 24),
+                        _buildSectionHeader('DAHA ÖNCE'),
+                        const SizedBox(height: 16),
+                        NotificationItem(
+                          type: NotificationType.social,
+                          category: 'Davetler',
+                          avatarUrl: 'https://i.pravatar.cc/150?u=Sarah',
+                          title: 'Sarah seni Katılımcı olmaya davet etti',
+                          subtitle: '',
+                          timeAgo: '2sa önce',
+                          trailingAction: Row(
+                            children: [
+                              Expanded(
+                                child: _buildActionButton(
+                                  'Kabul Et',
+                                  onPressed: () {},
+                                  isPrimary: true,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _buildActionButton(
+                                  'Reddet',
+                                  onPressed: () {},
+                                  isPrimary: false,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        NotificationItem(
+                          type: NotificationType.system,
+                          category: 'Moderasyon',
+                          avatarUrl: '',
+                          title: 'CS101 Topluluğu için yeni üye isteği',
+                          subtitle: '',
+                          timeAgo: '4sa önce',
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          title: const Text(
-            'Bildirim Merkezi',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+
+          // Floating App Bar
+          const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: CustomAppBar(selectedAction: AppBarAction.notifications)),
+
+          // Custom Bottom Nav Bar
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: CustomBottomNavBar(
+              currentIndex:
+                  -1, // No tab selected specifically for notifications, or 0
+              isHubOpen: false,
+              onTap: (index) {
+                Navigator.popUntil(context, (route) => route.isFirst);
+                MainWrapper.globalKey.currentState?.switchToTab(index);
+              },
+              onAddTap: () {
+                Navigator.popUntil(context, (route) => route.isFirst);
+                // Fallback to trigger MainWrapper hub if needed, but going to first route is enough
+              },
+            ),
           ),
-          centerTitle: true,
-          actions: [
-            TextButton(
-              onPressed: () {},
-              child: const Text('Tümünü okundu işaretle', style: TextStyle(color: AppColors.primaryBlue, fontSize: 12)),
-            )
-          ],
-          bottom: const TabBar(
-            indicatorColor: AppColors.primaryBlue,
-            labelColor: Colors.white,
-            unselectedLabelColor: AppColors.textSecondary,
-            labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-            tabs: [
-              Tab(text: 'Etkileşimler'),
-              Tab(text: 'Sistem'),
-              Tab(text: 'Davetler'),
-            ],
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            _buildInteractionsList(),
-            _buildSystemList(),
-            _buildInvitesList(),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildInteractionsList() {
-    return ListView(
-      padding: const EdgeInsets.only(top: 16),
-      children: [
-        NotificationItem(
-          type: NotificationType.interaction,
-          avatarUrl: 'https://i.pravatar.cc/150?u=10',
-          title: 'Sarah notlarını beğendi',
-          subtitle: 'Makroekonomi: Hafta 4 - Arz & Talep Dengesi notun için.',
-          timeAgo: 'ŞİMDİ',
-          isUnread: true,
-        ),
-        NotificationItem(
-          type: NotificationType.interaction,
-          avatarUrl: 'https://i.pravatar.cc/150?u=11',
-          title: 'James yorum yaptı',
-          subtitle: '"Bu formüller hayat kurtarıcı! Paylaştığın için teşekkürler."',
-          timeAgo: '5dk ÖNCE',
-        ),
-      ],
+  Widget _buildFilterChips() {
+    final filters = ['Tümü', 'Akademik', 'Sosyal', 'Davetler'];
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: filters.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final isSelected = index == 0;
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSelected ? AppColors.lightPrimary : Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: isSelected
+                    ? AppColors.lightPrimary
+                    : AppColors.lightBorder,
+              ),
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: AppColors.lightPrimary.withOpacity(0.2),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Center(
+              child: Text(
+                filters[index],
+                style: TextStyle(
+                  color: isSelected ? Colors.white : AppColors.lightSubtle,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
-  Widget _buildSystemList() {
-    return ListView(
-      padding: const EdgeInsets.only(top: 16),
-      children: const [
-        NotificationItem(
-          type: NotificationType.system,
-          avatarUrl: 'system',
-          title: 'AI Özeti Hazır',
-          subtitle: 'NoteShare AI "Psikolojiye Giriş" için 5 dakikalık bir özet oluşturdu.',
-          timeAgo: '1s ÖNCE',
-        ),
-         NotificationItem(
-          type: NotificationType.system,
-          avatarUrl: 'system',
-          title: 'Haftalık Çalışma İstatistikleri',
-          subtitle: 'Bu hafta not katkı sağlayanlar arasında ilk %5\'tesiniz! Harika gidiyorsunuz.',
-          timeAgo: 'DÜN',
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInvitesList() {
-    return ListView(
-      padding: const EdgeInsets.only(top: 16),
+  Widget _buildSectionHeader(String title, {VoidCallback? onAction}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        NotificationItem(
-          type: NotificationType.invite,
-          avatarUrl: 'https://i.pravatar.cc/150?u=15',
-          title: 'İşbirliği İsteği',
-          subtitle: 'Kevin Lee seni "Final Projesi - Sanat Tarihi" notunu düzenlemeye davet etti.',
-          timeAgo: '3s ÖNCE',
-          trailingAction: Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                  child: const Text('Kabul Et'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () {},
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.borderColor),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                  child: const Text('Reddet'),
-                ),
-              ),
-            ],
+        Text(
+          title,
+          style: const TextStyle(
+            color: AppColors.lightSubtle,
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+            letterSpacing: 1.5,
           ),
         ),
+        if (onAction != null)
+          GestureDetector(
+            onTap: onAction,
+            child: const Text(
+              'Tümünü okundu işaretle',
+              style: TextStyle(
+                color: AppColors.lightPrimary,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
+            ),
+          ),
       ],
+    );
+  }
+
+  Widget _buildActionButton(
+    String label, {
+    required VoidCallback onPressed,
+    required bool isPrimary,
+  }) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: isPrimary
+            ? AppColors.lightPrimary
+            : AppColors.lightSurface,
+        foregroundColor: isPrimary ? Colors.white : AppColors.lightSubtle,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+      ),
     );
   }
 }

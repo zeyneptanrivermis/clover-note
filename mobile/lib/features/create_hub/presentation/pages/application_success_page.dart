@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
+
+class ApplicationSuccessPage extends StatelessWidget {
+  const ApplicationSuccessPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
+    final headingColor = isDark ? AppColors.darkHeading : AppColors.lightHeading;
+    final primaryAccent = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final subtleColor = isDark ? AppColors.darkSubtle : AppColors.lightSubtle;
+
+    return Scaffold(
+      backgroundColor: bgColor,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.close, color: headingColor),
+            onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Illustration Cluster
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: primaryAccent.withOpacity(0.1),
+                    ),
+                  ),
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: primaryAccent.withOpacity(0.2),
+                    ),
+                    child: Icon(
+                      Icons.school_rounded,
+                      color: primaryAccent,
+                      size: 40,
+                    ),
+                  ),
+                  const Positioned(
+                    top: 0,
+                    right: 0,
+                    child: Text('🎉', style: TextStyle(fontSize: 24)),
+                  ),
+                  Positioned(
+                    bottom: 10,
+                    left: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.greenAccent : Colors.green,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.check, size: 12, color: isDark ? Colors.black : Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 48),
+              Text(
+                'Başvuru Gönderildi 🎉',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: headingColor,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Yeni bir topluluk başlatma isteğiniz inceleniyor. 24 saat içinde sizi bilgilendireceğiz.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: subtleColor,
+                  fontSize: 16,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 64),
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryAccent,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  child: Text(
+                    'Ana Sayfaya Dön',
+                    style: TextStyle(
+                      color: isDark ? Colors.black : Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

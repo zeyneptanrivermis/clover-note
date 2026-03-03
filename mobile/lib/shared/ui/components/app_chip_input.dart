@@ -21,7 +21,7 @@ class AppChipInput extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            color: AppColors.textPrimary,
+            color: AppColors.lightHeading,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -36,21 +36,27 @@ class AppChipInput extends StatelessWidget {
             GestureDetector(
               onTap: onAddMore,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.transparent,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.borderColor, style: BorderStyle.solid),
+                  border: Border.all(
+                    color: AppColors.lightBorder,
+                    style: BorderStyle.solid,
+                  ),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.add, size: 16, color: AppColors.textSecondary),
+                    Icon(Icons.add, size: 16, color: AppColors.lightBody),
                     SizedBox(width: 4),
                     Text(
                       'Add More',
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: AppColors.lightBody,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
@@ -77,16 +83,18 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.accentPurple.withOpacity(0.1) : AppColors.bgDarkSecondary,
+        color: isSelected
+            ? AppColors.lightPrimary.withOpacity(0.1)
+            : AppColors.darkSurface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isSelected ? AppColors.accentPurple : AppColors.borderColor,
+          color: isSelected ? AppColors.lightPrimary : AppColors.lightBorder,
         ),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: isSelected ? AppColors.accentPurple : AppColors.textSecondary,
+          color: isSelected ? AppColors.lightPrimary : AppColors.lightBody,
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),

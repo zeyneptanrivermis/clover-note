@@ -5,11 +5,7 @@ class SectionHeader extends StatelessWidget {
   final String title;
   final VoidCallback? onViewAll;
 
-  const SectionHeader({
-    super.key,
-    required this.title,
-    this.onViewAll,
-  });
+  const SectionHeader({super.key, required this.title, this.onViewAll});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +15,7 @@ class SectionHeader extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            color: AppColors.textSecondary,
+            color: AppColors.lightBody,
             fontSize: 12,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.0,
@@ -35,7 +31,7 @@ class SectionHeader extends StatelessWidget {
             ),
             child: const Text(
               'Tümünü Gör',
-              style: TextStyle(color: AppColors.primaryBlue, fontSize: 12),
+              style: TextStyle(color: AppColors.lightPrimary, fontSize: 12),
             ),
           ),
       ],

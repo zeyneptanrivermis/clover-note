@@ -31,17 +31,19 @@ class DiscoveryNoteCard extends StatelessWidget {
               title: title,
               author: author,
               date: '2 gün önce', // Mock date since card doesn't have it
-              description: 'Bu notun detaylı açıklaması burada yer alacak...', // Mock description
-              likeCount: reviews, // Using reviews as proxy for likes in this mock
+              description:
+                  'Bu notun detaylı açıklaması burada yer alacak...', // Mock description
+              likeCount:
+                  reviews, // Using reviews as proxy for likes in this mock
             ),
           ),
         );
       },
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.bgDarkSecondary,
+          color: AppColors.darkPrimary,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.borderColor.withOpacity(0.5)),
+          border: Border.all(color: AppColors.lightBorder.withOpacity(0.5)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -50,7 +52,11 @@ class DiscoveryNoteCard extends StatelessWidget {
             // Header Image / Color
             Expanded(
               child: Container(
-                color: color ?? AppColors.primaryBlue.withOpacity(0.2), // Fallback or image
+                color:
+                    color ??
+                    AppColors.lightPrimary.withOpacity(
+                      0.2,
+                    ), // Fallback or image
                 padding: const EdgeInsets.all(10),
                 child: Stack(
                   children: [
@@ -59,7 +65,10 @@ class DiscoveryNoteCard extends StatelessWidget {
                       top: 0,
                       left: 0,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withOpacity(0.7),
                           borderRadius: BorderRadius.circular(4),
@@ -84,18 +93,26 @@ class DiscoveryNoteCard extends StatelessWidget {
                           color: Colors.white.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.bookmark, size: 14, color: Colors.white),
+                        child: const Icon(
+                          Icons.bookmark,
+                          size: 14,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                     // Mockup Content Line
                     Center(
-                      child: Icon(Icons.edit_document, size: 40, color: Colors.white.withOpacity(0.5)),
+                      child: Icon(
+                        Icons.edit_document,
+                        size: 40,
+                        color: Colors.white.withOpacity(0.5),
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-            
+
             // Info Body
             Padding(
               padding: const EdgeInsets.all(12),
@@ -105,7 +122,7 @@ class DiscoveryNoteCard extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      color: AppColors.textPrimary,
+                      color: AppColors.lightHeading,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
@@ -115,11 +132,18 @@ class DiscoveryNoteCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.star, size: 12, color: AppColors.statusWarning),
+                      const Icon(
+                        Icons.star,
+                        size: 12,
+                        color: AppColors.warning,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '$rating ($reviews)',
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                        style: const TextStyle(
+                          color: AppColors.lightBody,
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ),
@@ -128,14 +152,21 @@ class DiscoveryNoteCard extends StatelessWidget {
                     children: [
                       const CircleAvatar(
                         radius: 8,
-                        backgroundColor: AppColors.primaryBlue,
-                        child: Icon(Icons.person, size: 10, color: Colors.white),
+                        backgroundColor: AppColors.lightPrimary,
+                        child: Icon(
+                          Icons.person,
+                          size: 10,
+                          color: Colors.white,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           author,
-                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                          style: const TextStyle(
+                            color: AppColors.lightBody,
+                            fontSize: 10,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),

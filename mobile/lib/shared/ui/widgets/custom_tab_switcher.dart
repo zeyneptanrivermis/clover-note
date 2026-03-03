@@ -28,12 +28,15 @@ class _CustomTabSwitcherState extends State<CustomTabSwitcher> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundColor = isDark ? AppColors.darkSurface : const Color(0xFFF3F4F6); // Gray 100
+    final activeTabColor = AppColors.lightPrimary;
+
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.bgDarkSecondary,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderColor),
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
         children: List.generate(widget.tabs.length, (index) {
@@ -48,34 +51,28 @@ class _CustomTabSwitcherState extends State<CustomTabSwitcher> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.bgDarkPrimary : Colors.transparent, // Or a lighter shade if preferred
-                  borderRadius: BorderRadius.circular(8),
-                  // Optional: Add shadow/border for selected state like design?
-                  // Using simplistic approach matching dark mode
+                  color: isSelected ? activeTabColor : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: activeTabColor.withOpacity(0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : [],
                 ),
                 child: Center(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Icons could be passed in, but hardcoding based on context or making generic later
-                      if (index == 0) ...[
-                         Icon(Icons.description, size: 16, color: isSelected ? AppColors.textPrimary : AppColors.textSecondary),
-                         const SizedBox(width: 8),
-                      ] else ...[
-                         Icon(Icons.bookmark, size: 16, color: isSelected ? AppColors.textPrimary : AppColors.textSecondary),
-                         const SizedBox(width: 8),
-                      ],
-                      Text(
-                        widget.tabs[index],
-                        style: TextStyle(
-                          color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    widget.tabs[index],
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : (isDark ? AppColors.darkSubtle : AppColors.lightSubtle),
+                      fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
               ),

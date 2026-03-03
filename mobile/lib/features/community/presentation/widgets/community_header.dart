@@ -1,0 +1,257 @@
+import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
+
+class CommunityHeader extends StatelessWidget {
+  final String name;
+  final String? image;
+  final String? coverImage;
+  final bool isVerified;
+  final String memberCount;
+  final String visibility;
+  final String description;
+  final bool isJoined;
+  final VoidCallback onBack;
+  final VoidCallback onMore;
+  final VoidCallback onJoinTap;
+
+  const CommunityHeader({
+    super.key,
+    required this.name,
+    this.image,
+    this.coverImage,
+    this.isVerified = true,
+    this.memberCount = '12.4k Üye',
+    this.visibility = 'Açık Grup',
+    required this.description,
+    this.isJoined = true,
+    required this.onBack,
+    required this.onMore,
+    required this.onJoinTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Cover Image & Floating Buttons
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              height: 200,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                  image: NetworkImage(
+                    coverImage ?? 'https://images.unsplash.com/photo-1614850523296-e8c041df4200?q=80&w=2070&auto=format&fit=crop',
+                  ),
+                  fit: BoxFit.cover,
+                ),
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withOpacity(0.3),
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.5),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            
+            // Back Button
+            Positioned(
+              top: 40,
+              left: 16,
+              child: _buildCircularButton(
+                icon: Icons.arrow_back,
+                onPressed: onBack,
+              ),
+            ),
+            
+            // More Button
+            Positioned(
+              top: 40,
+              right: 16,
+              child: _buildCircularButton(
+                icon: Icons.more_vert,
+                onPressed: onMore,
+              ),
+            ),
+            
+            // Overlapping Avatar
+            Positioned(
+              bottom: -40,
+              left: 20,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkBackground : Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    CircleAvatar(
+                      radius: 45,
+                      backgroundImage: NetworkImage(
+                        image ?? 'https://images.unsplash.com/photo-1541339907198-e08759dfc3ef?q=80&w=2070&auto=format&fit=crop',
+                      ),
+                    ),
+                    if (isVerified)
+                      Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.shade600,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: const Icon(
+                          Icons.check,
+                          color: Colors.white,
+                          size: 14,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        
+        const SizedBox(height: 16),
+        
+        // Header Content
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Join Button Row
+              Align(
+                alignment: Alignment.centerRight,
+                child: _buildJoinButton(isDark),
+              ),
+              
+              const SizedBox(height: 8),
+              
+              // Name
+              Text(
+                name,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : AppColors.lightHeading,
+                ),
+              ),
+              
+              const SizedBox(height: 4),
+              
+              // Info Row
+              Row(
+                children: [
+                  _infoItem(Icons.group_outlined, memberCount),
+                  const SizedBox(width: 12),
+                  _infoItem(Icons.public_outlined, visibility),
+                ],
+              ),
+              
+              const SizedBox(height: 12),
+              
+              // Description
+              Text(
+                description,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: isDark ? AppColors.darkBody : AppColors.lightBody,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCircularButton({required IconData icon, required VoidCallback onPressed}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.3),
+        shape: BoxShape.circle,
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: Colors.white, size: 20),
+        onPressed: onPressed,
+      ),
+    );
+  }
+
+  Widget _buildJoinButton(bool isDark) {
+    return InkWell(
+      onTap: onJoinTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: (isDark ? AppColors.darkBorder : AppColors.lightBorder).withOpacity(0.5),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isJoined ? Icons.check_circle : Icons.add_circle_outline,
+              size: 18,
+              color: isJoined ? Colors.indigo : Colors.grey,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              isJoined ? 'Katıldın' : 'Katıl',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _infoItem(IconData icon, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: Colors.grey),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 13,
+            color: Colors.grey,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+}

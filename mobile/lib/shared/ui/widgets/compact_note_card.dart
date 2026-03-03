@@ -39,9 +39,9 @@ class CompactNoteCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.bgDarkSecondary,
+          color: AppColors.darkSurface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.borderColor.withOpacity(0.5)),
+          border: Border.all(color: AppColors.lightBorder.withOpacity(0.5)),
         ),
         child: Row(
           children: [
@@ -50,22 +50,22 @@ class CompactNoteCard extends StatelessWidget {
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: AppColors.bgDarkPrimary,
+                color: AppColors.darkBackground,
                 borderRadius: BorderRadius.circular(12),
-                image: hasImage 
+                image: hasImage
                     ? null // In real app: DecorationImage(image: NetworkImage(...), fit: BoxFit.cover)
                     : null,
               ),
               child: Center(
                 child: Icon(
                   hasImage ? Icons.image : Icons.description,
-                  color: AppColors.textSecondary.withOpacity(0.5),
+                  color: AppColors.lightBody.withOpacity(0.5),
                   size: 24,
                 ),
               ),
             ),
             const SizedBox(width: 16),
-            
+
             // Info
             Expanded(
               child: Column(
@@ -74,7 +74,7 @@ class CompactNoteCard extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      color: AppColors.textPrimary,
+                      color: AppColors.lightHeading,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -85,35 +85,49 @@ class CompactNoteCard extends StatelessWidget {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      color: AppColors.textSecondary,
+                      color: AppColors.lightBody,
                       fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.favorite, size: 12, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.favorite,
+                        size: 12,
+                        color: AppColors.lightBody,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         likes,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                        style: const TextStyle(
+                          color: AppColors.lightBody,
+                          fontSize: 10,
+                        ),
                       ),
                       const SizedBox(width: 12),
-                      const Icon(Icons.download, size: 12, color: AppColors.textSecondary),
+                      const Icon(
+                        Icons.download,
+                        size: 12,
+                        color: AppColors.lightBody,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         downloads,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+                        style: const TextStyle(
+                          color: AppColors.lightBody,
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ),
                 ],
               ),
             ),
-            
+
             // Action
             IconButton(
-              icon: const Icon(Icons.more_vert, color: AppColors.textSecondary),
+              icon: const Icon(Icons.more_vert, color: AppColors.lightBody),
               onPressed: () {},
             ),
           ],

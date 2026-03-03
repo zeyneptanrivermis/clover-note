@@ -1,69 +1,48 @@
 import 'package:flutter/material.dart';
 
-/// NoteShare Dark Mode Color Palette
-/// Centralized color definitions for the entire application.
-/// DO NOT use raw hex values outside this file.
-
 abstract final class AppColors {
   AppColors._();
 
   // ===============================
-  // BACKGROUND
+  // LIGHT MODE – Soft Minimal
   // ===============================
-
-  /// Main application background (#0F172A)
-  static const Color bgDarkPrimary = Color(0xFF0F172A);
-
-  /// Cards, modals, input fields (#1E293B)
-  static const Color bgDarkSecondary = Color(0xFF1E293B);
+  static const Color lightBackground = Color(0xFFF4F6F4); // warm soft white
+  static const Color lightSurface = Color(0xFFEDEFEA); // subtle grey surface
+  static const Color lightPrimary = Color(0xFF1C352D); // primary green
+  static const Color lightSecondary = Color(0xFF9AA39A); // muted sage-grey
+  static const Color lightHeading = Color(0xFF1F2421); // charcoal grey
+  static const Color lightBody = Color(0xFF4B524C); // medium muted grey
+  static const Color lightSubtle = Color(0xFF8A918C); // soft grey
+  static const Color lightBorder = Color(0xFFD6DBD6); // light border grey
 
   // ===============================
-  // BRAND COLORS
+  // DARK MODE – Soft Charcoal
   // ===============================
+  static const Color darkBackground = Color(0xFF161A17); // soft charcoal
+  static const Color darkSurface = Color(0xFF161A17); // elevated dark
+  static const Color darkPrimary = Color(0xFFA6B28B); // dark green for contrast
+  static const Color darkSecondary = Color(0xFF5F6A63); // muted green-grey
+  static const Color darkHeading = Color(0xFFE8ECE8); // soft off-white
+  static const Color darkBody = Color(0xFFB7BDB7); // light grey text
+  static const Color darkSubtle = Color(0xFF7A817B); // subdued grey
+  static const Color darkBorder = Color(0xFF2C332E); // subtle border
 
-  /// Primary brand blue (#3B82F6)
-  static const Color primaryBlue = Color(0xFF3B82F6);
+  // ===============================
+  // Brand & States (Softened)
+  // ===============================
+  static const Color brandOlive = Color(0xFF1C352D);
+  static const Color lightGreen = Color(0xFFA6B28B);
 
-  /// Accent purple (AI features, premium) (#8B5CF6)
-  static const Color accentPurple = Color(0xFF8B5CF6);
+  static const Color success = Color(0xFF6F9F6F); // toned-down green
+  static const Color error = Color(0xFFB76E6E); // muted red
+  static const Color warning = Color(0xFFB89B5E); // soft amber
 
-  /// Blue → Purple gradient
-  static const LinearGradient brandGradient = LinearGradient(
-    colors: [
-      primaryBlue,
-      accentPurple,
-    ],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
+  // ===============================
+  // Legacy / Optional Gradient
+  // ===============================
+  static const LinearGradient backgroundGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [darkBackground, Color(0xFF101312)],
   );
-
-  // ===============================
-  // TEXT
-  // ===============================
-
-  /// Main text color (#F8FAFC)
-  static const Color textPrimary = Color(0xFFF8FAFC);
-
-  /// Secondary / helper text (#94A3B8)
-  static const Color textSecondary = Color(0xFF94A3B8);
-
-  // ===============================
-  // BORDERS
-  // ===============================
-
-  /// Divider & border color (#334155)
-  static const Color borderColor = Color(0xFF334155);
-
-  // ===============================
-  // STATUS COLORS
-  // ===============================
-
-  /// Success state (#10B981)
-  static const Color statusSuccess = Color(0xFF10B981);
-
-  /// Error state (#EF4444)
-  static const Color statusError = Color(0xFFEF4444);
-
-  /// Warning state (#F59E0B)
-  static const Color statusWarning = Color(0xFFF59E0B);
 }

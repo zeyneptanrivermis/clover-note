@@ -12,7 +12,10 @@ class AppOtpInput extends StatefulWidget {
 }
 
 class _AppOtpInputState extends State<AppOtpInput> {
-  final List<TextEditingController> _controllers = List.generate(4, (index) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(
+    4,
+    (index) => TextEditingController(),
+  );
   final List<FocusNode> _focusNodes = List.generate(4, (index) => FocusNode());
 
   @override
@@ -54,10 +57,12 @@ class _AppOtpInputState extends State<AppOtpInput> {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: AppColors.bgDarkSecondary,
+            color: AppColors.darkSurface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: _focusNodes[index].hasFocus ? AppColors.primaryBlue : Colors.transparent,
+              color: _focusNodes[index].hasFocus
+                  ? AppColors.lightPrimary
+                  : Colors.transparent,
               width: 2,
             ),
           ),

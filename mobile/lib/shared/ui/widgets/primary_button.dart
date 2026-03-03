@@ -26,11 +26,11 @@ class PrimaryButton extends StatelessWidget {
       height: height,
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          gradient: AppColors.brandGradient,
+          borderRadius: BorderRadius.circular(16),
+          color: AppColors.lightPrimary,
           boxShadow: [
             BoxShadow(
-              color: AppColors.primaryBlue.withOpacity(0.3),
+              color: AppColors.lightPrimary.withOpacity(0.3),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),

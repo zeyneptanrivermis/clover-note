@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/ui/widgets/custom_app_bar.dart'; // For icons if needed, or just material
 import '../../../../core/theme/app_colors.dart';
 import '../../../../features/notes/presentation/pages/note_detail_page.dart';
+import '../../../../features/community/presentation/pages/community_hub_page.dart';
 
 class FeedPostCard extends StatelessWidget {
   final String userName;
@@ -15,6 +16,8 @@ class FeedPostCard extends StatelessWidget {
   final String? imageUrl;
   final bool hasPdf;
   final String? pdfPages;
+  final String? tag;
+  final Color? tagColor;
 
   const FeedPostCard({
     super.key,
@@ -29,10 +32,15 @@ class FeedPostCard extends StatelessWidget {
     this.imageUrl,
     this.hasPdf = false,
     this.pdfPages,
+    this.tag,
+    this.tagColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -49,115 +57,290 @@ class FeedPostCard extends StatelessWidget {
         );
       },
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 20, left: 16, right: 16),
         decoration: BoxDecoration(
-          color: AppColors.bgDarkSecondary,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.borderColor.withOpacity(0.5)),
+          color: isDark ? AppColors.darkSurface : Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: isDark
+                ? AppColors.darkBorder.withOpacity(0.5)
+                : AppColors.lightBorder,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
-            Row(
-              children: [
-                const CircleAvatar(
-                  radius: 18,
-                  backgroundColor: AppColors.primaryBlue,
-                  child: Icon(Icons.person, color: Colors.white, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      userName,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
+            // Header Section
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  // Avatar
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: (tagColor ?? AppColors.lightPrimary).withOpacity(
+                          0.1,
+                        ),
+                      ),
+                      image: const DecorationImage(
+                        image: NetworkImage(
+                          'https://i.pravatar.cc/150?u=community',
+                        ),
+                        fit: BoxFit.cover,
                       ),
                     ),
-                    Text(
-                      userUniversity,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                const Icon(Icons.more_horiz, color: AppColors.textSecondary),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            // Content
-            Text(
-              title,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              description,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 14,
-                height: 1.4,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 12),
-
-            // Attachments
-            if (hasPdf)
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.bgDarkPrimary,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.picture_as_pdf, color: AppColors.statusError, size: 24),
-                    const SizedBox(width: 12),
-                    Column(
+                  ),
+                  const SizedBox(width: 12),
+                  // Community Info
+                  Expanded(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    CommunityHubPage(communityName: userName),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            userName,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: isDark
+                                  ? AppColors.darkHeading
+                                  : AppColors.lightHeading,
+                            ),
+                          ),
+                        ),
                         Text(
-                          '$pdfPages Sayfa • PDF',
-                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                          timeAgo,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark
+                                ? AppColors.darkSubtle
+                                : AppColors.lightSubtle,
+                          ),
                         ),
                       ],
                     ),
+                  ),
+                  // Tag
+                  if (tag != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: (tagColor ?? AppColors.lightPrimary).withOpacity(
+                          0.08,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: (tagColor ?? AppColors.lightPrimary)
+                              .withOpacity(0.15),
+                        ),
+                      ),
+                      child: Text(
+                        tag!.toUpperCase(),
+                        style: TextStyle(
+                          color: tagColor ?? AppColors.lightPrimary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+            // Divider
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: isDark
+                  ? AppColors.darkBorder.withOpacity(0.3)
+                  : AppColors.lightBorder.withOpacity(0.5),
+              indent: 16,
+              endIndent: 16,
+            ),
+
+            // Content Section
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                      height: 1.2,
+                      color: isDark
+                          ? AppColors.darkHeading
+                          : AppColors.lightHeading,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    description,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: isDark
+                          ? AppColors.darkSubtle
+                          : AppColors.lightBody,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+
+                  // Attachment Preview (PDF)
+                  if (hasPdf) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      height: 160,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.darkBackground
+                            : AppColors.lightBackground,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.darkBorder
+                              : AppColors.lightBorder,
+                        ),
+                        image: DecorationImage(
+                          image: const NetworkImage(
+                            'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=1000&auto=format&fit=crop',
+                          ), // Placeholder for document texture
+                          fit: BoxFit.cover,
+                          opacity: isDark ? 0.3 : 0.4,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.symmetric(horizontal: 24),
+                        decoration: BoxDecoration(
+                          color: isDark ? AppColors.darkSurface : Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 20,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                          border: Border.all(
+                            color: isDark
+                                ? AppColors.darkBorder
+                                : AppColors.lightBorder,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.picture_as_pdf,
+                              color: AppColors.lightPrimary,
+                              size: 32,
+                            ),
+                            const SizedBox(width: 12),
+                            Flexible(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Calculus_IV_Notes.pdf',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: isDark
+                                          ? AppColors.darkHeading
+                                          : AppColors.lightHeading,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    '2.4 MB • $pdfPages Pages',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: isDark
+                                          ? AppColors.darkSubtle
+                                          : AppColors.lightSubtle,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
+                ],
+              ),
+            ),
+
+            // Footer Section
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.darkBorder.withOpacity(0.1)
+                    : AppColors.lightBackground.withOpacity(0.5),
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(24),
+                  bottomRight: Radius.circular(24),
                 ),
               ),
-            const SizedBox(height: 12),
-
-            // Footer Actions
-            Row(
-              children: [
-                _buildAction(Icons.favorite, likes, isActive: true), // Example active
-                const SizedBox(width: 16),
-                _buildAction(Icons.bookmark, bookmarks),
-                const Spacer(),
-                Text(
-                  'UPLOADED $timeAgo',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+              child: Row(
+                children: [
+                  // Likes
+                  _buildActionButton(
+                    icon: Icons.favorite_border_rounded,
+                    label: likes,
+                    color: Colors.redAccent,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 24),
+                  // Comments
+                  _buildActionButton(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    label: '45', // Placeholder
+                    color: AppColors.lightPrimary,
+                  ),
+                  const Spacer(),
+                  // Bookmark
+                  Icon(
+                    Icons.bookmark_border_rounded,
+                    color: isDark
+                        ? AppColors.darkSubtle
+                        : AppColors.lightSubtle,
+                    size: 22,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -165,21 +348,21 @@ class FeedPostCard extends StatelessWidget {
     );
   }
 
-  Widget _buildAction(IconData icon, String label, {bool isActive = false}) {
+  Widget _buildActionButton({
+    required IconData icon,
+    required String label,
+    required Color color,
+  }) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 18,
-          color: isActive ? AppColors.statusError : AppColors.textSecondary, // Heart is usually red if active
-        ),
+        Icon(icon, color: Colors.grey.shade500, size: 22),
         const SizedBox(width: 6),
         Text(
           label,
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: Colors.grey,
           ),
         ),
       ],

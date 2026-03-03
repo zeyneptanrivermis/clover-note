@@ -1,0 +1,206 @@
+import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
+import '../../../feed/presentation/pages/feed_page.dart'; // Ana Sayfa
+import '../../../discovery/presentation/pages/discovery_page.dart'; // Keşfet
+import '../../../profile/presentation/pages/profile_page.dart'; // Profil
+import '../../../create_hub/presentation/pages/create_hub_page.dart';
+import '../../../settings/presentation/pages/settings_page.dart';
+import '../../../notifications/presentation/pages/notifications_page.dart';
+import '../../../community/presentation/pages/community_discovery_page.dart';
+import '../../../calendar/presentation/pages/academic_calendar_page.dart';
+
+import '../../../../shared/ui/widgets/custom_app_bar.dart';
+
+class MainWrapper extends StatefulWidget {
+  const MainWrapper({super.key});
+
+  static final GlobalKey<_MainWrapperState> globalKey =
+      GlobalKey<_MainWrapperState>();
+
+  @override
+  State<MainWrapper> createState() => _MainWrapperState();
+}
+
+class _MainWrapperState extends State<MainWrapper> {
+  int _currentIndex = 0;
+  bool _isHubOpen = false;
+  bool _isMenuVisible = true;
+
+  final List<Widget> _pages = [
+    const FeedPage(), // 0: Ana Sayfa
+    const DiscoveryPage(), // 1: Keşfet (Original restored)
+    const SizedBox(), // 2: Placeholder for FAB (Upload)
+    const CommunityDiscoveryPage(), // 3: Topluluklar (Groups icon)
+    const ProfilePage(), // 4: Profil
+  ];
+
+  void _onTabTapped(int index) {
+    if (index == 2) {
+      _toggleHub();
+      return;
+    }
+    if (_isHubOpen) {
+      _toggleHub(); // Close hub if switching tabs
+    }
+    setState(() {
+      _currentIndex = index;
+      _isMenuVisible = true; // Show menus when changing tabs
+    });
+  }
+
+  void switchToTab(int index) {
+    if (index >= 0 && index < _pages.length) {
+      if (_isHubOpen) _toggleHub();
+      setState(() {
+        _currentIndex = index;
+        _isMenuVisible = true;
+      });
+    }
+  }
+
+  void _toggleHub() {
+    setState(() {
+      _isHubOpen = !_isHubOpen;
+      if (_isHubOpen)
+        _isMenuVisible = true; // Ensure visibility when hub is open
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Stack(
+      children: [
+        Scaffold(
+          backgroundColor: isDark
+              ? AppColors.darkBackground
+              : AppColors.lightBackground,
+          extendBody: true,
+          body: NotificationListener<ScrollUpdateNotification>(
+            onNotification: (notification) {
+              final double? delta = notification.scrollDelta;
+              if (delta != null && delta.abs() > 2) {
+                if (delta > 0 && _isMenuVisible) {
+                  setState(() => _isMenuVisible = false);
+                } else if (delta < 0 && !_isMenuVisible) {
+                  setState(() => _isMenuVisible = true);
+                }
+              }
+              return false;
+            },
+            child: IndexedStack(index: _currentIndex, children: _pages),
+          ),
+        ),
+
+        // App bar and content here
+
+        // Custom App Bar with Animation
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: AnimatedSlide(
+            offset: _isMenuVisible ? Offset.zero : const Offset(0, -1.2),
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOutCubic,
+            child: SafeArea(
+              child: CustomAppBar(
+                actions: _currentIndex == 4
+                    ? [
+                        IconButton(
+                          icon: Icon(
+                            Icons.calendar_today_outlined,
+                            color: isDark
+                                ? AppColors.darkPrimary
+                                : AppColors.lightPrimary,
+                            size: 20,
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const AcademicCalendarPage(),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: Icon(
+                            Icons.notifications_outlined,
+                            color: isDark
+                                ? AppColors.darkPrimary
+                                : AppColors.lightPrimary,
+                            size: 22,
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const NotificationsPage(),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: Icon(
+                            Icons.settings_outlined,
+                            color: isDark
+                                ? AppColors.darkPrimary
+                                : AppColors.lightPrimary,
+                            size: 22,
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const SettingsPage(),
+                              ),
+                            );
+                          },
+                        ),
+                      ]
+                    : null,
+              ),
+            ),
+          ),
+        ),
+
+        // Custom Bottom Nav Bar with Shrink Animation
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOutCubic,
+            padding: EdgeInsets.symmetric(
+              horizontal: _isMenuVisible ? 0 : 4,
+              vertical: 0,
+            ),
+            child: AnimatedScale(
+              scale: _isMenuVisible ? 1.0 : 0.96,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOutCubic,
+              child: CustomBottomNavBar(
+                currentIndex: _currentIndex,
+                isHubOpen: _isHubOpen,
+                onTap: _onTabTapped,
+                onAddTap: _toggleHub,
+              ),
+            ),
+          ),
+        ),
+
+        // Hub Overlay
+        if (_isHubOpen)
+          Positioned.fill(child: CreateHubPage(onClose: _toggleHub)),
+      ],
+    );
+  }
+}

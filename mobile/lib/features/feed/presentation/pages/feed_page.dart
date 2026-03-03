@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/custom_app_bar.dart';
-import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
 import '../../../../shared/ui/widgets/search_input.dart';
 import '../../../../shared/ui/widgets/filter_chip_list.dart';
-import '../../../../features/navigation/main_wrapper.dart'; // Corrected import
+import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../widgets/feed_post_card.dart';
+import '../../../../shared/ui/widgets/advanced_filters_sheet.dart';
 
 class FeedPage extends StatefulWidget {
   const FeedPage({super.key});
@@ -15,100 +14,97 @@ class FeedPage extends StatefulWidget {
 }
 
 class _FeedPageState extends State<FeedPage> {
-  int _currentIndex = 0;
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgDarkPrimary,
-      appBar: const CustomAppBar(),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 16),
-            // Search Bar
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0),
-              child: SearchInput(hintText: 'Ders notları, kurslar ara...'),
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        const SliverToBoxAdapter(
+          child: SizedBox(height: 64),
+        ), // Global header space
+        // Search Bar
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
+          sliver: SliverToBoxAdapter(
+            child: SearchInput(
+              hintText: 'Ders notlarını, depoları arayın...',
+              onFilterTap: () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => const AdvancedFiltersSheet(),
+                );
+              },
             ),
-            const SizedBox(height: 16),
-            // Filters
-            FilterChipList(
-              filters: const ['Sizin İçin', 'Bilgisayar Müh.', 'Biyoloji', 'Fizik', 'Tarih'],
-              onSelected: (val) {},
-            ),
-            const SizedBox(height: 24),
-            
-            // Feed List
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  // Section Header
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Bilgisayar Müh. Trendleri',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                           // Navigate to Discovery Tab (Index 1)
-                           MainWrapper.globalKey.currentState?.switchToTab(1);
-                        },
-                        child: const Text('Tümünü gör', style: TextStyle(color: AppColors.primaryBlue)),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Posts
-                  const FeedPostCard(
-                    userName: 'Ali Yılmaz',
-                    userUniversity: 'ODTÜ',
-                    title: 'Veri Yapıları & Algoritmalar Final Özeti',
-                    description: 'Big O, dengeli ağaçlar ve grafik gezinme algoritmaları hakkında kapsamlı özet...',
-                    timeAgo: '2G ÖNCE',
-                    likes: '1.2b',
-                    bookmarks: '482',
-                    hasPdf: true,
-                    pdfPages: '14',
-                  ),
-                  
-                  const FeedPostCard(
-                    userName: 'Ayşe Demir',
-                    userUniversity: 'İTÜ',
-                    title: 'Organik Kimya: Tepkime Mekanizmaları',
-                    description: 'SN1, SN2, E1 ve E2 tepkimeleri için elle çizilmiş görsel diyagramlar. Stereokimya odaklı...',
-                    timeAgo: '5S ÖNCE',
-                    likes: '856',
-                    bookmarks: '210',
-                  ),
-
-                  const FeedPostCard(
-                    userName: 'Berk Kaya',
-                    userUniversity: 'Boğaziçi Üniversitesi',
-                    title: 'Makroekonomi: IS-LM Modeline Genel Bakış',
-                    description: 'Mali ve parasal politika etkilerinin faiz oranları ve ulusal gelir üzerindeki görsel dökümü...',
-                    timeAgo: '3H ÖNCE',
-                    likes: '2.1b',
-                    bookmarks: '942',
-                    hasImage: true,
-                  ),
-                  
-                  // Extra padding at bottom
-                  const SizedBox(height: 100),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+
+        // Filters
+        SliverToBoxAdapter(
+          child: FilterChipList(
+            filters: const ['Sizin İçin', 'Takip Et', 'Topluluklar', 'Popüler'],
+            onSelected: (val) {},
+          ),
+        ),
+
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+
+        // Feed List
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 0),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate([
+              // Mockup Item 1: Note
+              const FeedPostCard(
+                userName: 'Matematik Topluluğu',
+                userUniversity: 'UCLA',
+                tag: 'Not',
+                tagColor: AppColors.lightPrimary,
+                title: 'İleri Kalkülüs - 4. Hafta Notları',
+                description:
+                    'Çok değişkenli entegrasyon ve vektör alanları için kapsamlı bir rehber. Vizeler ve finaller için mükemmel!',
+                timeAgo: '2 saat önce',
+                likes: '1.2b',
+                bookmarks: '45',
+                hasPdf: true,
+                pdfPages: '15',
+              ),
+
+              // Mockup Item 2: Poll
+              const FeedPostCard(
+                userName: 'Bilgisayar Bilimleri 101',
+                userUniversity: 'Stanford',
+                tag: 'Anket',
+                tagColor: Colors.purple,
+                title:
+                    'Bitirme projesi için hangi programlama diline odaklanmalıyız?',
+                description:
+                    'Oyunuzu kullanın! Gelecek grup ödevi için Python, JavaScript ve C++ arasında karar vermemiz gerekiyor.',
+                timeAgo: '4 saat önce',
+                likes: '82',
+                bookmarks: '12',
+              ),
+
+              // Mockup Item 3: Question
+              const FeedPostCard(
+                userName: 'Psikoloji Çalışma Grubu',
+                userUniversity: 'Harvard',
+                tag: 'Soru',
+                tagColor: Colors.orange,
+                title:
+                    'Biri Bilişsel Çelişkiyi basit terimlerle açıklayabilir mi?',
+                description:
+                    'Yarınki kısa sınav için temel kavramda zorlanıyorum. Basit benzetmeler harika olurdu!',
+                timeAgo: '6 saat önce',
+                likes: '214',
+                bookmarks: '8',
+              ),
+              const SizedBox(height: 120), // Bottom padding
+            ]),
+          ),
+        ),
+      ],
     );
   }
 }

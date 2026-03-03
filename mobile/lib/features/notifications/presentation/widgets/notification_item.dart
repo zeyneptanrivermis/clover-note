@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 
-enum NotificationType { interaction, system, invite }
+enum NotificationType { interaction, system, invite, academic, social }
 
 class NotificationItem extends StatelessWidget {
   final NotificationType type;
@@ -11,7 +11,8 @@ class NotificationItem extends StatelessWidget {
   final String timeAgo;
   final bool isUnread;
   final VoidCallback? onTap;
-  final Widget? trailingAction; // For "Accept/Decline" buttons etc.
+  final Widget? trailingAction;
+  final String? category; // e.g., "Social", "Academic"
 
   const NotificationItem({
     super.key,
@@ -23,6 +24,7 @@ class NotificationItem extends StatelessWidget {
     this.isUnread = false,
     this.onTap,
     this.trailingAction,
+    this.category,
   });
 
   @override
@@ -30,158 +32,265 @@ class NotificationItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: AppColors.bgDarkSecondary,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: isUnread 
-              ? Border.all(color: AppColors.primaryBlue.withOpacity(0.5)) 
-              : Border.all(color: Colors.transparent),
+          border: Border.all(color: AppColors.lightSurface),
           boxShadow: [
-            if (isUnread)
-              BoxShadow(
-                color: AppColors.primaryBlue.withOpacity(0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Avatar
-                _buildAvatar(),
-                const SizedBox(width: 12),
-                // Content
-                Expanded(
-                  child: Column(
+            if (isUnread)
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 4,
+                child: Container(color: AppColors.lightPrimary),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Text(
-                            timeAgo,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
-                          height: 1.4,
-                        ),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (isUnread) ...[
-                        const SizedBox(height: 8),
-                        Row(
+                      _buildAvatar(),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primaryBlue,
-                                shape: BoxShape.circle,
+                            RichText(
+                              text: TextSpan(
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  color: AppColors.darkSurface,
+                                  fontFamily: 'Lexend',
+                                ),
+                                children: _buildTitleSpans(),
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            const Text(
-                              'Yeni Etkileşim', 
-                              style: TextStyle(color: AppColors.primaryBlue, fontSize: 11, fontWeight: FontWeight.w500),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                if (category != null) ...[
+                                  Container(
+                                    width: 4,
+                                    height: 4,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFCBD5E1),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '$category • ',
+                                    style: const TextStyle(
+                                      color: AppColors.lightSubtle,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                                Text(
+                                  timeAgo,
+                                  style: const TextStyle(
+                                    color: AppColors.lightSubtle,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
+                      ),
+                      if (type == NotificationType.interaction &&
+                          trailingAction == null)
+                        _buildThumbnailPlaceholder(),
+                      if (type == NotificationType.system &&
+                          trailingAction == null)
+                        const Icon(
+                          Icons.chevron_right,
+                          color: Color(0xFFCBD5E1),
+                          size: 20,
+                        ),
                     ],
                   ),
-                ),
-              ],
+                  if (trailingAction != null) ...[
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 64),
+                      child: trailingAction!,
+                    ),
+                  ],
+                ],
+              ),
             ),
-            if (trailingAction != null) ...[
-              const SizedBox(height: 16),
-              trailingAction!,
-            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildAvatar() {
-    IconData? icon;
-    Color color = AppColors.primaryBlue;
-
-    if (type == NotificationType.system) {
-      icon = Icons.auto_awesome; 
-      color = AppColors.primaryBlue;
-    } else if (type == NotificationType.invite) {
-      icon = Icons.person_add;
+  List<InlineSpan> _buildTitleSpans() {
+    // Basic logic to bold parts of the message
+    if (title.contains(':')) {
+      final parts = title.split(':');
+      return [
+        TextSpan(text: '${parts[0]}: '),
+        TextSpan(
+          text: parts[1],
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppColors.lightPrimary,
+          ),
+        ),
+      ];
     }
 
-    if (avatarUrl.startsWith('http')) {
+    final words = title.split(' ');
+    return words.map((word) {
+      final isBold =
+          word == 'Alex' ||
+          word == 'Sarah' ||
+          word == 'CS101' ||
+          word == 'Community' ||
+          word == 'Contributor';
+      return TextSpan(
+        text: '$word ',
+        style: TextStyle(
+          fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+        ),
+      );
+    }).toList();
+  }
+
+  Widget _buildAvatar() {
+    if (type == NotificationType.academic) {
       return Stack(
+        clipBehavior: Clip.none,
         children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundImage: NetworkImage(avatarUrl),
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFEDD5),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.schedule, color: Color(0xFFEA580C)),
           ),
-          if (type == NotificationType.interaction)
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(
-                  color: AppColors.bgDarkSecondary,
-                  shape: BoxShape.circle,
-                ),
-                child: Container(
-                  width: 14,
-                  height: 14,
-                  decoration: const BoxDecoration(
-                    color: AppColors.statusError,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.favorite, size: 8, color: Colors.white),
-                ),
+          Positioned(
+            top: -4,
+            right: -4,
+            child: Container(
+              width: 16,
+              height: 16,
+              decoration: BoxDecoration(
+                color: Colors.red,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
               ),
             ),
+          ),
         ],
       );
     }
 
+    if (type == NotificationType.system) {
+      return Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          color: AppColors.lightPrimary.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Icon(Icons.groups, color: AppColors.lightPrimary),
+      );
+    }
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            image: DecorationImage(
+              image: NetworkImage(avatarUrl),
+              fit: BoxFit.cover,
+            ),
+            border: Border.all(color: AppColors.lightSurface),
+          ),
+        ),
+        if (type == NotificationType.interaction ||
+            type == NotificationType.social)
+          Positioned(
+            bottom: -4,
+            right: -4,
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+              ),
+              child: const Icon(Icons.favorite, size: 12, color: Colors.pink),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildThumbnailPlaceholder() {
     return Container(
       width: 40,
-      height: 40,
+      height: 48,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
-        shape: BoxShape.circle,
+        color: AppColors.lightBackground,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.lightSurface),
       ),
-      child: Icon(icon, color: color, size: 20),
+      padding: const EdgeInsets.all(4),
+      child: Column(
+        children: [
+          Container(
+            height: 4,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.lightBorder,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            height: 4,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.lightBorder,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            height: 4,
+            width: 24,
+            decoration: BoxDecoration(
+              color: AppColors.lightBorder,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

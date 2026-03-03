@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/custom_app_bar.dart';
-import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
-import '../../../../shared/ui/widgets/custom_tab_switcher.dart';
-import '../../../../shared/ui/widgets/compact_note_card.dart';
-import '../widgets/profile_info_section.dart';
-import '../widgets/profile_stats_row.dart';
-import '../widgets/achievement_list.dart';
+import '../widgets/profile_header.dart';
+import '../widgets/tabs/overview_tab.dart';
+import '../widgets/tabs/activity_tab.dart';
+import '../widgets/tabs/saved_tab.dart';
+import '../widgets/tabs/liked_tab.dart';
+import '../widgets/tabs/repositories_tab.dart';
+import '../widgets/tabs/communities_tab.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -15,122 +16,130 @@ class ProfilePage extends StatefulWidget {
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
-  int _currentNavIndex = 3; // Profile tab
-  int _currentTabIndex = 0; // My Notes
+class _ProfilePageState extends State<ProfilePage>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgDarkPrimary,
-      appBar: CustomAppBar(
-        title: 'Profil',
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings, color: AppColors.textSecondary),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit, color: AppColors.primaryBlue),
-            onPressed: () {},
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              const SizedBox(height: 20),
-              // Profile Info
-              const ProfileInfoSection(),
-              const SizedBox(height: 24),
-              
-              // Stats
-              const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: ProfileStatsRow(),
-              ),
-              const SizedBox(height: 32),
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 6, vsync: this);
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging) {
+        setState(() {});
+      }
+    });
+  }
 
-              // Achievements Header
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'BAŞARILAR',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {},
-                      child: const Text('Tümünü Gör', style: TextStyle(color: AppColors.primaryBlue, fontSize: 12)),
-                    ),
-                  ],
-                ),
-              ),
-              const AchievementList(),
-              const SizedBox(height: 24),
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
-              // Tab Switcher
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: CustomTabSwitcher(
-                  tabs: const ['Notlarım', 'Kaydedilenler'],
-                  onTabChanged: (index) {
-                      setState(() {
-                          _currentTabIndex = index;
-                      });
-                  },
-                ),
-              ),
-              const SizedBox(height: 16),
+  Widget _buildTab(String text, int index) {
+    final isSelected = _tabController.index == index;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-              // Note List
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: 3,
-                itemBuilder: (context, index) {
-                   if (index == 0) {
-                       return const CompactNoteCard(
-                           title: 'Kalkülüs III: Çok Değişkenli...',
-                           subtitle: 'MAT 202 • 12 sayfa',
-                           likes: '428',
-                           downloads: '1.2b',
-                           hasImage: true,
-                       );
-                   } else if (index == 1) {
-                       return const CompactNoteCard(
-                           title: 'Yapay Sinir Ağlarına Giriş',
-                           subtitle: 'CS 221 • 8 sayfa',
-                           likes: '856',
-                           downloads: '3.4b',
-                           hasImage: true,
-                       );
-                   } else {
-                       return const CompactNoteCard(
-                           title: 'Veri Yapıları & Algoritmalar',
-                           subtitle: 'CS 106B • 5 sayfa',
-                           likes: '1.1b',
-                           downloads: '8.9b',
-                           hasImage: true,
-                       );
-                   }
-                },
-              ),
-              const SizedBox(height: 100),
-            ],
+    return Tab(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (isDark
+                  ? AppColors.darkPrimary.withOpacity(0.15)
+                  : AppColors.lightPrimary.withOpacity(0.1))
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: isSelected
+                ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
+                : (isDark ? Colors.white.withOpacity(0.5) : Colors.grey),
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
         ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return NestedScrollView(
+      physics: const BouncingScrollPhysics(),
+      headerSliverBuilder: (context, innerBoxIsScrolled) {
+        return [
+          const SliverToBoxAdapter(
+            child: SizedBox(height: 64),
+          ), // Global header space
+          SliverToBoxAdapter(child: ProfileHeader(isDark: isDark)),
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _SliverTabDelegate(
+                  child: TabBar(
+                    controller: _tabController,
+                    isScrollable: true,
+                    indicatorColor: Colors.transparent,
+                    indicatorWeight: 0.01,
+                    dividerColor: Colors.transparent,
+                    tabAlignment: TabAlignment.start,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    tabs: [
+                      _buildTab('Genel Bakış', 0),
+                      _buildTab('Kaydedilenler', 1),
+                      _buildTab('Beğenilenler', 2),
+                      _buildTab('Depolar', 3),
+                      _buildTab('Topluluklar', 4),
+                      _buildTab('Aktivite', 5),
+                    ],
+                  ),
+            ),
+          ),
+        ];
+      },
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          OverviewTab(isDark: isDark),
+          SavedTab(isDark: isDark),
+          LikedTab(isDark: isDark),
+          RepositoriesTab(isDark: isDark),
+          CommunitiesTab(isDark: isDark),
+          ActivityTab(isDark: isDark),
+        ],
+      ),
+    );
+  }
+}
+
+class _SliverTabDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+
+  _SliverTabDelegate({required this.child});
+
+  @override
+  double get minExtent => 64;
+  @override
+  double get maxExtent => 64;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return child;
+  }
+
+  @override
+  bool shouldRebuild(_SliverTabDelegate oldDelegate) {
+    return false;
   }
 }
