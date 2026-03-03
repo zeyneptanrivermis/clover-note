@@ -1,0 +1,19 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { FeedRoutingModule } from './feed-routing.module';
+import { FeedComponent } from './feed.component';
+import { FeedPageComponent } from './feed-page/feed-page.component';
+
+
+@NgModule({
+  declarations: [
+    FeedComponent,
+    FeedPageComponent
+  ],
+  imports: [
+    CommonModule,
+    FeedRoutingModule
+  ]
+})
+export class FeedModule { }
