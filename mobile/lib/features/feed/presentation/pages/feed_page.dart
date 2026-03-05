@@ -44,7 +44,11 @@ class _FeedPageState extends State<FeedPage> {
         SliverToBoxAdapter(
           child: FilterChipList(
             filters: const ['Sizin İçin', 'Takip Et', 'Topluluklar', 'Popüler'],
-            onSelected: (val) {},
+            onSelected: (val) {
+              if (val == 'Topluluklar') {
+                MainWrapper.globalKey.currentState?.switchToTab(3);
+              }
+            },
           ),
         ),
 
@@ -69,6 +73,23 @@ class _FeedPageState extends State<FeedPage> {
                 bookmarks: '45',
                 hasPdf: true,
                 pdfPages: '15',
+              ),
+
+              // Mockup Item: Handwritten Note
+              const FeedPostCard(
+                userName: 'Alex Rivera',
+                userUniversity: 'UT Austin',
+                tag: 'El Yazısı',
+                tagColor: Colors.indigo,
+                title: 'İleri Kalkülüs - 4. Hafta Notları',
+                description:
+                    'Çok değişkenli entegrasyon ve vektör alanları için kapsamlı bir rehber. Vizeler ve finaller için mükemmel!',
+                timeAgo: '1 saat önce',
+                likes: '1.2b',
+                bookmarks: '56',
+                isHandwritten: true,
+                hasPdf: true,
+                pdfPages: '8',
               ),
 
               // Mockup Item 2: Poll

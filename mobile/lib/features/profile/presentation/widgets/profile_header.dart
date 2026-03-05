@@ -73,7 +73,7 @@ class ProfileHeader extends StatelessWidget {
             width: 20,
             height: 20,
             decoration: BoxDecoration(
-              color: const Color(0xFF22C55E), // green-500
+              color: AppColors.success, // primary green
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 3),
             ),
@@ -190,15 +190,15 @@ class ProfileHeader extends StatelessWidget {
       children: const [
         BadgeChip(
           label: 'TOP CONTRIBUTOR',
-          bgColor: Color(0xFFEEF2FF), // indigo-50
-          textColor: Color(0xFF4F46E5), // indigo-600
-          borderColor: Color(0xFFE0E7FF), // indigo-100
+          bgColor: Color(0xFFE8ECE8), // Using a lighter variant of darkHeading or similar
+          textColor: AppColors.lightPrimary,
+          borderColor: AppColors.lightBorder,
         ),
         SizedBox(width: 8),
         BadgeChip(
           label: 'RESEARCHER',
           bgColor: AppColors.lightSurface, // slate-100
-          textColor: Color(0xFF475569), // slate-600
+          textColor: AppColors.lightBody, // slate-600
           borderColor: Colors.transparent,
         ),
       ],

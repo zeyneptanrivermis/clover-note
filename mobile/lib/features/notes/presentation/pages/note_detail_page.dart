@@ -14,6 +14,7 @@ class NoteDetailPage extends StatefulWidget {
   final bool isLiked;
   final bool isSaved;
   final String likeCount;
+  final bool isHandwritten;
 
   const NoteDetailPage({
     super.key,
@@ -24,6 +25,7 @@ class NoteDetailPage extends StatefulWidget {
     this.isLiked = false,
     this.isSaved = false,
     this.likeCount = '248',
+    this.isHandwritten = false,
   });
 
   @override
@@ -33,6 +35,9 @@ class NoteDetailPage extends StatefulWidget {
 class _NoteDetailPageState extends State<NoteDetailPage> {
   late bool _isLiked;
   late bool _isSaved;
+  int? _selectedMarker;
+  bool _isCommenting = false;
+  final TextEditingController _commentController = TextEditingController();
 
   @override
   void initState() {
@@ -209,12 +214,14 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                             ? AppColors.darkBackground
                             : AppColors.lightSurface,
                         borderRadius: BorderRadius.circular(24),
-                        image: const DecorationImage(
+                        image: DecorationImage(
                           image: NetworkImage(
-                            'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=1000&auto=format&fit=crop',
+                            widget.isHandwritten
+                                ? 'https://lh3.googleusercontent.com/aida-public/AB6AXuCSoTmcFA4bJnKqmv8MzmN6LIj-Wczq1pTcNAl0gKfG8F27rCpQkkLfSnZBP8LfNVONIAHvDZrpZLGfmqKLDluEPSrr0M2lhRNN9YvU9wrIh7IBzm_DHBc1ml3c-hJwYgS-lRszBbsyqT6kLYQY7dHYdPEMhHoWfn2ZcLfd_aeSe-LpCTQI6muZkRLIDA1YFszJERBT9jHCfUAdkQkXyL-wqWjz3JA-Y-oslvqIxE3b3toTdVXotN-p7qNzHT13D6sYpjX8sxVtW-DX'
+                                : 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=1000&auto=format&fit=crop',
                           ),
                           fit: BoxFit.cover,
-                          opacity: 0.6,
+                          opacity: widget.isHandwritten ? 0.9 : 0.6,
                         ),
                         border: Border.all(
                           color: isDark
@@ -222,74 +229,76 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                               : AppColors.lightBorder,
                         ),
                       ),
-                      alignment: Alignment.bottomCenter,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                          child: Container(
-                            margin: const EdgeInsets.all(16),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color:
-                                  (isDark
-                                          ? AppColors.darkSurface
-                                          : Colors.white)
-                                      .withOpacity(0.95),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 20,
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.picture_as_pdf,
-                                  color: AppColors.lightPrimary,
-                                  size: 28,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'Kalkulüs_IV_Notları.pdf',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark
-                                          ? AppColors.darkHeading
-                                          : AppColors.lightHeading,
+                      child: Stack(
+                        children: [
+                          if (widget.isHandwritten) ...[
+                            _buildMarker(1, 0.25, 0.25),
+                            _buildMarker(2, 0.5, 0.6),
+                            _buildMarker(3, 0.75, 0.7),
+                          ],
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: BackdropFilter(
+                                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: (isDark ? AppColors.darkSurface : Colors.white).withOpacity(0.9),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                                      ),
                                     ),
-                                    overflow: TextOverflow.ellipsis,
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.picture_as_pdf,
+                                          color: AppColors.lightPrimary,
+                                          size: 28,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            'Kalkulüs_IV_Notları.pdf',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        IconButton(
+                                          onPressed: () {},
+                                          icon: const Icon(Icons.zoom_in, size: 20),
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: const Icon(
+                                            Icons.download,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                IconButton(
-                                  onPressed: () {},
-                                  icon: const Icon(Icons.zoom_in, size: 20),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? AppColors.darkPrimary
-                                        : AppColors.lightPrimary,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: const Icon(
-                                    Icons.download,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
@@ -350,32 +359,72 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
 
             // Comments Section
             _buildCommentsSection(isDark),
-              ],
+          ],
+        ),
+      ),
+      Positioned(
+        bottom: 0,
+        left: 0,
+        right: 0,
+        child: CustomBottomNavBar(
+          currentIndex: 0,
+          isHubOpen: false,
+          onTap: (index) {
+            Navigator.popUntil(context, (route) => route.isFirst);
+            MainWrapper.globalKey.currentState?.switchToTab(index);
+          },
+          onAddTap: () {
+            Navigator.popUntil(context, (route) => route.isFirst);
+            MainWrapper.globalKey.currentState?.openHub();
+          },
+        ),
+      ),
+    ],
+  ),
+);
+}
+
+  Widget _buildMarker(int number, double top, double left) {
+    final isSelected = _selectedMarker == number;
+    final primaryColor = Theme.of(context).brightness == Brightness.dark
+        ? AppColors.darkPrimary
+        : AppColors.lightPrimary;
+
+    return Positioned(
+      top: 400 * top,
+      left: 350 * left, // Approximate width
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            _selectedMarker = isSelected ? null : number;
+          });
+        },
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: primaryColor.withOpacity(isSelected ? 0.8 : 0.3),
+            shape: BoxShape.circle,
+            border: Border.all(color: primaryColor, width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: primaryColor.withOpacity(0.3),
+                blurRadius: 10,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
+          child: Center(
+            child: Text(
+              '$number',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: CustomBottomNavBar(
-              currentIndex: 0,
-              isHubOpen: false,
-              onTap: (index) {
-                Navigator.popUntil(context, (route) => route.isFirst);
-                MainWrapper.globalKey.currentState?.switchToTab(index);
-              },
-              onAddTap: () {
-                Navigator.popUntil(context, (route) => route.isFirst);
-              },
-            ),
-          ),
-          Positioned(
-            bottom: 84, // Above bottom nav
-            left: 0,
-            right: 0,
-            child: _buildCommentInput(isDark),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -523,12 +572,174 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             ],
           ),
           const SizedBox(height: 20),
+          
+          // Minimalist Inline Comment Button / Input Box
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: !_isCommenting 
+              ? GestureDetector(
+                  key: const ValueKey('comment_button'),
+                  onTap: () => setState(() => _isCommenting = true),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.1),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.add_comment_rounded,
+                          size: 18,
+                          color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Yorum Ekle',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : Container(
+                  key: const ValueKey('comment_input'),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: isDark 
+                      ? AppColors.darkSurface.withOpacity(0.9) 
+                      : Colors.white.withOpacity(0.9),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: isDark 
+                        ? AppColors.darkBorder.withOpacity(0.3) 
+                        : AppColors.lightBorder.withOpacity(0.3),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (_selectedMarker != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  'Marker #$_selectedMarker',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w900,
+                                    color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      TextField(
+                        controller: _commentController,
+                        maxLines: null,
+                        minLines: 1,
+                        focusNode: FocusNode()..requestFocus(),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
+                          height: 1.5,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Düşüncelerini bir not bırak...',
+                          hintStyle: TextStyle(
+                            fontSize: 15,
+                            color: isDark 
+                              ? AppColors.darkSubtle.withOpacity(0.5) 
+                              : AppColors.lightSubtle.withOpacity(0.5),
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: () {
+                              setState(() {
+                                _isCommenting = false;
+                                _commentController.clear();
+                              });
+                            },
+                            style: TextButton.styleFrom(
+                              foregroundColor: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                            ),
+                            child: const Text(
+                              'Vazgeç',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          ElevatedButton(
+                            onPressed: () {
+                              if (_commentController.text.trim().isNotEmpty) {
+                                setState(() {
+                                  _isCommenting = false;
+                                  _commentController.clear();
+                                });
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: const Text(
+                              'Paylaş',
+                              style: TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+          ),
+          
+          const SizedBox(height: 24),
           _buildCommentItem(
             isDark: isDark,
             userName: 'Jordan Smith',
             content:
                 "Paylaştığın için teşekkürler! Bunlar ders slaytlarından çok daha net.",
             time: '15dk önce',
+            markerRef: '4. Satır için',
           ),
           const SizedBox(height: 12),
           Padding(
@@ -545,10 +756,11 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
           const SizedBox(height: 20),
           _buildCommentItem(
             isDark: isDark,
-            userName: 'Kelly Moore',
+            userName: 'Zeynep Yılmaz',
             content:
-                "Bu, çok değişkenli fonksiyonlar için zincir kuralını kapsıyor mu?",
-            time: '1sa önce',
+                "Bu kısımdaki türev alma adımını tam anlayamadım, tekrar bakar mısın?",
+            time: '20dk önce',
+            markerRef: 'Grafik üzerine',
           ),
         ],
       ),
@@ -561,6 +773,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     required String content,
     required String time,
     bool isOP = false,
+    String? markerRef,
   }) {
     return Column(
       children: [
@@ -623,6 +836,24 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                             ],
                           ],
                         ),
+                        if (markerRef != null) ...[
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              markerRef,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 4),
                         Text(
                           content,
@@ -665,50 +896,5 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       ],
     );
   }
-
-  Widget _buildCommentInput(bool isDark) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: isDark
-                      ? AppColors.darkBorder.withOpacity(0.1)
-                      : AppColors.lightBorder.withOpacity(0.1),
-                ),
-              ),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'Yorum ekle...',
-                  hintStyle: TextStyle(
-                    fontSize: 14,
-                    color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
-                  ),
-                  border: InputBorder.none,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            onPressed: () {},
-            icon: Icon(
-              Icons.send_rounded,
-              color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-              size: 24,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
+

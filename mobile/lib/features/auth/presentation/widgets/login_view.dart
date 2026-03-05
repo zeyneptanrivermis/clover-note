@@ -27,7 +27,7 @@ class _LoginViewState extends State<LoginView> {
   void _handleSignIn() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const MainWrapper()),
+      MaterialPageRoute(builder: (context) => MainWrapper()),
     );
   }
 

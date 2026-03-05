@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 
-class RepositoriesTab extends StatelessWidget {
+class RepositoriesTab extends StatefulWidget {
   final bool isDark;
 
   const RepositoriesTab({super.key, required this.isDark});
 
   @override
+  State<RepositoriesTab> createState() => _RepositoriesTabState();
+}
+
+class _RepositoriesTabState extends State<RepositoriesTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final isDark = widget.isDark;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -20,7 +31,7 @@ class RepositoriesTab extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
-                  color: isDark ? Colors.white : AppColors.lightHeading,
+                  color: widget.isDark ? Colors.white : AppColors.lightHeading,
                 ),
               ),
               ElevatedButton.icon(
@@ -90,10 +101,10 @@ class RepositoriesTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: widget.isDark ? AppColors.darkSurface : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark
+          color: widget.isDark
               ? Colors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
@@ -122,7 +133,7 @@ class RepositoriesTab extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
-                            color: isDark
+                            color: widget.isDark
                                 ? Colors.white
                                 : AppColors.lightHeading,
                           ),

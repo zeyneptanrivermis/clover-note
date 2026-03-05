@@ -28,6 +28,7 @@ class HubQATab extends StatelessWidget {
         // Q&A List
         Expanded(
           child: ListView(
+            physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 24),
             children: [
               _buildQACard(

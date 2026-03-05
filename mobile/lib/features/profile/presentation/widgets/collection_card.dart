@@ -76,7 +76,7 @@ class CollectionCard extends StatelessWidget {
                             size: 16,
                             color: isDark
                                 ? AppColors.darkSubtle
-                                : const Color(0xFFCBD5E1),
+                                : AppColors.lightBorder,
                           )
                         : null,
                   );

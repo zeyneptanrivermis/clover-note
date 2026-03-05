@@ -13,7 +13,7 @@ import '../../../calendar/presentation/pages/academic_calendar_page.dart';
 import '../../../../shared/ui/widgets/custom_app_bar.dart';
 
 class MainWrapper extends StatefulWidget {
-  const MainWrapper({super.key});
+  MainWrapper({Key? key}) : super(key: key ?? globalKey);
 
   static final GlobalKey<_MainWrapperState> globalKey =
       GlobalKey<_MainWrapperState>();
@@ -52,11 +52,19 @@ class _MainWrapperState extends State<MainWrapper> {
   void switchToTab(int index) {
     if (index >= 0 && index < _pages.length) {
       if (_isHubOpen) _toggleHub();
+      if (_currentIndex == index && _isMenuVisible) return;
       setState(() {
         _currentIndex = index;
         _isMenuVisible = true;
       });
     }
+  }
+
+  void openHub() {
+    setState(() {
+      _isHubOpen = true;
+      _isMenuVisible = true;
+    });
   }
 
   void _toggleHub() {

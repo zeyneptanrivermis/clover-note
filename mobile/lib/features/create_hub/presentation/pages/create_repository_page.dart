@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/widgets/custom_app_bar.dart';
 import 'package:mobile/shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
 
 class CreateRepositoryPage extends StatefulWidget {
   const CreateRepositoryPage({super.key});
@@ -11,6 +12,8 @@ class CreateRepositoryPage extends StatefulWidget {
 }
 
 class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
   String _visibility = 'Açık'; // Public
   bool _allowContributors = true;
 
@@ -20,46 +23,73 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
     final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
     final cardColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final headingColor = isDark ? AppColors.darkHeading : AppColors.lightHeading;
-    final primaryAccent = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
+    final primaryAccent = Colors.teal; // Using Teal for Repository-related UI
     final subtleColor = isDark ? AppColors.darkSubtle : AppColors.lightSubtle;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: const CustomAppBar(),
+      bottomNavigationBar: CustomBottomNavBar(
+        currentIndex: -1,
+        isHubOpen: false,
+        onTap: (index) {
+          Navigator.popUntil(context, (route) => route.isFirst);
+          MainWrapper.globalKey.currentState?.switchToTab(index);
+        },
+        onAddTap: () {
+          Navigator.popUntil(context, (route) => route.isFirst);
+          MainWrapper.globalKey.currentState?.openHub();
+        },
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: Text(
-                'Depo Oluştur',
-                style: TextStyle(
-                  color: headingColor,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: Text(
-                'Belgelerinizi ve çalışma materyallerinizi düzenleyin',
-                style: TextStyle(
-                  color: subtleColor,
-                  fontSize: 14,
-                ),
+              child: Column(
+                children: [
+                  Text(
+                    'Depo Oluştur',
+                    style: TextStyle(
+                      color: headingColor,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Belgelerinizi ve çalışma materyallerinizi düzenleyin',
+                    style: TextStyle(
+                      color: subtleColor,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 32),
 
             _buildLabel('Depo Adı *', subtleColor),
-            _buildTextField(hint: 'Örn: İleri Kalkülüs-2024', cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
+            _buildTextField(
+              controller: _nameController,
+              hint: 'Örn: İleri Kalkülüs-2024',
+              cardColor: cardColor,
+              headingColor: headingColor,
+              borderColor: borderColor,
+            ),
             const SizedBox(height: 20),
 
             _buildLabel('Açıklama (İsteğe bağlı)', subtleColor),
-            _buildTextField(hint: 'Bu depo ne için?', maxLines: 3, cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
+            _buildTextField(
+              controller: _descriptionController,
+              hint: 'Bu depo ne için?',
+              maxLines: 3,
+              cardColor: cardColor,
+              headingColor: headingColor,
+              borderColor: borderColor,
+            ),
             const SizedBox(height: 24),
 
             _buildLabel('Görünürlük', subtleColor),
@@ -93,18 +123,13 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                   _buildTag('#kalkülüs', primaryAccent),
-                   _buildTag('#notlar', primaryAccent),
-                   Container(
-                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                     decoration: BoxDecoration(
-                       color: headingColor.withOpacity(0.05),
-                       borderRadius: BorderRadius.circular(20),
-                     ),
-                     child: Text(
-                       'Etiket ekle...',
-                       style: TextStyle(color: subtleColor.withOpacity(0.5), fontSize: 12),
-                     ),
+                   _buildTag('kalkülüs', primaryAccent),
+                   _buildTag('notlar', primaryAccent),
+                   ActionChip(
+                     label: Text('+', style: TextStyle(color: primaryAccent)),
+                     onPressed: () {},
+                     backgroundColor: primaryAccent.withOpacity(0.1),
+                     side: BorderSide.none,
                    ),
                 ],
               ),
@@ -127,7 +152,7 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
                       color: headingColor.withOpacity(0.05),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(Icons.group_add_rounded, color: subtleColor, size: 20),
+                    child: Icon(Icons.group_add_rounded, color: primaryAccent, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -162,14 +187,16 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
               ),
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 40),
 
             // Submit Button
             SizedBox(
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.pop(context);
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryAccent,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
@@ -185,17 +212,9 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 40),
           ],
         ),
-      ),
-      bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: 2,
-        isHubOpen: true,
-        onTap: (index) {
-          if (index != 2) Navigator.pop(context);
-        },
-        onAddTap: () => Navigator.pop(context),
       ),
     );
   }
@@ -214,8 +233,16 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
     );
   }
 
-  Widget _buildTextField({required String hint, int maxLines = 1, required Color cardColor, required Color headingColor, required Color borderColor}) {
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hint,
+    int maxLines = 1,
+    required Color cardColor,
+    required Color headingColor,
+    required Color borderColor,
+  }) {
     return TextField(
+      controller: controller,
       maxLines: maxLines,
       style: TextStyle(color: headingColor),
       decoration: InputDecoration(
@@ -264,23 +291,12 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
   }
 
   Widget _buildTag(String text, Color primaryAccent) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: primaryAccent.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            text,
-            style: TextStyle(color: primaryAccent, fontSize: 12, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(width: 4),
-          Icon(Icons.close, color: primaryAccent, size: 14),
-        ],
-      ),
+    return Chip(
+      label: Text('#$text', style: TextStyle(color: primaryAccent, fontSize: 12, fontWeight: FontWeight.bold)),
+      backgroundColor: primaryAccent.withOpacity(0.1),
+      side: BorderSide.none,
+      deleteIcon: Icon(Icons.close, color: primaryAccent, size: 14),
+      onDeleted: () {},
     );
   }
 }

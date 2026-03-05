@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/ui/widgets/custom_app_bar.dart';
 import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
@@ -31,9 +32,11 @@ class _CommunityHubPageState extends State<CommunityHubPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     _tabController.addListener(() {
-      setState(() {});
+      if (!_tabController.indexIsChanging) {
+        setState(() {});
+      }
     });
   }
 
@@ -77,99 +80,72 @@ class _CommunityHubPageState extends State<CommunityHubPage>
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-      body: Stack(
-        children: [
-          NestedScrollView(
-            headerSliverBuilder: (context, innerBoxIsScrolled) {
-              return [
-                SliverToBoxAdapter(
-                  child: CommunityHeader(
-                    name: widget.communityName,
-                    image: widget.communityImage,
-                    description: 'Kuantum mekaniğinin temellerini, dalga-parçacık ikiliğini ve ileri teorik çerçeveleri keşfediyoruz. ⚛️',
-                    onBack: () => Navigator.pop(context),
-                    onMore: () {
-                      // Show more options
-                    },
-                    onJoinTap: () {
-                      // Handle join action
-                    },
-                  ),
-                ),
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _SliverAppBarDelegate(
-                      TabBar(
-                        controller: _tabController,
-                        isScrollable: true,
-                        indicatorColor: Colors.transparent,
-                        indicatorWeight: 0.01,
-                        dividerColor: Colors.transparent,
-                        tabAlignment: TabAlignment.start,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                        tabs: [
-                          _buildTab('Akış', 0, isDark),
-                          _buildTab('Notlar', 1, isDark),
-                          _buildTab('Soru-Cevap', 2, isDark),
-                          _buildTab('Anketler', 3, isDark),
-                          _buildTab('Hakkında', 4, isDark),
-                        ],
-                      ),
-                    isDark: isDark,
-                  ),
-                ),
-              ];
-            },
-            body: TabBarView(
-              controller: _tabController,
-              children: [
-                HubFeedTab(isDark: isDark),
-                HubNotesTab(isDark: isDark),
-                HubQATab(isDark: isDark),
-                HubPollsTab(isDark: isDark),
-                HubAboutTab(isDark: isDark),
-              ],
-            ),
-          ),
-
-          // AppBar removed as it is now part of the header
-          /*
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: CustomAppBar(
-              leading: IconButton(
-                icon: const Icon(
-                  Icons.arrow_back,
-                  color: AppColors.lightPrimary,
-                  size: 20,
-                ),
-                onPressed: () => Navigator.pop(context),
+      backgroundColor: isDark ? AppColors.darkBackground : Colors.white,
+      extendBody: true,
+      extendBodyBehindAppBar: true,
+      body: NestedScrollView(
+        physics: const BouncingScrollPhysics(),
+        headerSliverBuilder: (context, innerBoxIsScrolled) {
+          return [
+            SliverToBoxAdapter(
+              child: CommunityHeader(
+                name: widget.communityName.isEmpty ? 'Topluluk' : widget.communityName,
+                image: widget.communityImage ?? '',
+                description: 'Kuantum mekaniğinin temellerini keşfediyoruz.',
+                onBack: () => Navigator.pop(context),
+                onMore: () {},
+                onJoinTap: () {},
               ),
             ),
-          ),
-          */
-
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: CustomBottomNavBar(
-              currentIndex: 3,
-              isHubOpen: false,
-              onTap: (index) {
-                Navigator.popUntil(context, (route) => route.isFirst);
-                MainWrapper.globalKey.currentState?.switchToTab(index);
-              },
-              onAddTap: () {
-                 Navigator.popUntil(context, (route) => route.isFirst);
-              },
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SliverAppBarDelegate(
+                isDark: isDark,
+                child: Container(
+                  color: isDark ? AppColors.darkBackground : Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: TabBar(
+                  controller: _tabController,
+                  isScrollable: true,
+                  indicatorColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                  indicatorWeight: 2,
+                  dividerColor: Colors.transparent,
+                  tabAlignment: TabAlignment.start,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  tabs: [
+                    _buildTab('Notlar', 0, isDark),
+                    _buildTab('Soru-Cevap', 1, isDark),
+                    _buildTab('Anketler', 2, isDark),
+                    _buildTab('Hakkında', 3, isDark),
+                  ],
+                ),
+                ),
+              ),
             ),
-          ),
-        ],
+          ];
+        },
+        body: TabBarView(
+          controller: _tabController,
+          children: [
+            HubNotesTab(isDark: isDark),
+            HubQATab(isDark: isDark),
+            HubPollsTab(isDark: isDark),
+            HubAboutTab(isDark: isDark),
+          ],
+        ),
+      ),
+      bottomNavigationBar: CustomBottomNavBar(
+        currentIndex: 3,
+        isHubOpen: false,
+        onTap: (index) {
+          Navigator.popUntil(context, (route) => route.isFirst);
+          MainWrapper.globalKey.currentState?.switchToTab(index);
+        },
+        onAddTap: () {
+          Navigator.popUntil(context, (route) => route.isFirst);
+          MainWrapper.globalKey.currentState?.openHub();
+        },
       ),
       floatingActionButton: _tabController.index == 2
           ? Padding(
@@ -203,26 +179,24 @@ class _CommunityHubPageState extends State<CommunityHubPage>
 }
 
 class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
-  _SliverAppBarDelegate(this._tabBar, {required this.isDark});
+  _SliverAppBarDelegate({required this.child, required this.isDark});
 
-  final Widget _tabBar;
+  final Widget child;
   final bool isDark;
 
   @override
-  double get minExtent => 64;
+  double get minExtent => 48;
   @override
-  double get maxExtent => 64;
+  double get maxExtent => 48;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-      child: _tabBar,
-    );
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return child;
   }
 
   @override
   bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
-    return isDark != oldDelegate.isDark || _tabBar != oldDelegate._tabBar;
+    return true;
   }
 }

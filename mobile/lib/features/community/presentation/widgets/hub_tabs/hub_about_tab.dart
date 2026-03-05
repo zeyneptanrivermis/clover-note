@@ -10,6 +10,7 @@ class HubAboutTab extends StatelessWidget {
     final theme = Theme.of(context);
 
     return ListView(
+      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       children: [
         _buildSectionTitle('About this Community', theme),

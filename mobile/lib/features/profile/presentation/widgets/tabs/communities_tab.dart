@@ -2,13 +2,24 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../community/presentation/pages/community_hub_page.dart';
 
-class CommunitiesTab extends StatelessWidget {
+class CommunitiesTab extends StatefulWidget {
   final bool isDark;
 
   const CommunitiesTab({super.key, required this.isDark});
 
   @override
+  State<CommunitiesTab> createState() => _CommunitiesTabState();
+}
+
+class _CommunitiesTabState extends State<CommunitiesTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final isDark = widget.isDark;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: GridView.builder(
@@ -100,10 +111,10 @@ class CommunitiesTab extends StatelessWidget {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: widget.isDark ? AppColors.darkSurface : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark
+          color: widget.isDark
               ? Colors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
@@ -134,7 +145,7 @@ class CommunitiesTab extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: isDark ? textColor.withOpacity(0.1) : bgColor,
+              color: widget.isDark ? textColor.withOpacity(0.1) : bgColor,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -153,7 +164,7 @@ class CommunitiesTab extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: widget.isDark ? Colors.white : AppColors.lightHeading,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

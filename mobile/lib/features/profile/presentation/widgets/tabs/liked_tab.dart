@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 
-class LikedTab extends StatelessWidget {
+class LikedTab extends StatefulWidget {
   final bool isDark;
 
   const LikedTab({super.key, required this.isDark});
 
   @override
+  State<LikedTab> createState() => _LikedTabState();
+}
+
+class _LikedTabState extends State<LikedTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final isDark = widget.isDark;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -82,10 +93,10 @@ class LikedTab extends StatelessWidget {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: widget.isDark ? AppColors.darkSurface : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark
+          color: widget.isDark
               ? Colors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
@@ -177,7 +188,7 @@ class LikedTab extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: widget.isDark ? Colors.white : AppColors.lightHeading,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

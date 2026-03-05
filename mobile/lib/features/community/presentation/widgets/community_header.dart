@@ -34,6 +34,8 @@ class CommunityHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final topPadding = MediaQuery.of(context).padding.top;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -42,14 +44,19 @@ class CommunityHeader extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Container(
-              height: 200,
+              height: 200 + topPadding,
               width: double.infinity,
+              padding: EdgeInsets.only(top: topPadding), // Added padding for status bar
               decoration: BoxDecoration(
+                color: isDark ? AppColors.darkSurface : AppColors.lightSurface, // Fallback color
                 image: DecorationImage(
                   image: NetworkImage(
-                    coverImage ?? 'https://images.unsplash.com/photo-1614850523296-e8c041df4200?q=80&w=2070&auto=format&fit=crop',
+                    (coverImage?.isEmpty ?? true)
+                        ? 'https://images.unsplash.com/photo-1614850523296-e8c041df4200?q=80&w=2070&auto=format&fit=crop'
+                        : coverImage!,
                   ),
                   fit: BoxFit.cover,
+                  onError: (exception, stackTrace) {},
                 ),
               ),
               child: Container(
@@ -69,7 +76,7 @@ class CommunityHeader extends StatelessWidget {
             
             // Back Button
             Positioned(
-              top: 40,
+              top: topPadding + 8,
               left: 16,
               child: _buildCircularButton(
                 icon: Icons.arrow_back,
@@ -79,7 +86,7 @@ class CommunityHeader extends StatelessWidget {
             
             // More Button
             Positioned(
-              top: 40,
+              top: topPadding + 8,
               right: 16,
               child: _buildCircularButton(
                 icon: Icons.more_vert,
@@ -88,44 +95,67 @@ class CommunityHeader extends StatelessWidget {
             ),
             
             // Overlapping Avatar
-            Positioned(
-              bottom: -40,
-              left: 20,
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkBackground : Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    CircleAvatar(
-                      radius: 45,
-                      backgroundImage: NetworkImage(
-                        image ?? 'https://images.unsplash.com/photo-1541339907198-e08759dfc3ef?q=80&w=2070&auto=format&fit=crop',
-                      ),
+                Positioned(
+                  top: topPadding + 140,
+                  left: 24,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.darkBackground : Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                    if (isVerified)
-                      Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: Colors.blue.shade600,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
+                    child: Stack(
+                      alignment: Alignment.bottomRight,
+                      children: [
+                        ClipOval(
+                          clipBehavior: Clip.antiAlias,
+                          child: CircleAvatar(
+                            radius: 40,
+                            backgroundColor: isDark ? Colors.white10 : Colors.black.withOpacity(0.05),
+                            child: Image.network(
+                              (image?.isEmpty ?? true)
+                                  ? 'https://images.unsplash.com/photo-1541339907198-e08759dfc3ef?q=80&w=2070&auto=format&fit=crop'
+                                  : image!,
+                              width: 80,
+                              height: 80,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Icon(
+                                  Icons.group,
+                                  size: 40,
+                                  color: isDark ? Colors.white38 : Colors.black38,
+                                );
+                              },
+                            ),
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.check,
-                          color: Colors.white,
-                          size: 14,
-                        ),
-                      ),
-                  ],
+                        if (isVerified)
+                          Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              color: Colors.indigo,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: isDark ? AppColors.darkBackground : Colors.white, width: 2),
+                            ),
+                            child: const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 14,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
         
         const SizedBox(height: 16),
         

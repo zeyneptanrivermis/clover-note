@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -24,63 +25,93 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.75,
+      height: MediaQuery.of(context).size.height * 0.85,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkBackground : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 30,
+            offset: const Offset(0, -10),
+          ),
+        ],
       ),
       child: Column(
         children: [
           // Handle
           const SizedBox(height: 12),
           Container(
-            width: 40,
+            width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: isDark ? Colors.white10 : Colors.black12,
+              color: isDark ? Colors.white.withOpacity(0.1) : Colors.black12,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
 
           // Header
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: const EdgeInsets.fromLTRB(28, 12, 16, 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Comments (24)',
-                  style: GoogleFonts.lexend(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Yorumlar',
+                      style: GoogleFonts.lexend(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? Colors.white : AppColors.lightHeading,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    Text(
+                      '24 toplam etkileşim',
+                      style: GoogleFonts.lexend(
+                        fontSize: 12,
+                        color: isDark ? Colors.white38 : Colors.black38,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
                 IconButton(
-                  icon: Icon(
-                    Icons.close,
-                    color: isDark ? Colors.white70 : Colors.black54,
+                  padding: EdgeInsets.zero,
+                  icon: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 20,
+                      color: isDark ? Colors.white70 : Colors.black54,
+                    ),
                   ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1),
-
-          // Comments List
+          
           Expanded(
             child: ListView.separated(
-              padding: const EdgeInsets.all(24),
-              itemCount: 5,
-              separatorBuilder: (context, index) => const SizedBox(height: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              itemCount: 8,
+              physics: const BouncingScrollPhysics(),
+              separatorBuilder: (context, index) => const SizedBox(height: 28),
               itemBuilder: (context, index) {
                 return _buildCommentItem(
-                  author: 'Dr. James Wilson',
-                  meta: '2h ago',
-                  content:
-                      'This note is exceptionally detailed. The section on wave functions helped me clarify some doubts before the lecture.',
-                  likes: '12',
+                  author: index == 0 ? 'Dr. James Wilson' : 'Öğrenci ${index + 1}',
+                  meta: '${index + 1}s önce',
+                  content: index == 0 
+                      ? 'Bu notlar gerçekten hayat kurtarıcı. Özellikle dalga fonksiyonları kısmındaki görseller konuyu çok iyi pekiştirmiş.'
+                      : 'Harika bir paylaşım olmuş, teşekkürler! 🚀',
+                  likes: '${12 - index}',
                   isDark: isDark,
                   hasReplies: index == 0,
                 );
@@ -88,72 +119,107 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             ),
           ),
 
-          // Input Field
-          Container(
-            padding: EdgeInsets.only(
-              left: 24,
-              right: 24,
-              top: 16,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-            ),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.darkSurface.withOpacity(0.5)
-                  : Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -5),
+          // Glassmorphic Input Field
+          ClipRRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                padding: EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 20,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 24,
                 ),
-              ],
-            ),
-            child: Row(
-              children: [
-                const CircleAvatar(
-                  radius: 18,
-                  backgroundImage: NetworkImage(
-                    'https://i.pravatar.cc/150?u=me',
+                decoration: BoxDecoration(
+                  color: (isDark ? const Color(0xFF1E293B) : Colors.white).withOpacity(0.85),
+                  border: Border(
+                    top: BorderSide(
+                      color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withOpacity(0.05)
-                          : AppColors.lightSurface,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: TextField(
-                      controller: _commentController,
-                      style: GoogleFonts.lexend(
-                        fontSize: 14,
-                        color: isDark ? Colors.white : Colors.black,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Add a comment...',
-                        hintStyle: GoogleFonts.lexend(
-                          color: isDark ? Colors.white24 : Colors.black26,
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFF6366F1).withOpacity(0.3),
+                          width: 1.5,
                         ),
-                        border: InputBorder.none,
+                      ),
+                      child: const CircleAvatar(
+                        radius: 17,
+                        backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=me'),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        decoration: BoxDecoration(
+                          color: isDark 
+                              ? Colors.white.withOpacity(0.03) 
+                              : const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(
+                            color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.04),
+                          ),
+                        ),
+                        child: TextField(
+                          controller: _commentController,
+                          style: GoogleFonts.lexend(
+                            fontSize: 14,
+                            color: isDark ? Colors.white : Colors.black,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Düşüncelerini paylaş...',
+                            hintStyle: GoogleFonts.lexend(
+                              color: isDark ? Colors.white24 : Colors.black26,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            border: InputBorder.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    GestureDetector(
+                      onTap: () {
+                        if (_commentController.text.isNotEmpty) {
+                          _commentController.clear();
+                        }
+                      },
+                      child: Container(
+                        height: 48,
+                        width: 48,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF6366F1).withOpacity(0.3),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.send_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                IconButton(
-                  icon: const Icon(
-                    Icons.send_rounded,
-                    color: Color(0xFF6366F1),
-                  ),
-                  onPressed: () {
-                    // TODO: Implement send logic
-                    _commentController.clear();
-                  },
-                ),
-              ],
+              ),
             ),
           ),
         ],
@@ -174,89 +240,110 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
       children: [
         Row(
           children: [
-            const CircleAvatar(
-              radius: 16,
-              backgroundImage: NetworkImage(
-                'https://i.pravatar.cc/150?u=author',
+            Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isDark ? Colors.white10 : Colors.black.withOpacity(0.05),
+                  width: 1,
+                ),
+              ),
+              child: CircleAvatar(
+                radius: 18,
+                backgroundColor: isDark ? Colors.white10 : Colors.black.withOpacity(0.03),
+                backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=$author'),
               ),
             ),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  author,
-                  style: GoogleFonts.lexend(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        author,
+                        style: GoogleFonts.lexend(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? Colors.white : AppColors.lightHeading,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      if (author.contains('Dr.'))
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF6366F1).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'MODERATÖR',
+                            style: GoogleFonts.lexend(
+                              fontSize: 8,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF6366F1),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-                Text(
-                  meta,
-                  style: GoogleFonts.lexend(
-                    fontSize: 11,
-                    color: isDark ? Colors.white38 : Colors.black38,
+                  Text(
+                    meta,
+                    style: GoogleFonts.lexend(
+                      fontSize: 11,
+                      color: isDark ? Colors.white38 : Colors.black38,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const Spacer(),
             Icon(
-              Icons.more_horiz,
+              Icons.more_horiz_rounded,
+              size: 20,
               color: isDark ? Colors.white24 : Colors.black12,
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Padding(
-          padding: const EdgeInsets.only(left: 44),
+          padding: const EdgeInsets.only(left: 48),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 content,
                 style: GoogleFonts.lexend(
-                  fontSize: 13,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  fontSize: 14,
+                  color: isDark ? Colors.white.withOpacity(0.8) : Colors.black87,
                   height: 1.5,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Row(
                 children: [
-                  Icon(
-                    Icons.favorite_border,
-                    size: 16,
-                    color: isDark ? Colors.white38 : Colors.black38,
+                  _interactionButton(
+                    icon: Icons.favorite_rounded,
+                    label: likes,
+                    isSelected: int.parse(likes) > 10,
+                    isDark: isDark,
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    likes,
-                    style: GoogleFonts.lexend(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white38 : Colors.black38,
-                    ),
-                  ),
-                  const SizedBox(width: 24),
-                  Text(
-                    'Reply',
-                    style: GoogleFonts.lexend(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF6366F1),
-                    ),
+                  const SizedBox(width: 20),
+                  _interactionButton(
+                    icon: Icons.reply_rounded,
+                    label: 'Yanıtla',
+                    isDark: isDark,
                   ),
                 ],
               ),
               if (hasReplies) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 _buildReplyItem(
                   author: 'Merve Kayar',
-                  meta: '1h ago',
-                  content:
-                      'Exactly! The visualization for the double-slit experiment was particularly helpful.',
+                  meta: '1s önce',
+                  content: 'Kesinlikle katılıyorum! Özellikle çift yarık deneyi animasyonu harikaydı.',
                   isDark: isDark,
                 ),
               ],
@@ -264,6 +351,38 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _interactionButton({
+    required IconData icon,
+    required String label,
+    bool isSelected = false,
+    required bool isDark,
+  }) {
+    return GestureDetector(
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            size: 16,
+            color: isSelected 
+                ? const Color(0xFF6366F1) 
+                : (isDark ? Colors.white38 : Colors.black38),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: GoogleFonts.lexend(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: isSelected 
+                  ? const Color(0xFF6366F1) 
+                  : (isDark ? Colors.white38 : Colors.black38),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -278,29 +397,38 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
       children: [
         Container(
           width: 2,
-          height: 40,
-          color: isDark ? Colors.white10 : Colors.black12,
+          height: 44,
+          margin: const EdgeInsets.only(top: 4, bottom: 4),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                const Color(0xFF6366F1).withOpacity(0.3),
+                const Color(0xFF6366F1).withOpacity(0.05),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(1),
+          ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 16),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 12,
-                    backgroundImage: NetworkImage(
-                      'https://i.pravatar.cc/150?u=reply',
-                    ),
+                    backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=$author'),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Text(
                     author,
                     style: GoogleFonts.lexend(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : Colors.black,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? Colors.white : AppColors.lightHeading,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -309,17 +437,19 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                     style: GoogleFonts.lexend(
                       fontSize: 10,
                       color: isDark ? Colors.white38 : Colors.black38,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 content,
                 style: GoogleFonts.lexend(
-                  fontSize: 12,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  fontSize: 13,
+                  color: isDark ? Colors.white.withOpacity(0.7) : Colors.black87,
                   height: 1.4,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ],

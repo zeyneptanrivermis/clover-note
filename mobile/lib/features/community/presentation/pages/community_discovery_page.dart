@@ -8,35 +8,38 @@ class CommunityDiscoveryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.lightBackground,
-      body: CustomScrollView(
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+      child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           const SliverToBoxAdapter(
             child: SizedBox(height: 100),
           ), // Padding for global header
-          _buildSearchSection(),
-          _buildYourCommunitiesSection(),
-          _buildDiscoverHeader(),
-          _buildTopicFilters(),
-          _buildDiscoverList(),
+          _buildSearchSection(isDark),
+          _buildYourCommunitiesSection(isDark),
+          _buildDiscoverHeader(isDark),
+          _buildTopicFilters(isDark),
+          _buildDiscoverList(isDark),
           const SliverToBoxAdapter(child: SizedBox(height: 120)),
         ],
       ),
     );
   }
 
-  Widget _buildSearchSection() {
-    return const SliverPadding(
-      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+  Widget _buildSearchSection(bool isDark) {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       sliver: SliverToBoxAdapter(
         child: SearchInput(hintText: 'Bir topluluk arayın...'),
       ),
     );
   }
 
-  Widget _buildYourCommunitiesSection() {
+  Widget _buildYourCommunitiesSection(bool isDark) {
     final communities = [
       {
         'name': 'Physics',
@@ -79,20 +82,20 @@ class CommunityDiscoveryPage extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Topluluklarınız',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.lightHeading,
+                    color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
                   ),
                 ),
                 TextButton(
                   onPressed: () {},
-                  child: const Text(
+                  child: Text(
                     'Hepsini gör',
                     style: TextStyle(
-                      color: AppColors.lightPrimary,
+                      color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -133,7 +136,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: comm['verified'] as bool
-                                    ? AppColors.lightPrimary
+                                    ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
                                     : Colors.transparent,
                                 width: 2,
                               ),
@@ -149,8 +152,8 @@ class CommunityDiscoveryPage extends StatelessWidget {
                               right: -2,
                               child: Container(
                                 padding: const EdgeInsets.all(2),
-                                decoration: const BoxDecoration(
-                                  color: AppColors.lightGreen,
+                                decoration: BoxDecoration(
+                                  color: isDark ? AppColors.darkPrimary : AppColors.lightGreen,
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
@@ -165,10 +168,10 @@ class CommunityDiscoveryPage extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         comm['name'] as String,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.lightBody,
+                          color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
                         ),
                       ),
                     ],
@@ -182,23 +185,23 @@ class CommunityDiscoveryPage extends StatelessWidget {
     );
   }
 
-  Widget _buildDiscoverHeader() {
-    return const SliverPadding(
-      padding: EdgeInsets.fromLTRB(24, 32, 24, 16),
+  Widget _buildDiscoverHeader(bool isDark) {
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
       sliver: SliverToBoxAdapter(
         child: Text(
           'Toplulukları Keşfet',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: AppColors.lightHeading,
+            color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTopicFilters() {
+  Widget _buildTopicFilters(bool isDark) {
     final topics = [
       'Tüm Konular',
       'Mühendislik',
@@ -220,12 +223,14 @@ class CommunityDiscoveryPage extends StatelessWidget {
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               decoration: BoxDecoration(
-                color: isFirst ? AppColors.lightPrimary : Colors.white,
+                color: isFirst
+                    ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
+                    : (isDark ? AppColors.darkSurface : Colors.white),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isFirst
-                      ? AppColors.lightPrimary
-                      : AppColors.lightBorder,
+                      ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
+                      : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
                 ),
               ),
               child: Center(
@@ -234,7 +239,9 @@ class CommunityDiscoveryPage extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: isFirst ? FontWeight.bold : FontWeight.w500,
-                    color: isFirst ? Colors.white : AppColors.lightBody,
+                    color: isFirst
+                        ? Colors.white
+                        : (isDark ? AppColors.darkSubtle : AppColors.lightBody),
                   ),
                 ),
               ),
@@ -245,7 +252,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
     );
   }
 
-  Widget _buildDiscoverList() {
+  Widget _buildDiscoverList(bool isDark) {
     final discoverData = [
       {
         'title': 'Organic Chemistry II',
@@ -289,11 +296,14 @@ class CommunityDiscoveryPage extends StatelessWidget {
             child: Container(
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDark ? AppColors.darkSurface : Colors.white,
                 borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -393,7 +403,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                                 );
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.lightPrimary,
+                               backgroundColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
                                 foregroundColor: Colors.white,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
@@ -413,10 +423,10 @@ class CommunityDiscoveryPage extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           data['title'] as String,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.lightHeading,
+                            color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -427,11 +437,13 @@ class CommunityDiscoveryPage extends StatelessWidget {
                             _buildStatItem(
                               Icons.groups,
                               data['members'] as String,
+                              isDark,
                             ),
-                            _buildStatItem(Icons.poll, data['polls'] as String),
+                            _buildStatItem(Icons.poll, data['polls'] as String, isDark),
                             _buildStatItem(
                               Icons.quiz,
                               data['questions'] as String,
+                              isDark,
                             ),
                           ],
                         ),
@@ -447,15 +459,18 @@ class CommunityDiscoveryPage extends StatelessWidget {
     );
   }
 
-  Widget _buildStatItem(IconData icon, String label) {
+  Widget _buildStatItem(IconData icon, String label, bool isDark) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: AppColors.lightBody),
+        Icon(icon, size: 14, color: isDark ? AppColors.darkSubtle : AppColors.lightBody),
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: AppColors.lightBody),
+          style: TextStyle(
+            fontSize: 12,
+            color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
+          ),
         ),
       ],
     );

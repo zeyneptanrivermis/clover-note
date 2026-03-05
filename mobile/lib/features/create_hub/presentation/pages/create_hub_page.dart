@@ -8,6 +8,7 @@ import 'create_news_page.dart';
 import 'create_poll_page.dart';
 import 'create_qa_page.dart';
 import 'create_repository_page.dart';
+import 'select_repository_page.dart';
 
 class CreateHubPage extends StatelessWidget {
   final VoidCallback onClose;
@@ -112,7 +113,7 @@ class CreateHubPage extends StatelessWidget {
                   subtitle: 'Dosya yükle veya not yaz',
                   iconColor: Colors.teal.shade400,
                   iconBg: Colors.teal.shade400.withOpacity(0.1),
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AddNotePage())),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SelectRepositoryPage())),
                 ),
                 const SizedBox(height: 40),
               ],

@@ -82,24 +82,27 @@ class _ProfilePageState extends State<ProfilePage>
           SliverPersistentHeader(
             pinned: true,
             delegate: _SliverTabDelegate(
-                  child: TabBar(
-                    controller: _tabController,
-                    isScrollable: true,
-                    indicatorColor: Colors.transparent,
-                    indicatorWeight: 0.01,
-                    dividerColor: Colors.transparent,
-                    tabAlignment: TabAlignment.start,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    tabs: [
-                      _buildTab('Genel Bakış', 0),
-                      _buildTab('Kaydedilenler', 1),
-                      _buildTab('Beğenilenler', 2),
-                      _buildTab('Depolar', 3),
-                      _buildTab('Topluluklar', 4),
-                      _buildTab('Aktivite', 5),
-                    ],
-                  ),
+              child: Container(
+                color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+                child: TabBar(
+                  controller: _tabController,
+                  isScrollable: true,
+                  indicatorColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                  indicatorWeight: 2,
+                  dividerColor: Colors.transparent,
+                  tabAlignment: TabAlignment.start,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  tabs: [
+                    _buildTab('Genel Bakış', 0),
+                    _buildTab('Kaydedilenler', 1),
+                    _buildTab('Beğenilenler', 2),
+                    _buildTab('Depolar', 3),
+                    _buildTab('Topluluklar', 4),
+                    _buildTab('Aktivite', 5),
+                  ],
+                ),
+              ),
             ),
           ),
         ];
@@ -125,9 +128,9 @@ class _SliverTabDelegate extends SliverPersistentHeaderDelegate {
   _SliverTabDelegate({required this.child});
 
   @override
-  double get minExtent => 64;
+  double get minExtent => 48;
   @override
-  double get maxExtent => 64;
+  double get maxExtent => 48;
 
   @override
   Widget build(
@@ -140,6 +143,6 @@ class _SliverTabDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(_SliverTabDelegate oldDelegate) {
-    return false;
+    return true;
   }
 }

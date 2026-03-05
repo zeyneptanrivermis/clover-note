@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../features/notifications/presentation/pages/notifications_page.dart';
 import '../../../features/calendar/presentation/pages/academic_calendar_page.dart';
 import '../../../features/profile/presentation/pages/profile_page.dart';
+import '../../../features/navigation/presentation/pages/main_wrapper.dart';
 
 enum AppBarAction { calendar, notifications, none }
 
@@ -65,26 +66,33 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     // Logo (LEFT)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SvgPicture.asset(
-                          isDark
-                              ? 'assets/images/dark_mode.svg'
-                              : 'assets/images/light_mode.svg',
-                          height: 28,
-                          fit: BoxFit.contain,
-                          placeholderBuilder: (context) => Text(
-                            title,
-                            style: const TextStyle(
-                              color: AppColors.lightPrimary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -0.5,
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.popUntil(context, (route) => route.isFirst);
+                        MainWrapper.globalKey.currentState?.switchToTab(0);
+                      },
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final logoHeight = 40.0; // Fixed height for impact
+
+                          return SvgPicture.asset(
+                            isDark
+                                ? 'assets/images/dark_mode.svg'
+                                : 'assets/images/light_mode.svg',
+                            height: logoHeight,
+                            fit: BoxFit.contain,
+                            placeholderBuilder: (context) => Text(
+                              title,
+                              style: const TextStyle(
+                                color: AppColors.lightPrimary,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.5,
+                              ),
                             ),
-                          ),
-                        ),
-                      ],
+                          );
+                        },
+                      ),
                     ),
 
                     // Actions (RIGHT)
@@ -94,12 +102,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                         if (actions != null)
                           ...actions!
                         else ...[
-                          // Calendar Icon
                           _buildAppBarAction(
                             context,
                             icon: Icons.calendar_today_outlined,
                             size: 20,
-                            isSelected: selectedAction == AppBarAction.calendar,
+                            isSelected:
+                                selectedAction == AppBarAction.calendar,
                             onPressed: () {
                               Navigator.push(
                                 context,
@@ -112,12 +120,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                             isDark: isDark,
                           ),
                           const SizedBox(width: 12),
-                          // Notification Icon
                           _buildAppBarAction(
                             context,
                             icon: Icons.notifications_outlined,
                             size: 22,
-                            isSelected: selectedAction == AppBarAction.notifications,
+                            isSelected:
+                                selectedAction == AppBarAction.notifications,
                             onPressed: () {
                               Navigator.push(
                                 context,
@@ -130,15 +138,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                             isDark: isDark,
                           ),
                           const SizedBox(width: 16),
-                          // User Avatar
                           GestureDetector(
                             onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const ProfilePage(),
-                                ),
-                              );
+                              Navigator.popUntil(context, (route) => route.isFirst);
+                              MainWrapper.globalKey.currentState?.switchToTab(4);
                             },
                             child: Container(
                               width: 30,
@@ -193,18 +196,24 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   : AppColors.lightPrimary.withOpacity(0.1))
               : Colors.transparent,
           shape: BoxShape.circle,
-          boxShadow: isSelected ? [
-            BoxShadow(
-              color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                  .withOpacity(0.05),
-              blurRadius: 8,
-              spreadRadius: 1,
-            ),
-          ] : null,
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: (isDark
+                            ? AppColors.darkPrimary
+                            : AppColors.lightPrimary)
+                        .withOpacity(0.05),
+                    blurRadius: 8,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : null,
         ),
         child: Icon(
           icon,
-          color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+          color: isDark
+              ? AppColors.darkPrimary
+              : AppColors.lightPrimary,
           size: size,
         ),
       ),

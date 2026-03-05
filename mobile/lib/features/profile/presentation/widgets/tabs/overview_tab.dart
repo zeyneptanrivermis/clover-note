@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 
-class OverviewTab extends StatelessWidget {
+class OverviewTab extends StatefulWidget {
   final bool isDark;
 
   const OverviewTab({super.key, required this.isDark});
 
   @override
+  State<OverviewTab> createState() => _OverviewTabState();
+}
+
+class _OverviewTabState extends State<OverviewTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final isDark = widget.isDark;
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       physics: const BouncingScrollPhysics(),
@@ -91,7 +102,7 @@ class OverviewTab extends StatelessWidget {
       style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w800,
-        color: isDark ? Colors.white.withOpacity(0.5) : AppColors.lightSubtle,
+        color: widget.isDark ? Colors.white.withOpacity(0.5) : AppColors.lightSubtle,
         letterSpacing: 1.2,
       ),
     );
@@ -101,10 +112,10 @@ class OverviewTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: widget.isDark ? AppColors.darkSurface : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark
+          color: widget.isDark
               ? Colors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
@@ -134,7 +145,7 @@ class OverviewTab extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w900,
-                      color: isDark ? Colors.white : AppColors.darkSurface,
+                      color: widget.isDark ? Colors.white : AppColors.darkSurface,
                     ),
                   ),
                   const Text(
@@ -273,10 +284,10 @@ class OverviewTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: widget.isDark ? AppColors.darkSurface : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark
+          color: widget.isDark
               ? Colors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
@@ -326,7 +337,7 @@ class OverviewTab extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
-                          color: isDark ? Colors.white : AppColors.darkSurface,
+                          color: widget.isDark ? Colors.white : AppColors.darkSurface,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

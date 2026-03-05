@@ -17,6 +17,7 @@ class FeedPostCard extends StatelessWidget {
   final bool hasPdf;
   final String? pdfPages;
   final String? tag;
+  final bool isHandwritten;
   final Color? tagColor;
 
   const FeedPostCard({
@@ -33,6 +34,7 @@ class FeedPostCard extends StatelessWidget {
     this.hasPdf = false,
     this.pdfPages,
     this.tag,
+    this.isHandwritten = false,
     this.tagColor,
   });
 
@@ -52,6 +54,7 @@ class FeedPostCard extends StatelessWidget {
               date: timeAgo,
               description: description,
               likeCount: likes,
+              isHandwritten: isHandwritten,
             ),
           ),
         );
@@ -83,21 +86,33 @@ class FeedPostCard extends StatelessWidget {
               child: Row(
                 children: [
                   // Avatar
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: (tagColor ?? AppColors.lightPrimary).withOpacity(
-                          0.1,
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              CommunityHubPage(communityName: userName),
                         ),
-                      ),
-                      image: const DecorationImage(
-                        image: NetworkImage(
-                          'https://i.pravatar.cc/150?u=community',
+                      );
+                    },
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: (tagColor ?? AppColors.lightPrimary).withOpacity(
+                            0.1,
+                          ),
                         ),
-                        fit: BoxFit.cover,
+                        image: DecorationImage(
+                          image: const NetworkImage(
+                            'https://i.pravatar.cc/150?u=community',
+                          ),
+                          fit: BoxFit.cover,
+                          colorFilter: isDark ? ColorFilter.mode(Colors.black.withOpacity(0.2), BlendMode.darken) : null,
+                        ),
                       ),
                     ),
                   ),
@@ -319,6 +334,7 @@ class FeedPostCard extends StatelessWidget {
                 children: [
                   // Likes
                   _buildActionButton(
+                    context,
                     icon: Icons.favorite_border_rounded,
                     label: likes,
                     color: Colors.redAccent,
@@ -326,9 +342,10 @@ class FeedPostCard extends StatelessWidget {
                   const SizedBox(width: 24),
                   // Comments
                   _buildActionButton(
+                    context,
                     icon: Icons.chat_bubble_outline_rounded,
                     label: '45', // Placeholder
-                    color: AppColors.lightPrimary,
+                    color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
                   ),
                   const Spacer(),
                   // Bookmark
@@ -348,21 +365,27 @@ class FeedPostCard extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButton({
+  Widget _buildActionButton(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required Color color,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
-        Icon(icon, color: Colors.grey.shade500, size: 22),
+        Icon(icon, color: isDark 
+              ? AppColors.darkSubtle 
+              : AppColors.lightSubtle, size: 22),
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: Colors.grey,
+            color: isDark 
+              ? AppColors.darkSubtle 
+              : AppColors.lightSubtle,
           ),
         ),
       ],

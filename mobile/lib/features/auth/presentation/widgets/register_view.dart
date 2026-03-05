@@ -31,7 +31,7 @@ class _RegisterViewState extends State<RegisterView> {
   void _handleSignUp() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const MainWrapper()),
+      MaterialPageRoute(builder: (context) => MainWrapper()),
     );
   }
 

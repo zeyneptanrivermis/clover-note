@@ -3,13 +3,24 @@ import '../../../../../core/theme/app_colors.dart';
 import '../collection_card.dart';
 import '../../pages/collection_detail_page.dart';
 
-class SavedTab extends StatelessWidget {
+class SavedTab extends StatefulWidget {
   final bool isDark;
 
   const SavedTab({super.key, required this.isDark});
 
   @override
+  State<SavedTab> createState() => _SavedTabState();
+}
+
+class _SavedTabState extends State<SavedTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final isDark = widget.isDark;
     final collections = [
       {
         'title': 'Calculus II',

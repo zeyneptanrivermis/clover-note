@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 
-class ActivityTab extends StatelessWidget {
+class ActivityTab extends StatefulWidget {
   final bool isDark;
 
   const ActivityTab({super.key, required this.isDark});
 
   @override
+  State<ActivityTab> createState() => _ActivityTabState();
+}
+
+class _ActivityTabState extends State<ActivityTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final isDark = widget.isDark;
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
@@ -21,7 +32,7 @@ class ActivityTab extends StatelessWidget {
                 bottom: 24,
                 child: Container(
                   width: 2,
-                  color: isDark
+                  color: widget.isDark
                       ? Colors.white.withOpacity(0.05)
                       : AppColors.lightSurface, // slate-100
                 ),
@@ -96,7 +107,7 @@ class ActivityTab extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: isDark ? iconColor.withOpacity(0.1) : bgColor,
+              color: widget.isDark ? iconColor.withOpacity(0.1) : bgColor,
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 2),
               boxShadow: [
@@ -120,7 +131,7 @@ class ActivityTab extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: isDark
+                    color: widget.isDark
                         ? Colors.white
                         : AppColors.lightHeading, // slate-900
                   ),
@@ -130,7 +141,7 @@ class ActivityTab extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: isDark
+                    color: widget.isDark
                         ? AppColors.lightSubtle
                         : const Color(0xFF475569), // slate-600
                   ),

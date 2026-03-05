@@ -28,6 +28,7 @@ class HubNotesTab extends StatelessWidget {
         // Notes Grid
         Expanded(
           child: GridView.count(
+            physics: const BouncingScrollPhysics(),
             crossAxisCount: 2,
             padding: const EdgeInsets.symmetric(horizontal: 24),
             mainAxisSpacing: 16,

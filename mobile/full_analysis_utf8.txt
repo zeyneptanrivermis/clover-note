@@ -1,0 +1,422 @@
+﻿Analyzing mobile...                                             
+
+   info - The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' - lib\features\auth\presentation\pages\auth_page.dart:6:8 - unnecessary_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\pages\auth_page.dart:48:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\pages\auth_page.dart:56:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\pages\auth_page.dart:62:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\pages\auth_page.dart:76:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\pages\auth_page.dart:120:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\pages\auth_page.dart:126:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\pages\auth_page.dart:132:51 - deprecated_member_use
+  error - The getter 'bgDarkPrimary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:71:34 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\pages\complete_profile_page.dart:102:24 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:102:34 - undefined_getter
+   info - Don't invoke 'print' in production code - lib\features\auth\presentation\pages\complete_profile_page.dart:112:17 - avoid_print
+  error - Invalid constant value - lib\features\auth\presentation\pages\complete_profile_page.dart:123:59 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:123:69 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\pages\complete_profile_page.dart:133:59 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:133:69 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\pages\complete_profile_page.dart:155:68 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:155:78 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\pages\complete_profile_page.dart:165:60 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:165:70 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\pages\complete_profile_page.dart:177:28 - invalid_constant
+  error - The getter 'textPrimary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:177:38 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\pages\complete_profile_page.dart:186:49 - invalid_constant
+  error - The getter 'textPrimary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:186:59 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\pages\complete_profile_page.dart:189:55 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:189:65 - undefined_getter
+  error - The getter 'bgDarkSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:191:42 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\pages\complete_profile_page.dart:194:59 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:194:69 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\pages\complete_profile_page.dart:198:132 - invalid_constant
+  error - The getter 'primaryBlue' isn't defined for the type 'AppColors' - lib\features\auth\presentation\pages\complete_profile_page.dart:198:142 - undefined_getter
+   info - Don't invoke 'print' in production code - lib\features\auth\presentation\pages\complete_profile_page.dart:212:17 - avoid_print
+  error - The getter 'bgDarkPrimary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:50:34 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:61:20 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:61:30 - undefined_getter
+  error - The getter 'accentPurple' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:78:34 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:84:24 - invalid_constant
+  error - The getter 'accentPurple' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:84:34 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:102:24 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:102:34 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:113:76 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:113:86 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:129:67 - invalid_constant
+  error - The getter 'accentPurple' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:129:77 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:133:26 - invalid_constant
+  error - The getter 'accentPurple' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:133:36 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:146:43 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\forgot_password_view.dart:146:53 - undefined_getter
+  error - The getter 'bgDarkPrimary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:51:34 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:88:24 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:88:34 - undefined_getter
+  error - The getter 'bgDarkSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:118:34 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:127:30 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:127:40 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:157:24 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:157:34 - undefined_getter
+  error - The getter 'statusSuccess' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:181:38 - undefined_getter
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:181:64 - undefined_getter
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\new_password_view.dart:188:55 - undefined_getter
+  error - The getter 'bgDarkPrimary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:48:34 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:76:26 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:76:36 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:83:51 - invalid_constant
+  error - The getter 'primaryBlue' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:83:61 - undefined_getter
+  error - The getter 'bgDarkSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:106:38 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:115:59 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:115:69 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:121:60 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:121:70 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:136:45 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:136:55 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:145:32 - invalid_constant
+  error - The getter 'primaryBlue' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\forgot_password\otp_verification_view.dart:145:42 - undefined_getter
+   info - Don't invoke 'print' in production code - lib\features\auth\presentation\views\login_view.dart:40:7 - avoid_print
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\login_view.dart:83:42 - undefined_getter
+   info - Don't invoke 'print' in production code - lib\features\auth\presentation\views\register_view.dart:53:7 - avoid_print
+  error - Invalid constant value - lib\features\auth\presentation\views\register_view.dart:90:61 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\register_view.dart:90:71 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\views\register_view.dart:106:61 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\views\register_view.dart:106:71 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\widgets\auth_footer.dart:15:20 - invalid_constant
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\auth_footer.dart:15:30 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\widgets\auth_footer.dart:24:24 - invalid_constant
+  error - The getter 'primaryBlue' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\auth_footer.dart:24:34 - undefined_getter
+  error - Invalid constant value - lib\features\auth\presentation\widgets\auth_footer.dart:33:24 - invalid_constant
+  error - The getter 'primaryBlue' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\auth_footer.dart:33:34 - undefined_getter
+  error - The getter 'brandGradient' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\auth_header.dart:17:33 - undefined_getter
+  error - The getter 'primaryBlue' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\auth_header.dart:21:34 - undefined_getter
+  error - The getter 'textSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\auth_header.dart:53:30 - undefined_getter
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\widgets\forgot_password\forgot_password_view.dart:80:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\widgets\forgot_password\forgot_password_view.dart:129:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\widgets\forgot_password\forgot_password_view.dart:135:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\widgets\forgot_password\forgot_password_view.dart:206:53 - deprecated_member_use
+warning - The value of the local variable 'primaryColor' isn't used - lib\features\auth\presentation\widgets\forgot_password\new_password_view.dart:55:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\widgets\forgot_password\new_password_view.dart:139:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\widgets\login_view.dart:138:37 - deprecated_member_use
+  error - The getter 'statusError' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\password_strength_meter.dart:28:26 - undefined_getter
+  error - The getter 'statusWarning' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\password_strength_meter.dart:30:26 - undefined_getter
+  error - The getter 'statusSuccess' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\password_strength_meter.dart:34:26 - undefined_getter
+  error - The getter 'bgDarkSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\password_strength_meter.dart:36:26 - undefined_getter
+  error - The getter 'bgDarkSecondary' isn't defined for the type 'AppColors' - lib\features\auth\presentation\widgets\password_strength_meter.dart:75:69 - undefined_getter
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\auth\presentation\widgets\register_view.dart:153:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\pages\academic_calendar_page.dart:39:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\pages\academic_calendar_page.dart:40:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\pages\academic_calendar_page.dart:123:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\pages\academic_calendar_page.dart:129:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\month_view.dart:19:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\month_view.dart:23:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\month_view.dart:56:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\month_view.dart:234:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\month_view.dart:238:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\month_view.dart:274:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\week_view.dart:92:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\week_view.dart:107:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\week_view.dart:120:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\week_view.dart:143:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\week_view.dart:147:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\week_view.dart:183:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\year_view.dart:65:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\year_view.dart:69:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\year_view.dart:139:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\year_view.dart:140:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\year_view.dart:141:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\year_view.dart:217:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\year_view.dart:240:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\calendar\presentation\widgets\year_view.dart:244:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\comments\presentation\widgets\comments_bottom_sheet.dart:101:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\comments\presentation\widgets\comments_bottom_sheet.dart:105:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\comments\presentation\widgets\comments_bottom_sheet.dart:125:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_discovery_page.dart:306:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_discovery_page.dart:336:51 - deprecated_member_use
+warning - Unused import: '../../../../shared/ui/widgets/custom_app_bar.dart' - lib\features\community\presentation\pages\community_hub_page.dart:3:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_hub_page.dart:56:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_hub_page.dart:57:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_hub_page.dart:66:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_hub_page.dart:184:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_management_page.dart:253:24 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_management_page.dart:255:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_management_page.dart:285:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_management_page.dart:289:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_management_page.dart:290:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_management_page.dart:360:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_management_page.dart:364:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_management_page.dart:365:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_management_page.dart:378:24 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\pages\community_management_page.dart:406:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\community_header.dart:61:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\community_header.dart:63:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\community_header.dart:188:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\community_header.dart:208:76 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\community_header.dart:212:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_about_tab.dart:226:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_feed_tab.dart:51:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_feed_tab.dart:56:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_feed_tab.dart:165:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_feed_tab.dart:297:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_feed_tab.dart:310:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_notes_tab.dart:123:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_notes_tab.dart:147:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_notes_tab.dart:155:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_polls_tab.dart:92:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_polls_tab.dart:187:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_polls_tab.dart:204:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_polls_tab.dart:268:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_polls_tab.dart:338:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_polls_tab.dart:341:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_polls_tab.dart:355:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_qa_tab.dart:113:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_qa_tab.dart:131:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_qa_tab.dart:134:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\community\presentation\widgets\hub_tabs\hub_qa_tab.dart:252:50 - deprecated_member_use
+warning - Unused import: 'select_repository_page.dart' - lib\features\create_hub\presentation\pages\add_note_page.dart:6:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:81:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:88:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:101:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:143:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:168:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:177:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:206:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:291:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:296:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:300:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\add_note_page.dart:310:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\application_success_page.dart:44:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\application_success_page.dart:52:44 - deprecated_member_use
+   info - The private field _selectedCategory could be 'final' - lib\features\create_hub\presentation\pages\create_community_page.dart:16:10 - prefer_final_fields
+warning - The value of the field '_selectedCategory' isn't used - lib\features\create_hub\presentation\pages\create_community_page.dart:16:10 - unused_field
+warning - The value of the field '_selectedUniversity' isn't used - lib\features\create_hub\presentation\pages\create_community_page.dart:17:11 - unused_field
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_community_page.dart:187:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_community_page.dart:189:67 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_community_page.dart:211:104 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_community_page.dart:237:104 - deprecated_member_use
+warning - Unused import: 'add_note_page.dart' - lib\features\create_hub\presentation\pages\create_hub_page.dart:5:8 - unused_import
+warning - The value of the local variable 'bodyColor' isn't used - lib\features\create_hub\presentation\pages\create_hub_page.dart:25:11 - unused_local_variable
+warning - The value of the local variable 'primaryColor' isn't used - lib\features\create_hub\presentation\pages\create_hub_page.dart:26:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_hub_page.dart:51:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_hub_page.dart:63:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_hub_page.dart:75:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_hub_page.dart:87:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_hub_page.dart:103:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_hub_page.dart:115:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_hub_page.dart:140:22 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_hub_page.dart:169:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_hub_page.dart:205:69 - deprecated_member_use
+warning - The value of the local variable 'bodyColor' isn't used - lib\features\create_hub\presentation\pages\create_news_page.dart:22:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_news_page.dart:42:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_news_page.dart:47:79 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_news_page.dart:76:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_news_page.dart:175:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_news_page.dart:180:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_news_page.dart:184:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_poll_page.dart:62:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_poll_page.dart:157:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_poll_page.dart:162:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_poll_page.dart:166:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_qa_page.dart:44:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_qa_page.dart:46:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_qa_page.dart:130:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_qa_page.dart:135:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_qa_page.dart:139:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:101:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:120:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:131:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:145:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:152:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:172:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:250:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:255:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:259:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:282:124 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\create_repository_page.dart:296:38 - deprecated_member_use
+warning - The value of the local variable 'primaryColor' isn't used - lib\features\create_hub\presentation\pages\select_repository_page.dart:19:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\select_repository_page.dart:80:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\select_repository_page.dart:86:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\select_repository_page.dart:88:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\select_repository_page.dart:120:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\select_repository_page.dart:127:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\create_hub\presentation\pages\select_repository_page.dart:155:80 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\discovery\presentation\pages\discovery_page.dart:98:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\discovery\presentation\pages\discovery_page.dart:103:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\discovery\presentation\pages\discovery_page.dart:215:33 - deprecated_member_use
+warning - Unused import: '../../../../shared/ui/widgets/custom_app_bar.dart' - lib\features\feed\presentation\widgets\feed_post_card.dart:2:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\presentation\widgets\feed_post_card.dart:69:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\presentation\widgets\feed_post_card.dart:74:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\presentation\widgets\feed_post_card.dart:105:71 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\presentation\widgets\feed_post_card.dart:165:69 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\presentation\widgets\feed_post_card.dart:171:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\presentation\widgets\feed_post_card.dart:193:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\presentation\widgets\feed_post_card.dart:194:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\presentation\widgets\feed_post_card.dart:263:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\presentation\widgets\feed_post_card.dart:325:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\feed\presentation\widgets\feed_post_card.dart:326:49 - deprecated_member_use
+   info - Invalid use of a private type in a public API - lib\features\navigation\presentation\pages\main_wrapper.dart:18:26 - library_private_types_in_public_api
+   info - Statements in an if should be enclosed in a block - lib\features\navigation\presentation\pages\main_wrapper.dart:74:9 - curly_braces_in_flow_control_structures
+warning - The value of the field '_isLiked' isn't used - lib\features\notes\presentation\pages\note_detail_page.dart:36:13 - unused_field
+warning - The value of the field '_isSaved' isn't used - lib\features\notes\presentation\pages\note_detail_page.dart:37:13 - unused_field
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:79:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:86:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:87:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:154:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:248:94 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:410:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:415:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:439:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:458:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:462:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:463:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:501:28 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:648:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:649:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:687:96 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:759:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:760:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:772:92 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notes\presentation\pages\note_detail_page.dart:774:111 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notifications\presentation\pages\notifications_page.dart:152:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notifications\presentation\widgets\notification_item.dart:42:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\notifications\presentation\widgets\notification_item.dart:213:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\collection_detail_page.dart:69:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\collection_detail_page.dart:74:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\collection_detail_page.dart:103:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\collection_detail_page.dart:119:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\edit_profile_page.dart:164:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\edit_profile_page.dart:187:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\edit_profile_page.dart:407:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\edit_profile_page.dart:409:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\edit_profile_page.dart:598:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\edit_profile_page.dart:601:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\edit_profile_page.dart:631:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\edit_profile_page.dart:672:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\edit_profile_page.dart:679:31 - deprecated_member_use
+   info - The import of 'dart:ui' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' - lib\features\profile\presentation\pages\profile_page.dart:2:8 - unnecessary_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\profile_page.dart:51:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\profile_page.dart:52:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\pages\profile_page.dart:61:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\collection_card.dart:35:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\collection_card.dart:42:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\profile_header.dart:55:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\profile_header.dart:106:49 - deprecated_member_use
+warning - The value of the local variable 'isDark' isn't used - lib\features\profile\presentation\widgets\tabs\activity_tab.dart:21:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\activity_tab.dart:36:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\activity_tab.dart:110:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\activity_tab.dart:115:39 - deprecated_member_use
+warning - The value of the local variable 'isDark' isn't used - lib\features\profile\presentation\widgets\tabs\communities_tab.dart:22:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\communities_tab.dart:118:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\communities_tab.dart:123:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\communities_tab.dart:148:48 - deprecated_member_use
+warning - The value of the local variable 'isDark' isn't used - lib\features\profile\presentation\widgets\tabs\liked_tab.dart:21:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\liked_tab.dart:100:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\liked_tab.dart:105:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\liked_tab.dart:132:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\liked_tab.dart:146:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\liked_tab.dart:169:46 - deprecated_member_use
+warning - The value of the local variable 'isDark' isn't used - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:21:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:79:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:105:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:119:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:124:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:168:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:217:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:246:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:251:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:291:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:296:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\overview_tab.dart:353:44 - deprecated_member_use
+warning - The value of the local variable 'isDark' isn't used - lib\features\profile\presentation\widgets\tabs\repositories_tab.dart:21:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\repositories_tab.dart:45:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\repositories_tab.dart:108:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\profile\presentation\widgets\tabs\repositories_tab.dart:113:33 - deprecated_member_use
+warning - Unused import: '../../../../shared/ui/widgets/custom_app_bar.dart' - lib\features\repository\presentation\pages\repos_page.dart:3:8 - unused_import
+warning - The value of the field '_currentTabIndex' isn't used - lib\features\repository\presentation\pages\repos_page.dart:16:7 - unused_field
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\repository\presentation\pages\repository_management_page.dart:72:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\repository\presentation\pages\repository_management_page.dart:75:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\repository\presentation\pages\repository_management_page.dart:210:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\repository\presentation\pages\repository_management_page.dart:214:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\repository\presentation\pages\repository_management_page.dart:215:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\repository\presentation\pages\repository_management_page.dart:323:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\repository\presentation\pages\repository_management_page.dart:325:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\repository\presentation\pages\repository_management_page.dart:343:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:55:16 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:69:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:125:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:141:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:222:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:229:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:254:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:292:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:626:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:629:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\settings\presentation\pages\settings_page.dart:667:44 - deprecated_member_use
+warning - Unused import: 'features/navigation/presentation/pages/main_wrapper.dart' - lib\main.dart:5:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\components\app_button.dart:40:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\components\app_chip_input.dart:87:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\components\app_text_field.dart:61:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\components\app_text_field.dart:65:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\components\app_text_field.dart:75:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\components\app_text_field.dart:79:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\advanced_filters_sheet.dart:159:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\advanced_filters_sheet.dart:179:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\advanced_filters_sheet.dart:278:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\advanced_filters_sheet.dart:337:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\advanced_filters_sheet.dart:356:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\compact_note_card.dart:44:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\compact_note_card.dart:62:46 - deprecated_member_use
+warning - Unused import: '../../../features/profile/presentation/pages/profile_page.dart' - lib\shared\ui\widgets\custom_app_bar.dart:7:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_app_bar.dart:48:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_app_bar.dart:49:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_app_bar.dart:53:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_app_bar.dart:54:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_app_bar.dart:59:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_app_bar.dart:158:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_app_bar.dart:198:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_app_bar.dart:199:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_app_bar.dart:208:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_bottom_nav_bar.dart:34:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_bottom_nav_bar.dart:35:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_bottom_nav_bar.dart:39:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_bottom_nav_bar.dart:40:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_bottom_nav_bar.dart:45:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_bottom_nav_bar.dart:107:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_bottom_nav_bar.dart:108:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_bottom_nav_bar.dart:113:80 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_bottom_nav_bar.dart:139:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\custom_tab_switcher.dart:61:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\discovery_note_card.dart:46:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\discovery_note_card.dart:57:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\discovery_note_card.dart:73:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\discovery_note_card.dart:93:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\discovery_note_card.dart:108:45 - deprecated_member_use
+warning - The value of the local variable 'isDark' isn't used - lib\shared\ui\widgets\filter_chip_list.dart:24:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\filter_chip_list.dart:61:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\filter_chip_list.dart:68:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\primary_button.dart:33:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\repo_card.dart:48:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\search_input.dart:30:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\search_input.dart:36:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\search_input.dart:51:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\search_input.dart:74:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\shared\ui\widgets\search_input.dart:77:47 - deprecated_member_use
+
+flutter : 399 issues fo
+und. (ran in 3.4s)
+At line:1 char:1
++ flutter analyze --no-
+pub > full_analysis.txt
+ 2>&1; Get-Content full
+_a ...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (399 issues fo   
+ und. (ran in 3.4s)    
+:String) [], Remot    e
+Exception
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 

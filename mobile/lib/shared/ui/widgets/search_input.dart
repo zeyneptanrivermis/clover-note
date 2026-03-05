@@ -17,71 +17,95 @@ class SearchInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Row(
       children: [
         Expanded(
           child: Container(
-            height: 48,
+            height: 52,
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
+              color: isDark 
+                ? AppColors.darkSurface.withOpacity(0.8) 
+                : Colors.white.withOpacity(0.9),
+              borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
+                  color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
+                  blurRadius: 15,
+                  offset: const Offset(0, 4),
                 ),
               ],
               border: Border.all(
-                color: AppColors.lightBorder.withOpacity(0.3),
-                width: 0.8,
+                color: isDark 
+                  ? AppColors.darkBorder.withOpacity(0.5) 
+                  : AppColors.lightBorder.withOpacity(0.5),
+                width: 1,
               ),
             ),
             child: TextField(
               controller: controller,
               onChanged: onChanged,
-              style: const TextStyle(
-                color: AppColors.lightHeading, // slate-900
-                fontSize: 14,
+              cursorColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+              textAlignVertical: TextAlignVertical.center,
+              style: TextStyle(
+                color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
+                fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: TextStyle(
-                  color: AppColors.lightSubtle.withOpacity(0.7), // slate-400
-                  fontSize: 14,
+                  color: isDark 
+                    ? AppColors.darkSubtle.withOpacity(0.6) 
+                    : AppColors.lightSubtle.withOpacity(0.6),
+                  fontSize: 15,
                 ),
-                prefixIcon: const Icon(
-                  Icons.search,
-                  color: AppColors.lightSubtle, // slate-400
-                  size: 20,
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                  size: 22,
                 ),
                 border: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
               ),
             ),
           ),
         ),
         const SizedBox(width: 12),
-        GestureDetector(
-          onTap: onFilterTap,
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.lightPrimary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: AppColors.lightPrimary.withOpacity(0.2),
-                width: 0.8,
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onFilterTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: isDark 
+                  ? AppColors.darkSurface.withOpacity(0.8) 
+                  : Colors.white.withOpacity(0.9),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDark 
+                    ? AppColors.darkBorder.withOpacity(0.5) 
+                    : AppColors.lightBorder.withOpacity(0.5),
+                  width: 1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
+                    blurRadius: 15,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
-            ),
-            child: Icon(
-              Icons.tune_rounded,
-              color: AppColors.lightPrimary,
-              size: 20,
+              child: Icon(
+                Icons.tune_rounded,
+                color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                size: 22,
+              ),
             ),
           ),
         ),
