@@ -19,6 +19,9 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using CleanArchitecture.Infrastructure.Contexts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace CleanArchitecture.Infrastructure.Services
 {
@@ -30,19 +33,26 @@ namespace CleanArchitecture.Infrastructure.Services
         private readonly IEmailService _emailService;
         private readonly JWTSettings _jwtSettings;
         private readonly IDateTimeService _dateTimeService;
+        private readonly ApplicationDbContext _dbContext;
+        private readonly ILogger<AccountService> _logger;
+
         public AccountService(UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager,
             IOptions<JWTSettings> jwtSettings,
             IDateTimeService dateTimeService,
             SignInManager<ApplicationUser> signInManager,
-            IEmailService emailService)
+            IEmailService emailService,
+            ApplicationDbContext dbContext,
+            ILogger<AccountService> logger)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _jwtSettings = jwtSettings.Value;
             _dateTimeService = dateTimeService;
             _signInManager = signInManager;
-            this._emailService = emailService;
+            _emailService = emailService;
+            _dbContext = dbContext;
+            _logger = logger;
         }
 
         public async Task<AuthenticationResponse> AuthenticateAsync(AuthenticationRequest request, string ipAddress)
@@ -55,6 +65,7 @@ namespace CleanArchitecture.Infrastructure.Services
             var result = await _signInManager.PasswordSignInAsync(user.UserName, request.Password, false, lockoutOnFailure: false);
             if (!result.Succeeded)
             {
+                _logger.LogWarning("Failed login attempt for user {Email} from {IP}", request.Email, ipAddress);
                 throw new ApiException($"Invalid Credentials for '{request.Email}'.");
             }
             if (!user.EmailConfirmed)
@@ -70,24 +81,37 @@ namespace CleanArchitecture.Infrastructure.Services
             var rolesList = await _userManager.GetRolesAsync(user).ConfigureAwait(false);
             response.Roles = rolesList.ToList();
             response.IsVerified = user.EmailConfirmed;
-            var refreshToken = GenerateRefreshToken(ipAddress);
-            response.RefreshToken = refreshToken.Token;
+            
+            var refreshTokenStr = RandomTokenString();
+            var refreshTokenEntity = new CleanArchitecture.Core.Entities.RefreshToken
+            {
+                UserId = Guid.Parse(user.Id),
+                Token = refreshTokenStr,
+                ExpiresAt = DateTime.UtcNow.AddDays(7),
+                CreatedAt = DateTime.UtcNow,
+                IsRevoked = false
+            };
+            _dbContext.RefreshTokens.Add(refreshTokenEntity);
+            await _dbContext.SaveChangesAsync();
+
+            response.RefreshToken = refreshTokenStr;
+            _logger.LogInformation("User {Email} successfully authenticated from {IP}", request.Email, ipAddress);
             return response;
         }
 
         public async Task<string> RegisterAsync(RegisterRequest request, string origin)
         {
-            var userWithSameUserName = await _userManager.FindByNameAsync(request.UserName);
+            var userWithSameUserName = await _userManager.FindByNameAsync(request.Username);
             if (userWithSameUserName != null)
             {
-                throw new ApiException($"Username '{request.UserName}' is already taken.");
+                throw new ApiException($"Username '{request.Username}' is already taken.");
             }
             var user = new ApplicationUser
             {
                 Email = request.Email,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
-                UserName = request.UserName
+                UserName = request.Username
             };
             var userWithSameEmail = await _userManager.FindByEmailAsync(request.Email);
             if (userWithSameEmail == null)
@@ -99,7 +123,7 @@ namespace CleanArchitecture.Infrastructure.Services
                     var verificationUri = await SendVerificationEmail(user, origin);
                     //TODO: Attach Email Service here and configure it via appsettings
                     //await _emailService.SendAsync(new Core.DTOs.Email.EmailRequest() { From = "mail@codewithmukesh.com", To = user.Email, Body = $"Please confirm your account by visiting this URL {verificationUri}", Subject = "Confirm Registration" });
-                    return  $"User Registered. Please confirm your account by visiting this URL {verificationUri}";
+                    return $"User Registered. Please confirm your account by visiting this URL {verificationUri}";
                 }
                 else
                 {
@@ -108,7 +132,7 @@ namespace CleanArchitecture.Infrastructure.Services
             }
             else
             {
-                throw new ApiException($"Email {request.Email } is already registered.");
+                throw new ApiException($"Email {request.Email} is already registered.");
             }
         }
 
@@ -177,7 +201,7 @@ namespace CleanArchitecture.Infrastructure.Services
             var result = await _userManager.ConfirmEmailAsync(user, code);
             if (result.Succeeded)
             {
-                return  $"Account Confirmed for {user.Email}. You can now use the /api/Account/authenticate endpoint.";
+                return $"Account Confirmed for {user.Email}. You can now use the /api/Account/authenticate endpoint.";
             }
             else
             {
@@ -224,12 +248,84 @@ namespace CleanArchitecture.Infrastructure.Services
             var result = await _userManager.ResetPasswordAsync(account, model.Token, model.Password);
             if (result.Succeeded)
             {
-                return  $"Password Resetted.";
+                return $"Password Resetted.";
             }
             else
             {
                 throw new ApiException($"Error occured while reseting the password.");
             }
+        }
+
+        public async Task<AuthenticationResponse> RefreshTokenAsync(string token, string ipAddress)
+        {
+            var refreshTokenEntity = await _dbContext.RefreshTokens.SingleOrDefaultAsync(x => x.Token == token);
+
+            if (refreshTokenEntity != null && refreshTokenEntity.IsRevoked)
+            {
+                // Breach detected! Revoke all tokens for this user chain.
+                var allUserTokens = await _dbContext.RefreshTokens
+                    .Where(x => x.UserId == refreshTokenEntity.UserId)
+                    .ToListAsync();
+
+                allUserTokens.ForEach(t => t.IsRevoked = true);
+                await _dbContext.SaveChangesAsync();
+                _logger.LogWarning("Security breach detected for user {UserId}. All sessions terminated.", refreshTokenEntity.UserId);
+                throw new ApiException("Security breach detected. All sessions terminated.");
+            }
+
+            if (refreshTokenEntity == null || refreshTokenEntity.IsRevoked || refreshTokenEntity.ExpiresAt <= DateTime.UtcNow)
+                throw new ApiException("Invalid token");
+
+            var user = await _userManager.FindByIdAsync(refreshTokenEntity.UserId.ToString());
+            if (user == null)
+                throw new ApiException("Invalid token");
+
+            // Revoke previous token
+            refreshTokenEntity.IsRevoked = true;
+
+            // Issue new
+            var newRefreshTokenStr = RandomTokenString();
+            var newRefreshTokenEntity = new CleanArchitecture.Core.Entities.RefreshToken
+            {
+                UserId = refreshTokenEntity.UserId,
+                Token = newRefreshTokenStr,
+                ExpiresAt = DateTime.UtcNow.AddDays(7),
+                CreatedAt = DateTime.UtcNow,
+                IsRevoked = false
+            };
+            _dbContext.RefreshTokens.Add(newRefreshTokenEntity);
+            await _dbContext.SaveChangesAsync();
+
+            var jwtToken = await GenerateJWToken(user);
+            _logger.LogInformation("Token refreshed successfully for user {Email} from {IP}", user.Email, ipAddress);
+
+            return new AuthenticationResponse
+            {
+                Id = user.Id,
+                Email = user.Email,
+                UserName = user.UserName,
+                JWToken = new JwtSecurityTokenHandler().WriteToken(jwtToken),
+                RefreshToken = newRefreshTokenStr,
+                IsVerified = user.EmailConfirmed
+            };
+        }
+
+        public async Task<bool> RevokeTokenAsync(string token, string ipAddress)
+        {
+            var refreshTokenEntity = await _dbContext.RefreshTokens.SingleOrDefaultAsync(x => x.Token == token);
+
+            if (refreshTokenEntity == null)
+                throw new ApiException("Invalid token");
+
+            if (refreshTokenEntity.IsRevoked)
+                throw new ApiException("Invalid token");
+
+            refreshTokenEntity.IsRevoked = true;
+            await _dbContext.SaveChangesAsync();
+
+            _logger.LogInformation("Token revoked successfully for user {UserId} from {IP}", refreshTokenEntity.UserId, ipAddress);
+
+            return true;
         }
     }
 }

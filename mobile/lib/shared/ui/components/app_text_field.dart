@@ -41,12 +41,18 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           widget.label,
-          style: AppTextStyles.label.copyWith(color: AppColors.lightHeading),
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: isDark ? AppColors.darkBody : AppColors.lightHeading,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 8),
         TextFormField(
@@ -54,34 +60,37 @@ class _AppTextFieldState extends State<AppTextField> {
           obscureText: widget.isPassword ? _obscureText : false,
           keyboardType: widget.keyboardType,
           onChanged: widget.onChanged,
-          style: AppTextStyles.bodyMedium,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: isDark ? Colors.white : Colors.black,
+          ),
           decoration: InputDecoration(
             hintText: widget.hintText,
-            hintStyle: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.lightBody.withOpacity(0.5),
+            hintStyle: theme.textTheme.bodyMedium?.copyWith(
+              color: (isDark ? Colors.white : AppColors.lightBody).withOpacity(0.5),
             ),
             filled: true,
-            // Tasarımdaki cam efekti için çok düşük opaklık
-            fillColor: Colors.white.withOpacity(0.05),
+            fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
             errorText: widget.errorText,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 20,
               vertical: 18,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(
-                24,
-              ), // Görseldeki daha yuvarlak yapı
-              borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+              borderRadius: BorderRadius.circular(24),
+              borderSide: BorderSide(
+                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(24),
-              borderSide: BorderSide(color: Colors.white.withOpacity(0.1)),
+              borderSide: BorderSide(
+                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(24),
-              borderSide: const BorderSide(
-                color: AppColors.lightPrimary,
+              borderSide: BorderSide(
+                color: theme.colorScheme.primary,
                 width: 1.5,
               ),
             ),
@@ -95,7 +104,7 @@ class _AppTextFieldState extends State<AppTextField> {
                       _obscureText
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
-                      color: AppColors.lightBody,
+                      color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
                       size: 20,
                     ),
                     onPressed: () {

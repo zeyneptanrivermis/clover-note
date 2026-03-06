@@ -38,8 +38,29 @@ abstract final class AppColors {
   static const Color warning = Color(0xFFB89B5E); // soft amber
 
   // ===============================
+  // Common / Legacy Getters (Fixing Errors)
+  // ===============================
+  static const Color textPrimary = Color(0xFFE8ECE8); // darkHeading
+  static const Color textSecondary = Color(0xFF8A918C); // lightSubtle
+  static const Color bgDarkPrimary = Color(0xFF161A17); // darkBackground
+  static const Color bgDarkSecondary = Color(0xFF161A17); // darkSurface
+  static const Color primaryBlue = Color(0xFF4A90E2); // Standard blue
+  static const Color accentPurple = Colors.purple;
+
+  // Status Aliases
+  static const Color statusError = error;
+  static const Color statusWarning = warning;
+  static const Color statusSuccess = success;
+
+  // ===============================
   // Legacy / Optional Gradient
   // ===============================
+  static const LinearGradient brandGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [darkPrimary, Color(0xFF1C352D)],
+  );
+
   static const LinearGradient backgroundGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,

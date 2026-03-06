@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../widgets/login_view.dart';
 import '../widgets/register_view.dart';
 import 'dart:ui';
@@ -27,14 +28,11 @@ class _AuthPageState extends State<AuthPage> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final primaryColor = AppColors.lightPrimary;
+    final primaryColor = theme.colorScheme.primary;
 
-    final bgColor = isDark
-        ? AppColors.darkBackground
-        : (_currentIndex == 1 ? AppColors.lightBackground : AppColors.lightSurface);
+    final bgColor = theme.scaffoldBackgroundColor;
 
-    final cardColor = theme.cardTheme.color ??
-        (isDark ? AppColors.lightHeading : Colors.white);
+    final cardColor = isDark ? Color(0xFF1E2321) : Colors.white;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -43,59 +41,42 @@ class _AuthPageState extends State<AuthPage> {
         slivers: [
           SliverToBoxAdapter(
             child: Container(
-              height: 260, 
+              height: 160, 
               width: double.infinity,
-              color: primaryColor.withOpacity(isDark ? 0.15 : 0.08),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    primaryColor.withOpacity(isDark ? 0.25 : 0.12),
+                    primaryColor.withOpacity(isDark ? 0.05 : 0.02),
+                  ],
+                ),
+              ),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   _buildGlowCircle(
-                    top: -50,
-                    left: -50,
-                    size: 180,
-                    color: primaryColor.withOpacity(0.3),
+                    top: -60,
+                    left: -30,
+                    size: 200,
+                    color: primaryColor.withOpacity(isDark ? 0.2 : 0.15),
                   ),
                   _buildGlowCircle(
-                    bottom: -20,
-                    right: -40,
-                    size: 220,
-                    color: primaryColor.withOpacity(0.2),
+                    bottom: -40,
+                    right: -20,
+                    size: 180,
+                    color: primaryColor.withOpacity(isDark ? 0.15 : 0.1),
                   ),
                   Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const SizedBox(height: 40), 
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: primaryColor,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: primaryColor.withOpacity(0.4),
-                                blurRadius: 20,
-                                offset: const Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.auto_stories,
-                            color: Colors.white,
-                            size: 34,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'CloverNote',
-                          style: theme.textTheme.headlineLarge?.copyWith(
-                            color: primaryColor,
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -0.8,
-                          ),
-                        ),
-                      ],
+                    child: Container(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: SvgPicture.asset(
+                        isDark
+                            ? 'assets/images/dark_mode.svg'
+                            : 'assets/images/light_mode.svg',
+                        height: 110, // Slightly more prominent
+                      ),
                     ),
                   ),
                 ],
@@ -141,7 +122,7 @@ class _AuthPageState extends State<AuthPage> {
                             ? Padding(
                                 key: const ValueKey('Login'),
                                 padding: const EdgeInsets.all(28),
-                                child: LoginView(onSignUp: () {}), 
+                                child: LoginView(onSignUp: () => _onToggle(0)), 
                               )
                             : Padding(
                                 key: const ValueKey('Register'),
@@ -154,12 +135,19 @@ class _AuthPageState extends State<AuthPage> {
                     ),
                     const SizedBox(height: 40),
 
+                    if (_currentIndex == 1) // Show when login
                     _buildFooterSwitcher(
-                      _currentIndex == 1
-                          ? "Hesabınız yok mu?"
-                          : "Zaten bir hesabınız var mı?",
-                      _currentIndex == 1 ? "Kayıt Ol" : "Giriş Yap",
-                      () => _onToggle(_currentIndex == 1 ? 0 : 1),
+                      "Hesabınız yok mu?",
+                      "Kayıt Ol",
+                      () => _onToggle(0),
+                      primaryColor,
+                      isDark,
+                    )
+                    else if (_currentIndex == 0) // Show when registering
+                    _buildFooterSwitcher(
+                      "Zaten bir hesabınız var mı?",
+                      "Giriş Yap",
+                      () => _onToggle(1),
                       primaryColor,
                       isDark,
                     ),

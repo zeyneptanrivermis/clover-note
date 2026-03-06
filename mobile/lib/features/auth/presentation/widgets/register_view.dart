@@ -12,7 +12,9 @@ class RegisterView extends StatefulWidget {
 }
 
 class _RegisterViewState extends State<RegisterView> {
-  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _firstNameController = TextEditingController();
+  final TextEditingController _lastNameController = TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
@@ -21,7 +23,9 @@ class _RegisterViewState extends State<RegisterView> {
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
@@ -56,7 +60,7 @@ class _RegisterViewState extends State<RegisterView> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Bilgi paylaşan üniversite öğrencileri topluluğuna katılın.',
+          'Hesabınızı oluşturun ve akademik çalışmalara başlayın.',
           style: theme.textTheme.bodyLarge?.copyWith(
             fontSize: 16,
             color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
@@ -64,23 +68,61 @@ class _RegisterViewState extends State<RegisterView> {
         ),
         const SizedBox(height: 32),
 
-        // Full Name
-        _buildLabel('Ad Soyad', theme, isDark),
+        // First Name & Last Name
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildLabel('Ad', theme, isDark),
+                  const SizedBox(height: 8),
+                  _buildTextField(
+                    controller: _firstNameController,
+                    hint: 'Adınız',
+                    theme: theme,
+                    isDark: isDark,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildLabel('Soyad', theme, isDark),
+                  const SizedBox(height: 8),
+                  _buildTextField(
+                    controller: _lastNameController,
+                    hint: 'Soyadınız',
+                    theme: theme,
+                    isDark: isDark,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+
+        // Username
+        _buildLabel('Kullanıcı Adı', theme, isDark),
         const SizedBox(height: 8),
         _buildTextField(
-          controller: _nameController,
-          hint: 'Adınızı ve soyadınızı girin',
+          controller: _usernameController,
+          hint: 'kullanici_adiniz',
           theme: theme,
           isDark: isDark,
         ),
         const SizedBox(height: 20),
 
         // Email
-        _buildLabel('Üniversite E-postası', theme, isDark),
+        _buildLabel('E-posta', theme, isDark),
         const SizedBox(height: 8),
         _buildTextField(
           controller: _emailController,
-          hint: 'isminiz@universite.edu',
+          hint: 'isminiz@email.com',
           theme: theme,
           isDark: isDark,
           keyboardType: TextInputType.emailAddress,
@@ -245,10 +287,7 @@ class _RegisterViewState extends State<RegisterView> {
         color: isDark ? Colors.white : Colors.black,
       ),
       decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: theme.textTheme.bodyMedium?.copyWith(
-          color: AppColors.lightSubtle,
-        ),
+        hintText: null,
         filled: true,
         fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
         border: theme.inputDecorationTheme.border,
