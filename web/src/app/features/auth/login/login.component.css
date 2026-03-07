@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  background-color: #f8fafc;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem; /* p-4 */
+}
+
+.brand-overlay {
+  background: linear-gradient(to bottom, rgba(6, 78, 59, 0.2), rgba(6, 78, 59, 0.8));
+}
+
+.rounded-twelve {
+  border-radius: 12px;
+}
+
+/* Focus states */
+input:focus {
+  outline: none;
+}
+
+/* Animations */
+button:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Error state */
+input.border-red-500 {
+  border-color: #ef4444;
+}
