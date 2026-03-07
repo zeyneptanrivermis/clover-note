@@ -60,11 +60,11 @@ class _LoginViewState extends State<LoginView> {
         const SizedBox(height: 32),
 
         // Email Field
-        _buildLabel('Üniversite E-postası', theme, isDark),
+        _buildLabel('E-posta', theme, isDark),
         const SizedBox(height: 8),
         _buildTextField(
           controller: _emailController,
-          hint: 'isim@universite.edu',
+          hint: 'isim@email.com',
           theme: theme,
           isDark: isDark,
           keyboardType: TextInputType.emailAddress,
@@ -160,33 +160,6 @@ class _LoginViewState extends State<LoginView> {
             ),
           ),
         ),
-
-        // Signup Link
-        const SizedBox(height: 32),
-        Center(
-          child: GestureDetector(
-            onTap: widget.onSignUp,
-            child: RichText(
-              text: TextSpan(
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
-                  fontSize: 15,
-                ),
-                children: [
-                  TextSpan(text: "Hesabınız yok mu? "),
-                  TextSpan(
-                    text: 'Kayıt Ol',
-                    style: TextStyle(
-                      color: primaryColor,
-                      fontWeight: FontWeight.bold,
-                      decoration: TextDecoration.underline,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -219,10 +192,7 @@ class _LoginViewState extends State<LoginView> {
         color: isDark ? Colors.white : Colors.black,
       ),
       decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: theme.textTheme.bodyMedium?.copyWith(
-          color: AppColors.lightSubtle,
-        ),
+        hintText: null,
         filled: true,
         fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
         border: theme.inputDecorationTheme.border,

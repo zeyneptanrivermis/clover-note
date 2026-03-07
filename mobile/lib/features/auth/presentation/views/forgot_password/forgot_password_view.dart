@@ -46,19 +46,27 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryColor = theme.colorScheme.primary;
+
     return Scaffold(
-      backgroundColor: AppColors.bgDarkPrimary,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: isDark ? Colors.white : AppColors.lightHeading,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'RECOVERY',
           style: TextStyle(
-            color: AppColors.textSecondary,
+            color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
             fontSize: 12,
             letterSpacing: 1.5,
             fontWeight: FontWeight.bold,
@@ -75,31 +83,30 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.accentPurple.withOpacity(0.1),
+                color: primaryColor.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.lock_reset_rounded,
                 size: 48,
-                color: AppColors.accentPurple,
+                color: primaryColor,
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Forgot Password?',
-              style: TextStyle(
+              style: theme.textTheme.headlineLarge?.copyWith(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'No worries! Enter your university email and we\'ll send you recovery instructions.',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: theme.textTheme.bodyMedium?.copyWith(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
                 height: 1.5,
               ),
             ),
@@ -110,7 +117,11 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
               hintText: 'e.g., student@university.edu',
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
-              prefixIcon: const Icon(Icons.alternate_email_rounded, color: AppColors.textSecondary, size: 20),
+              prefixIcon: Icon(
+                Icons.alternate_email_rounded,
+                color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                size: 20,
+              ),
             ),
             
             const SizedBox(height: 32),
@@ -126,11 +137,11 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
             
             TextButton.icon(
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.arrow_back, size: 16, color: AppColors.accentPurple),
-              label: const Text(
+              icon: Icon(Icons.arrow_back, size: 16, color: primaryColor),
+              label: Text(
                 'Back to Login',
                 style: TextStyle(
-                  color: AppColors.accentPurple,
+                  color: primaryColor,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -141,18 +152,21 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
+                Text(
                   'Need more help? ',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                    fontSize: 12,
+                  ),
                 ),
                 GestureDetector(
                   onTap: () {
                     // TODO: Implement contact support
                   },
-                  child: const Text(
+                  child: Text(
                     'Contact Registrar',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: primaryColor,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),

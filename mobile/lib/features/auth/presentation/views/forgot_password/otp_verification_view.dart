@@ -44,13 +44,21 @@ class _OtpVerificationViewState extends State<OtpVerificationView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryColor = theme.colorScheme.primary;
+
     return Scaffold(
-      backgroundColor: AppColors.bgDarkPrimary,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: isDark ? Colors.white : AppColors.lightHeading,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -60,27 +68,26 @@ class _OtpVerificationViewState extends State<OtpVerificationView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Verify Your Email',
-              style: TextStyle(
+              style: theme.textTheme.headlineLarge?.copyWith(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
               ),
             ),
             const SizedBox(height: 12),
             RichText(
               text: TextSpan(
-                style: const TextStyle(
+                style: theme.textTheme.bodyMedium?.copyWith(
                   fontSize: 14,
-                  color: AppColors.textSecondary,
+                  color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
                   height: 1.5,
                 ),
                 children: [
                   const TextSpan(text: 'We\'ve sent a 4-digit verification code to your university email '),
                   TextSpan(
                     text: widget.email.isNotEmpty ? widget.email : 'alex***@edu.com',
-                    style: const TextStyle(color: AppColors.primaryBlue),
+                    style: TextStyle(color: primaryColor, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -103,22 +110,37 @@ class _OtpVerificationViewState extends State<OtpVerificationView> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: AppColors.bgDarkSecondary,
+                    color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                    ),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Text(
                         '00',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
                       ),
-                      Text(' : ', style: TextStyle(color: AppColors.textSecondary)),
+                      Text(' : ', style: TextStyle(color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle)),
                       Text(
                         '45',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
                       ),
-                       SizedBox(width: 4),
-                       Text('SEC', style: TextStyle(color: AppColors.textSecondary, fontSize: 10)),
+                       const SizedBox(width: 4),
+                       Text(
+                         'SEC',
+                         style: theme.textTheme.bodySmall?.copyWith(
+                           color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                           fontSize: 10,
+                         ),
+                       ),
                     ],
                   ),
                 ),
@@ -131,18 +153,21 @@ class _OtpVerificationViewState extends State<OtpVerificationView> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                   Text(
                     'Didn\'t receive the code? ',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
+                      fontSize: 14,
+                    ),
                   ),
                   GestureDetector(
                     onTap: () {
                       // TODO: Resend code logic
                     },
-                    child: const Text(
+                    child: Text(
                       'Resend Code',
                       style: TextStyle(
-                        color: AppColors.primaryBlue,
+                        color: primaryColor,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

@@ -22,25 +22,29 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+    final secondaryColor = theme.colorScheme.secondary;
+
     return Container(
       width: width ?? double.infinity,
       height: 56,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28), // Tam yuvarlak (Capsule)
-        gradient: const LinearGradient(
+        borderRadius: BorderRadius.circular(28),
+        gradient: LinearGradient(
           colors: [
-            AppColors.lightPrimary,
-            AppColors.lightPrimary,
-          ], // Görseldeki canlı mavi
+            primaryColor,
+            secondaryColor,
+          ],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.lightPrimary.withOpacity(0.4),
+            color: primaryColor.withOpacity(0.4),
             blurRadius: 20,
             spreadRadius: 2,
-            offset: const Offset(0, 8), // Aşağı doğru yayılan ışık
+            offset: const Offset(0, 8),
           ),
         ],
       ),

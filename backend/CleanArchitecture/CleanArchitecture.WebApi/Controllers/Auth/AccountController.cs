@@ -1,11 +1,13 @@
 ﻿using CleanArchitecture.Core.DTOs.Account;
 using CleanArchitecture.Core.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace CleanArchitecture.WebApi.Controllers
+namespace CleanArchitecture.WebApi.Controllers.Auth
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -17,11 +19,13 @@ namespace CleanArchitecture.WebApi.Controllers
             _accountService = accountService;
         }
         [HttpPost("authenticate")]
+        [EnableRateLimiting("AuthLimiter")]
         public async Task<IActionResult> AuthenticateAsync(AuthenticationRequest request)
         {
             return Ok(await _accountService.AuthenticateAsync(request, GenerateIPAddress()));
         }
         [HttpPost("register")]
+        [EnableRateLimiting("AuthLimiter")]
         public async Task<IActionResult> RegisterAsync(RegisterRequest request)
         {
             var origin = Request.Headers["origin"];
@@ -45,6 +49,14 @@ namespace CleanArchitecture.WebApi.Controllers
         {
 
             return Ok(await _accountService.ResetPassword(model));
+        }
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<IActionResult> LogoutAsync([FromBody] string token)
+        {
+            var ipAddress = GenerateIPAddress();
+            await _accountService.RevokeTokenAsync(token, ipAddress);
+            return Ok(new { message = "Session revoked securely" });
         }
         private string GenerateIPAddress()
         {
