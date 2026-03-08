@@ -70,7 +70,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 app.UseRateLimiter();
 app.UseCors(options => 
-    options.WithOrigins("https://your-production-frontend.com", "http://localhost:3000")
+    options.WithOrigins("https://your-production-frontend.com", "http://localhost:3000", "http://localhost:4200")
            .AllowAnyMethod()
            .AllowAnyHeader());
 app.UseAuthentication();
