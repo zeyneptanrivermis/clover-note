@@ -22,5 +22,5 @@ public class UserEntity : AuditableBaseEntity
     public DateTime? DeletedAt { get; set; }
 
     // Navigation properties
-    public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+    // public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 }
