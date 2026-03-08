@@ -1,6 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-navbar',
@@ -13,8 +11,8 @@ export class NavbarComponent implements OnInit {
   currentDate: Date = new Date();
   showNotifications: boolean = false;
   showProfileMenu: boolean = false;
-  notifications: Array<{id: number, message: string, time: string, read: boolean}> = [];
-  profile: {name: string, email: string, avatar: string} = {
+  notifications: Array<{ id: number, message: string, time: string, read: boolean }> = [];
+  profile: { name: string, email: string, avatar: string } = {
     name: 'User Name',
     email: 'user@example.com',
     avatar: 'https://via.placeholder.com/40'
@@ -26,9 +24,9 @@ export class NavbarComponent implements OnInit {
 
   initializeNotifications(): void {
     this.notifications = [
-      {id: 1, message: 'Yeni not oluşturuldu', time: '5 dakika önce', read: false},
-      {id: 2, message: 'Bir kategori paylaşıldı', time: '30 dakika önce', read: false},
-      {id: 3, message: 'Sistem güncellemesi tamamlandı', time: '2 saat önce', read: true}
+      { id: 1, message: 'New note created', time: '5 mins ago', read: false },
+      { id: 2, message: 'A category was shared', time: '30 mins ago', read: false },
+      { id: 3, message: 'System update completed', time: '2 hours ago', read: true }
     ];
   }
 
