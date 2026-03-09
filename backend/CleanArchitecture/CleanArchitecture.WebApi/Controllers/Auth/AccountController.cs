@@ -38,6 +38,7 @@ namespace CleanArchitecture.WebApi.Controllers.Auth
             return Ok(await _accountService.ConfirmEmailAsync(userId, code));
         }
         [HttpPost("forgot-password")]
+        [EnableRateLimiting("AuthLimiter")]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest model)
         {
             var origin = Request.Headers["origin"].FirstOrDefault() ?? "https://localhost:9001";
@@ -45,10 +46,17 @@ namespace CleanArchitecture.WebApi.Controllers.Auth
             return Ok(result);
         }
         [HttpPost("reset-password")]
+        [EnableRateLimiting("AuthLimiter")]
         public async Task<IActionResult> ResetPassword(ResetPasswordRequest model)
         {
 
             return Ok(await _accountService.ResetPassword(model));
+        }
+        [HttpPost("refresh-token")]
+        public async Task<IActionResult> RefreshTokenAsync([FromBody] string token)
+        {
+            var ipAddress = GenerateIPAddress();
+            return Ok(await _accountService.RefreshTokenAsync(token, ipAddress));
         }
         [HttpPost("logout")]
         [Authorize]

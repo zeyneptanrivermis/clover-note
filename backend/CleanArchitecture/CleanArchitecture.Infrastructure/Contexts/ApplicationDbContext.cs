@@ -1,6 +1,7 @@
 ﻿using CleanArchitecture.Core.Entities;
 using CleanArchitecture.Core.Interfaces;
 using CleanArchitecture.Infrastructure.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
@@ -9,7 +10,8 @@ using System.Threading.Tasks;
 
 namespace CleanArchitecture.Infrastructure.Contexts
 {
-    public class ApplicationDbContext : DbContext    {
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    {
         private readonly IDateTimeService _dateTime;
         private readonly IAuthenticatedUserService _authenticatedUser;
 
@@ -51,7 +53,13 @@ namespace CleanArchitecture.Infrastructure.Contexts
             builder.Entity<University>().ToTable("University");
             builder.Entity<Department>().ToTable("Department");
             builder.Entity<UserProfile>().ToTable("UserProfile");
-            builder.Entity<RefreshToken>().ToTable("RefreshToken");
+            builder.Entity<RefreshToken>(entity =>
+            {
+                entity.ToTable("RefreshToken");
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.Token).IsUnique();
+                entity.HasIndex(e => e.UserId);
+            });
 
             foreach (var property in builder.Model.GetEntityTypes()
                 .SelectMany(t => t.GetProperties())

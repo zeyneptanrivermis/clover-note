@@ -1,1 +1,54 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'api_endpoints.dart';
+import 'interceptors/auth_interceptor.dart';
+import 'interceptors/error_interceptor.dart';
+
+class DioClient {
+  DioClient._();
+  static final DioClient _instance = DioClient._();
+  static DioClient get instance => _instance;
+
+  late final Dio _dio;
+  late final FlutterSecureStorage _storage;
+
+  bool _initialized = false;
+
+  Dio get dio => _dio;
+  FlutterSecureStorage get storage => _storage;
+
+  void init() {
+    if (_initialized) return;
+
+    _storage = const FlutterSecureStorage(
+      aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    );
+
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: ApiEndpoints.baseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+        sendTimeout: const Duration(seconds: 15),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      ),
+    );
+
+    _dio.interceptors.addAll([
+      AuthInterceptor(storage: _storage),
+      ErrorInterceptor(),
+      LogInterceptor(
+        requestBody: true,
+        responseBody: true,
+        error: true,
+        logPrint: (obj) => print('[DIO] $obj'),
+      ),
+    ]);
+
+    _initialized = true;
+  }
+}

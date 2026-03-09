@@ -32,6 +32,15 @@ builder.Services.AddApiVersioningExtension();
 builder.Services.AddHealthChecks();
 builder.Services.AddScoped<IAuthenticatedUserService, AuthenticatedUserService>();
 
+// CORS — Development'ta tüm origin'lere izin ver
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("DevCors", policy =>
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader());
+});
+
 builder.Services.AddRateLimiter(options => {
     options.AddFixedWindowLimiter("AuthLimiter", opt => {
         opt.PermitLimit = 5;
@@ -65,14 +74,17 @@ app.Use(async (context, next) =>
     await next();
 });
 
-app.UseHttpsRedirection();
+// Development ortamında HTTPS redirect yapma (Flutter Web HTTP kullanıyor)
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
+// CORS — routing'den ÖNCE olmalı, yoksa preflight OPTIONS redirect yiyor
+app.UseCors("DevCors");
 
 app.UseRouting();
 app.UseRateLimiter();
-app.UseCors(options => 
-    options.WithOrigins("https://your-production-frontend.com", "http://localhost:3000")
-           .AllowAnyMethod()
-           .AllowAnyHeader());
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseSwaggerExtension();

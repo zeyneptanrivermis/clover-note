@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../controllers/auth_controller.dart';
 import '../widgets/login_view.dart';
 import '../widgets/register_view.dart';
 import 'dart:ui';
@@ -16,8 +17,23 @@ class AuthPage extends StatefulWidget {
 class _AuthPageState extends State<AuthPage> {
   // 0 = Register, 1 = Login
   int _currentIndex = 1;
+  late final AuthController _authController;
+
+  @override
+  void initState() {
+    super.initState();
+    _authController = AuthController();
+  }
+
+  @override
+  void dispose() {
+    _authController.dispose();
+    super.dispose();
+  }
 
   void _onToggle(int index) {
+    _authController.clearError();
+    _authController.clearSuccess();
     setState(() {
       _currentIndex = index;
     });
@@ -75,7 +91,7 @@ class _AuthPageState extends State<AuthPage> {
                         isDark
                             ? 'assets/images/dark_mode.svg'
                             : 'assets/images/light_mode.svg',
-                        height: 110, // Slightly more prominent
+                        height: 110,
                       ),
                     ),
                   ),
@@ -122,20 +138,24 @@ class _AuthPageState extends State<AuthPage> {
                             ? Padding(
                                 key: const ValueKey('Login'),
                                 padding: const EdgeInsets.all(28),
-                                child: LoginView(onSignUp: () => _onToggle(0)), 
+                                child: LoginView(
+                                  onSignUp: () => _onToggle(0),
+                                  controller: _authController,
+                                ), 
                               )
                             : Padding(
                                 key: const ValueKey('Register'),
                                 padding: const EdgeInsets.all(28),
                                 child: RegisterView(
                                   onLogin: () => _onToggle(1),
+                                  controller: _authController,
                                 ),
                               ),
                       ),
                     ),
                     const SizedBox(height: 40),
 
-                    if (_currentIndex == 1) // Show when login
+                    if (_currentIndex == 1)
                     _buildFooterSwitcher(
                       "Hesabınız yok mu?",
                       "Kayıt Ol",
@@ -143,7 +163,7 @@ class _AuthPageState extends State<AuthPage> {
                       primaryColor,
                       isDark,
                     )
-                    else if (_currentIndex == 0) // Show when registering
+                    else if (_currentIndex == 0)
                     _buildFooterSwitcher(
                       "Zaten bir hesabınız var mı?",
                       "Giriş Yap",
