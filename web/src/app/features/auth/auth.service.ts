@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
 export interface AuthenticationRequest {
   email: string;
@@ -11,8 +12,8 @@ export interface RegisterRequest {
   firstName: string;
   lastName: string;
   email: string;
+  username: string;
   password: string;
-  confirmPassword: string;
 }
 
 export interface ForgotPasswordRequest {
@@ -40,34 +41,74 @@ export interface AuthResponse {
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly baseUrl = `http://localhost:9001/api/Account`;
+  private get baseUrl(): string {
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    return `${protocol}//localhost:${port}/api/Account`;
+  }
 
   constructor(private http: HttpClient) {}
 
   authenticate(request: AuthenticationRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.baseUrl}/authenticate`, request);
+    console.log('Authentication Request:', request);
+    return this.http.post<AuthResponse>(`${this.baseUrl}/authenticate`, request).pipe(
+      tap({
+        next: response => console.log('Authentication Response:', response),
+        error: err => console.log('Authentication Error Details:', err)
+      })
+    );
   }
 
   register(request: RegisterRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.baseUrl}/register`, request);
+    console.log('Register Request:', request);
+    return this.http.post<AuthResponse>(`${this.baseUrl}/register`, request).pipe(
+      tap({
+        next: response => console.log('Register Response:', response),
+        error: err => console.log('Register Error Details:', err)
+      })
+    );
   }
 
   confirmEmail(userId: string, code: string): Observable<AuthResponse> {
+    console.log('Confirm Email Params:', { userId, code });
     return this.http.get<AuthResponse>(`${this.baseUrl}/confirm-email`, {
       params: { userId, code }
-    });
+    }).pipe(
+      tap({
+        next: response => console.log('Confirm Email Response:', response),
+        error: err => console.log('Confirm Email Error Details:', err)
+      })
+    );
   }
 
   forgotPassword(request: ForgotPasswordRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.baseUrl}/forgot-password`, request);
+    console.log('Forgot Password Request:', request);
+    return this.http.post<AuthResponse>(`${this.baseUrl}/forgot-password`, request).pipe(
+      tap({
+        next: response => console.log('Forgot Password Response:', response),
+        error: err => console.log('Forgot Password Error Details:', err)
+      })
+    );
   }
 
   resetPassword(request: ResetPasswordRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.baseUrl}/reset-password`, request);
+    console.log('Reset Password Request:', request);
+    return this.http.post<AuthResponse>(`${this.baseUrl}/reset-password`, request).pipe(
+      tap({
+        next: response => console.log('Reset Password Response:', response),
+        error: err => console.log('Reset Password Error Details:', err)
+      })
+    );
   }
 
   logout(): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.baseUrl}/logout`, {});
+    console.log('Logout Request');
+    return this.http.post<{ message: string }>(`${this.baseUrl}/logout`, {}).pipe(
+      tap({
+        next: response => console.log('Logout Response:', response),
+        error: err => console.log('Logout Error Details:', err)
+      })
+    );
   }
 
   saveToken(token: string): void {
@@ -87,6 +128,7 @@ export class AuthService {
   }
 
   handleError(error: any): string {
+    console.log('Error Response:', error);
     if (error.error?.errors) {
       return Object.values(error.error.errors).flat().join(', ');
     }
