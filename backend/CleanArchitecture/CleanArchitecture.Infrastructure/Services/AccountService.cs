@@ -60,18 +60,17 @@ namespace CleanArchitecture.Infrastructure.Services
             var user = await _userManager.FindByEmailAsync(request.Email);
             if (user == null)
             {
-                throw new ApiException($"No Accounts Registered with {request.Email}.");
+                throw new ApiException("Invalid email or password.");
             }
-            var result = await _signInManager.PasswordSignInAsync(user.UserName, request.Password, false, lockoutOnFailure: false);
-            if (!result.Succeeded)
+            var passwordValid = await _userManager.CheckPasswordAsync(user, request.Password);
+            if (!passwordValid)
             {
+                await _userManager.AccessFailedAsync(user);
                 _logger.LogWarning("Failed login attempt for user {Email} from {IP}", request.Email, ipAddress);
-                throw new ApiException($"Invalid Credentials for '{request.Email}'.");
+                throw new ApiException("Invalid email or password.");
             }
-            if (!user.EmailConfirmed)
-            {
-                throw new ApiException($"Account Not Confirmed for '{request.Email}'.");
-            }
+            await _userManager.ResetAccessFailedCountAsync(user);
+            // Email confirmation not required
             JwtSecurityToken jwtSecurityToken = await GenerateJWToken(user);
             AuthenticationResponse response = new AuthenticationResponse();
             response.Id = user.Id;
@@ -120,10 +119,10 @@ namespace CleanArchitecture.Infrastructure.Services
                 if (result.Succeeded)
                 {
                     await _userManager.AddToRoleAsync(user, Roles.Basic.ToString());
-                    var verificationUri = await SendVerificationEmail(user, origin);
-                    //TODO: Attach Email Service here and configure it via appsettings
-                    //await _emailService.SendAsync(new Core.DTOs.Email.EmailRequest() { From = "mail@codewithmukesh.com", To = user.Email, Body = $"Please confirm your account by visiting this URL {verificationUri}", Subject = "Confirm Registration" });
-                    return $"User Registered. Please confirm your account by visiting this URL {verificationUri}";
+                    // Auto-confirm email — no email service required
+                    var confirmToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                    await _userManager.ConfirmEmailAsync(user, confirmToken);
+                    return $"User Registered successfully.";
                 }
                 else
                 {
@@ -175,10 +174,7 @@ namespace CleanArchitecture.Infrastructure.Services
 
         private string RandomTokenString()
         {
-            using var rngCryptoServiceProvider = new RNGCryptoServiceProvider();
-            var randomBytes = new byte[40];
-            rngCryptoServiceProvider.GetBytes(randomBytes);
-            // convert random bytes to hex string
+            var randomBytes = RandomNumberGenerator.GetBytes(40);
             return BitConverter.ToString(randomBytes).Replace("-", "");
         }
 
@@ -197,6 +193,8 @@ namespace CleanArchitecture.Infrastructure.Services
         public async Task<string> ConfirmEmailAsync(string userId, string code)
         {
             var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                throw new ApiException("Invalid verification request.");
             code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
             var result = await _userManager.ConfirmEmailAsync(user, code);
             if (result.Succeeded)
@@ -224,8 +222,9 @@ namespace CleanArchitecture.Infrastructure.Services
         {
             var account = await _userManager.FindByEmailAsync(model.Email);
 
-            // always return ok response to prevent email enumeration
-            if (account == null) throw new ApiException("User not found");
+            // Return empty response to prevent email enumeration
+            if (account == null)
+                return new EmailRequest();
 
             var code = await _userManager.GeneratePasswordResetTokenAsync(account);
             var route = "api/account/reset-password/";
