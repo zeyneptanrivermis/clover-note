@@ -103,6 +103,8 @@ class AuthRepository {
     await _storage.write(key: 'user_id', value: response.id);
     await _storage.write(key: 'user_email', value: response.email);
     await _storage.write(key: 'user_name', value: response.userName);
+    await _storage.write(key: 'first_name', value: response.firstName);
+    await _storage.write(key: 'last_name', value: response.lastName);
   }
 
   Future<void> clearTokens() async {
