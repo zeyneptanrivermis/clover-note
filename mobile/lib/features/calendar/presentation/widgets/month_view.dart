@@ -1,73 +1,227 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 
-class MonthView extends StatelessWidget {
+class MonthView extends StatefulWidget {
   final bool isDark;
   const MonthView({super.key, required this.isDark});
 
   @override
+  State<MonthView> createState() => _MonthViewState();
+}
+
+class _MonthViewState extends State<MonthView> {
+
+  DateTime focusedMonth = DateTime.now();
+  DateTime? selectedDate;
+
+  List<DateTime> _generateMonth(DateTime month) {
+    final firstDay = DateTime(month.year, month.month, 1);
+    final startOffset = firstDay.weekday - 1;
+    final startDate = firstDay.subtract(Duration(days: startOffset));
+
+    return List.generate(
+      42,
+      (index) => startDate.add(Duration(days: index)),
+    );
+  }
+
+  String _getSelectedDateLabel() {
+
+    final date = selectedDate ?? DateTime.now();
+
+    final weekdays = [
+      "Pzt","Sal","Çar","Per","Cum","Cmt","Paz"
+    ];
+
+    return "${weekdays[date.weekday - 1]} ${date.day}";
+  }
+
+  Widget _buildMonthHeader() {
+
+    final months = [
+      "Ocak","Şubat","Mart","Nisan","Mayıs","Haziran",
+      "Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"
+    ];
+
+    final monthName = months[focusedMonth.month - 1];
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+
+        IconButton(
+          icon: const Icon(Icons.chevron_left),
+          onPressed: () {
+            setState(() {
+              focusedMonth = DateTime(
+                focusedMonth.year,
+                focusedMonth.month - 1,
+              );
+            });
+          },
+        ),
+
+        Text(
+          "$monthName ${focusedMonth.year}",
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: widget.isDark
+                ? Colors.white
+                : AppColors.lightHeading,
+          ),
+        ),
+
+        IconButton(
+          icon: const Icon(Icons.chevron_right),
+          onPressed: () {
+            setState(() {
+              focusedMonth = DateTime(
+                focusedMonth.year,
+                focusedMonth.month + 1,
+              );
+            });
+          },
+        ),
+      ],
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+
+    final dates = _generateMonth(focusedMonth);
+    final today = DateTime.now();
+
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Calendar Card
+
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.03) : Colors.white,
+              color: widget.isDark
+                  ? Colors.white.withOpacity(0.03)
+                  : Colors.white,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark
+                color: widget.isDark
                     ? Colors.white.withOpacity(0.05)
                     : AppColors.lightSurface,
               ),
             ),
             child: Column(
               children: [
+
+                _buildMonthHeader(),
+                const SizedBox(height: 16),
                 _buildWeekdayLabels(),
                 const SizedBox(height: 16),
-                _buildCalendarGrid(),
+
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 7,
+                    mainAxisSpacing: 8,
+                  ),
+
+                  itemCount: dates.length,
+
+                  itemBuilder: (context, index) {
+
+                    final date = dates[index];
+
+                    final isCurrentMonth =
+                        date.month == focusedMonth.month;
+
+                    final isToday =
+                        date.year == today.year &&
+                        date.month == today.month &&
+                        date.day == today.day;
+
+                    final isSelected =
+                        selectedDate != null &&
+                        date.year == selectedDate!.year &&
+                        date.month == selectedDate!.month &&
+                        date.day == selectedDate!.day;
+
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          selectedDate = date;
+                        });
+                      },
+                      child: Center(
+                        child: Container(
+                          width: 40,
+                          height: 40,
+
+                          decoration: isSelected
+                              ? BoxDecoration(
+                                  color: AppColors.lightPrimary,
+                                  borderRadius: BorderRadius.circular(12),
+                                )
+                              : isToday
+                                  ? BoxDecoration(
+                                      border: Border.all(
+                                        color: AppColors.lightPrimary,
+                                        width: 2,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                    )
+                                  : null,
+
+                          child: Center(
+                            child: Text(
+                              date.day.toString(),
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight:
+                                    isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.w500,
+
+                                color: isSelected
+                                    ? Colors.white
+                                    : (!isCurrentMonth
+                                        ? const Color(0xFFCBD5E1)
+                                        : (widget.isDark
+                                            ? Colors.white
+                                            : AppColors.lightHeading)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
           ),
+
           const SizedBox(height: 32),
 
-          // Today's Events Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Bugünkü Etkinlikler",
+                "${_getSelectedDateLabel()} Etkinlikleri",
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : AppColors.lightHeading,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withOpacity(0.05)
-                      : AppColors.lightSurface,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'PER 14',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.lightSubtle,
-                  ),
+                  color: widget.isDark
+                      ? Colors.white
+                      : AppColors.lightHeading,
                 ),
               ),
             ],
           ),
+
           const SizedBox(height: 16),
 
           _buildAgendaItem(
@@ -76,21 +230,26 @@ class MonthView extends StatelessWidget {
             color: Colors.red,
             time: '09:00 - 11:30',
           ),
+
           const SizedBox(height: 12),
+
           _buildAgendaItem(
             title: 'Lab Teslimi',
             type: 'SON TESLİM',
             color: AppColors.lightPrimary,
             time: 'Son: 14:30',
           ),
-          const SizedBox(height: 100), // Space for FAB
+
+          const SizedBox(height: 100),
         ],
       ),
     );
   }
 
   Widget _buildWeekdayLabels() {
-    final weekdays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+
+    final weekdays = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: weekdays
@@ -112,135 +271,31 @@ class MonthView extends StatelessWidget {
     );
   }
 
-  Widget _buildCalendarGrid() {
-    final days = [
-      '28',
-      '29',
-      '30',
-      '31',
-      '1',
-      '2',
-      '3',
-      '4',
-      '5',
-      '6',
-      '7',
-      '8',
-      '9',
-      '10',
-      '11',
-      '12',
-      '13',
-      '14',
-      '15',
-      '16',
-      '17',
-      '18',
-      '19',
-      '20',
-      '21',
-      '22',
-      '23',
-      '24',
-      '25',
-      '26',
-      '27',
-      '28',
-      '29',
-      '30',
-      '1',
-    ];
-
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 7,
-        mainAxisSpacing: 8,
-      ),
-      itemCount: days.length,
-      itemBuilder: (context, index) {
-        final day = days[index];
-        final isNextMonth = index < 4 || index > 33;
-        final isToday = day == '14' && !isNextMonth;
-
-        return Center(
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: isToday
-                ? BoxDecoration(
-                    color: AppColors.lightPrimary,
-                    borderRadius: BorderRadius.circular(12),
-                  )
-                : null,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  day,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: isToday ? FontWeight.bold : FontWeight.w500,
-                    color: isToday
-                        ? Colors.white
-                        : (isNextMonth
-                              ? const Color(0xFFCBD5E1)
-                              : (isDark
-                                    ? Colors.white
-                                    : AppColors.lightHeading)),
-                  ),
-                ),
-                if (!isNextMonth &&
-                    ['5', '7', '13', '17', '19', '25'].contains(day)) ...[
-                  const SizedBox(height: 2),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 3,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          color: _getIndicatorColor(day),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Color _getIndicatorColor(String day) {
-    if (['5', '17', '19'].contains(day)) return Colors.red;
-    if (['7', '19'].contains(day)) return AppColors.lightPrimary;
-    return Colors.purple;
-  }
-
   Widget _buildAgendaItem({
     required String title,
     required String type,
     required Color color,
     required String time,
   }) {
+
     return Container(
       padding: const EdgeInsets.all(16),
+
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.03) : Colors.white,
+        color: widget.isDark
+            ? Colors.white.withOpacity(0.03)
+            : Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark
+          color: widget.isDark
               ? Colors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
       ),
+
       child: Row(
         children: [
+
           Container(
             width: 4,
             height: 40,
@@ -249,22 +304,29 @@ class MonthView extends StatelessWidget {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
+
           const SizedBox(width: 16),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+
                     Text(
                       title,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : AppColors.lightHeading,
+                        color: widget.isDark
+                            ? Colors.white
+                            : AppColors.lightHeading,
                       ),
                     ),
+
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,
@@ -285,7 +347,9 @@ class MonthView extends StatelessWidget {
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 4),
+
                 Row(
                   children: [
                     const Icon(

@@ -4,8 +4,15 @@ import '../../../../shared/ui/widgets/badge_chip.dart';
 
 class ProfileHeader extends StatelessWidget {
   final bool isDark;
+  final String? firstName;
+  final String? lastName;
 
-  const ProfileHeader({super.key, required this.isDark});
+  const ProfileHeader({
+    super.key, 
+    required this.isDark,
+    this.firstName,
+    this.lastName,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -143,10 +150,14 @@ class ProfileHeader extends StatelessWidget {
   }
 
   Widget _buildNameAndVerified() {
+    final String fullName = (firstName != null && lastName != null && firstName!.isNotEmpty) 
+        ? '$firstName $lastName' 
+        : 'Sarah Mitchell';
+
     return Row(
       children: [
         Text(
-          'Sarah Mitchell',
+          fullName,
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w900,

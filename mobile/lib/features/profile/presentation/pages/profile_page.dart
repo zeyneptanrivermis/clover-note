@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/tabs/overview_tab.dart';
@@ -19,16 +20,31 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  String? _firstName;
+  String? _lastName;
 
   @override
   void initState() {
     super.initState();
+    _loadUserData();
     _tabController = TabController(length: 6, vsync: this);
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
         setState(() {});
       }
     });
+  }
+
+  Future<void> _loadUserData() async {
+    final storage = DioClient.instance.storage;
+    final firstName = await storage.read(key: 'first_name');
+    final lastName = await storage.read(key: 'last_name');
+    if (mounted) {
+      setState(() {
+        _firstName = firstName;
+        _lastName = lastName;
+      });
+    }
   }
 
   @override
@@ -78,7 +94,13 @@ class _ProfilePageState extends State<ProfilePage>
           const SliverToBoxAdapter(
             child: SizedBox(height: 64),
           ), // Global header space
-          SliverToBoxAdapter(child: ProfileHeader(isDark: isDark)),
+          SliverToBoxAdapter(
+            child: ProfileHeader(
+              isDark: isDark,
+              firstName: _firstName,
+              lastName: _lastName,
+            ),
+          ),
           SliverPersistentHeader(
             pinned: true,
             delegate: _SliverTabDelegate(

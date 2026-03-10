@@ -77,6 +77,8 @@ namespace CleanArchitecture.Infrastructure.Services
             response.JWToken = new JwtSecurityTokenHandler().WriteToken(jwtSecurityToken);
             response.Email = user.Email;
             response.UserName = user.UserName;
+            response.FirstName = user.FirstName;
+            response.LastName = user.LastName;
             var rolesList = await _userManager.GetRolesAsync(user).ConfigureAwait(false);
             response.Roles = rolesList.ToList();
             response.IsVerified = user.EmailConfirmed;
@@ -303,6 +305,8 @@ namespace CleanArchitecture.Infrastructure.Services
                 Id = user.Id,
                 Email = user.Email,
                 UserName = user.UserName,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
                 JWToken = new JwtSecurityTokenHandler().WriteToken(jwtToken),
                 RefreshToken = newRefreshTokenStr,
                 IsVerified = user.EmailConfirmed
