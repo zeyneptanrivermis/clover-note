@@ -1,22 +1,20 @@
 using System;
-using System.ComponentModel.DataAnnotations;
+using CleanArchitecture.Core.Entities.Auth;
+using CleanArchitecture.Core.Enums;
+using UserEntity = CleanArchitecture.Core.Entities.Auth.User;
+using University = CleanArchitecture.Core.Enums.Universite;
+using Department = CleanArchitecture.Core.Enums.Departman;
 
 namespace CleanArchitecture.Core.Entities;
 
 public class UserProfile
 {
-    [Key]
     public Guid Id { get; set; }
 
-    [Required]
-    public Guid UserId { get; set; }    // PK + FK
+    public Guid UserId { get; set; }    
 
-    [Required]
-    [MaxLength(50)]
     public string FirstName { get; set; } = null!;
 
-    [Required]
-    [MaxLength(50)]
     public string LastName { get; set; } = null!;
 
     public string? AvatarUrl { get; set; }

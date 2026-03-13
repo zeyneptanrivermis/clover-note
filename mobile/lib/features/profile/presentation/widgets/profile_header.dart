@@ -6,18 +6,59 @@ class ProfileHeader extends StatelessWidget {
   final bool isDark;
   final String? firstName;
   final String? lastName;
+  final String? avatarUrl;
+  final String? bio;
+  final String? departmentName;
+  final VoidCallback? onAvatarTap;
 
   const ProfileHeader({
     super.key, 
     required this.isDark,
     this.firstName,
     this.lastName,
+    this.avatarUrl,
+    this.bio,
+    this.departmentName,
+    this.onAvatarTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
+        // Top Logo and Actions Area
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Image.asset(
+                'assets/images/logo.png', // Generic logo placeholder
+                height: 24,
+                errorBuilder: (context, error, stackTrace) => const Text(
+                  'CloverNote',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                    color: AppColors.darkHeading,
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  Icon(Icons.calendar_today_outlined, size: 22, color: isDark ? Colors.white : AppColors.darkSurface),
+                  const SizedBox(width: 20),
+                  Icon(Icons.notifications_none_outlined, size: 24, color: isDark ? Colors.white : AppColors.darkSurface),
+                  const SizedBox(width: 20),
+                  Icon(Icons.settings_outlined, size: 24, color: isDark ? Colors.white : AppColors.darkSurface),
+                ],
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
         // Profile Info Row (Avatar & Stats/Follow)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -50,43 +91,50 @@ class ProfileHeader extends StatelessWidget {
   }
 
   Widget _buildAvatar() {
-    return Stack(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: const CircleAvatar(
-            radius: 46,
-            backgroundColor: AppColors.lightSurface, // slate-100
-            backgroundImage: NetworkImage(
-              'https://lh3.googleusercontent.com/aida-public/AB6AXuBWIuxplhesC19wbj1z44tQLRPKW5NyVbmab_LhaVEAtzj73h20JX5LBHAKk27KsAXV1Uy89oYDbyJxg-xw1auYqVSEjbW9GW-CudfwN1V1aWOsBP3sP2vO9mfkJccRqUNNZv2jddFPhsyiMBarqT_wLmNZPEMFy5LjiPylaMeTtge1nsSokNPTtIdRTec_IOhuB9OjHCnIv_bit9_Qr5odb91juN_QBv9VqLxEkzrLuJEo3fjBiBYJPIdReo0Mllum0J67vCUuRGA5',
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: 6,
-          right: 6,
-          child: Container(
-            width: 20,
-            height: 20,
+    return GestureDetector(
+      onTap: onAvatarTap,
+      child: Stack(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: AppColors.success, // primary green
+              color: Colors.white,
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 15,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: CircleAvatar(
+              radius: 46,
+              backgroundColor: AppColors.lightSurface, // slate-100
+              backgroundImage: (avatarUrl != null && avatarUrl!.isNotEmpty)
+                  ? NetworkImage(avatarUrl!)
+                  : null,
+              child: (avatarUrl == null || avatarUrl!.isEmpty)
+                  ? const Icon(Icons.person, size: 40, color: Colors.grey)
+                  : null,
             ),
           ),
-        ),
-      ],
+          Positioned(
+            bottom: 6,
+            right: 6,
+            child: Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                color: AppColors.success, // primary green
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 3),
+              ),
+              child: const Icon(Icons.edit, size: 10, color: Colors.white),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -107,18 +155,18 @@ class ProfileHeader extends StatelessWidget {
         ElevatedButton(
           onPressed: () {},
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.lightPrimary,
+            backgroundColor: AppColors.darkSurface, // Matches dark "Follow" button
             foregroundColor: Colors.white,
-            elevation: 10,
-            shadowColor: AppColors.lightPrimary.withOpacity(0.4),
-            padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 12),
+            elevation: 8,
+            shadowColor: AppColors.darkSurface.withOpacity(0.3),
+            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(30),
             ),
           ),
           child: const Text(
             'Follow',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
           ),
         ),
       ],
@@ -131,9 +179,10 @@ class ProfileHeader extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            fontSize: 18,
+            fontSize: 19,
             fontWeight: FontWeight.w900,
             color: isDark ? Colors.white : AppColors.lightHeading, // slate-900
+            letterSpacing: -0.5,
           ),
         ),
         Text(
@@ -142,7 +191,7 @@ class ProfileHeader extends StatelessWidget {
             fontSize: 9,
             fontWeight: FontWeight.w700,
             color: AppColors.lightSubtle, // slate-400
-            letterSpacing: 0.5,
+            letterSpacing: 0.8,
           ),
         ),
       ],
@@ -159,38 +208,38 @@ class ProfileHeader extends StatelessWidget {
         Text(
           fullName,
           style: TextStyle(
-            fontSize: 26,
+            fontSize: 28,
             fontWeight: FontWeight.w900,
             color: isDark ? Colors.white : AppColors.lightHeading, // slate-900
-            letterSpacing: -0.5,
+            letterSpacing: -0.8,
           ),
         ),
         const SizedBox(width: 8),
-        const Icon(Icons.verified, color: AppColors.lightPrimary, size: 22),
+        Icon(Icons.verified, color: AppColors.darkSurface, size: 24), // Matches the dark checkmark icon
       ],
     );
   }
 
   Widget _buildDepartment() {
     return Text(
-      'Department of Mathematics',
+      departmentName ?? 'Department of Mathematics',
       style: const TextStyle(
-        fontSize: 14,
+        fontSize: 15,
         fontWeight: FontWeight.w700,
-        color: AppColors.lightPrimary,
+        color: AppColors.lightPrimary, // Using the teal/green brand color
       ),
     );
   }
 
   Widget _buildBio() {
     return Text(
-      'PhD Candidate focusing on Algebraic Topology. Sharing my weekly lecture notes and research summaries.',
+      bio ?? 'PhD Candidate focusing on Algebraic Topology. Sharing my weekly lecture notes and research summaries.',
       style: TextStyle(
-        fontSize: 14,
+        fontSize: 14.5,
         color: isDark
-            ? AppColors.lightSubtle
-            : AppColors.lightSubtle, // slate-400 / slate-500
-        height: 1.6,
+            ? Colors.white.withOpacity(0.7)
+            : AppColors.lightBody, // slate-600
+        height: 1.5,
         fontWeight: FontWeight.w500,
       ),
     );
@@ -201,15 +250,15 @@ class ProfileHeader extends StatelessWidget {
       children: const [
         BadgeChip(
           label: 'TOP CONTRIBUTOR',
-          bgColor: Color(0xFFE8ECE8), // Using a lighter variant of darkHeading or similar
+          bgColor: Color(0xFFE8ECE8), 
           textColor: AppColors.lightPrimary,
-          borderColor: AppColors.lightBorder,
+          borderColor: Colors.transparent,
         ),
         SizedBox(width: 8),
         BadgeChip(
           label: 'RESEARCHER',
-          bgColor: AppColors.lightSurface, // slate-100
-          textColor: AppColors.lightBody, // slate-600
+          bgColor: Color(0xFFF1F5F1), 
+          textColor: AppColors.lightSubtle, 
           borderColor: Colors.transparent,
         ),
       ],

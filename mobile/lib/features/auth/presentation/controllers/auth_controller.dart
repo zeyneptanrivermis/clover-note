@@ -53,6 +53,7 @@ class AuthController extends ChangeNotifier {
     required String username,
     required String email,
     required String password,
+    required String confirmPassword,
   }) async {
     _setState(_state.copyWith(status: AuthStatus.loading));
 
@@ -64,6 +65,7 @@ class AuthController extends ChangeNotifier {
           email: email,
           username: username,
           password: password,
+          confirmPassword: confirmPassword,
         ),
       );
 

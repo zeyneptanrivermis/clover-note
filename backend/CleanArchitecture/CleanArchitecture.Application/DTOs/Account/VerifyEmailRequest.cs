@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace CleanArchitecture.Core.DTOs.Account
 {
@@ -6,15 +6,15 @@ namespace CleanArchitecture.Core.DTOs.Account
     {
         [Required]
         [EmailAddress]
-        public string Email { get; set; }
+        public string Email { get; set; } = null!;
         [Required]
-        public string Token { get; set; }
+        public string Token { get; set; } = null!;
         [Required]
         [MinLength(6)]
-        public string Password { get; set; }
+        public string Password { get; set; } = null!;
 
         [Required]
         [Compare("Password")]
-        public string ConfirmPassword { get; set; }
+        public string ConfirmPassword { get; set; } = null!;
     }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../controllers/auth_controller.dart';
+import '../pages/complete_profile_page.dart';
 
 class RegisterView extends StatefulWidget {
   final VoidCallback onLogin;
@@ -73,6 +74,7 @@ class _RegisterViewState extends State<RegisterView> {
       username: username,
       email: email,
       password: password,
+      confirmPassword: confirmPassword,
     );
 
     if (!mounted) return;
@@ -82,9 +84,14 @@ class _RegisterViewState extends State<RegisterView> {
         widget.controller.state.successMessage ??
             'Kayıt başarılı! Lütfen e-postanızı doğrulayın.',
       );
-      // Kayıt başarılı → login sekmesine geçir
+      // Kayıt başarılı → Profil Tamamlama sayfasına yönlendir
       Future.delayed(const Duration(seconds: 2), () {
-        if (mounted) widget.onLogin();
+        if (mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const CompleteProfilePage()),
+          );
+        }
       });
     } else if (widget.controller.state.errorMessage != null) {
       _showSnackBar(widget.controller.state.errorMessage!, isError: true);

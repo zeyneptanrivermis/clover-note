@@ -11,4 +11,8 @@ class ApiEndpoints {
   static const String resetPassword = '/Account/reset-password';
   static const String refreshToken = '/Account/refresh-token';
   static const String logout = '/Account/logout';
+
+  // Profile
+  static const String uploadAvatar = '/profile/avatar';
+  static const String getProfile = '/profile';
 }

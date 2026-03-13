@@ -111,6 +111,48 @@ class AuthRepository {
     await _storage.deleteAll();
   }
 
+  // ─── Avatar Upload ───
+  Future<String> uploadAvatar(String filePath) async {
+    final fileName = filePath.split('/').last;
+    final formData = FormData.fromMap({
+      'file': await MultipartFile.fromFile(filePath, filename: fileName),
+    });
+
+    final response = await _dio.post(
+      ApiEndpoints.uploadAvatar,
+      data: formData,
+    );
+
+    if (response.data != null && response.data['avatarUrl'] != null) {
+      return response.data['avatarUrl'];
+    }
+    throw ApiException(message: 'Avatar yükleme başarısız oldu.');
+  }
+
+  Future<String> updateProfile({
+    String? bio,
+    int? universite,
+    int? departman,
+    String? avatarUrl,
+  }) async {
+    final response = await _dio.put(
+      ApiEndpoints.getProfile,
+      data: {
+        if (bio != null) 'bio': bio,
+        if (universite != null) 'universite': universite,
+        if (departman != null) 'departman': departman,
+        if (avatarUrl != null) 'avatarUrl': avatarUrl,
+      },
+    );
+
+    if (response.data != null && response.data['message'] != null) {
+      return response.data['message'];
+    }
+    return 'Profil başarıyla güncellendi.';
+  }
+
+  Future<Map<String, dynamic>> getProfile() async {
+
   Future<bool> hasValidToken() async {
     final token = await _storage.read(key: 'access_token');
     return token != null && token.isNotEmpty;

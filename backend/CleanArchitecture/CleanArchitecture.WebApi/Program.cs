@@ -13,8 +13,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using System;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,35 +21,13 @@ builder.Configuration.AddJsonFile("appsettings.json");
 builder.Configuration.AddJsonFile("appsettings.Development.json", optional: true);
 
 // Add services to the container.
-builder.Services.AddHttpContextAccessor(); 
-builder.Services.AddPersistenceInfrastructure(builder.Configuration);
 builder.Services.AddApplicationLayer();
+builder.Services.AddPersistenceInfrastructure(builder.Configuration);
 builder.Services.AddSwaggerExtension();
 builder.Services.AddControllers();
 builder.Services.AddApiVersioningExtension();
 builder.Services.AddHealthChecks();
 builder.Services.AddScoped<IAuthenticatedUserService, AuthenticatedUserService>();
-
-// CORS — Development'ta tüm origin'lere izin ver
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("DevCors", policy =>
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader());
-});
-
-builder.Services.AddRateLimiter(options => {
-    options.AddFixedWindowLimiter("AuthLimiter", opt => {
-        opt.PermitLimit = 5;
-        opt.Window = TimeSpan.FromMinutes(1);
-    });
-});
-
-builder.Services.AddAuthorization(options => {
-    options.AddPolicy("RequireAdminRole", policy => policy.RequireRole("SuperAdmin", "Admin"));
-    options.AddPolicy("BasicUser", policy => policy.RequireRole("Basic"));
-});
 
 //Build the application
 var app = builder.Build();
@@ -65,26 +41,10 @@ else
     app.UseExceptionHandler("/Error");
     app.UseHsts();
 }
-
-app.Use(async (context, next) =>
-{
-    context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
-    context.Response.Headers.Append("X-Frame-Options", "DENY");
-    context.Response.Headers.Append("X-XSS-Protection", "1; mode=block");
-    await next();
-});
-
-// Development ortamında HTTPS redirect yapma (Flutter Web HTTP kullanıyor)
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHttpsRedirection();
-}
-
-// CORS — routing'den ÖNCE olmalı, yoksa preflight OPTIONS redirect yiyor
-app.UseCors("DevCors");
+app.UseHttpsRedirection();
 
 app.UseRouting();
-app.UseRateLimiter();
+app.UseCors(options => options.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseSwaggerExtension();
