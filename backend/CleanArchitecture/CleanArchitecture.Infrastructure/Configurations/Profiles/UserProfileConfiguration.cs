@@ -1,4 +1,5 @@
 using CleanArchitecture.Core.Entities;
+using CleanArchitecture.Core.Entities.Profiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

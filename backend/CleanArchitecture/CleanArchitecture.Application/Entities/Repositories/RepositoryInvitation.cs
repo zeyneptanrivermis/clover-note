@@ -6,11 +6,11 @@ namespace CleanArchitecture.Core.Entities.Repositories;
 
 public class RepositoryInvitation : BaseEntity
 {
-    public int RepositoryId { get; set; }
+    public Guid RepositoryId { get; set; }
 
-    public int InvitedUserId { get; set; }
+    public Guid InvitedUserId { get; set; }
 
-    public int InvitedBy { get; set; }
+    public Guid InvitedBy { get; set; }
 
     public string Role { get; set; } = "member";
 

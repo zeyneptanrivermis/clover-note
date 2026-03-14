@@ -5,9 +5,9 @@ namespace CleanArchitecture.Core.Entities.Comments;
 
 public class CommentReport : BaseEntity
 {
-    public int CommentId { get; set; }
+    public Guid CommentId { get; set; }
 
-    public int ReportedBy { get; set; }
+    public Guid ReportedBy { get; set; }
 
     public string Reason { get; set; } = null!;
 

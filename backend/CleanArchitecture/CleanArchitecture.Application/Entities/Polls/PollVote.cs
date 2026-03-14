@@ -5,9 +5,9 @@ namespace CleanArchitecture.Core.Entities.Polls;
 
 public class PollVote
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
-    public int PollOptionId { get; set; }
+    public Guid PollOptionId { get; set; }
 
     public DateTime VotedAt { get; set; }
 

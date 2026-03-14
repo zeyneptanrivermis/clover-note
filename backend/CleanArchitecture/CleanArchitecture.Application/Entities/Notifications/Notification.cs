@@ -5,7 +5,7 @@ namespace CleanArchitecture.Core.Entities.Notifications;
 
 public class Notification : BaseEntity
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public string Type { get; set; } = null!;
 

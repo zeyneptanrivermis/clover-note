@@ -8,6 +8,7 @@ using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using CleanArchitecture.Core.Entities.Profiles;
+using CleanArchitecture.Core.Entities;
 
 namespace CleanArchitecture.Infrastructure.Services;
 
@@ -39,8 +40,8 @@ public class ProfileService : IProfileService
             user.Email,
             user.Username,
             user.Profile?.Bio,
-            user.Profile?.Universite,
-            user.Profile?.Departman,
+            user.Profile?.University,
+            user.Profile?.Department,
             user.Profile?.AvatarUrl
         });
     }
@@ -56,13 +57,13 @@ public class ProfileService : IProfileService
 
         if (user.Profile == null)
         {
-            user.Profile = new Profile { UserId = user.Id };
+            user.Profile = new UserProfile { UserId = user.Id };
             _dbContext.Profiles.Add(user.Profile);
         }
 
         if (request.Bio != null) user.Profile.Bio = request.Bio;
-        if (request.Universite != null) user.Profile.Universite = request.Universite;
-        if (request.Departman != null) user.Profile.Departman = request.Departman;
+        if (request.Universite != null) user.Profile.University = request.Universite;
+        if (request.Departman != null) user.Profile.Department = request.Departman;
         if (request.AvatarUrl != null) user.Profile.AvatarUrl = request.AvatarUrl;
 
         await _dbContext.SaveChangesAsync();

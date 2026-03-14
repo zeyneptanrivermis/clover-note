@@ -6,9 +6,9 @@ namespace CleanArchitecture.Core.Entities.Interactions;
 
 public class NoteLike
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
-    public int NoteId { get; set; }
+    public Guid NoteId { get; set; }
 
     public DateTime CreatedAt { get; set; }
 

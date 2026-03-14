@@ -1,10 +1,11 @@
+using System;
 using CleanArchitecture.Core.Entities.Common;
 
 namespace CleanArchitecture.Core.Entities.Auth;
 
 public class PushToken : AuditableEntity
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public string Token { get; set; } = null!;
 

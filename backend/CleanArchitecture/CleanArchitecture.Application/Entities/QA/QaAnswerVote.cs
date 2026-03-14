@@ -4,9 +4,9 @@ namespace CleanArchitecture.Core.Entities.QA;
 
 public class QaAnswerVote
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
-    public int AnswerId { get; set; }
+    public Guid AnswerId { get; set; }
 
     public int VoteValue { get; set; }
 

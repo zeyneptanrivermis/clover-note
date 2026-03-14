@@ -1,12 +1,13 @@
 using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.Entities.Common;
+using System;
 using System.Collections.Generic;
 
 namespace CleanArchitecture.Core.Entities.Collections;
 
 public class Collection : AuditableEntity
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public string Name { get; set; } = null!;
 

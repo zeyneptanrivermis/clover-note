@@ -5,11 +5,11 @@ namespace CleanArchitecture.Core.Entities.Calendar;
 
 public class CalendarReminder : BaseEntity
 {
-    public int EventId { get; set; }
+    public Guid EventId { get; set; }
 
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
-    public int RemindBeforeMinutes { get; set; }
+    public Guid RemindBeforeMinutes { get; set; }
 
     public bool IsSent { get; set; }
 

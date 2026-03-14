@@ -25,7 +25,7 @@ public class User : AuditableEntity
     public ICollection<PushToken> PushTokens { get; set; } = new List<PushToken>();
     public UserNotificationSettings NotificationSettings { get; set; } = null!;
 
-    public Profile Profile { get; set; } = null!;
+    public UserProfile Profile { get; set; } = null!;
 
     public ICollection<UserInterest> UserInterests { get; set; }
         = new List<UserInterest>();

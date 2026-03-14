@@ -5,9 +5,9 @@ namespace CleanArchitecture.Core.Entities.Communities;
 
 public class CommunityMember
 {
-    public int CommunityId { get; set; }
+    public Guid CommunityId { get; set; }
 
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public string Role { get; set; } = "member";
 

@@ -5,9 +5,9 @@ namespace CleanArchitecture.Core.Entities.Posts;
 
 public class PostReport : BaseEntity
 {
-    public int PostId { get; set; }
+    public Guid PostId { get; set; }
 
-    public int ReportedBy { get; set; }
+    public Guid ReportedBy { get; set; }
 
     public string Reason { get; set; } = null!;
 

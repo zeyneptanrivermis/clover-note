@@ -8,9 +8,9 @@ namespace CleanArchitecture.Core.Entities.Notes;
 
 public class Note : AuditableEntity
 {
-    public int RepositoryId { get; set; }
+    public Guid RepositoryId { get; set; }
 
-    public int CreatorId { get; set; }
+    public Guid CreatorId { get; set; }
 
     public string Title { get; set; } = null!;
 

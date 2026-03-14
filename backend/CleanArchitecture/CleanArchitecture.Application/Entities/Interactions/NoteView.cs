@@ -7,9 +7,9 @@ namespace CleanArchitecture.Core.Entities.Interactions;
 
 public class NoteView : BaseEntity
 {
-    public int NoteId { get; set; }
+    public Guid NoteId { get; set; }
 
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public DateTime ViewedAt { get; set; }
 

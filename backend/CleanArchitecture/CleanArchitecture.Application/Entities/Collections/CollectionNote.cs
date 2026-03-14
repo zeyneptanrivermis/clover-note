@@ -5,9 +5,9 @@ namespace CleanArchitecture.Core.Entities.Collections;
 
 public class CollectionNote
 {
-    public int CollectionId { get; set; }
+    public Guid CollectionId { get; set; }
 
-    public int NoteId { get; set; }
+    public Guid NoteId { get; set; }
 
     public DateTime AddedAt { get; set; }
 

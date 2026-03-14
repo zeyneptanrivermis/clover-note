@@ -1,10 +1,12 @@
+using System;
+
 namespace CleanArchitecture.Core.Entities.Notes;
 
 public class NoteTag
 {
-    public int NoteId { get; set; }
+    public Guid NoteId { get; set; }
 
-    public int TagId { get; set; }
+    public Guid TagId { get; set; }
 
     public Note Note { get; set; } = null!;
 

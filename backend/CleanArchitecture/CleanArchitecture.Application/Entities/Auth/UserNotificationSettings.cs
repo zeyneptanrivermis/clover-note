@@ -1,10 +1,11 @@
+using System;
 using CleanArchitecture.Core.Entities.Common;
 
 namespace CleanArchitecture.Core.Entities.Auth;
 
 public class UserNotificationSettings
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public bool EmailNotifications { get; set; }
 

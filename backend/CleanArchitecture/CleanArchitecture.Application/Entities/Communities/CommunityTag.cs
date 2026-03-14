@@ -1,8 +1,10 @@
+using System;
+
 namespace CleanArchitecture.Core.Entities.Communities;
 
 public class CommunityTag
 {
-    public int CommunityId { get; set; }
+    public Guid CommunityId { get; set; }
 
-    public int TagId { get; set; }
+    public Guid TagId { get; set; }
 }

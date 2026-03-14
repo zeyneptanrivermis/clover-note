@@ -4,13 +4,12 @@ using CleanArchitecture.Core.Enums;
 using UserEntity = CleanArchitecture.Core.Entities.Auth.User;
 using University = CleanArchitecture.Core.Enums.Universite;
 using Department = CleanArchitecture.Core.Enums.Departman;
+using CleanArchitecture.Core.Entities.Common;
 
 namespace CleanArchitecture.Core.Entities;
 
-public class UserProfile
+public class UserProfile: AuditableEntity
 {
-    public Guid Id { get; set; }
-
     public Guid UserId { get; set; }    
 
     public string FirstName { get; set; } = null!;

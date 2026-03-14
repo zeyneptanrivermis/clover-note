@@ -7,7 +7,7 @@ namespace CleanArchitecture.Core.Entities.Repositories;
 
 public class Repository : AuditableEntity
 {
-    public int OwnerId { get; set; }
+    public Guid OwnerId { get; set; }
 
     public string Name { get; set; } = null!;
 

@@ -1,4 +1,4 @@
-using CleanArchitecture.Core.DTOs.Account;
+﻿using CleanArchitecture.Core.DTOs.Account;
 using CleanArchitecture.Core.DTOs.Email;
 using CleanArchitecture.Core.Enums;
 using CleanArchitecture.Core.Exceptions;
@@ -25,6 +25,7 @@ using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using CleanArchitecture.Core.Entities.Auth;
+using CleanArchitecture.Core.Entities;
 
 namespace CleanArchitecture.Infrastructure.Services
 {
@@ -140,7 +141,7 @@ namespace CleanArchitecture.Infrastructure.Services
                     _dbContext.Users.Add(domainUser);
                     await _dbContext.SaveChangesAsync();
 
-                    var profile = new Profile
+                    var profile = new UserProfile
                     {
                         UserId = domainUser.Id,
                         Bio = ""

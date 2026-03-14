@@ -5,7 +5,7 @@ namespace CleanArchitecture.Core.Entities.Notes;
 
 public class NoteSummary : BaseEntity
 {
-    public int NoteId { get; set; }
+    public Guid NoteId { get; set; }
 
     public string SummaryText { get; set; } = null!;
 

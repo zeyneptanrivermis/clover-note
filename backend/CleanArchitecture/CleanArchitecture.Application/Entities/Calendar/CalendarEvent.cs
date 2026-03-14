@@ -6,13 +6,13 @@ namespace CleanArchitecture.Core.Entities.Calendar;
 
 public class CalendarEvent : AuditableEntity
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
-    public int? CommunityId { get; set; }
+    public Guid? CommunityId { get; set; }
 
-    public int? RepositoryId { get; set; }
+    public Guid? RepositoryId { get; set; }
 
-    public int? NoteId { get; set; }
+    public Guid? NoteId { get; set; }
 
     public string Title { get; set; } = null!;
 

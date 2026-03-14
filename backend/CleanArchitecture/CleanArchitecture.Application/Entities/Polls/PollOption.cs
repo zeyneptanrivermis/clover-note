@@ -1,10 +1,11 @@
+using System;
 using CleanArchitecture.Core.Entities.Common;
 
 namespace CleanArchitecture.Core.Entities.Polls;
 
 public class PollOption : BaseEntity
 {
-    public int PollId { get; set; }
+    public Guid PollId { get; set; }
 
     public string OptionText { get; set; } = null!;
 

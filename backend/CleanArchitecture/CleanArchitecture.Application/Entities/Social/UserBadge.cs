@@ -5,9 +5,9 @@ namespace CleanArchitecture.Core.Entities.Social;
 
 public class UserBadge
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
-    public int BadgeId { get; set; }
+    public Guid BadgeId { get; set; }
 
     public User User { get; set; } = null!;
 

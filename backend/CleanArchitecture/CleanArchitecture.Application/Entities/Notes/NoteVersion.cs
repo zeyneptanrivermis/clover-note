@@ -6,13 +6,13 @@ namespace CleanArchitecture.Core.Entities.Notes;
 
 public class NoteVersion : BaseEntity
 {
-    public int NoteId { get; set; }
+    public Guid NoteId { get; set; }
 
     public int VersionNumber { get; set; }
 
     public string FileUrl { get; set; } = null!;
 
-    public int CreatedBy { get; set; }
+    public Guid CreatedBy { get; set; }
 
     public DateTime CreatedAt { get; set; }
 

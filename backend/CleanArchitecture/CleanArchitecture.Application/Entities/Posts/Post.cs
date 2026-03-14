@@ -2,15 +2,16 @@ using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.Entities.Common;
 using CleanArchitecture.Core.Entities.Communities;
 using CleanArchitecture.Core.Entities.Notes;
+using System;
 using System.Collections.Generic;
 
 namespace CleanArchitecture.Core.Entities.Posts;
 
 public class Post : AuditableEntity
 {
-    public int CommunityId { get; set; }
+    public Guid CommunityId { get; set; }
 
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public string PostType { get; set; } = null!;
 
@@ -20,7 +21,7 @@ public class Post : AuditableEntity
 
     public string? ImageUrl { get; set; }
 
-    public int? LinkedNoteId { get; set; }
+    public Guid? LinkedNoteId { get; set; }
 
     public bool IsPinned { get; set; }
 

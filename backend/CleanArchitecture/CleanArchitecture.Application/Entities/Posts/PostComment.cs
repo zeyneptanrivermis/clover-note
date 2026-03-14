@@ -6,11 +6,11 @@ namespace CleanArchitecture.Core.Entities.Posts;
 
 public class PostComment : AuditableEntity
 {
-    public int PostId { get; set; }
+    public Guid PostId { get; set; }
 
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
-    public int? ParentCommentId { get; set; }
+    public Guid? ParentCommentId { get; set; }
 
     public string Content { get; set; } = null!;
 

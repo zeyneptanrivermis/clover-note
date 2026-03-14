@@ -4,7 +4,7 @@ namespace CleanArchitecture.Core.Entities.Interactions;
 
 public class NoteDailyStat
 {
-    public int NoteId { get; set; }
+    public Guid NoteId { get; set; }
 
     public DateOnly StatDate { get; set; }
 

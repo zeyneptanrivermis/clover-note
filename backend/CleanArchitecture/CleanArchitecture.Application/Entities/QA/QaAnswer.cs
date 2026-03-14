@@ -7,9 +7,9 @@ namespace CleanArchitecture.Core.Entities.QA;
 
 public class QaAnswer : AuditableEntity
 {
-    public int PostId { get; set; }
+    public Guid PostId { get; set; }
 
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public string Content { get; set; } = null!;
 

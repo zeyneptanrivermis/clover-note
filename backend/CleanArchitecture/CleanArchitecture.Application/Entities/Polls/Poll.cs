@@ -7,7 +7,7 @@ namespace CleanArchitecture.Core.Entities.Polls;
 
 public class Poll : BaseEntity
 {
-    public int PostId { get; set; }
+    public Guid PostId { get; set; }
 
     public string Question { get; set; } = null!;
 

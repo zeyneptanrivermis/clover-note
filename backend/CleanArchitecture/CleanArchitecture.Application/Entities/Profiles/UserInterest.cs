@@ -1,12 +1,13 @@
+using System;
 using CleanArchitecture.Core.Entities.Auth;
 
 namespace CleanArchitecture.Core.Entities.Profiles;
 
 public class UserInterest
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
-    public int InterestId { get; set; }
+    public Guid InterestId { get; set; }
 
     public User User { get; set; } = null!;
 

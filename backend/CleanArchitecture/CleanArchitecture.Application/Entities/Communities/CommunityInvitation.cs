@@ -5,11 +5,11 @@ namespace CleanArchitecture.Core.Entities.Communities;
 
 public class CommunityInvitation : BaseEntity
 {
-    public int CommunityId { get; set; }
+    public Guid CommunityId { get; set; }
 
-    public int InvitedUserId { get; set; }
+    public Guid InvitedUserId { get; set; }
 
-    public int InvitedBy { get; set; }
+    public Guid InvitedBy { get; set; }
 
     public string Status { get; set; } = "pending";
 

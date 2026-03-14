@@ -1,4 +1,4 @@
-using CleanArchitecture.Core.Entities;
+﻿using CleanArchitecture.Core.Entities;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -46,7 +46,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<UserNotificationSettings> UserNotificationSettings => Set<UserNotificationSettings>();
 
     // PROFILE
-    public DbSet<Profile> Profiles => Set<Profile>();
+    public DbSet<UserProfile> Profiles => Set<UserProfile>();
     public DbSet<Interest> Interests => Set<Interest>();
     public DbSet<UserInterest> UserInterests => Set<UserInterest>();
 
