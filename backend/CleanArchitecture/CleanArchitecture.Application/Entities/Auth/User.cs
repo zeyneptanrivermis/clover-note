@@ -2,31 +2,20 @@ using System;
 using System.Collections.Generic;
 using CleanArchitecture.Core.Entities.Common;
 using CleanArchitecture.Core.Entities.Profiles;
-
 namespace CleanArchitecture.Core.Entities.Auth;
 
 public class User : AuditableEntity
 {
     public string Name { get; set; } = null!;
-
     public string Surname { get; set; } = null!;
+    public string IdentityId { get; set; } = null!; // ApplicationUser.Id
 
-    public string Email { get; set; } = null!;
-
-    public string Username { get; set; } = null!;
-
-    public string PasswordHash { get; set; } = null!;
-
+    // Bunlar kalır
     public bool IsActive { get; set; }
-
     public DateTime? DeletedAt { get; set; }
-
     public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
     public ICollection<PushToken> PushTokens { get; set; } = new List<PushToken>();
     public UserNotificationSettings NotificationSettings { get; set; } = null!;
-
     public UserProfile Profile { get; set; } = null!;
-
-    public ICollection<UserInterest> UserInterests { get; set; }
-        = new List<UserInterest>();
+    public ICollection<UserInterest> UserInterests { get; set; } = new List<UserInterest>();
 }

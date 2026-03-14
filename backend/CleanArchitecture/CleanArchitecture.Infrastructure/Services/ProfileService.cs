@@ -29,7 +29,7 @@ public class ProfileService : IProfileService
         
         var user = await _dbContext.Users
             .Include(u => u.Profile)
-            .FirstOrDefaultAsync(u => u.PasswordHash == identityUserId);
+            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
 
         if (user == null) return new Response<object>("User not found.", false);
 
@@ -37,8 +37,6 @@ public class ProfileService : IProfileService
         {
             FirstName = user.Name,
             LastName = user.Surname,
-            user.Email,
-            user.Username,
             user.Profile?.Bio,
             user.Profile?.University,
             user.Profile?.Department,
@@ -51,7 +49,7 @@ public class ProfileService : IProfileService
         var identityUserId = _authenticatedUser.UserId;
         var user = await _dbContext.Users
             .Include(u => u.Profile)
-            .FirstOrDefaultAsync(u => u.PasswordHash == identityUserId);
+            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
 
         if (user == null) return new Response<string>("User not found.", false);
 

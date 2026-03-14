@@ -19,10 +19,14 @@ using CleanArchitecture.Core.Entities.Notifications;
 using CleanArchitecture.Core.Entities.Interactions;
 using CleanArchitecture.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using CleanArchitecture.Infrastructure.Models;
+using System;
+
 
 namespace CleanArchitecture.Infrastructure.Contexts;
 
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {
     private readonly IDateTimeService _dateTime;
     private readonly IAuthenticatedUserService _authenticatedUser;
@@ -116,26 +120,22 @@ public class ApplicationDbContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
 
 
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = new())
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default){
+    foreach (var entry in ChangeTracker.Entries<AuditableEntity>())
     {
-        foreach (var entry in ChangeTracker.Entries<AuditableEntity>())
+        if (entry.State == EntityState.Added)
         {
-            switch (entry.State)
-            {
-                case EntityState.Added:
-                    entry.Entity.Created = _dateTime.NowUtc;
-                    entry.Entity.CreatedBy = _authenticatedUser.UserId;
-                    break;
-
-                case EntityState.Modified:
-                    entry.Entity.LastModified = _dateTime.NowUtc;
-                    entry.Entity.LastModifiedBy = _authenticatedUser.UserId;
-                    break;
-            }
+            entry.Entity.CreatedBy = "system";
+            entry.Entity.Created = DateTime.UtcNow;
         }
-
-        return base.SaveChangesAsync(cancellationToken);
+        if (entry.State == EntityState.Modified)
+        {
+            entry.Entity.LastModifiedBy = "system";
+            entry.Entity.LastModified = DateTime.UtcNow;
+        }
     }
+    return await base.SaveChangesAsync(cancellationToken);
+}
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

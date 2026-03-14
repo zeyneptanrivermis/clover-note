@@ -70,13 +70,13 @@ namespace CleanArchitecture.Infrastructure.Services
             {
                 throw new ApiException($"Invalid Credentials for '{request.Email}'.");
             }
-            if (!user.EmailConfirmed)
-            {
-                throw new ApiException($"Account Not Confirmed for '{request.Email}'.");
-            }
+            //if (!user.EmailConfirmed)
+            //{
+            //    throw new ApiException($"Account Not Confirmed for '{request.Email}'.");
+            //}
             JwtSecurityToken jwtSecurityToken = await GenerateJWToken(user);
             AuthenticationResponse response = new AuthenticationResponse();
-            response.Id = user.Id;
+            response.Id = Guid.Parse(user.Id);
             response.JWToken = new JwtSecurityTokenHandler().WriteToken(jwtSecurityToken);
             response.Email = user.Email;
             response.UserName = user.UserName;
@@ -88,7 +88,7 @@ namespace CleanArchitecture.Infrastructure.Services
             
             // Link to domain User entity if exists, otherwise we might need a different strategy.
             // For now, following legacy logic of saving to RefreshTokens table.
-            var domainUser = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == user.Email);
+            var domainUser = await _dbContext.Users.FirstOrDefaultAsync(u => u.IdentityId == user.Id);
             if (domainUser != null)
             {
                 var refreshTokenEntity = new CleanArchitecture.Core.Entities.Auth.RefreshToken
@@ -110,58 +110,50 @@ namespace CleanArchitecture.Infrastructure.Services
         {
             var userWithSameUserName = await _userManager.FindByNameAsync(request.UserName);
             if (userWithSameUserName != null)
-            {
                 throw new ApiException($"Username '{request.UserName}' is already taken.");
-            }
-            var user = new ApplicationUser
+
+            var userWithSameEmail = await _userManager.FindByEmailAsync(request.Email);
+            if (userWithSameEmail != null)
+                throw new ApiException($"Email {request.Email} is already registered.");
+
+            var appUser = new ApplicationUser
             {
                 Email = request.Email,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
                 UserName = request.UserName
             };
-            var userWithSameEmail = await _userManager.FindByEmailAsync(request.Email);
-            if (userWithSameEmail == null)
+
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
             {
-                var result = await _userManager.CreateAsync(user, request.Password);
-                if (result.Succeeded)
-                {
-                    await _userManager.AddToRoleAsync(user, Roles.Basic.ToString());
-                    
-                    // Create associated domain User and Profile
-                    var domainUser = new CleanArchitecture.Core.Entities.Auth.User
-                    {
-                        Name = request.FirstName,
-                        Surname = request.LastName,
-                        Email = request.Email,
-                        Username = request.UserName,
-                        PasswordHash = user.Id, // Linking Identity ID here for simplicity in this architecture
-                        IsActive = true
-                    };
-                    _dbContext.Users.Add(domainUser);
-                    await _dbContext.SaveChangesAsync();
+                var result = await _userManager.CreateAsync(appUser, request.Password);
+                if (!result.Succeeded)
+                    throw new ApiException(string.Join(", ", result.Errors.Select(e => e.Description)));
 
-                    var profile = new UserProfile
-                    {
-                        UserId = domainUser.Id,
-                        Bio = ""
-                    };
-                    _dbContext.Profiles.Add(profile);
-                    await _dbContext.SaveChangesAsync();
+                await _userManager.AddToRoleAsync(appUser, Roles.Basic.ToString());
 
-                    var verificationUri = await SendVerificationEmail(user, origin);
-                    //TODO: Attach Email Service here and configure it via appsettings
-                    //await _emailService.SendAsync(new Core.DTOs.Email.EmailRequest() { From = "mail@codewithmukesh.com", To = user.Email, Body = $"Please confirm your account by visiting this URL {verificationUri}", Subject = "Confirm Registration" });
-                    return  $"User Registered. Please confirm your account by visiting this URL {verificationUri}";
-                }
-                else
+                var domainUser = new User
                 {
-                    throw new ApiException($"{result.Errors}");
-                }
+                    Name = request.FirstName,
+                    Surname = request.LastName,
+                    IdentityId = appUser.Id,
+                    IsActive = true,
+                    CreatedBy = appUser.Id,
+                    Created = DateTime.UtcNow
+                };
+                _dbContext.Users.Add(domainUser);
+                await _dbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                var verificationUri = await SendVerificationEmail(appUser, origin);
+                return $"User Registered. Please confirm your account by visiting this URL {verificationUri}";
             }
-            else
+            catch
             {
-                throw new ApiException($"Email {request.Email } is already registered.");
+                await transaction.RollbackAsync();
+                throw;
             }
         }
 
@@ -184,7 +176,7 @@ namespace CleanArchitecture.Infrastructure.Services
                 new Claim(JwtRegisteredClaimNames.Sub, user.UserName),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                new Claim("uid", user.Id),
+                new Claim("uid", user.Id.ToString()),
                 new Claim("ip", ipAddress)
             }
             .Union(userClaims)
@@ -219,7 +211,7 @@ namespace CleanArchitecture.Infrastructure.Services
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
             var route = "api/account/confirm-email/";
             var _enpointUri = new Uri(string.Concat($"{origin}/", route));
-            var verificationUri = QueryHelpers.AddQueryString(_enpointUri.ToString(), "userId", user.Id);
+            var verificationUri = QueryHelpers.AddQueryString(_enpointUri.ToString(), "userId", user.Id.ToString());
             verificationUri = QueryHelpers.AddQueryString(verificationUri, "code", code);
             //Email Service Call Here
             return verificationUri;
@@ -309,7 +301,7 @@ namespace CleanArchitecture.Infrastructure.Services
             if (refreshTokenEntity == null || refreshTokenEntity.IsRevoked || refreshTokenEntity.ExpiresAt <= DateTime.UtcNow)
                 throw new ApiException("Invalid token");
 
-            var user = await _userManager.FindByEmailAsync(refreshTokenEntity.User.Email);
+            var user = await _userManager.FindByEmailAsync(refreshTokenEntity.User.IdentityId);
             if (user == null)
                 throw new ApiException("Invalid token");
 
@@ -333,7 +325,7 @@ namespace CleanArchitecture.Infrastructure.Services
 
             return new AuthenticationResponse
             {
-                Id = user.Id,
+                Id = Guid.Parse(user.Id),
                 Email = user.Email,
                 UserName = user.UserName,
                 JWToken = new JwtSecurityTokenHandler().WriteToken(jwtToken),

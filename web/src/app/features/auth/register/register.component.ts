@@ -77,11 +77,8 @@ export class RegisterComponent implements OnInit {
     this.authService.register(request).subscribe({
       next: (response) => {
         this.isLoading = false;
-        if (response.succeeded !== false) {
-          this.successMessage = response.message || 'Registration successful! Please check your email to confirm your account.';
-        } else {
-          this.errorMessage = response.errors?.join(', ') || response.message || 'Registration failed.';
-        }
+        this.successMessage = 'Kayıt başarılı!';
+        this.router.navigate(['/feed']);
       },
       error: (err) => {
         this.isLoading = false;

@@ -4,9 +4,9 @@ namespace CleanArchitecture.Core.Entities.Common;
 
 public abstract class AuditableEntity : BaseEntity
 {
-    public string CreatedBy { get; set; } = null!;
+    public string CreatedBy { get; set; } =  null!;
 
-    public DateTime Created { get; set; }
+    public DateTime Created { get; set; }= DateTime.UtcNow; 
 
     public string? LastModifiedBy { get; set; }
 
