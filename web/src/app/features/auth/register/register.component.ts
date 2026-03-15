@@ -31,7 +31,7 @@ export class RegisterComponent implements OnInit {
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router
-  ) {}
+  ) { }
 
   get f() {
     return this.registerForm.controls;
@@ -55,7 +55,7 @@ export class RegisterComponent implements OnInit {
   }
 
   setTab(tab: 'login' | 'register'): void {
-    if (tab === 'login') this.router.navigate(['/login']);
+    if (tab === 'login') this.router.navigate(['/auth/login']);
   }
 
   togglePasswordVisibility(): void {
@@ -72,13 +72,28 @@ export class RegisterComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
-    const { confirmPassword, ...request } = this.registerForm.value;
+    const request = this.registerForm.value;
 
     this.authService.register(request).subscribe({
       next: (response) => {
         this.isLoading = false;
-        this.successMessage = 'Kayıt başarılı!';
-        this.router.navigate(['/feed']);
+        // The backend now returns a Response<AuthenticationResponse>
+        // Adjust to handle both cases where response might be wrapped or flat depending on how HttpClient handles it.
+        // Assuming response is ResponseWrapper<AuthenticationResponse>
+        const resData = (response as any).data;
+        const succeeded = response.succeeded !== false;
+
+        if (succeeded) {
+          this.successMessage = response.message || 'Account created successfully!';
+
+          // Auto-login logic: save token and redirect immediately
+          if (resData?.jwToken || response.jwToken) {
+            this.authService.saveToken(resData?.jwToken || response.jwToken);
+            this.router.navigate(['/profile/complete']);
+          }
+        } else {
+          this.errorMessage = response.errors?.join(', ') || response.message || 'Registration failed.';
+        }
       },
       error: (err) => {
         this.isLoading = false;

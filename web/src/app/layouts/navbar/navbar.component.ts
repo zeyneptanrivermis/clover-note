@@ -1,4 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from '../../features/auth/auth.service';
+import { ProfileService, UserProfile } from '../../core/services/profile.service';
 
 @Component({
   selector: 'app-navbar',
@@ -12,29 +15,73 @@ export class NavbarComponent implements OnInit {
   showNotifications: boolean = false;
   showProfileMenu: boolean = false;
   notifications: Array<{ id: number, message: string, time: string, read: boolean }> = [];
+
+  profileData: UserProfile | null = null;
+  
   profile: { name: string, email: string, avatar: string } = {
-    name: 'User Name',
-    email: 'user@example.com',
-    avatar: 'https://via.placeholder.com/40'
+    name: '',
+    email: '',
+    avatar: 'https://ui-avatars.com/api/?name=User&background=10B981&color=fff&size=40'
   };
+
+  constructor(
+    public authService: AuthService,
+    private profileService: ProfileService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.initializeNotifications();
+    if (this.authService.isLoggedIn()) {
+      this.subscribeToProfile();
+      this.loadProfile();
+    }
+  }
+
+  subscribeToProfile(): void {
+    this.profileService.userProfile$.subscribe(p => {
+      if (p) {
+        this.profileData = p;
+        this.profile = {
+          name: `${p.firstName} ${p.lastName}`.trim() || 'User',
+          email: '',
+          avatar: p.avatarUrl || ''
+        };
+      }
+    });
+  }
+
+  get initials(): string {
+    const p = this.profileData;
+    if (!p) return 'U';
+    return ((p.firstName?.[0] || '') + (p.lastName?.[0] || '')).toUpperCase() || 'U';
+  }
+
+  loadProfile(): void {
+    this.profileService.getMyProfile().subscribe({
+      next: (res) => {
+        if (res.succeeded && res.data) {
+          const p = res.data;
+          this.profile = {
+            name: `${p.firstName} ${p.lastName}`.trim() || 'User',
+            email: '',
+            avatar: p.avatarUrl ||
+              `https://ui-avatars.com/api/?name=${encodeURIComponent((p.firstName || 'U') + ' ' + (p.lastName || ''))}&background=10B981&color=fff&size=40`
+          };
+        }
+      },
+      error: () => {}
+    });
   }
 
   initializeNotifications(): void {
-    this.notifications = [
-      { id: 1, message: 'New note created', time: '5 mins ago', read: false },
-      { id: 2, message: 'A category was shared', time: '30 mins ago', read: false },
-      { id: 3, message: 'System update completed', time: '2 hours ago', read: true }
-    ];
+    this.notifications = [];
   }
 
   onSearch($event: Event): void {
     const event = $event as KeyboardEvent;
     if (event.key === 'Enter') {
       console.log('Search for:', this.searchQuery);
-      // İmlıy etmek için search logic burada çağrılabilir
     }
   }
 
@@ -60,9 +107,28 @@ export class NavbarComponent implements OnInit {
     this.showNotifications = false;
   }
 
-  logout(): void {
-    console.log('Logging out...');
-    // localStorage'dan token temizle ve login sayfasına yönlendir
+  goToProfile(): void {
     this.showProfileMenu = false;
+    this.router.navigate(['/profile']);
+  }
+
+  goToSettings(): void {
+    this.showProfileMenu = false;
+    this.router.navigate(['/settings']);
+  }
+
+  logout(): void {
+    this.authService.clearToken();
+    localStorage.removeItem('refreshToken');
+    this.showProfileMenu = false;
+    this.router.navigate(['/auth/login']);
+  }
+
+  goToLogin(): void {
+    this.router.navigate(['/auth/login']);
+  }
+
+  goToRegister(): void {
+    this.router.navigate(['/auth/register']);
   }
 }

@@ -3,8 +3,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from './features/auth/auth.guard';
 
 const routes: Routes = [
-    { path: '', redirectTo: 'login', pathMatch: 'full' },
-    { path: 'login', loadChildren: () => import('./features/auth/auth.module').then(m => m.AuthModule) },
+    { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
+    { path: 'auth', loadChildren: () => import('./features/auth/auth.module').then(m => m.AuthModule) },
     { path: 'feed', loadChildren: () => import('./features/feed/feed.module').then(m => m.FeedModule), canActivate: [AuthGuard] },
     { path: 'community', loadChildren: () => import('./features/community/community.module').then(m => m.CommunityModule), canActivate: [AuthGuard] },
     { path: 'notes', loadChildren: () => import('./features/notes/notes.module').then(m => m.NotesModule), canActivate: [AuthGuard] },

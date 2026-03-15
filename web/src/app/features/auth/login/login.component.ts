@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../auth.service';
+import { ProfileService } from '../../../core/services/profile.service';
 
 @Component({
   selector: 'app-login',
@@ -12,6 +13,7 @@ import { AuthService } from '../auth.service';
 export class LoginComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private profileService = inject(ProfileService);
   private router = inject(Router);
 
   loginForm!: FormGroup;
@@ -20,7 +22,6 @@ export class LoginComponent implements OnInit {
   errorMessage = '';
 
   ngOnInit(): void {
-    // Eğer zaten login ise, feed'e yönlendir
     if (this.authService.isLoggedIn()) {
       this.router.navigate(['/feed']);
       return;
@@ -53,7 +54,21 @@ export class LoginComponent implements OnInit {
           if (response.refreshToken) {
             localStorage.setItem('refreshToken', response.refreshToken);
           }
-          this.router.navigate(['/feed']);
+          // Check if profile is new (no bio set) → redirect to complete profile
+          this.profileService.getMyProfile().subscribe({
+            next: (profileRes) => {
+              const profile = profileRes?.data;
+              if (!profile?.bio) {
+                this.router.navigate(['/profile/complete']);
+              } else {
+                this.router.navigate(['/feed']);
+              }
+            },
+            error: () => {
+              // If profile fetch fails just go to feed
+              this.router.navigate(['/feed']);
+            }
+          });
         } else {
           this.errorMessage = response.message || 'Login başarısız oldu.';
         }
@@ -66,6 +81,6 @@ export class LoginComponent implements OnInit {
   }
 
   goToRegister(): void {
-    this.router.navigate(['/login/register']);
+    this.router.navigate(['/auth/register']);
   }
 }
