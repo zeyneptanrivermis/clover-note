@@ -143,10 +143,13 @@
           
           <!-- Avatar or Initials -->
           <div class="relative">
-            <img *ngIf="profile.avatar" [src]="profile.avatar" alt="Profile"
+            <img *ngIf="profile.avatar && !hasAvatarError" 
+              [src]="profile.avatar" 
+              alt="Profile"
+              (error)="onAvatarError()"
               class="w-9 h-9 rounded-full object-cover ring-2 ring-transparent group-hover:ring-green-100 transition-all">
             
-            <div *ngIf="!profile.avatar" 
+            <div *ngIf="!profile.avatar || hasAvatarError" 
               class="w-9 h-9 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white text-sm font-bold shadow-inner border border-white/20 group-hover:shadow-lg group-hover:scale-105 transition-all">
               {{ initials }}
             </div>

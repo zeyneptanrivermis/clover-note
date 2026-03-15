@@ -14,6 +14,7 @@ export class NavbarComponent implements OnInit {
   currentDate: Date = new Date();
   showNotifications: boolean = false;
   showProfileMenu: boolean = false;
+  hasAvatarError: boolean = false;
   notifications: Array<{ id: number, message: string, time: string, read: boolean }> = [];
 
   profileData: UserProfile | null = null;
@@ -42,10 +43,11 @@ export class NavbarComponent implements OnInit {
     this.profileService.userProfile$.subscribe(p => {
       if (p) {
         this.profileData = p;
+        const isFakeUrl = p.avatarUrl?.includes('clovernote.blob.core.windows.net');
         this.profile = {
           name: `${p.firstName} ${p.lastName}`.trim() || 'User',
           email: '',
-          avatar: p.avatarUrl || ''
+          avatar: (p.avatarUrl && !isFakeUrl) ? p.avatarUrl : `https://ui-avatars.com/api/?name=${encodeURIComponent((p.firstName?.trim() || 'U') + ' ' + (p.lastName?.trim() || ''))}&background=10B981&color=fff&size=40`
         };
       }
     });
@@ -62,11 +64,12 @@ export class NavbarComponent implements OnInit {
       next: (res) => {
         if (res.succeeded && res.data) {
           const p = res.data;
+          const isFakeUrl = p.avatarUrl?.includes('clovernote.blob.core.windows.net');
           this.profile = {
             name: `${p.firstName} ${p.lastName}`.trim() || 'User',
             email: '',
-            avatar: p.avatarUrl ||
-              `https://ui-avatars.com/api/?name=${encodeURIComponent((p.firstName || 'U') + ' ' + (p.lastName || ''))}&background=10B981&color=fff&size=40`
+            avatar: (p.avatarUrl && !isFakeUrl) ? p.avatarUrl :
+              `https://ui-avatars.com/api/?name=${encodeURIComponent((p.firstName?.trim() || 'U') + ' ' + (p.lastName?.trim() || ''))}&background=10B981&color=fff&size=40`
           };
         }
       },
@@ -130,5 +133,9 @@ export class NavbarComponent implements OnInit {
 
   goToRegister(): void {
     this.router.navigate(['/auth/register']);
+  }
+
+  onAvatarError(): void {
+    this.hasAvatarError = true;
   }
 }

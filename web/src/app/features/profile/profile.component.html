@@ -12,12 +12,13 @@
       <div class="max-w-6xl mx-auto px-6 relative">
         <div class="flex flex-col md:flex-row md:items-end -mt-16 gap-6">
           <div class="relative">
-            <img *ngIf="profile?.avatarUrl" class="w-32 h-32 rounded-full border-4 border-white shadow-xl bg-white object-cover"
+            <img *ngIf="profile?.avatarUrl && !hasAvatarError" class="w-32 h-32 rounded-full border-4 border-white shadow-xl bg-white object-cover"
                  [src]="avatarUrl"
+                 (error)="onAvatarError()"
                  [alt]="fullName" />
             
             <!-- Premium Initials Avatar -->
-            <div *ngIf="!profile?.avatarUrl" 
+            <div *ngIf="!profile?.avatarUrl || hasAvatarError" 
                  class="w-32 h-32 rounded-full border-4 border-white shadow-xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white text-4xl font-extrabold tracking-tighter shadow-inner group transition-all">
               {{ initials }}
             </div>
@@ -99,13 +100,13 @@
               No bio yet. <button (click)="editProfile()" class="text-green-600 hover:underline font-semibold">Add one now →</button>
             </p>
             <!-- University/Department -->
-            <div *ngIf="profile?.university || profile?.department" class="mt-4 flex flex-wrap gap-3">
-              <span *ngIf="profile?.university" class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">
+            <div *ngIf="universityName || departmentName" class="mt-4 flex flex-wrap gap-3">
+              <span *ngIf="universityName" class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 7l9-5-9-5-9 5 9 5z"/></svg>
-                {{ profile?.university }}
+                {{ universityName }}
               </span>
-              <span *ngIf="profile?.department" class="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-50 text-purple-700 text-xs font-semibold rounded-full">
-                {{ profile?.department }}
+              <span *ngIf="departmentName" class="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-50 text-purple-700 text-xs font-semibold rounded-full">
+                {{ departmentName }}
               </span>
             </div>
             <!-- Interests -->
@@ -284,16 +285,37 @@
 
       <form [formGroup]="editForm" (ngSubmit)="onSubmitModal()" class="space-y-5">
         
+        <!-- Avatar Picker (matches complete profile) -->
+        <div class="flex flex-col items-center mb-2">
+          <div class="relative w-24 h-24 mb-3">
+            <div class="w-full h-full rounded-full border-4 border-white shadow-lg overflow-hidden bg-slate-50 flex items-center justify-center">
+              <img *ngIf="avatarPreviewUrl && !hasAvatarError" [src]="avatarPreviewUrl" (error)="onAvatarError()" class="w-full h-full object-cover">
+              <div *ngIf="!avatarPreviewUrl || hasAvatarError" 
+                   class="w-full h-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white text-2xl font-extrabold tracking-tighter">
+                {{ initials }}
+              </div>
+            </div>
+            <button type="button" (click)="fileInput.click()" class="absolute bottom-0 right-0 bg-green-500 text-white p-2 rounded-full shadow-md hover:bg-green-600 transition-colors border-2 border-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+            <input type="file" #fileInput class="hidden" accept="image/*" (change)="onFileSelected($event)">
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Change profile photo</p>
+        </div>
+
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">First Name</label>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">First Name (Cannot edit here)</label>
             <input formControlName="firstName" type="text"
-              class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-green-500/10 focus:border-green-500 transition-all font-medium" />
+              class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-500 cursor-not-allowed font-medium" />
           </div>
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">Last Name</label>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">Last Name (Cannot edit here)</label>
             <input formControlName="lastName" type="text"
-              class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-green-500/10 focus:border-green-500 transition-all font-medium" />
+              class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-500 cursor-not-allowed font-medium" />
           </div>
         </div>
 
@@ -306,20 +328,20 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">University</label>
-            <input formControlName="university" type="text"
-              class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-green-500/10 focus:border-green-500 transition-all font-medium" />
+            <select formControlName="university"
+              class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-green-500/10 focus:border-green-500 transition-all font-medium">
+              <option [ngValue]="null">Select University...</option>
+              <option *ngFor="let uni of universities" [value]="uni.id">{{ uni.name }}</option>
+            </select>
           </div>
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">Department</label>
-            <input formControlName="department" type="text"
-              class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-green-500/10 focus:border-green-500 transition-all font-medium" />
+            <select formControlName="department"
+              class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-green-500/10 focus:border-green-500 transition-all font-medium">
+              <option [ngValue]="null">Select Department...</option>
+              <option *ngFor="let dept of departments" [value]="dept.id">{{ dept.name }}</option>
+            </select>
           </div>
-        </div>
-
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1.5 ml-1">Avatar URL</label>
-          <input formControlName="avatarUrl" type="url" placeholder="https://..."
-            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-green-500/10 focus:border-green-500 transition-all font-medium" />
         </div>
 
         <!-- Actions -->

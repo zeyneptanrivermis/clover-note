@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ProfileService, UserProfile } from '../../core/services/profile.service';
+import { ProfileService, UserProfile, EnumModel } from '../../core/services/profile.service';
 
 @Component({
   selector: 'app-profile',
@@ -22,8 +22,17 @@ export class ProfileComponent implements OnInit {
   isModalOpen = false;
   editForm!: FormGroup;
 
+  selectedAvatarFile: File | null = null;
+  avatarPreviewUrl: string | null = null;
+  hasAvatarError = false;
+
+  universities: EnumModel[] = [];
+  departments: EnumModel[] = [];
+
   get avatarUrl(): string {
-    if (this.profile?.avatarUrl) return this.profile.avatarUrl;
+    if (this.profile?.avatarUrl && !this.profile.avatarUrl.includes('clovernote.blob.core.windows.net')) {
+      return this.profile.avatarUrl;
+    }
     const name = `${this.profile?.firstName || 'U'} ${this.profile?.lastName || ''}`;
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=10B981&color=fff&size=128`;
   }
@@ -37,6 +46,22 @@ export class ProfileComponent implements OnInit {
     return ((this.profile.firstName?.[0] || '') + (this.profile.lastName?.[0] || '')).toUpperCase() || 'U';
   }
 
+  get universityName(): string | undefined {
+    if (!this.profile?.university) return undefined;
+    const match = this.universities.find(u => u.id.toString() === this.profile?.university?.toString());
+    return match ? match.name : this.profile.university;
+  }
+
+  get departmentName(): string | undefined {
+    if (!this.profile?.department) return undefined;
+    const match = this.departments.find(d => d.id.toString() === this.profile?.department?.toString());
+    return match ? match.name : this.profile.department;
+  }
+
+  onAvatarError(): void {
+    this.hasAvatarError = true;
+  }
+
   constructor(
     private profileService: ProfileService, 
     private router: Router,
@@ -48,6 +73,18 @@ export class ProfileComponent implements OnInit {
     this.initForm();
     this.subscribeToProfile();
     this.loadProfile();
+    this.loadEnums();
+  }
+
+  loadEnums(): void {
+    this.profileService.getUniversities().subscribe({
+      next: (res) => this.universities = res,
+      error: (err) => console.error('Failed to load universities', err)
+    });
+    this.profileService.getDepartments().subscribe({
+      next: (res) => this.departments = res,
+      error: (err) => console.error('Failed to load departments', err)
+    });
   }
 
   subscribeToProfile(): void {
@@ -61,12 +98,12 @@ export class ProfileComponent implements OnInit {
 
   initForm(): void {
     this.editForm = this.fb.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
+      firstName: [{value: '', disabled: true}, Validators.required],
+      lastName: [{value: '', disabled: true}, Validators.required],
       bio: ['', Validators.maxLength(300)],
       avatarUrl: [''],
-      university: [''],
-      department: ['']
+      university: [null],
+      department: [null]
     });
   }
 
@@ -89,18 +126,38 @@ export class ProfileComponent implements OnInit {
   editProfile(): void {
     console.log('editProfile called', this.profile);
     if (this.profile) {
+      // Try to find matching Enum IDs from strings
+      const foundUni = this.universities.find(u => u.name === this.profile?.university);
+      const foundDept = this.departments.find(d => d.name === this.profile?.department);
+
       this.editForm.patchValue({
         firstName: this.profile.firstName,
         lastName: this.profile.lastName,
         bio: this.profile.bio || '',
         avatarUrl: this.profile.avatarUrl || '',
-        university: this.profile.university || '',
-        department: this.profile.department || ''
+        university: foundUni ? foundUni.id : null,
+        department: foundDept ? foundDept.id : null
       });
+      
+      this.avatarPreviewUrl = this.avatarUrl; // Seed the preview with the current avatar
+      this.selectedAvatarFile = null;
+
       this.isModalOpen = true;
     } else {
       console.warn('Profile not loaded yet');
       alert('Profile data not loaded yet!');
+    }
+  }
+
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.selectedAvatarFile = file;
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.avatarPreviewUrl = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
   }
 
@@ -120,7 +177,39 @@ export class ProfileComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.profileService.updateProfile(this.editForm.value).subscribe({
+    const formValues = this.editForm.getRawValue();
+
+    // 1. If an avatar was selected, try uploading it first
+    if (this.selectedAvatarFile) {
+      this.profileService.uploadAvatar(this.selectedAvatarFile).subscribe({
+        next: (avatarRes) => {
+          if (avatarRes.succeeded && avatarRes.data) {
+            // Wait, we can't trust the backend's dummy URL
+            // Overwrite the form's avatarUrl manually
+            formValues.avatarUrl = avatarRes.data;
+          }
+          this.executeProfileUpdate(formValues);
+        },
+        error: () => {
+          this.errorMessage = 'Failed to upload avatar. Proceeding with other updates...';
+          this.executeProfileUpdate(formValues);
+        }
+      });
+    } else {
+      // No avatar to upload, go straight to update
+      this.executeProfileUpdate(formValues);
+    }
+  }
+
+  private executeProfileUpdate(formValues: any): void {
+    const payload = {
+      bio: formValues.bio,
+      avatarUrl: formValues.avatarUrl,
+      universite: formValues.university ? Number(formValues.university) : undefined,
+      departman: formValues.department ? Number(formValues.department) : undefined
+    };
+
+    this.profileService.updateProfile(payload).subscribe({
       next: (res) => {
         this.isSaving = false;
         if (res.succeeded) {
