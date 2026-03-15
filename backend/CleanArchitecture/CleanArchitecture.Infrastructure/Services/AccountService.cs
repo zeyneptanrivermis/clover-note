@@ -24,8 +24,7 @@ using CleanArchitecture.Core.Entities.Profiles;
 using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using CleanArchitecture.Core.Entities.Auth;
-using CleanArchitecture.Core.Entities;
+
 
 namespace CleanArchitecture.Infrastructure.Services
 {

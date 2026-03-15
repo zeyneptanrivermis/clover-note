@@ -1,14 +1,13 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../shared/ui/components/app_text_field.dart';
+import 'package:mobile/features/auth/data/models/enum_model.dart';
+import 'package:mobile/features/auth/data/repositories/enum_repository.dart';
 import '../../../../shared/ui/components/app_button.dart';
 import '../../../../shared/ui/components/app_dropdown.dart';
 import '../../../../shared/ui/components/avatar_picker.dart';
 import '../../../../shared/ui/components/app_chip_input.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../models/auth_request_models.dart';
-import '../repositories/auth_repository.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../../../core/network/interceptors/error_interceptor.dart';
 
 class CompleteProfilePage extends StatefulWidget {
@@ -19,51 +18,18 @@ class CompleteProfilePage extends StatefulWidget {
 }
 
 class _CompleteProfilePageState extends State<CompleteProfilePage> {
-  final TextEditingController _fullNameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _departmentController = TextEditingController();
   final TextEditingController _bioController = TextEditingController();
-  
+
   int? _selectedUniversityId;
   int? _selectedDepartmentId;
   int? _selectedGrade;
 
-  final Map<String, int> _universityMap = {
-    'Boğaziçi Üniversitesi': 1,
-    'Orta Doğu Teknik Üniversitesi': 2,
-    'İstanbul Teknik Üniversitesi': 3,
-    'Hacettepe Üniversitesi': 4,
-    'Ankara Üniversitesi': 5,
-    'İstanbul Üniversitesi': 6,
-    'Gazi Üniversitesi': 7,
-    'Yıldız Teknik Üniversitesi': 8,
-    'Koç Üniversitesi': 12,
-    'Sabancı Üniversitesi': 13,
-    'Bilkent Üniversitesi': 14,
-    'Diğer': 31,
-  };
+  final EnumRepository _enumRepository = EnumRepository();
+  final AuthRepository _authRepository = AuthRepository();
 
-  final Map<String, int> _departmentMap = {
-    'Bilgisayar Mühendisliği': 1,
-    'Yazılım Mühendisliği': 2,
-    'Elektrik-Elektronik Mühendisliği': 3,
-    'Endüstri Mühendisliği': 5,
-    'Matematik': 10,
-    'Veri Bilimi': 14,
-    'Yapay Zeka Mühendisliği': 15,
-    'İşletme': 21,
-    'Psikoloji': 25,
-    'Hukuk': 28,
-    'Tıp': 29,
-    'Diğer': 31,
-  };
-
-  final List<String> _selectedInterests = [
-    'Calculus',
-    'Python',
-    'Flutter',
-    'AI',
-  ];
+  List<EnumModel> _universities = [];
+  List<EnumModel> _departments = [];
+  bool _enumsLoading = true;
 
   XFile? _pickedImage;
   final ImagePicker _picker = ImagePicker();
@@ -72,7 +38,21 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
   @override
   void initState() {
     super.initState();
-    // Pre-fill some data if needed
+    _loadEnums();
+  }
+
+  Future<void> _loadEnums() async {
+    try {
+      final unis = await _enumRepository.getUniversities();
+      final depts = await _enumRepository.getDepartments();
+      setState(() {
+        _universities = unis;
+        _departments = depts;
+        _enumsLoading = false;
+      });
+    } catch (e) {
+      setState(() => _enumsLoading = false);
+    }
   }
 
   Future<void> _pickImage(ImageSource source) async {
@@ -84,9 +64,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
         imageQuality: 85,
       );
       if (image != null) {
-        setState(() {
-          _pickedImage = image;
-        });
+        setState(() => _pickedImage = image);
       }
     } catch (e) {
       debugPrint('Error picking image: $e');
@@ -189,36 +167,27 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
 
   @override
   void dispose() {
-    _fullNameController.dispose();
-    _emailController.dispose();
-    _departmentController.dispose();
     _bioController.dispose();
     super.dispose();
   }
 
-  final AuthRepository _authRepository = AuthRepository();
-
   void _handleCompleteProfile() async {
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
     try {
       String? avatarUrl;
       if (_pickedImage != null) {
         avatarUrl = await _authRepository.uploadAvatar(_pickedImage!.path);
       }
-      
+
       await _authRepository.updateProfile(
-        bio: _bioController.text,
+        bio: _bioController.text.isNotEmpty ? _bioController.text : null,
         universite: _selectedUniversityId,
         departman: _selectedDepartmentId,
         avatarUrl: avatarUrl,
       );
 
-      if (mounted) {
-        _showSuccessAnimation();
-      }
+      if (mounted) _showSuccessDialog();
     } catch (e) {
       if (mounted) {
         final message = e is ApiException ? e.message : 'Bir hata oluştu.';
@@ -227,20 +196,18 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
             content: Text(message),
             backgroundColor: AppColors.statusError,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       }
     } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  void _showSuccessAnimation() {
+  void _showSuccessDialog() {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -284,7 +251,9 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
               AppButton(
                 text: 'Hadi Başlayalım',
                 onPressed: () {
-                  Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
+                  Navigator.of(
+                    context,
+                  ).pushNamedAndRemoveUntil('/home', (route) => false);
                 },
               ),
             ],
@@ -339,56 +308,44 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
               ),
             ),
             const SizedBox(height: 32),
-            
-            // Avatar Picker
+
             AvatarPicker(
               localPath: _pickedImage?.path,
               onTap: _showImageSourceDialog,
             ),
-            
+
             const SizedBox(height: 48),
-            
-            // University
+
             AppDropdown<int>(
               label: 'Üniversite',
-              hintText: 'Üniversite Seçiniz',
+              hintText: _enumsLoading ? 'Yükleniyor...' : 'Üniversite Seçiniz',
               value: _selectedUniversityId,
-              items: _universityMap.entries.map((uni) {
-                return DropdownMenuItem(
-                  value: uni.value,
-                  child: Text(uni.key),
-                );
+              items: _universities.map((uni) {
+                return DropdownMenuItem(value: uni.id, child: Text(uni.name));
               }).toList(),
               onChanged: (value) {
-                setState(() {
-                  _selectedUniversityId = value;
-                });
+                if (!_enumsLoading)
+                  setState(() => _selectedUniversityId = value);
               },
             ),
-            
+
             const SizedBox(height: 24),
-            
-            // Department
+
             AppDropdown<int>(
               label: 'Bölüm',
-              hintText: 'Bölüm Seçiniz',
+              hintText: _enumsLoading ? 'Yükleniyor...' : 'Bölüm Seçiniz',
               value: _selectedDepartmentId,
-              items: _departmentMap.entries.map((dept) {
-                return DropdownMenuItem(
-                  value: dept.value,
-                  child: Text(dept.key),
-                );
+              items: _departments.map((dept) {
+                return DropdownMenuItem(value: dept.id, child: Text(dept.name));
               }).toList(),
               onChanged: (value) {
-                setState(() {
-                  _selectedDepartmentId = value;
-                });
+                if (!_enumsLoading)
+                  setState(() => _selectedDepartmentId = value);
               },
             ),
 
             const SizedBox(height: 24),
 
-            // Grade (Sınıf) Selection
             const Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -415,8 +372,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
             ),
 
             const SizedBox(height: 32),
-            
-            // Bio
+
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -433,10 +389,16 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
                   controller: _bioController,
                   maxLines: 4,
                   maxLength: 150,
-                  style: const TextStyle(color: Color(0xFF1F2421), fontSize: 16),
+                  style: const TextStyle(
+                    color: Color(0xFF1F2421),
+                    fontSize: 16,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Kendinden kısaca bahset...',
-                    hintStyle: const TextStyle(color: Color(0xFFB7BDB7), fontSize: 15),
+                    hintStyle: const TextStyle(
+                      color: Color(0xFFB7BDB7),
+                      fontSize: 15,
+                    ),
                     filled: true,
                     fillColor: const Color(0xFFF9FAFB),
                     border: OutlineInputBorder(
@@ -448,30 +410,15 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
                 ),
               ],
             ),
-            
-            const SizedBox(height: 32),
-            
-            // Interest Areas
-            AppChipInput(
-              label: 'İlgi Alanları',
-              selectedTags: _selectedInterests,
-              onAddMore: () {
-                // Pre-defined random tags for demo
-                setState(() {
-                  _selectedInterests.add('Algoritmalar');
-                });
-              },
-            ),
-            
+
             const SizedBox(height: 64),
-            
-            // Devam Et Button
+
             AppButton(
               text: 'Yolculuğa Başla',
               onPressed: _handleCompleteProfile,
               isLoading: _isLoading,
             ),
-            
+
             const SizedBox(height: 48),
           ],
         ),
@@ -489,16 +436,20 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
           color: isSelected ? const Color(0xFF6F9F6F) : Colors.white,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: isSelected ? const Color(0xFF6F9F6F) : const Color(0xFFF3F4F6),
+            color: isSelected
+                ? const Color(0xFF6F9F6F)
+                : const Color(0xFFF3F4F6),
             width: 1.5,
           ),
-          boxShadow: isSelected ? [
-            BoxShadow(
-              color: const Color(0xFF6F9F6F).withOpacity(0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            )
-          ] : null,
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF6F9F6F).withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
         child: Text(
           label,

@@ -15,4 +15,6 @@ class ApiEndpoints {
   // Profile
   static const String uploadAvatar = '/profile/avatar';
   static const String getProfile = '/profile';
+  static const String universities = '/Enum/universities';
+  static const String departments = '/Enum/departments';
 }

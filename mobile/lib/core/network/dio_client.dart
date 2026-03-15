@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mobile/core/network/interceptors/refresh_token_interceptor.dart';
 
 import 'api_endpoints.dart';
 import 'interceptors/auth_interceptor.dart';
@@ -47,6 +48,7 @@ class DioClient {
         error: true,
         logPrint: (obj) => print('[DIO] $obj'),
       ),
+      RefreshTokenInterceptor(dio: _dio, storage: _storage)
     ]);
 
     _initialized = true;

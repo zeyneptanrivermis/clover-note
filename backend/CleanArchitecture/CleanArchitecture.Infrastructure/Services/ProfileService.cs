@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using CleanArchitecture.Core.DTOs.Profile;
 using CleanArchitecture.Core.Interfaces;
@@ -7,7 +6,6 @@ using CleanArchitecture.Core.Wrappers;
 using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using CleanArchitecture.Core.Entities.Profiles;
 using CleanArchitecture.Core.Entities;
 
 namespace CleanArchitecture.Infrastructure.Services;

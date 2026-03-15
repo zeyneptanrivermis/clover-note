@@ -34,7 +34,7 @@ class RegisterRequest {
         'firstName': firstName,
         'lastName': lastName,
         'email': email,
-        'username': username,
+        'userName': username,
         'password': password,
         'confirmPassword': confirmPassword,
       };

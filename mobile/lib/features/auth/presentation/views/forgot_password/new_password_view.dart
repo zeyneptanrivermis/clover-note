@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
-import '../../../../../shared/ui/components/app_text_field.dart';
-import '../../../../../shared/ui/components/app_button.dart';
-import '../../../../../core/theme/app_colors.dart';
-import '../../widgets/password_strength_meter.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/features/auth/presentation/widgets/password_strength_meter.dart';
+import '../../controllers/auth_controller.dart';
 
 class NewPasswordView extends StatefulWidget {
-  const NewPasswordView({super.key});
+  final String email;
+  final String token;
+
+  const NewPasswordView({
+    super.key,
+    required this.email,
+    required this.token,
+  });
 
   @override
   State<NewPasswordView> createState() => _NewPasswordViewState();
@@ -14,7 +20,9 @@ class NewPasswordView extends StatefulWidget {
 class _NewPasswordViewState extends State<NewPasswordView> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
-  bool _isLoading = false;
+  final AuthController _authController = AuthController();
+  bool _isPasswordVisible = false;
+  bool _isConfirmPasswordVisible = false;
 
   @override
   void dispose() {
@@ -23,170 +31,256 @@ class _NewPasswordViewState extends State<NewPasswordView> {
     super.dispose();
   }
 
-  void _handleUpdatePassword() async {
-    setState(() {
-      _isLoading = true;
-    });
+  Future<void> _handleUpdatePassword() async {
+    final password = _passwordController.text;
+    final confirmPassword = _confirmPasswordController.text;
 
-    // Simulate network request
-    await Future.delayed(const Duration(seconds: 2));
-
-    if (mounted) {
-      setState(() {
-        _isLoading = false;
-      });
-      
-      // Navigate back to Login (Dismiss all recovery screens)
-      Navigator.of(context).popUntil((route) => route.isFirst);
-      
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password Updated Successfully! Please login.')),
-      );
+    if (password.isEmpty || confirmPassword.isEmpty) {
+      _showSnackBar('Lütfen tüm alanları doldurun.', isError: true);
+      return;
     }
+
+    if (password != confirmPassword) {
+      _showSnackBar('Şifreler eşleşmiyor.', isError: true);
+      return;
+    }
+
+    final success = await _authController.resetPassword(
+      email: widget.email,
+      token: widget.token,
+      password: password,
+      confirmPassword: confirmPassword,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Şifreniz başarıyla güncellendi. Giriş yapabilirsiniz.'),
+          backgroundColor: Colors.green.shade700,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.all(16),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+    } else if (_authController.state.errorMessage != null) {
+      _showSnackBar(_authController.state.errorMessage!, isError: true);
+    }
+  }
+
+  void _showSnackBar(String message, {bool isError = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primaryColor = theme.colorScheme.primary;
+
     return Scaffold(
-      backgroundColor: AppColors.bgDarkPrimary,
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: isDark ? Colors.white : AppColors.lightHeading,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Security',
-          style: TextStyle(
-            color: Colors.white, // Changed from design's secondary color to white for better visibility or per preference
+        title: Text(
+          'Şifre Güncelle',
+          style: theme.textTheme.headlineMedium?.copyWith(
+            color: isDark ? Colors.white : AppColors.lightHeading,
             fontSize: 16,
             fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 16),
-            const Text(
-              'New Password',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Set a strong password to keep your university study notes secure.',
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 32),
-            
-            AppTextField(
-              label: 'NEW PASSWORD',
-              hintText: 'Enter new password',
-              controller: _passwordController,
-              isPassword: true,
-              onChanged: (value) => setState(() {}),
-            ),
-            
-            PasswordStrengthMeter(password: _passwordController.text),
-            
-            const SizedBox(height: 16),
-            
-            AppTextField(
-              label: 'CONFIRM NEW PASSWORD',
-              hintText: 'Re-type new password',
-              controller: _confirmPasswordController,
-              isPassword: true,
-            ),
-            
-            const SizedBox(height: 32),
-            
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.bgDarkSecondary,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'SECURITY REQUIREMENTS',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.0,
-                    ),
+      body: ListenableBuilder(
+        listenable: _authController,
+        builder: (context, _) {
+          final isLoading = _authController.state.isLoading;
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                Text(
+                  'Yeni Şifre',
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    fontSize: 24,
+                    color: isDark ? Colors.white : AppColors.lightHeading,
+                    letterSpacing: -0.5,
                   ),
-                  SizedBox(height: 16),
-                  _RequirementItem(label: 'At least 8 characters', isValid: true), // Static checklist for now or implement logic
-                  SizedBox(height: 12),
-                  _RequirementItem(label: 'Include a symbol (@, #, \$)', isValid: true),
-                  SizedBox(height: 12),
-                  _RequirementItem(label: 'One uppercase letter', isValid: false),
-                ],
-              ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Güvenli bir şifre belirleyin.',
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontSize: 14,
+                    color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 32),
+
+                _buildLabel('Yeni Şifre', theme, isDark),
+                const SizedBox(height: 8),
+                _buildPasswordField(
+                  controller: _passwordController,
+                  hint: 'Yeni şifrenizi girin',
+                  isVisible: _isPasswordVisible,
+                  onToggle: () => setState(() => _isPasswordVisible = !_isPasswordVisible),
+                  onChanged: (_) => setState(() {}),
+                  theme: theme,
+                  isDark: isDark,
+                  enabled: !isLoading,
+                ),
+                PasswordStrengthMeter(password: _passwordController.text),
+                const SizedBox(height: 16),
+
+                _buildLabel('Şifre Tekrar', theme, isDark),
+                const SizedBox(height: 8),
+                _buildPasswordField(
+                  controller: _confirmPasswordController,
+                  hint: 'Şifrenizi tekrar girin',
+                  isVisible: _isConfirmPasswordVisible,
+                  onToggle: () => setState(() => _isConfirmPasswordVisible = !_isConfirmPasswordVisible),
+                  theme: theme,
+                  isDark: isDark,
+                  enabled: !isLoading,
+                ),
+                const SizedBox(height: 40),
+
+                Container(
+                  width: double.infinity,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      if (!isLoading)
+                        BoxShadow(
+                          color: primaryColor.withOpacity(0.3),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                    ],
+                  ),
+                  child: ElevatedButton(
+                    onPressed: isLoading ? null : _handleUpdatePassword,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryColor,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: primaryColor.withOpacity(0.6),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: isLoading
+                        ? const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2.5,
+                            ),
+                          )
+                        : const Text(
+                            'Şifremi Güncelle',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
             ),
-            
-            const SizedBox(height: 40),
-            
-            AppButton(
-              text: 'Update Password',
-              icon: Icons.refresh_rounded,
-              onPressed: _handleUpdatePassword,
-              isLoading: _isLoading,
-            ),
-            
-            const SizedBox(height: 16),
-            const Text(
-              'By updating your password, you will be logged out of all other active sessions for security.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-                height: 1.5,
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
-}
 
-class _RequirementItem extends StatelessWidget {
-  final String label;
-  final bool isValid;
+  Widget _buildLabel(String text, ThemeData theme, bool isDark) {
+    return Text(
+      text,
+      style: theme.textTheme.bodyLarge?.copyWith(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: isDark ? AppColors.darkBody : AppColors.lightBody,
+      ),
+    );
+  }
 
-  const _RequirementItem({required this.label, required this.isValid});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
+  Widget _buildPasswordField({
+    required TextEditingController controller,
+    required String hint,
+    required bool isVisible,
+    required VoidCallback onToggle,
+    required ThemeData theme,
+    required bool isDark,
+    bool enabled = true,
+    ValueChanged<String>? onChanged,
+  }) {
+    return Stack(
+      alignment: Alignment.centerRight,
       children: [
-        Icon(
-          isValid ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-          color: isValid ? AppColors.statusSuccess : AppColors.textSecondary,
-          size: 16,
+        TextField(
+          controller: controller,
+          obscureText: !isVisible,
+          enabled: enabled,
+          onChanged: onChanged,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: isDark ? Colors.white : Colors.black,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.lightSubtle,
+            ),
+            filled: true,
+            fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+            border: theme.inputDecorationTheme.border,
+            enabledBorder: theme.inputDecorationTheme.enabledBorder,
+            focusedBorder: theme.inputDecorationTheme.focusedBorder?.copyWith(
+              borderSide: BorderSide(color: theme.colorScheme.primary),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
+          ),
         ),
-        const SizedBox(width: 12),
-        Text(
-          label,
-          style: TextStyle(
-            color: isValid ? Colors.white : AppColors.textSecondary,
-            fontSize: 14,
+        Positioned(
+          right: 8,
+          child: IconButton(
+            icon: Icon(
+              isVisible ? Icons.visibility : Icons.visibility_off,
+              color: AppColors.lightSubtle,
+              size: 20,
+            ),
+            onPressed: onToggle,
           ),
         ),
       ],

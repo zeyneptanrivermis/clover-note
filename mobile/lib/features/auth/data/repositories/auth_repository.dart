@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mobile/features/auth/data/models/enum_model.dart';
 
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_client.dart';
@@ -12,8 +13,8 @@ class AuthRepository {
   final FlutterSecureStorage _storage;
 
   AuthRepository()
-      : _dio = DioClient.instance.dio,
-        _storage = DioClient.instance.storage;
+    : _dio = DioClient.instance.dio,
+      _storage = DioClient.instance.storage;
 
   // ─── Login ───
   Future<AuthResponseModel> login(LoginRequest request) async {
@@ -28,27 +29,34 @@ class AuthRepository {
   }
 
   // ─── Register ───
-  Future<String> register(RegisterRequest request) async {
-    final response = await _dio.post(
-      ApiEndpoints.register,
-      data: request.toJson(),
+  Future<AuthResponseModel> register(RegisterRequest request) async {
+    await _dio.post(ApiEndpoints.register, data: request.toJson());
+
+    // Register sonrası otomatik login yap
+    final loginResponse = await _dio.post(
+      ApiEndpoints.authenticate,
+      data: {'email': request.email, 'password': request.password},
     );
 
-    // Backend string mesaj döner
-    if (response.data is String) return response.data;
-    if (response.data is Map && response.data['message'] != null) {
-      return response.data['message'];
-    }
-    return 'Kayıt başarılı. Lütfen e-postanızı doğrulayın.';
+    final authResponse = AuthResponseModel.fromJson(loginResponse.data);
+    await _saveTokens(authResponse);
+    return authResponse;
   }
 
   // ─── Forgot Password ───
   Future<String> forgotPassword(ForgotPasswordRequest request) async {
-    await _dio.post(
+    final response = await _dio.post(
       ApiEndpoints.forgotPassword,
       data: request.toJson(),
     );
-    return 'Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.';
+
+    // Response'dan token'ı çek
+    if (response.data is Map && response.data['body'] != null) {
+      final body = response.data['body'] as String;
+      final tokenStart = body.indexOf(' - ') + 3;
+      return body.substring(tokenStart);
+    }
+    throw ApiException(message: 'Token alınamadı.');
   }
 
   // ─── Reset Password ───
@@ -66,7 +74,9 @@ class AuthRepository {
   Future<AuthResponseModel> refreshToken() async {
     final storedRefreshToken = await _storage.read(key: 'refresh_token');
     if (storedRefreshToken == null) {
-      throw ApiException(message: 'Oturum süresi doldu. Lütfen tekrar giriş yapın.');
+      throw ApiException(
+        message: 'Oturum süresi doldu. Lütfen tekrar giriş yapın.',
+      );
     }
 
     final response = await _dio.post(
@@ -84,10 +94,7 @@ class AuthRepository {
     try {
       final storedRefreshToken = await _storage.read(key: 'refresh_token');
       if (storedRefreshToken != null) {
-        await _dio.post(
-          ApiEndpoints.logout,
-          data: '"$storedRefreshToken"',
-        );
+        await _dio.post(ApiEndpoints.logout, data: '"$storedRefreshToken"');
       }
     } catch (_) {
       // Logout başarısız olsa bile local token'ları temizle
@@ -118,10 +125,7 @@ class AuthRepository {
       'file': await MultipartFile.fromFile(filePath, filename: fileName),
     });
 
-    final response = await _dio.post(
-      ApiEndpoints.uploadAvatar,
-      data: formData,
-    );
+    final response = await _dio.post(ApiEndpoints.uploadAvatar, data: formData);
 
     if (response.data != null && response.data['avatarUrl'] != null) {
       return response.data['avatarUrl'];
@@ -152,6 +156,19 @@ class AuthRepository {
   }
 
   Future<Map<String, dynamic>> getProfile() async {
+    final response = await _dio.get(ApiEndpoints.getProfile);
+    return response.data as Map<String, dynamic>;
+  }
+
+  Future<List<EnumModel>> getUniversities() async {
+    final response = await _dio.get(ApiEndpoints.universities);
+    return (response.data as List).map((e) => EnumModel.fromJson(e)).toList();
+  }
+
+  Future<List<EnumModel>> getDepartments() async {
+    final response = await _dio.get(ApiEndpoints.departments);
+    return (response.data as List).map((e) => EnumModel.fromJson(e)).toList();
+  }
 
   Future<bool> hasValidToken() async {
     final token = await _storage.read(key: 'access_token');

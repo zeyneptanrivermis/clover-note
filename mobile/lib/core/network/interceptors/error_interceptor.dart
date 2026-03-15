@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 
 class ApiException implements Exception {
@@ -47,15 +45,21 @@ class ErrorInterceptor extends Interceptor {
 
     // Backend ApiException mesajını yakala
     if (data is Map<String, dynamic>) {
-      if (data.containsKey('message')) return data['message'];
-      if (data.containsKey('Message')) return data['Message'];
-      if (data.containsKey('errors')) {
-        final errors = data['errors'];
-        if (errors is Map) {
-          final firstError = errors.values.first;
-          if (firstError is List && firstError.isNotEmpty) {
-            return firstError.first.toString();
+      if (data.containsKey('message') && data['message'] != null) {
+        return data['message'].toString();
+      }
+      if (data.containsKey('Message') && data['Message'] != null) {
+        return data['Message'].toString();
+      }
+      if (data.containsKey('errors') && data['errors'] is Map) {
+        final Map errors = data['errors'] as Map;
+        if (errors.isNotEmpty) {
+          final firstEntry = errors.entries.first;
+          final dynamic errorValue = firstEntry.value;
+          if (errorValue is List && errorValue.isNotEmpty) {
+            return errorValue.first.toString();
           }
+          return errorValue.toString();
         }
       }
     }

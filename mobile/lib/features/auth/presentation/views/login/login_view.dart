@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import '../../../navigation/presentation/pages/main_wrapper.dart';
-import '../controllers/auth_controller.dart';
-import 'forgot_password/forgot_password_view.dart';
+import 'package:mobile/features/auth/presentation/views/forgot_password/forgot_password_view.dart';
+import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
+import '../../controllers/auth_controller.dart';
 
 class LoginView extends StatefulWidget {
   final VoidCallback onSignUp;
@@ -87,7 +87,6 @@ class _LoginViewState extends State<LoginView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Welcome Header
             Text(
               'Tekrar Hoş Geldiniz',
               style: theme.textTheme.headlineLarge?.copyWith(
@@ -106,7 +105,6 @@ class _LoginViewState extends State<LoginView> {
             ),
             const SizedBox(height: 32),
 
-            // Email Field
             _buildLabel('E-posta', theme, isDark),
             const SizedBox(height: 8),
             _buildTextField(
@@ -119,7 +117,6 @@ class _LoginViewState extends State<LoginView> {
             ),
             const SizedBox(height: 16),
 
-            // Password Field
             _buildLabel('Şifre', theme, isDark),
             const SizedBox(height: 8),
             Stack(
@@ -130,7 +127,6 @@ class _LoginViewState extends State<LoginView> {
                   hint: 'Şifrenizi girin',
                   theme: theme,
                   isDark: isDark,
-                  isPassword: true,
                   obscureText: !_isPasswordVisible,
                   enabled: !isLoading,
                 ),
@@ -138,9 +134,7 @@ class _LoginViewState extends State<LoginView> {
                   right: 8,
                   child: IconButton(
                     icon: Icon(
-                      _isPasswordVisible
-                          ? Icons.visibility
-                          : Icons.visibility_off,
+                      _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
                       color: AppColors.lightSubtle,
                       size: 20,
                     ),
@@ -151,7 +145,6 @@ class _LoginViewState extends State<LoginView> {
               ],
             ),
 
-            // Forgot Password
             Align(
               alignment: Alignment.centerRight,
               child: Padding(
@@ -181,7 +174,6 @@ class _LoginViewState extends State<LoginView> {
               ),
             ),
 
-            // Sign In Button
             const SizedBox(height: 32),
             Container(
               width: double.infinity,
@@ -248,7 +240,6 @@ class _LoginViewState extends State<LoginView> {
     required String hint,
     required ThemeData theme,
     required bool isDark,
-    bool isPassword = false,
     bool obscureText = false,
     bool enabled = true,
     TextInputType? keyboardType,
@@ -262,7 +253,10 @@ class _LoginViewState extends State<LoginView> {
         color: isDark ? Colors.white : Colors.black,
       ),
       decoration: InputDecoration(
-        hintText: null,
+        hintText: hint,
+        hintStyle: theme.textTheme.bodyMedium?.copyWith(
+          color: AppColors.lightSubtle,
+        ),
         filled: true,
         fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
         border: theme.inputDecorationTheme.border,
@@ -270,10 +264,7 @@ class _LoginViewState extends State<LoginView> {
         focusedBorder: theme.inputDecorationTheme.focusedBorder?.copyWith(
           borderSide: BorderSide(color: theme.colorScheme.primary),
         ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
     );
   }
