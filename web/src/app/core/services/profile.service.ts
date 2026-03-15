@@ -64,12 +64,15 @@ export interface UserProfile {
 }
 
 export interface UpdateProfileRequest {
-  firstName?: string;
-  lastName?: string;
   bio?: string;
   avatarUrl?: string;
-  university?: string;
-  department?: string;
+  universite?: number;
+  departman?: number;
+}
+
+export interface EnumModel {
+  id: number;
+  name: string;
 }
 
 export interface ProfileResponse<T> {
@@ -112,12 +115,47 @@ export class ProfileService {
     );
   }
 
+  getUniversities(): Observable<EnumModel[]> {
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    return this.http.get<EnumModel[]>(`${protocol}//localhost:${port}/api/Enum/universities`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  getDepartments(): Observable<EnumModel[]> {
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    return this.http.get<EnumModel[]>(`${protocol}//localhost:${port}/api/Enum/departments`, {
+      headers: this.getHeaders()
+    });
+  }
+
   updateProfile(request: UpdateProfileRequest): Observable<ProfileResponse<string>> {
     console.log('[ProfileService] Updating profile with:', request);
     return this.http.put<ProfileResponse<string>>(this.baseUrl, request, {
       headers: this.getHeaders()
     }).pipe(
       tap(res => console.log('[ProfileService] Update response:', res))
+    );
+  }
+
+  uploadAvatar(file: File): Observable<ProfileResponse<string>> {
+    const formData = new FormData();
+    formData.append('file', file, file.name);
+
+    return this.http.post<ProfileResponse<string>>(`${this.baseUrl}/avatar`, formData, {
+      headers: this.getHeaders()
+    }).pipe(
+      tap(res => console.log('[ProfileService] Avatar upload response:', res))
+    );
+  }
+
+  updateInterests(interests: number[]): Observable<ProfileResponse<string>> {
+    return this.http.put<ProfileResponse<string>>(`${this.baseUrl}/interests`, { Interests: interests }, {
+      headers: this.getHeaders()
+    }).pipe(
+      tap(res => console.log('[ProfileService] Interests update response:', res))
     );
   }
 }
