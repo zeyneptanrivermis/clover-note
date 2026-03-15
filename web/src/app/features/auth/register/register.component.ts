@@ -76,24 +76,28 @@ export class RegisterComponent implements OnInit {
 
     this.authService.register(request).subscribe({
       next: (response) => {
-        this.isLoading = false;
-        // The backend now returns a Response<AuthenticationResponse>
-        // Adjust to handle both cases where response might be wrapped or flat depending on how HttpClient handles it.
-        // Assuming response is ResponseWrapper<AuthenticationResponse>
-        const resData = (response as any).data;
-        const succeeded = response.succeeded !== false;
-
-        if (succeeded) {
-          this.successMessage = response.message || 'Account created successfully!';
-
-          // Auto-login logic: save token and redirect immediately
-          if (resData?.jwToken || response.jwToken) {
-            this.authService.saveToken(resData?.jwToken || response.jwToken);
-            this.router.navigate(['/profile/complete']);
+        this.successMessage = 'Account successfully created, logging in...';
+        
+        // Auto-login after successful registration
+        this.authService.authenticate({ email: request.email, password: request.password }).subscribe({
+          next: (authRes) => {
+            this.isLoading = false;
+            const resData = (authRes as any).data || authRes;
+            
+            if (resData?.jwToken) {
+              this.authService.saveToken(resData.jwToken);
+              this.router.navigate(['/profile/complete']);
+            } else {
+              this.errorMessage = 'Could not login automatically, please log in manually.';
+              this.router.navigate(['/auth/login']);
+            }
+          },
+          error: (err) => {
+            this.isLoading = false;
+            this.errorMessage = 'Registration successful but auto-login failed.';
+            this.router.navigate(['/auth/login']);
           }
-        } else {
-          this.errorMessage = response.errors?.join(', ') || response.message || 'Registration failed.';
-        }
+        });
       },
       error: (err) => {
         this.isLoading = false;

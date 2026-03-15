@@ -60,9 +60,9 @@ export class AuthService {
     );
   }
 
-  register(request: RegisterRequest): Observable<AuthResponse> {
+  register(request: RegisterRequest): Observable<any> {
     console.log('Register Request:', request);
-    return this.http.post<AuthResponse>(`${this.baseUrl}/register`, request).pipe(
+    return this.http.post(`${this.baseUrl}/register`, request, { responseType: 'text' }).pipe(
       tap({
         next: response => console.log('Register Response:', response),
         error: err => console.log('Register Error Details:', err)
