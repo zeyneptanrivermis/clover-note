@@ -28,7 +28,7 @@
           </div>
           <div class="flex-1 mb-2">
             <h2 class="text-3xl font-bold text-slate-900">{{ fullName }}</h2>
-            <p *ngIf="profile?.bio" class="text-slate-500 mt-1 text-sm max-w-md">{{ profile?.bio }}</p>
+            <p class="text-sm font-medium text-slate-400 mt-1 mb-2 tracking-wide">{{ profile?.userName ? '@' + profile?.userName : profile?.email || '@user' }}</p>
           </div>
           <div class="flex gap-3 mb-4">
             <button (click)="editProfile()" class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50 transition-colors shadow-sm">

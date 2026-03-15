@@ -154,7 +154,7 @@
 
           <div class="flex flex-col items-start hidden sm:flex">
             <span class="text-[13px] font-bold text-gray-700 leading-tight group-hover:text-green-700 transition-colors">{{ profile.name }}</span>
-            <span class="text-[10px] text-gray-400 font-medium uppercase tracking-tighter">{{ profileData?.userName ? '@' + profileData?.userName : profile.name }}</span>
+            <span class="text-[10px] text-gray-400 font-medium tracking-tighter">{{ profileData?.userName ? '@' + profileData?.userName : profile.email || '@user' }}</span>
           </div>
           <svg class="w-4 h-4 text-gray-400 group-hover:text-green-500 transition-colors" fill="none"
             stroke="currentColor" viewBox="0 0 24 24" [ngClass]="{'rotate-180': showProfileMenu}">
