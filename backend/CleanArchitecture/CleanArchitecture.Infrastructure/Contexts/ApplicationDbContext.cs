@@ -51,7 +51,6 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     // PROFILE
     public DbSet<UserProfile> Profiles => Set<UserProfile>();
-    public DbSet<Interest> Interests => Set<Interest>();
     public DbSet<UserInterest> UserInterests => Set<UserInterest>();
 
     // SOCIAL

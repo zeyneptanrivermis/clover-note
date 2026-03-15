@@ -10,18 +10,27 @@ public class UserBadgeConfiguration : IEntityTypeConfiguration<UserBadge>
     {
         builder.ToTable("UserBadges");
 
-        builder.HasKey(x => new { x.UserId, x.BadgeId });
+        builder.HasKey(x => x.Id);
 
-        builder
-            .HasOne(x => x.User)
-            .WithMany()
+        builder.HasIndex(x => new { x.UserId, x.BadgeId }).IsUnique(false);
+        builder.HasIndex(x => new { x.UserId, x.SystemBadge }).IsUnique(false);
+
+        builder.Property(x => x.SystemBadge)
+            .HasConversion<int?>()
+            .IsRequired(false);
+
+        builder.Property(x => x.AwardedAt)
+            .IsRequired();
+
+        builder.HasOne(x => x.User)
+            .WithMany(x => x.UserBadges)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
-        builder
-            .HasOne(x => x.Badge)
+        builder.HasOne(x => x.Badge)
             .WithMany(x => x.UserBadges)
             .HasForeignKey(x => x.BadgeId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

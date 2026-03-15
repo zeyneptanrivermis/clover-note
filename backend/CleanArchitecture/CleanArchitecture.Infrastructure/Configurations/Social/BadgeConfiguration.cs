@@ -13,5 +13,16 @@ public class BadgeConfiguration : IEntityTypeConfiguration<Badge>
         builder.Property(x => x.Name)
             .IsRequired()
             .HasMaxLength(100);
+
+        builder.Property(x => x.Description)
+            .HasMaxLength(500);
+
+        builder.Property(x => x.IconUrl)
+            .HasMaxLength(500);
+
+        builder.HasOne(x => x.Community)
+            .WithMany()
+            .HasForeignKey(x => x.CommunityId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

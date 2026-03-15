@@ -36,4 +36,10 @@ public class ProfileController : ControllerBase
     {
         return Ok(await _profileService.UploadAvatarAsync(file));
     }
+
+    [HttpPut("interests")]
+    public async Task<IActionResult> UpdateInterests(UpdateInterestsRequest request)
+    {
+        return Ok(await _profileService.UpdateInterestsAsync(request));
+    }
 }

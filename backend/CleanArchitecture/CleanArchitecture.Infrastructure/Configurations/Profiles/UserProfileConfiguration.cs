@@ -1,5 +1,5 @@
 using CleanArchitecture.Core.Entities;
-using CleanArchitecture.Core.Entities.Profiles;
+using CleanArchitecture.Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -24,9 +24,23 @@ public class UserProfileConfiguration : IEntityTypeConfiguration<UserProfile>
         builder.Property(x => x.UserId)
             .IsRequired();
 
-        // Relations
+        builder.Property(x => x.Bio)
+            .HasMaxLength(500);
+
+        builder.Property(x => x.AvatarUrl)
+            .HasMaxLength(500);
+
+        builder.Property(x => x.University)
+            .HasConversion<int?>()
+            .IsRequired(false);
+
+        builder.Property(x => x.Department)
+            .HasConversion<int?>()
+            .IsRequired(false);
+
         builder.HasOne(x => x.User)
-            .WithOne()
-            .HasForeignKey<UserProfile>(x => x.UserId);
+            .WithOne(x => x.Profile)
+            .HasForeignKey<UserProfile>(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CleanArchitecture.Core.Entities.Common;
 using CleanArchitecture.Core.Entities.Profiles;
+using CleanArchitecture.Core.Entities.Social;
 namespace CleanArchitecture.Core.Entities.Auth;
 
 public class User : AuditableEntity
@@ -18,4 +19,5 @@ public class User : AuditableEntity
     public UserNotificationSettings NotificationSettings { get; set; } = null!;
     public UserProfile Profile { get; set; } = null!;
     public ICollection<UserInterest> UserInterests { get; set; } = new List<UserInterest>();
+    public ICollection<UserBadge> UserBadges { get; set; } = new List<UserBadge>();
 }

@@ -1199,33 +1199,15 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.ToTable("PostReports", (string)null);
                 });
 
-            modelBuilder.Entity("CleanArchitecture.Core.Entities.Profiles.Interest", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Interests", (string)null);
-                });
-
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Profiles.UserInterest", b =>
                 {
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("InterestId")
-                        .HasColumnType("uuid");
+                    b.Property<int>("Interest")
+                        .HasColumnType("integer");
 
-                    b.HasKey("UserId", "InterestId");
-
-                    b.HasIndex("InterestId");
+                    b.HasKey("UserId", "Interest");
 
                     b.ToTable("UserInterests", (string)null);
                 });
@@ -1404,24 +1386,26 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("CommunityId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("IconUrl")
-                        .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.HasKey("Id");
+
+                    b.HasIndex("CommunityId");
 
                     b.ToTable("Badges", (string)null);
                 });
@@ -1443,15 +1427,32 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Social.UserBadge", b =>
                 {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AwardedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("AwardedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BadgeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("SystemBadge")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("BadgeId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("UserId", "BadgeId");
+                    b.HasKey("Id");
 
                     b.HasIndex("BadgeId");
+
+                    b.HasIndex("UserId", "BadgeId");
+
+                    b.HasIndex("UserId", "SystemBadge");
 
                     b.ToTable("UserBadges", (string)null);
                 });
@@ -1498,9 +1499,6 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Property<int?>("Department")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1520,24 +1518,15 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Property<int?>("University")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("UniversityId")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("UserId1")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
 
                     b.HasIndex("UserId")
-                        .IsUnique();
-
-                    b.HasIndex("UserId1")
                         .IsUnique();
 
                     b.ToTable("UserProfiles", (string)null);
@@ -2162,19 +2151,11 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Profiles.UserInterest", b =>
                 {
-                    b.HasOne("CleanArchitecture.Core.Entities.Profiles.Interest", "Interest")
-                        .WithMany("UserInterests")
-                        .HasForeignKey("InterestId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "User")
                         .WithMany("UserInterests")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Interest");
 
                     b.Navigation("User");
                 });
@@ -2247,6 +2228,17 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Social.Badge", b =>
+                {
+                    b.HasOne("CleanArchitecture.Core.Entities.Communities.Community", "Community")
+                        .WithMany()
+                        .HasForeignKey("CommunityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Community");
+                });
+
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Social.Follow", b =>
                 {
                     b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "Follower")
@@ -2271,13 +2263,12 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.HasOne("CleanArchitecture.Core.Entities.Social.Badge", "Badge")
                         .WithMany("UserBadges")
                         .HasForeignKey("BadgeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "User")
-                        .WithMany()
+                        .WithMany("UserBadges")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Badge");
@@ -2307,14 +2298,10 @@ namespace CleanArchitecture.Infrastructure.Migrations
             modelBuilder.Entity("CleanArchitecture.Core.Entities.UserProfile", b =>
                 {
                     b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "User")
-                        .WithOne()
+                        .WithOne("Profile")
                         .HasForeignKey("CleanArchitecture.Core.Entities.UserProfile", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("CleanArchitecture.Core.Entities.Auth.User", null)
-                        .WithOne("Profile")
-                        .HasForeignKey("CleanArchitecture.Core.Entities.UserProfile", "UserId1");
 
                     b.Navigation("User");
                 });
@@ -2382,6 +2369,8 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
                     b.Navigation("RefreshTokens");
 
+                    b.Navigation("UserBadges");
+
                     b.Navigation("UserInterests");
                 });
 
@@ -2410,11 +2399,6 @@ namespace CleanArchitecture.Infrastructure.Migrations
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Posts.Post", b =>
                 {
                     b.Navigation("Comments");
-                });
-
-            modelBuilder.Entity("CleanArchitecture.Core.Entities.Profiles.Interest", b =>
-                {
-                    b.Navigation("UserInterests");
                 });
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Repositories.Repository", b =>

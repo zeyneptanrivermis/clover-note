@@ -1,4 +1,5 @@
 using CleanArchitecture.Core.Entities.Profiles;
+using CleanArchitecture.Core.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -10,18 +11,15 @@ public class UserInterestConfiguration : IEntityTypeConfiguration<UserInterest>
     {
         builder.ToTable("UserInterests");
 
-        builder.HasKey(x => new { x.UserId, x.InterestId });
+        builder.HasKey(x => new { x.UserId, x.Interest });
 
-        builder
-            .HasOne(x => x.User)
+        builder.Property(x => x.Interest)
+            .HasConversion<int>()
+            .IsRequired();
+
+        builder.HasOne(x => x.User)
             .WithMany(x => x.UserInterests)
             .HasForeignKey(x => x.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder
-            .HasOne(x => x.Interest)
-            .WithMany(x => x.UserInterests)
-            .HasForeignKey(x => x.InterestId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
