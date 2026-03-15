@@ -28,6 +28,8 @@ export class ProfileComponent implements OnInit {
 
   universities: EnumModel[] = [];
   departments: EnumModel[] = [];
+  availableInterests: EnumModel[] = [];
+  selectedInterests: number[] = [];
 
   get avatarUrl(): string {
     if (this.profile?.avatarUrl && !this.profile.avatarUrl.includes('clovernote.blob.core.windows.net')) {
@@ -84,6 +86,10 @@ export class ProfileComponent implements OnInit {
     this.profileService.getDepartments().subscribe({
       next: (res) => this.departments = res,
       error: (err) => console.error('Failed to load departments', err)
+    });
+    this.profileService.getInterests().subscribe({
+      next: (res) => this.availableInterests = res,
+      error: (err) => console.error('Failed to load interests', err)
     });
   }
 
@@ -142,6 +148,17 @@ export class ProfileComponent implements OnInit {
       this.avatarPreviewUrl = this.avatarUrl; // Seed the preview with the current avatar
       this.selectedAvatarFile = null;
 
+      // Seed current interests (the profile returns string names, so we map string -> id)
+      this.selectedInterests = [];
+      if (this.profile.interests) {
+        this.profile.interests.forEach(interestName => {
+          const foundInterest = this.availableInterests.find(i => i.name === interestName);
+          if (foundInterest) {
+            this.selectedInterests.push(foundInterest.id);
+          }
+        });
+      }
+
       this.isModalOpen = true;
     } else {
       console.warn('Profile not loaded yet');
@@ -159,6 +176,19 @@ export class ProfileComponent implements OnInit {
       };
       reader.readAsDataURL(file);
     }
+  }
+
+  toggleInterest(interestId: number): void {
+    const idx = this.selectedInterests.indexOf(interestId);
+    if (idx > -1) {
+      this.selectedInterests.splice(idx, 1);
+    } else {
+      this.selectedInterests.push(interestId);
+    }
+  }
+
+  isSelected(interestId: number): boolean {
+    return this.selectedInterests.includes(interestId);
   }
 
   closeModal(): void {
@@ -211,12 +241,29 @@ export class ProfileComponent implements OnInit {
 
     this.profileService.updateProfile(payload).subscribe({
       next: (res) => {
-        this.isSaving = false;
         if (res.succeeded) {
-          this.successMessage = 'Profile updated successfully!';
-          this.loadProfile(); // Refresh profile data
-          setTimeout(() => this.closeModal(), 1500);
+          if (this.selectedInterests.length > 0) {
+            this.profileService.updateInterests(this.selectedInterests).subscribe({
+              next: () => {
+                this.isSaving = false;
+                this.successMessage = 'Profile and interests updated successfully!';
+                this.loadProfile(); // Refresh profile data
+                setTimeout(() => this.closeModal(), 1500);
+              },
+              error: () => {
+                this.isSaving = false;
+                this.errorMessage = 'Profile saved, but failed to save interests.';
+                this.loadProfile(); // Refresh profile data so at least profile changes reflect
+              }
+            });
+          } else {
+            this.isSaving = false;
+            this.successMessage = 'Profile updated successfully!';
+            this.loadProfile(); // Refresh profile data
+            setTimeout(() => this.closeModal(), 1500);
+          }
         } else {
+          this.isSaving = false;
           this.errorMessage = res.message || 'Update failed.';
         }
       },

@@ -17,30 +17,7 @@ export class CompleteProfileComponent implements OnInit {
   
   universities: EnumModel[] = [];
   departments: EnumModel[] = [];
-  availableInterests: EnumModel[] = [
-    { id: 0, name: 'Sanat' }, { id: 1, name: 'Yazılım' }, { id: 2, name: 'Futbol' },
-    { id: 3, name: 'Basketbol' }, { id: 4, name: 'Tenis' }, { id: 5, name: 'Voleybol' },
-    { id: 6, name: 'Müzik' }, { id: 7, name: 'Kitap' }, { id: 8, name: 'Yazarlık' },
-    { id: 9, name: 'Seyahat' }, { id: 10, name: 'Yemek' }, { id: 11, name: 'Bahçe' },
-    { id: 12, name: 'Fotoğraf' }, { id: 13, name: 'Dans' }, { id: 14, name: 'Balıkçılık' },
-    { id: 15, name: 'Oyun' }, { id: 16, name: 'Yoga' }, { id: 17, name: 'Meditasyon' },
-    { id: 18, name: 'Spor' }, { id: 19, name: 'Bisiklet' }, { id: 20, name: 'Yüzme' },
-    { id: 21, name: 'Koşu' }, { id: 22, name: 'Çizim' }, { id: 23, name: 'Heykel' },
-    { id: 24, name: 'Oyunculuk' }, { id: 25, name: 'Şarkılama' }, { id: 26, name: 'Kuş Gözlemi' },
-    { id: 27, name: 'Astronomi' }, { id: 28, name: 'Satranç' }, { id: 29, name: 'Bulmaca' },
-    { id: 30, name: 'Koleksiyon' }, { id: 31, name: 'Moda' }, { id: 32, name: 'Blog' },
-    { id: 33, name: 'Podcast' }, { id: 34, name: 'Gönüllülük' }, { id: 35, name: 'Kendin Yap' },
-    { id: 36, name: 'Marangozluk' }, { id: 37, name: 'Örgü' }, { id: 38, name: 'Dikiş' },
-    { id: 39, name: 'Pastacı' }, { id: 40, name: 'Sihirbazlık' }, { id: 41, name: 'Fizik' },
-    { id: 42, name: 'Mühendislik' }, { id: 43, name: 'Kaykay' }, { id: 44, name: 'Snowboard' },
-    { id: 45, name: 'Kayak' }, { id: 46, name: 'Kamp' }, { id: 47, name: 'Yabancı Dil' },
-    { id: 48, name: 'Kaligrafi' }, { id: 49, name: 'Şiir' }, { id: 50, name: 'Animasyon' },
-    { id: 51, name: 'Tarih' }, { id: 52, name: 'Model Yapımı' }, { id: 53, name: 'Robotik' },
-    { id: 54, name: 'Hukuk' }, { id: 55, name: 'Masa Oyunları' }, { id: 56, name: 'Kağıt Oyunları' },
-    { id: 57, name: 'Yatırım' }, { id: 58, name: 'Tıp' }, { id: 59, name: 'Ev Birası' },
-    { id: 60, name: 'Origami' }, { id: 61, name: 'Matematik' }, { id: 62, name: 'Felsefe' }
-  ];
-  
+  availableInterests: EnumModel[] = [];
   selectedAvatarFile: File | null = null;
   avatarPreviewUrl: string | null = null;
   hasAvatarError = false;
@@ -74,6 +51,10 @@ export class CompleteProfileComponent implements OnInit {
     this.profileService.getDepartments().subscribe({
       next: (res) => this.departments = res,
       error: (err) => console.error('Failed to load departments', err)
+    });
+    this.profileService.getInterests().subscribe({
+      next: (res) => this.availableInterests = res,
+      error: (err) => console.error('Failed to load interests', err)
     });
   }
 

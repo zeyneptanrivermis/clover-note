@@ -131,6 +131,14 @@ export class ProfileService {
     });
   }
 
+  getInterests(): Observable<EnumModel[]> {
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    return this.http.get<EnumModel[]>(`${protocol}//localhost:${port}/api/Enum/interests`, {
+      headers: this.getHeaders()
+    });
+  }
+
   updateProfile(request: UpdateProfileRequest): Observable<ProfileResponse<string>> {
     console.log('[ProfileService] Updating profile with:', request);
     return this.http.put<ProfileResponse<string>>(this.baseUrl, request, {
