@@ -7,7 +7,6 @@ using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using CleanArchitecture.Core.Entities;
-using CleanArchitecture.Infrastructure.Services;
 
 namespace CleanArchitecture.Infrastructure.Services;
 
@@ -68,8 +67,6 @@ public class ProfileService : IProfileService
         if (request.Bio != null) user.Profile.Bio = request.Bio;
         if (request.Universite != null) user.Profile.University = request.Universite;
         if (request.Departman != null) user.Profile.Department = request.Departman;
-        if (request.AvatarUrl != null) user.Profile.AvatarUrl = request.AvatarUrl;
-
         user.Profile.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
 
