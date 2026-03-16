@@ -104,8 +104,8 @@ export class ProfileComponent implements OnInit {
 
   initForm(): void {
     this.editForm = this.fb.group({
-      firstName: [{value: '', disabled: true}, Validators.required],
-      lastName: [{value: '', disabled: true}, Validators.required],
+      firstName: ['', Validators.required],
+      lastName: ['', Validators.required],
       bio: ['', Validators.maxLength(300)],
       avatarUrl: [''],
       university: [null],
@@ -132,17 +132,18 @@ export class ProfileComponent implements OnInit {
   editProfile(): void {
     console.log('editProfile called', this.profile);
     if (this.profile) {
-      // Try to find matching Enum IDs from strings
-      const foundUni = this.universities.find(u => u.name === this.profile?.university);
-      const foundDept = this.departments.find(d => d.name === this.profile?.department);
+      // Backend Profile returns raw enum (e.g. "BogaziciUniversitesi") 
+      // while EnumController returns spaced string ("Bogazici Universitesi")
+      const foundUni = this.universities.find(u => u.name.replace(/\s+/g, '') === this.profile?.university?.replace(/\s+/g, ''));
+      const foundDept = this.departments.find(d => d.name.replace(/\s+/g, '') === this.profile?.department?.replace(/\s+/g, ''));
 
       this.editForm.patchValue({
         firstName: this.profile.firstName,
         lastName: this.profile.lastName,
         bio: this.profile.bio || '',
         avatarUrl: this.profile.avatarUrl || '',
-        university: foundUni ? foundUni.id : null,
-        department: foundDept ? foundDept.id : null
+        university: foundUni ? foundUni.id : (this.profile.university ? parseInt(this.profile.university, 10) : null),
+        department: foundDept ? foundDept.id : (this.profile.department ? parseInt(this.profile.department, 10) : null)
       });
       
       this.avatarPreviewUrl = this.avatarUrl; // Seed the preview with the current avatar
@@ -233,35 +234,22 @@ export class ProfileComponent implements OnInit {
 
   private executeProfileUpdate(formValues: any): void {
     const payload = {
+      name: formValues.firstName,
+      surname: formValues.lastName,
       bio: formValues.bio,
       avatarUrl: formValues.avatarUrl,
       universite: formValues.university ? Number(formValues.university) : undefined,
-      departman: formValues.department ? Number(formValues.department) : undefined
+      departman: formValues.department ? Number(formValues.department) : undefined,
+      interests: this.selectedInterests
     };
 
     this.profileService.updateProfile(payload).subscribe({
       next: (res) => {
         if (res.succeeded) {
-          if (this.selectedInterests.length > 0) {
-            this.profileService.updateInterests(this.selectedInterests).subscribe({
-              next: () => {
-                this.isSaving = false;
-                this.successMessage = 'Profile and interests updated successfully!';
-                this.loadProfile(); // Refresh profile data
-                setTimeout(() => this.closeModal(), 1500);
-              },
-              error: () => {
-                this.isSaving = false;
-                this.errorMessage = 'Profile saved, but failed to save interests.';
-                this.loadProfile(); // Refresh profile data so at least profile changes reflect
-              }
-            });
-          } else {
-            this.isSaving = false;
-            this.successMessage = 'Profile updated successfully!';
-            this.loadProfile(); // Refresh profile data
-            setTimeout(() => this.closeModal(), 1500);
-          }
+          this.isSaving = false;
+          this.successMessage = 'Profile updated successfully!';
+          this.loadProfile(); // Refresh profile data
+          setTimeout(() => this.closeModal(), 1500);
         } else {
           this.isSaving = false;
           this.errorMessage = res.message || 'Update failed.';
