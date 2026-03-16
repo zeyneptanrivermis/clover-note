@@ -29,6 +29,16 @@ public class EnumController : ControllerBase
         return Ok(result);
     }
 
+   [HttpGet("interests")]
+    public IActionResult GetInterests()
+    {
+        var result = Enum.GetValues<Interests>()
+            .Select(e => new { id = (int)e, name = FormatEnumName(e.ToString()) })
+            .ToList();
+
+        return Ok(result);
+    } 
+
     private static string FormatEnumName(string name)
     {
         // "BilgisayarMuhendisligi" → "Bilgisayar Mühendisliği"

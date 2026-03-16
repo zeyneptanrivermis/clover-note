@@ -4,6 +4,7 @@ using CleanArchitecture.Infrastructure;
 using CleanArchitecture.Infrastructure.Models;
 using CleanArchitecture.WebApi.Extensions;
 using CleanArchitecture.WebApi.Services;
+using CleanArchitecture.Infrastructure.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -43,11 +44,15 @@ builder.Services.AddApiVersioningExtension();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IAuthenticatedUserService, AuthenticatedUserService>();
+builder.Services.AddScoped<BlobStorageService>();
 
 
 //Build the application
 var app = builder.Build();
-
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<BlobStorageService>();
+}
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();

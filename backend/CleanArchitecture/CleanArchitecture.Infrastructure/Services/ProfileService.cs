@@ -7,6 +7,7 @@ using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using CleanArchitecture.Core.Entities;
+using CleanArchitecture.Infrastructure.Services;
 
 namespace CleanArchitecture.Infrastructure.Services;
 
@@ -14,17 +15,18 @@ public class ProfileService : IProfileService
 {
     private readonly ApplicationDbContext _dbContext;
     private readonly IAuthenticatedUserService _authenticatedUser;
+    private readonly BlobStorageService _blobStorage;
 
-    public ProfileService(ApplicationDbContext dbContext, IAuthenticatedUserService authenticatedUser)
+    public ProfileService(ApplicationDbContext dbContext, IAuthenticatedUserService authenticatedUser, BlobStorageService blobStorage)
     {
         _dbContext = dbContext;
         _authenticatedUser = authenticatedUser;
+        _blobStorage = blobStorage;
     }
 
     public async Task<Response<object>> GetProfileAsync()
     {
         var identityUserId = _authenticatedUser.UserId;
-
         var user = await _dbContext.Users
             .Include(u => u.Profile)
             .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
@@ -69,7 +71,6 @@ public class ProfileService : IProfileService
         if (request.AvatarUrl != null) user.Profile.AvatarUrl = request.AvatarUrl;
 
         user.Profile.UpdatedAt = DateTime.UtcNow;
-
         await _dbContext.SaveChangesAsync();
 
         return new Response<string>("Profile updated successfully.", "Success");
@@ -77,18 +78,39 @@ public class ProfileService : IProfileService
 
     public async Task<Response<string>> UploadAvatarAsync(IFormFile file)
     {
-        // Mock implementation for now
-        // In a real app, this would upload to Azure/S3 and return the URL
-        var fileName = $"{Guid.NewGuid()}_{file.FileName}";
-        var mockUrl = $"https://clovernote.blob.core.windows.net/avatars/{fileName}";
+        var identityUserId = _authenticatedUser.UserId;
+        var user = await _dbContext.Users
+            .AsTracking()
+            .Include(u => u.Profile)
+            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
 
-        return new Response<string>(mockUrl, "Avatar uploaded successfully.");
+        if (user == null) return new Response<string>("User not found.", false);
+
+        // Blob'a yükle
+        var url = await _blobStorage.UploadAsync("avatars", file);
+
+        // URL'yi direkt DB'ye kaydet
+        if (user.Profile == null)
+        {
+            user.Profile = new UserProfile
+            {
+                UserId = user.Id,
+                FirstName = user.Name,
+                LastName = user.Surname,
+            };
+            _dbContext.Profiles.Add(user.Profile);
+        }
+
+        user.Profile.AvatarUrl = url;
+        user.Profile.UpdatedAt = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync();
+
+        return new Response<string>(url);
     }
 
     public async Task<Response<string>> UpdateInterestsAsync(UpdateInterestsRequest request)
     {
         var identityUserId = _authenticatedUser.UserId;
-
         var user = await _dbContext.Users
             .AsTracking()
             .Include(u => u.UserInterests)
@@ -97,7 +119,6 @@ public class ProfileService : IProfileService
         if (user == null) return new Response<string>("User not found.", false);
 
         _dbContext.UserInterests.RemoveRange(user.UserInterests);
-
         foreach (var interest in request.Interests)
         {
             _dbContext.UserInterests.Add(new Core.Entities.Profiles.UserInterest
@@ -108,7 +129,6 @@ public class ProfileService : IProfileService
         }
 
         await _dbContext.SaveChangesAsync();
-
         return new Response<string>("Interests updated successfully.", "Success");
     }
 }
