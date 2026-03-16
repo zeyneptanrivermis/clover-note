@@ -1,4 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ProfileService, UserProfile, EnumModel } from '../../core/services/profile.service';
 
 @Component({
   selector: 'app-profile',
@@ -6,6 +9,282 @@ import { Component } from '@angular/core';
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
-export class ProfileComponent {
+export class ProfileComponent implements OnInit {
+
+  profile: UserProfile | null = null;
+  isLoading = true;
+  isSaving = false;
+  errorMessage = '';
+  successMessage = '';
+  heatmapCells: { classes: string }[] = [];
+  
+  // Modal State
+  isModalOpen = false;
+  editForm!: FormGroup;
+
+  selectedAvatarFile: File | null = null;
+  avatarPreviewUrl: string | null = null;
+  hasAvatarError = false;
+
+  universities: EnumModel[] = [];
+  departments: EnumModel[] = [];
+  availableInterests: EnumModel[] = [];
+  selectedInterests: number[] = [];
+
+  get avatarUrl(): string {
+    if (this.profile?.avatarUrl && !this.profile.avatarUrl.includes('clovernote.blob.core.windows.net')) {
+      return this.profile.avatarUrl;
+    }
+    const name = `${this.profile?.firstName || 'U'} ${this.profile?.lastName || ''}`;
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=10B981&color=fff&size=128`;
+  }
+
+  get fullName(): string {
+    return `${this.profile?.firstName || ''} ${this.profile?.lastName || ''}`.trim() || 'User';
+  }
+
+  get initials(): string {
+    if (!this.profile) return 'U';
+    return ((this.profile.firstName?.[0] || '') + (this.profile.lastName?.[0] || '')).toUpperCase() || 'U';
+  }
+
+  get universityName(): string | undefined {
+    if (!this.profile?.university) return undefined;
+    const match = this.universities.find(u => u.id.toString() === this.profile?.university?.toString());
+    return match ? match.name : this.profile.university;
+  }
+
+  get departmentName(): string | undefined {
+    if (!this.profile?.department) return undefined;
+    const match = this.departments.find(d => d.id.toString() === this.profile?.department?.toString());
+    return match ? match.name : this.profile.department;
+  }
+
+  onAvatarError(): void {
+    this.hasAvatarError = true;
+  }
+
+  constructor(
+    private profileService: ProfileService, 
+    private router: Router,
+    private fb: FormBuilder
+  ) {}
+
+  ngOnInit(): void {
+    this.heatmapCells = Array(364).fill(0).map(() => ({ classes: 'bg-slate-100' }));
+    this.initForm();
+    this.subscribeToProfile();
+    this.loadProfile();
+    this.loadEnums();
+  }
+
+  loadEnums(): void {
+    this.profileService.getUniversities().subscribe({
+      next: (res) => this.universities = res,
+      error: (err) => console.error('Failed to load universities', err)
+    });
+    this.profileService.getDepartments().subscribe({
+      next: (res) => this.departments = res,
+      error: (err) => console.error('Failed to load departments', err)
+    });
+    this.profileService.getInterests().subscribe({
+      next: (res) => this.availableInterests = res,
+      error: (err) => console.error('Failed to load interests', err)
+    });
+  }
+
+  subscribeToProfile(): void {
+    this.profileService.userProfile$.subscribe(p => {
+      if (p) {
+        this.profile = p;
+        this.generateHeatmap();
+      }
+    });
+  }
+
+  initForm(): void {
+    this.editForm = this.fb.group({
+      firstName: [{value: '', disabled: true}, Validators.required],
+      lastName: [{value: '', disabled: true}, Validators.required],
+      bio: ['', Validators.maxLength(300)],
+      avatarUrl: [''],
+      university: [null],
+      department: [null]
+    });
+  }
+
+  loadProfile(): void {
+    this.isLoading = true;
+    this.profileService.getMyProfile().subscribe({
+      next: (res) => {
+        this.isLoading = false;
+        if (!res.succeeded) {
+          this.errorMessage = res.message;
+        }
+      },
+      error: () => {
+        this.isLoading = false;
+        this.errorMessage = 'Could not load profile data.';
+      }
+    });
+  }
+
+  editProfile(): void {
+    console.log('editProfile called', this.profile);
+    if (this.profile) {
+      // Try to find matching Enum IDs from strings
+      const foundUni = this.universities.find(u => u.name === this.profile?.university);
+      const foundDept = this.departments.find(d => d.name === this.profile?.department);
+
+      this.editForm.patchValue({
+        firstName: this.profile.firstName,
+        lastName: this.profile.lastName,
+        bio: this.profile.bio || '',
+        avatarUrl: this.profile.avatarUrl || '',
+        university: foundUni ? foundUni.id : null,
+        department: foundDept ? foundDept.id : null
+      });
+      
+      this.avatarPreviewUrl = this.avatarUrl; // Seed the preview with the current avatar
+      this.selectedAvatarFile = null;
+
+      // Seed current interests (the profile returns string names, so we map string -> id)
+      this.selectedInterests = [];
+      if (this.profile.interests) {
+        this.profile.interests.forEach(interestName => {
+          const foundInterest = this.availableInterests.find(i => i.name === interestName);
+          if (foundInterest) {
+            this.selectedInterests.push(foundInterest.id);
+          }
+        });
+      }
+
+      this.isModalOpen = true;
+    } else {
+      console.warn('Profile not loaded yet');
+      alert('Profile data not loaded yet!');
+    }
+  }
+
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.selectedAvatarFile = file;
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.avatarPreviewUrl = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  toggleInterest(interestId: number): void {
+    const idx = this.selectedInterests.indexOf(interestId);
+    if (idx > -1) {
+      this.selectedInterests.splice(idx, 1);
+    } else {
+      this.selectedInterests.push(interestId);
+    }
+  }
+
+  isSelected(interestId: number): boolean {
+    return this.selectedInterests.includes(interestId);
+  }
+
+  closeModal(): void {
+    this.isModalOpen = false;
+    this.successMessage = '';
+    this.errorMessage = '';
+  }
+
+  onSubmitModal(): void {
+    if (this.editForm.invalid) {
+      this.editForm.markAllAsTouched();
+      return;
+    }
+
+    this.isSaving = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    const formValues = this.editForm.getRawValue();
+
+    // 1. If an avatar was selected, try uploading it first
+    if (this.selectedAvatarFile) {
+      this.profileService.uploadAvatar(this.selectedAvatarFile).subscribe({
+        next: (avatarRes) => {
+          if (avatarRes.succeeded && avatarRes.data) {
+            // Wait, we can't trust the backend's dummy URL
+            // Overwrite the form's avatarUrl manually
+            formValues.avatarUrl = avatarRes.data;
+          }
+          this.executeProfileUpdate(formValues);
+        },
+        error: () => {
+          this.errorMessage = 'Failed to upload avatar. Proceeding with other updates...';
+          this.executeProfileUpdate(formValues);
+        }
+      });
+    } else {
+      // No avatar to upload, go straight to update
+      this.executeProfileUpdate(formValues);
+    }
+  }
+
+  private executeProfileUpdate(formValues: any): void {
+    const payload = {
+      bio: formValues.bio,
+      avatarUrl: formValues.avatarUrl,
+      universite: formValues.university ? Number(formValues.university) : undefined,
+      departman: formValues.department ? Number(formValues.department) : undefined
+    };
+
+    this.profileService.updateProfile(payload).subscribe({
+      next: (res) => {
+        if (res.succeeded) {
+          if (this.selectedInterests.length > 0) {
+            this.profileService.updateInterests(this.selectedInterests).subscribe({
+              next: () => {
+                this.isSaving = false;
+                this.successMessage = 'Profile and interests updated successfully!';
+                this.loadProfile(); // Refresh profile data
+                setTimeout(() => this.closeModal(), 1500);
+              },
+              error: () => {
+                this.isSaving = false;
+                this.errorMessage = 'Profile saved, but failed to save interests.';
+                this.loadProfile(); // Refresh profile data so at least profile changes reflect
+              }
+            });
+          } else {
+            this.isSaving = false;
+            this.successMessage = 'Profile updated successfully!';
+            this.loadProfile(); // Refresh profile data
+            setTimeout(() => this.closeModal(), 1500);
+          }
+        } else {
+          this.isSaving = false;
+          this.errorMessage = res.message || 'Update failed.';
+        }
+      },
+      error: () => {
+        this.isSaving = false;
+        this.errorMessage = 'An error occurred while updating your profile.';
+      }
+    });
+  }
+
+  generateHeatmap(): void {
+    if (this.profile?.contributionHistory?.length) {
+      this.heatmapCells = this.profile.contributionHistory.map(day => {
+        let level = 'bg-slate-100';
+        if (day.count > 0 && day.count <= 2) level = 'bg-green-500/20';
+        else if (day.count > 2 && day.count <= 5) level = 'bg-green-500/40';
+        else if (day.count > 5 && day.count <= 8) level = 'bg-green-500/60';
+        else if (day.count > 8) level = 'bg-green-500';
+        return { classes: level };
+      });
+    }
+  }
 
 }

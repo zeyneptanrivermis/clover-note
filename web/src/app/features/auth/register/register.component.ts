@@ -31,7 +31,7 @@ export class RegisterComponent implements OnInit {
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router
-  ) {}
+  ) { }
 
   get f() {
     return this.registerForm.controls;
@@ -55,7 +55,7 @@ export class RegisterComponent implements OnInit {
   }
 
   setTab(tab: 'login' | 'register'): void {
-    if (tab === 'login') this.router.navigate(['/login']);
+    if (tab === 'login') this.router.navigate(['/auth/login']);
   }
 
   togglePasswordVisibility(): void {
@@ -72,13 +72,32 @@ export class RegisterComponent implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
-    const { confirmPassword, ...request } = this.registerForm.value;
+    const request = this.registerForm.value;
 
     this.authService.register(request).subscribe({
       next: (response) => {
-        this.isLoading = false;
-        this.successMessage = 'Kayıt başarılı!';
-        this.router.navigate(['/feed']);
+        this.successMessage = 'Account successfully created, logging in...';
+        
+        // Auto-login after successful registration
+        this.authService.authenticate({ email: request.email, password: request.password }).subscribe({
+          next: (authRes) => {
+            this.isLoading = false;
+            const resData = (authRes as any).data || authRes;
+            
+            if (resData?.jwToken) {
+              this.authService.saveToken(resData.jwToken);
+              this.router.navigate(['/profile/complete']);
+            } else {
+              this.errorMessage = 'Could not login automatically, please log in manually.';
+              this.router.navigate(['/auth/login']);
+            }
+          },
+          error: (err) => {
+            this.isLoading = false;
+            this.errorMessage = 'Registration successful but auto-login failed.';
+            this.router.navigate(['/auth/login']);
+          }
+        });
       },
       error: (err) => {
         this.isLoading = false;
