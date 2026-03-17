@@ -10,6 +10,7 @@ class ProfileHeader extends StatelessWidget {
   final String? bio;
   final String? departmentName;
   final VoidCallback? onAvatarTap;
+  final VoidCallback? onSettingsTap;
 
   const ProfileHeader({
     super.key, 
@@ -20,43 +21,13 @@ class ProfileHeader extends StatelessWidget {
     this.bio,
     this.departmentName,
     this.onAvatarTap,
+    this.onSettingsTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Top Logo and Actions Area
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Image.asset(
-                'assets/images/logo.png', // Generic logo placeholder
-                height: 24,
-                errorBuilder: (context, error, stackTrace) => const Text(
-                  'CloverNote',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 16,
-                    color: AppColors.darkHeading,
-                  ),
-                ),
-              ),
-              Row(
-                children: [
-                  Icon(Icons.calendar_today_outlined, size: 22, color: isDark ? Colors.white : AppColors.darkSurface),
-                  const SizedBox(width: 20),
-                  Icon(Icons.notifications_none_outlined, size: 24, color: isDark ? Colors.white : AppColors.darkSurface),
-                  const SizedBox(width: 20),
-                  Icon(Icons.settings_outlined, size: 24, color: isDark ? Colors.white : AppColors.darkSurface),
-                ],
-              ),
-            ],
-          ),
-        ),
-
         const SizedBox(height: 12),
 
         // Profile Info Row (Avatar & Stats/Follow)
@@ -123,14 +94,14 @@ class ProfileHeader extends StatelessWidget {
             bottom: 6,
             right: 6,
             child: Container(
-              width: 20,
-              height: 20,
+              width: 24,
+              height: 24,
               decoration: BoxDecoration(
                 color: AppColors.success, // primary green
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 3),
               ),
-              child: const Icon(Icons.edit, size: 10, color: Colors.white),
+              child: const Icon(Icons.camera_alt, size: 12, color: Colors.white),
             ),
           ),
         ],
@@ -139,37 +110,43 @@ class ProfileHeader extends StatelessWidget {
   }
 
   Widget _buildStatsAndFollow() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Row(
-          children: [
-            _buildStatItem('2.4k', 'Followers'),
-            const SizedBox(width: 20),
-            _buildStatItem('142', 'Notes'),
-            const SizedBox(width: 20),
-            _buildStatItem('8.9k', 'Likes'),
-          ],
-        ),
-        const SizedBox(height: 16),
-        ElevatedButton(
-          onPressed: () {},
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.darkSurface, // Matches dark "Follow" button
-            foregroundColor: Colors.white,
-            elevation: 8,
-            shadowColor: AppColors.darkSurface.withOpacity(0.3),
-            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                _buildStatItem('0', 'Followers'),
+                const SizedBox(width: 16),
+                _buildStatItem('0', 'Notes'),
+                const SizedBox(width: 16),
+                _buildStatItem('0', 'Likes'),
+              ],
             ),
           ),
-          child: const Text(
-            'Follow',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () {},
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.darkSurface, 
+              foregroundColor: Colors.white,
+              elevation: 4,
+              shadowColor: AppColors.darkSurface.withOpacity(0.3),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
+            ),
+            child: const Text(
+              'Follow',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -179,18 +156,18 @@ class ProfileHeader extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            fontSize: 19,
+            fontSize: 17,
             fontWeight: FontWeight.w900,
-            color: isDark ? Colors.white : AppColors.lightHeading, // slate-900
+            color: isDark ? Colors.white : AppColors.lightHeading,
             letterSpacing: -0.5,
           ),
         ),
         Text(
           label.toUpperCase(),
           style: const TextStyle(
-            fontSize: 9,
+            fontSize: 8,
             fontWeight: FontWeight.w700,
-            color: AppColors.lightSubtle, // slate-400
+            color: AppColors.lightSubtle,
             letterSpacing: 0.8,
           ),
         ),
@@ -201,28 +178,32 @@ class ProfileHeader extends StatelessWidget {
   Widget _buildNameAndVerified() {
     final String fullName = (firstName != null && lastName != null && firstName!.isNotEmpty) 
         ? '$firstName $lastName' 
-        : 'Sarah Mitchell';
+        : (firstName ?? '');
 
     return Row(
       children: [
-        Text(
-          fullName,
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            color: isDark ? Colors.white : AppColors.lightHeading, // slate-900
-            letterSpacing: -0.8,
+        Expanded(
+          child: Text(
+            fullName,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: isDark ? Colors.white : AppColors.lightHeading,
+              letterSpacing: -0.8,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
         const SizedBox(width: 8),
-        Icon(Icons.verified, color: AppColors.darkSurface, size: 24), // Matches the dark checkmark icon
+        Icon(Icons.verified, color: AppColors.darkSurface, size: 20),
       ],
     );
   }
 
   Widget _buildDepartment() {
     return Text(
-      departmentName ?? 'Department of Mathematics',
+      departmentName ?? '',
       style: const TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w700,

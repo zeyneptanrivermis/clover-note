@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/profile_header.dart';
@@ -10,7 +11,13 @@ import '../widgets/tabs/liked_tab.dart';
 import '../widgets/tabs/repositories_tab.dart';
 import '../widgets/tabs/communities_tab.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../auth/data/repositories/auth_repository.dart';
+import 'package:mobile/features/auth/data/repositories/auth_repository.dart';
+import '../../data/models/profile_model.dart';
+import '../../data/repositories/profile_repository.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../features/auth/data/models/enum_model.dart';
+import '../../../../features/auth/data/repositories/enum_repository.dart';
+import 'edit_profile_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -23,12 +30,16 @@ class _ProfilePageState extends State<ProfilePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final AuthRepository _authRepository = AuthRepository();
+  final ProfileRepository _profileRepository = ProfileRepository();
+  final EnumRepository _enumRepository = EnumRepository();
   final ImagePicker _picker = ImagePicker();
   String? _firstName;
   String? _lastName;
   String? _avatarUrl;
   String? _bio;
   String? _departmentName;
+  List<int> _interests = [];
+  List<EnumModel> _allInterests = [];
   bool _isLoading = true;
   bool _isUploadingAvatar = false;
 
@@ -41,14 +52,47 @@ class _ProfilePageState extends State<ProfilePage>
 
   Future<void> _loadProfile() async {
     try {
-      final data = await _authRepository.getProfile();
+      final results = await Future.wait<dynamic>([
+        _profileRepository.getProfile(),
+        _enumRepository.getInterests(),
+        _enumRepository.getDepartments(),
+        _profileRepository.getInterests(),
+      ]);
+      
+      final data = results[0] as ProfileModel;
+      final allInterests = results[1] as List<EnumModel>;
+      final allDepartments = results[2] as List<EnumModel>;
+      final userInterests = results[3] as List<int>;
+
+      final formattedAvatarUrl = ApiEndpoints.getImageUrl(data.avatarUrl);
+
+      if (data.avatarUrl != null) {
+        await DioClient.instance.storage.write(key: 'user_avatar', value: formattedAvatarUrl);
+        // Refresh the global app bar avatar
+        MainWrapper.globalKey.currentState?.refreshAvatar();
+      }
+
       if (mounted) {
+        // Find department name if missing or via ID
+        String? deptName = data.departmentName;
+        if (data.departman != null) {
+          final dept = allDepartments.firstWhere(
+            (d) => d.id == data.departman,
+            orElse: () => EnumModel(id: -1, name: ''),
+          );
+          if (dept.id != -1) {
+            deptName = dept.name;
+          }
+        }
+
         setState(() {
-          _firstName = data['firstName'];
-          _lastName = data['lastName'];
-          _avatarUrl = data['avatarUrl'];
-          _bio = data['bio'];
-          _departmentName = data['departmentName'];
+          _firstName = data.name;
+          _lastName = data.surname;
+          _avatarUrl = formattedAvatarUrl;
+          _bio = data.bio;
+          _departmentName = deptName;
+          _interests = userInterests;
+          _allInterests = allInterests;
           _isLoading = false;
         });
       }
@@ -71,11 +115,13 @@ class _ProfilePageState extends State<ProfilePage>
       if (image != null && mounted) {
         setState(() => _isUploadingAvatar = true);
         
-        final newAvatarUrl = await _authRepository.uploadAvatar(image.path);
+        final newAvatarUrl = await _profileRepository.uploadAvatar(image);
+        final formattedNewAvatarUrl = ApiEndpoints.getImageUrl(newAvatarUrl);
+        await DioClient.instance.storage.write(key: 'user_avatar', value: formattedNewAvatarUrl);
         
         if (mounted) {
           setState(() {
-            _avatarUrl = newAvatarUrl;
+            _avatarUrl = formattedNewAvatarUrl;
             _isUploadingAvatar = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
@@ -199,6 +245,17 @@ class _ProfilePageState extends State<ProfilePage>
                   bio: _bio,
                   departmentName: _departmentName,
                   onAvatarTap: _showImageSourceDialog,
+                  onSettingsTap: () async {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const EditProfilePage(),
+                      ),
+                    );
+                    if (result == true) {
+                      _loadProfile();
+                    }
+                  },
                 ),
               ),
               SliverPersistentHeader(
@@ -232,7 +289,11 @@ class _ProfilePageState extends State<ProfilePage>
           body: TabBarView(
             controller: _tabController,
             children: [
-              OverviewTab(isDark: isDark),
+              OverviewTab(
+                isDark: isDark,
+                interests: _interests,
+                allInterests: _allInterests,
+              ),
               SavedTab(isDark: isDark),
               LikedTab(isDark: isDark),
               RepositoriesTab(isDark: isDark),

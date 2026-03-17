@@ -4,47 +4,57 @@ abstract final class AppColors {
   AppColors._();
 
   // ===============================
-  // LIGHT MODE – Soft Minimal
+  // NEW PALETTE CONSTANTS
   // ===============================
-  static const Color lightBackground = Color(0xFFF4F6F4); // warm soft white
-  static const Color lightSurface = Color(0xFFEDEFEA); // subtle grey surface
-  static const Color lightPrimary = Color(0xFF1C352D); // primary green
-  static const Color lightSecondary = Color(0xFF9AA39A); // muted sage-grey
-  static const Color lightHeading = Color(0xFF1F2421); // charcoal grey
-  static const Color lightBody = Color(0xFF4B524C); // medium muted grey
-  static const Color lightSubtle = Color(0xFF8A918C); // soft grey
-  static const Color lightBorder = Color(0xFFD6DBD6); // light border grey
+  static const Color creamedAvocado = Color(0xFF6D824D);
+  static const Color basilGreen = Color(0xFF4F642B);
+  static const Color ceylanite = Color(0xFF374A1E);
+  static const Color darkestForest = Color(0xFF253416);
+  static const Color midnightPines = Color(0xFF151F0C);
+  static const Color whitent = Color(0xFF080B03);
 
   // ===============================
-  // DARK MODE – Soft Charcoal
+  // LIGHT MODE
   // ===============================
-  static const Color darkBackground = Color(0xFF161A17); // soft charcoal
-  static const Color darkSurface = Color(0xFF161A17); // elevated dark
-  static const Color darkPrimary = Color(0xFFA6B28B); // dark green for contrast
-  static const Color darkSecondary = Color(0xFF5F6A63); // muted green-grey
-  static const Color darkHeading = Color(0xFFE8ECE8); // soft off-white
-  static const Color darkBody = Color(0xFFB7BDB7); // light grey text
-  static const Color darkSubtle = Color(0xFF7A817B); // subdued grey
-  static const Color darkBorder = Color(0xFF2C332E); // subtle border
+  static const Color lightBackground = Colors.white;
+  static const Color lightSurface = Colors.white; 
+  static const Color lightPrimary = darkestForest; // #253416
+  static const Color lightSecondary = basilGreen;
+  static const Color lightHeading = Color(0xFF1F2421);
+  static const Color lightBody = Color(0xFF4B524C);
+  static const Color lightSubtle = Color(0xFF8A918C);
+  static const Color lightBorder = Color(0xFFE0E4E0);
 
   // ===============================
-  // Brand & States (Softened)
+  // DARK MODE
   // ===============================
-  static const Color brandOlive = Color(0xFF1C352D);
-  static const Color lightGreen = Color(0xFFA6B28B);
+  static const Color darkBackground = whitent; // #080B03
+  static const Color darkSurface = midnightPines; 
+  static const Color darkPrimary = creamedAvocado; // #6D824D
+  static const Color darkSecondary = ceylanite;
+  static const Color darkHeading = Color(0xFFE8ECE8);
+  static const Color darkBody = Color(0xFFB7BDB7);
+  static const Color darkSubtle = Color(0xFF7A817B);
+  static const Color darkBorder = Color(0xFF2C332E);
 
-  static const Color success = Color(0xFF6F9F6F); // toned-down green
-  static const Color error = Color(0xFFB76E6E); // muted red
-  static const Color warning = Color(0xFFB89B5E); // soft amber
+  // ===============================
+  // Brand & States
+  // ===============================
+  static const Color brandOlive = darkestForest;
+  static const Color lightGreen = creamedAvocado;
+
+  static const Color success = Color(0xFF6F9F6F);
+  static const Color error = Color(0xFFB76E6E);
+  static const Color warning = Color(0xFFB89B5E);
 
   // ===============================
-  // Common / Legacy Getters (Fixing Errors)
+  // Legacy Aliases (DO NOT REMOVE - Used in UI)
   // ===============================
-  static const Color textPrimary = Color(0xFFE8ECE8); // darkHeading
-  static const Color textSecondary = Color(0xFF8A918C); // lightSubtle
-  static const Color bgDarkPrimary = Color(0xFF161A17); // darkBackground
-  static const Color bgDarkSecondary = Color(0xFF161A17); // darkSurface
-  static const Color primaryBlue = Color(0xFF4A90E2); // Standard blue
+  static const Color textPrimary = darkHeading; 
+  static const Color textSecondary = lightSubtle; 
+  static const Color bgDarkPrimary = whitent; 
+  static const Color bgDarkSecondary = midnightPines; 
+  static const Color primaryBlue = Color(0xFF4A90E2); 
   static const Color accentPurple = Colors.purple;
 
   // Status Aliases
@@ -58,12 +68,6 @@ abstract final class AppColors {
   static const LinearGradient brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [darkPrimary, Color(0xFF1C352D)],
-  );
-
-  static const LinearGradient backgroundGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [darkBackground, Color(0xFF101312)],
+    colors: [creamedAvocado, darkestForest],
   );
 }

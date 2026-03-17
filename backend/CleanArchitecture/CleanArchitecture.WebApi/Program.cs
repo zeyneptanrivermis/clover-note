@@ -24,7 +24,9 @@ builder.Services.AddCors(options =>
             .WithOrigins(
                 "http://localhost:4200",
                 "https://localhost:5000",
-                "http://localhost:3000"
+                "http://localhost:3000",
+                "http://10.0.2.2",
+                "https://10.0.2.2"
             )
             .AllowAnyMethod()
             .AllowAnyHeader()

@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 
+import '../../../../../features/auth/data/models/enum_model.dart';
+
 class OverviewTab extends StatefulWidget {
   final bool isDark;
+  final List<int> interests;
+  final List<EnumModel> allInterests;
 
-  const OverviewTab({super.key, required this.isDark});
+  const OverviewTab({
+    super.key, 
+    required this.isDark,
+    this.interests = const [],
+    this.allInterests = const [],
+  });
 
   @override
   State<OverviewTab> createState() => _OverviewTabState();
@@ -28,6 +37,31 @@ class _OverviewTabState extends State<OverviewTab>
           _buildSectionHeader('CONTRIBUTION STREAK'),
           const SizedBox(height: 16),
           _buildStreakCard(),
+          const SizedBox(height: 24),
+          
+          _buildSectionHeader('İLGİ ALANLARI'),
+          const SizedBox(height: 12),
+          if (widget.interests.isNotEmpty)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: widget.interests.map((id) {
+                final interest = widget.allInterests.firstWhere(
+                  (e) => e.id == id,
+                  orElse: () => EnumModel(id: id, name: "Unknown ($id)"),
+                );
+                return _buildInterestChip(interest.name);
+              }).toList(),
+            )
+          else
+            Text(
+              'Henüz ilgi alanı eklenmemiş.',
+              style: TextStyle(
+                fontSize: 13,
+                color: widget.isDark ? Colors.white.withOpacity(0.3) : AppColors.lightSubtle,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
           const SizedBox(height: 32),
 
           Row(
@@ -440,6 +474,25 @@ class _OverviewTabState extends State<OverviewTab>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildInterestChip(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.lightPrimary.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: AppColors.lightPrimary.withOpacity(0.2)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: AppColors.lightPrimary,
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }

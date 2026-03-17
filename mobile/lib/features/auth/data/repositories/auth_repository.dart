@@ -32,15 +32,16 @@ class AuthRepository {
   Future<AuthResponseModel> register(RegisterRequest request) async {
     await _dio.post(ApiEndpoints.register, data: request.toJson());
 
-    // Register sonrası otomatik login yap
-    final loginResponse = await _dio.post(
-      ApiEndpoints.authenticate,
-      data: {'email': request.email, 'password': request.password},
-    );
+    // Register sonrası otomatik login yap (İsteğe bağlı, bazen email onayı gerekir)
+    return login(LoginRequest(email: request.email, password: request.password));
+  }
 
-    final authResponse = AuthResponseModel.fromJson(loginResponse.data);
-    await _saveTokens(authResponse);
-    return authResponse;
+  // ─── Confirm Email ───
+  Future<void> confirmEmail(String userId, String code) async {
+    await _dio.get(
+      ApiEndpoints.confirmEmail,
+      queryParameters: {'userId': userId, 'code': code},
+    );
   }
 
   // ─── Forgot Password ───
@@ -112,62 +113,14 @@ class AuthRepository {
     await _storage.write(key: 'user_name', value: response.userName);
     await _storage.write(key: 'first_name', value: response.firstName);
     await _storage.write(key: 'last_name', value: response.lastName);
+    if (response.avatarUrl != null) {
+      final formattedAvatar = ApiEndpoints.getImageUrl(response.avatarUrl);
+      await _storage.write(key: 'user_avatar', value: formattedAvatar);
+    }
   }
 
   Future<void> clearTokens() async {
     await _storage.deleteAll();
-  }
-
-  // ─── Avatar Upload ───
-  Future<String> uploadAvatar(String filePath) async {
-    final fileName = filePath.split('/').last;
-    final formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(filePath, filename: fileName),
-    });
-
-    final response = await _dio.post(ApiEndpoints.uploadAvatar, data: formData);
-
-    if (response.data != null && response.data['avatarUrl'] != null) {
-      return response.data['avatarUrl'];
-    }
-    throw ApiException(message: 'Avatar yükleme başarısız oldu.');
-  }
-
-  Future<String> updateProfile({
-    String? bio,
-    int? universite,
-    int? departman,
-    String? avatarUrl,
-  }) async {
-    final response = await _dio.put(
-      ApiEndpoints.getProfile,
-      data: {
-        if (bio != null) 'bio': bio,
-        if (universite != null) 'universite': universite,
-        if (departman != null) 'departman': departman,
-        if (avatarUrl != null) 'avatarUrl': avatarUrl,
-      },
-    );
-
-    if (response.data != null && response.data['message'] != null) {
-      return response.data['message'];
-    }
-    return 'Profil başarıyla güncellendi.';
-  }
-
-  Future<Map<String, dynamic>> getProfile() async {
-    final response = await _dio.get(ApiEndpoints.getProfile);
-    return response.data as Map<String, dynamic>;
-  }
-
-  Future<List<EnumModel>> getUniversities() async {
-    final response = await _dio.get(ApiEndpoints.universities);
-    return (response.data as List).map((e) => EnumModel.fromJson(e)).toList();
-  }
-
-  Future<List<EnumModel>> getDepartments() async {
-    final response = await _dio.get(ApiEndpoints.departments);
-    return (response.data as List).map((e) => EnumModel.fromJson(e)).toList();
   }
 
   Future<bool> hasValidToken() async {

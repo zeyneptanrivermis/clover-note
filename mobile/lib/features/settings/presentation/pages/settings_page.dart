@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/theme_manager.dart';
 import '../../../../features/profile/presentation/pages/edit_profile_page.dart';
+import '../../../../features/profile/data/models/profile_model.dart';
+import '../../../../features/profile/data/repositories/profile_repository.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -11,10 +13,34 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  final ProfileRepository _profileRepository = ProfileRepository();
+  ProfileModel? _profile;
+  bool _isLoading = true;
+
   bool get isDarkMode => ThemeManager().isDarkMode;
   bool socialNotifications = true;
   bool communityActivity = true;
   bool academicAlerts = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    try {
+      setState(() => _isLoading = true);
+      final profile = await _profileRepository.getProfile();
+      setState(() {
+        _profile = profile;
+        _isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Error loading profile in settings: $e');
+      setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,11 +52,13 @@ class _SettingsPageState extends State<SettingsPage> {
           ? AppColors.lightHeading
           : AppColors.lightBackground,
       appBar: _buildAppBar(context, isDark),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            _buildProfileSection(isDark),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  _buildProfileSection(isDark),
             const SizedBox(height: 32),
             _buildAppearanceSection(isDark),
             const SizedBox(height: 32),
@@ -141,12 +169,16 @@ class _SettingsPageState extends State<SettingsPage> {
                     color: AppColors.lightPrimary.withOpacity(0.2),
                     width: 2,
                   ),
-                  image: const DecorationImage(
-                    image: NetworkImage(
-                      'https://lh3.googleusercontent.com/aida-public/AB6AXuBWIuxplhesC19wbj1z44tQLRPKW5NyVbmab_LhaVEAtzj73h20JX5LBHAKk27KsAXV1Uy89oYDbyJxg-xw1auYqVSEjbW9GW-CudfwN1V1aWOsBP3sP2vO9mfkJccRqUNNZv2jddFPhsyiMBarqT_wLmNZPEMFy5LjiPylaMeTtge1nsSokNPTtIdRTec_IOhuB9OjHCnIv_bit9_Qr5odb91juN_QBv9VqLxEkzrLuJEo3fjBiBYJPIdReo0Mllum0J67vCUuRGA5',
-                    ),
-                    fit: BoxFit.cover,
-                  ),
+                ),
+                child: CircleAvatar(
+                  radius: 32,
+                  backgroundColor: AppColors.lightSurface,
+                  backgroundImage: (_profile?.avatarUrl != null && _profile!.avatarUrl!.isNotEmpty)
+                      ? NetworkImage(_profile!.avatarUrl!)
+                      : null,
+                  child: (_profile?.avatarUrl == null || _profile!.avatarUrl!.isEmpty)
+                      ? const Icon(Icons.person, size: 32, color: Colors.grey)
+                      : null,
                 ),
               ),
               const SizedBox(width: 16),
@@ -156,9 +188,11 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     Row(
                       children: [
-                        const Text(
-                          'Alex Johnson',
-                          style: TextStyle(
+                        Text(
+                          _profile?.name != null && _profile!.name!.isNotEmpty
+                              ? '${_profile!.name} ${_profile!.surname ?? ''}'
+                              : 'Zeynep Tanrıvermiş',
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                           ),
@@ -186,16 +220,18 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ],
                     ),
-                    const Text(
-                      'alex.j@university.edu',
-                      style: TextStyle(
+                    Text(
+                      _profile?.bio ?? 'Akademik notlarımı paylaşıyorum.',
+                      style: const TextStyle(
                         color: AppColors.lightSubtle,
                         fontSize: 12,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    const Text(
-                      'Computer Science Dept.',
-                      style: TextStyle(
+                    Text(
+                      _profile?.universityName ?? 'Bilgisayar Mühendisliği',
+                      style: const TextStyle(
                         color: AppColors.lightSubtle,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -210,13 +246,16 @@ class _SettingsPageState extends State<SettingsPage> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(
+              onPressed: () async {
+                final result = await Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => const EditProfilePage(),
                   ),
                 );
+                if (result == true) {
+                  _loadProfile();
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.lightPrimary.withOpacity(0.05),

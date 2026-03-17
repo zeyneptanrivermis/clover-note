@@ -19,4 +19,11 @@ class EnumRepository {
         .map((e) => EnumModel.fromJson(e))
         .toList();
   }
+
+  Future<List<EnumModel>> getInterests() async {
+    final response = await _dio.get(ApiEndpoints.interestsEnum);
+    return (response.data as List)
+        .map((e) => EnumModel.fromJson(e))
+        .toList();
+  }
 }
