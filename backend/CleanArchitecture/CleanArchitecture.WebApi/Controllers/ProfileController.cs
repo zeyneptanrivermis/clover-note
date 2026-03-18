@@ -42,4 +42,9 @@ public class ProfileController : ControllerBase
     {
         return Ok(await _profileService.UpdateInterestsAsync(request));
     }
+    [HttpDelete("delete-user")]
+    public async Task<IActionResult> DeleteUser()
+    {
+        return Ok(await _profileService.DeleteUserAsync());
+    }
 }
