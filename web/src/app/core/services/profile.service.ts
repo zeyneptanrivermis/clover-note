@@ -64,10 +64,13 @@ export interface UserProfile {
 }
 
 export interface UpdateProfileRequest {
+  name?: string;
+  surname?: string;
   bio?: string;
   avatarUrl?: string;
   universite?: number;
   departman?: number;
+  interests?: number[];
 }
 
 export interface EnumModel {
@@ -156,14 +159,6 @@ export class ProfileService {
       headers: this.getHeaders()
     }).pipe(
       tap(res => console.log('[ProfileService] Avatar upload response:', res))
-    );
-  }
-
-  updateInterests(interests: number[]): Observable<ProfileResponse<string>> {
-    return this.http.put<ProfileResponse<string>>(`${this.baseUrl}/interests`, { Interests: interests }, {
-      headers: this.getHeaders()
-    }).pipe(
-      tap(res => console.log('[ProfileService] Interests update response:', res))
     );
   }
 }

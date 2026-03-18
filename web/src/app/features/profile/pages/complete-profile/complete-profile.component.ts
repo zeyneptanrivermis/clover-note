@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ProfileService, EnumModel } from '../../../../core/services/profile.service';
+import { ProfileService, EnumModel, UpdateProfileRequest } from '../../../../core/services/profile.service';
 import { finalize } from 'rxjs/operators';
 
 @Component({
@@ -32,8 +32,8 @@ export class CompleteProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      firstName: [{value: '', disabled: true}, Validators.required],
-      lastName: [{value: '', disabled: true}, Validators.required],
+      firstName: ['', Validators.required],
+      lastName: ['', Validators.required],
       bio: ['', [Validators.maxLength(300)]],
       university: [null],
       department: [null]
@@ -62,10 +62,25 @@ export class CompleteProfileComponent implements OnInit {
     this.profileService.getMyProfile().subscribe({
       next: (res) => {
         if (res.succeeded && res.data) {
+          const foundUni = this.universities.find(u => u.name.replace(/\s+/g, '') === res.data.university?.replace(/\s+/g, ''));
+          const foundDept = this.departments.find(d => d.name.replace(/\s+/g, '') === res.data.department?.replace(/\s+/g, ''));
+
           this.form.patchValue({
             firstName: res.data.firstName,
-            lastName: res.data.lastName
+            lastName: res.data.lastName,
+            bio: res.data.bio || '',
+            university: foundUni ? foundUni.id : (res.data.university ? parseInt(res.data.university, 10) : null),
+            department: foundDept ? foundDept.id : (res.data.department ? parseInt(res.data.department, 10) : null)
           });
+          
+          if (res.data.interests) {
+            res.data.interests.forEach(interestName => {
+              const foundInterest = this.availableInterests.find(i => i.name.replace(/\s+/g, '') === interestName.replace(/\s+/g, ''));
+              if (foundInterest && !this.selectedInterests.includes(foundInterest.id)) {
+                this.selectedInterests.push(foundInterest.id);
+              }
+            });
+          }
           
           if (res.data.avatarUrl) {
              if (res.data.avatarUrl.includes('clovernote.blob.core.windows.net')) {
@@ -127,29 +142,21 @@ export class CompleteProfileComponent implements OnInit {
 
     const executeProfileUpdate = (avatarUrl?: string) => {
       const formValues = this.form.getRawValue();
-      const payload = {
+      const payload: UpdateProfileRequest = {
+        name: formValues.firstName,
+        surname: formValues.lastName,
         bio: formValues.bio,
         avatarUrl: avatarUrl,
         universite: formValues.university ? Number(formValues.university) : undefined,
-        departman: formValues.department ? Number(formValues.department) : undefined
+        departman: formValues.department ? Number(formValues.department) : undefined,
+        interests: this.selectedInterests
       };
 
       this.profileService.updateProfile(payload).subscribe({
         next: (res) => {
           if (res.succeeded) {
-            // After profile update, update interests
-            if (this.selectedInterests.length > 0) {
-              this.profileService.updateInterests(this.selectedInterests).subscribe({
-                next: () => this.router.navigate(['/profile']),
-                error: () => {
-                  this.isLoading = false;
-                  this.errorMessage = 'Profile saved, but failed to save interests.';
-                }
-              });
-            } else {
-              this.isLoading = false;
-              this.router.navigate(['/profile']);
-            }
+            this.isLoading = false;
+            this.router.navigate(['/profile']);
           } else {
             this.isLoading = false;
             this.errorMessage = res.message || 'An error occurred during profile update.';

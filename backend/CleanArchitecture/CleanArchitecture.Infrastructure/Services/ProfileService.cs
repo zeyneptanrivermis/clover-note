@@ -7,6 +7,7 @@ using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using CleanArchitecture.Core.Entities;
+using System.Linq;
 
 namespace CleanArchitecture.Infrastructure.Services;
 
@@ -28,18 +29,23 @@ public class ProfileService : IProfileService
         var identityUserId = _authenticatedUser.UserId;
         var user = await _dbContext.Users
             .Include(u => u.Profile)
+            .Include(u => u.UserInterests)
             .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
 
         if (user == null) return new Response<object>("User not found.", false);
+
+        var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == identityUserId);
 
         return new Response<object>(new
         {
             FirstName = user.Name,
             LastName = user.Surname,
+            UserName = appUser?.UserName,
             user.Profile?.Bio,
-            user.Profile?.University,
-            user.Profile?.Department,
-            user.Profile?.AvatarUrl
+            University = user.Profile?.University?.ToString(),
+            Department = user.Profile?.Department?.ToString(),
+            user.Profile?.AvatarUrl,
+            Interests = user.UserInterests.Select(i => i.Interest.ToString()).ToList()
         });
     }
 
@@ -49,6 +55,7 @@ public class ProfileService : IProfileService
         var user = await _dbContext.Users
             .AsTracking()
             .Include(u => u.Profile)
+            .Include(u => u.UserInterests)
             .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
 
         if (user == null) return new Response<string>("User not found.", false);
@@ -67,6 +74,44 @@ public class ProfileService : IProfileService
         if (request.Bio != null) user.Profile.Bio = request.Bio;
         if (request.Universite != null) user.Profile.University = request.Universite;
         if (request.Departman != null) user.Profile.Department = request.Departman;
+        
+        // Update user identity names if provided
+        if (!string.IsNullOrWhiteSpace(request.Name))
+        {
+            user.Name = request.Name;
+            user.Profile.FirstName = request.Name;
+        }
+        
+        if (!string.IsNullOrWhiteSpace(request.Surname))
+        {
+            user.Surname = request.Surname;
+            user.Profile.LastName = request.Surname;
+        }
+        
+        // Synchronize with ApplicationUser Identity
+        if (!string.IsNullOrWhiteSpace(request.Name) || !string.IsNullOrWhiteSpace(request.Surname))
+        {
+            var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == identityUserId);
+            if (appUser != null)
+            {
+                if (!string.IsNullOrWhiteSpace(request.Name)) appUser.FirstName = request.Name;
+                if (!string.IsNullOrWhiteSpace(request.Surname)) appUser.LastName = request.Surname;
+            }
+        }
+        
+        if (request.Interests != null)
+        {
+            _dbContext.UserInterests.RemoveRange(user.UserInterests);
+            foreach (var interest in request.Interests)
+            {
+                _dbContext.UserInterests.Add(new Core.Entities.Profiles.UserInterest
+                {
+                    UserId = user.Id,
+                    Interest = interest
+                });
+            }
+        }
+
         user.Profile.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
 
