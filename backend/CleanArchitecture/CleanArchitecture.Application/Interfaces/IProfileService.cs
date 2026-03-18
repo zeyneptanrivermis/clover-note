@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CleanArchitecture.Core.DTOs.Profile;
 using CleanArchitecture.Core.DTOs.User;
@@ -14,4 +15,5 @@ public interface IProfileService
 
     Task<Response<string>> UpdateInterestsAsync(UpdateInterestsRequest request);
     Task<Response<string>> DeleteUserAsync();
+    Task<Response<List<int>>> GetInterestsAsync();
 }

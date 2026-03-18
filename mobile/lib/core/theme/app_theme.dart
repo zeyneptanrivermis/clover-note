@@ -65,8 +65,8 @@ class AppTheme {
     scaffoldBackgroundColor: AppColors.darkBackground,
     fontFamily: GoogleFonts.lexend().fontFamily,
     colorScheme: const ColorScheme.dark(
-      primary: AppColors.lightPrimary,
-      secondary: AppColors.lightPrimary,
+      primary: AppColors.darkPrimary,
+      secondary: AppColors.darkPrimary,
       tertiary: AppColors.success,
       surface: AppColors.darkSurface,
       error: AppColors.error,
@@ -110,8 +110,9 @@ class AppTheme {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.lightPrimary),
+        borderSide: const BorderSide(color: AppColors.darkPrimary),
       ),
     ),
+
   );
 }

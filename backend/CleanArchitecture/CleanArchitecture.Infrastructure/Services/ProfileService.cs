@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CleanArchitecture.Core.DTOs.Profile;
 using CleanArchitecture.Core.Interfaces;
@@ -33,7 +35,7 @@ public class ProfileService : IProfileService
             .Include(u => u.UserInterests)
             .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
 
-        if (user == null) return new Response<object>("User not found.", false);
+        if (user == null) return new Response<object>("User not found.");
 
         var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == identityUserId);
 
@@ -59,7 +61,7 @@ public class ProfileService : IProfileService
             .Include(u => u.UserInterests)
             .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
 
-        if (user == null) return new Response<string>("User not found.", false);
+        if (user == null) return new Response<string>("User not found.");
 
         if (user.Profile == null)
         {
@@ -127,7 +129,7 @@ public class ProfileService : IProfileService
             .Include(u => u.Profile)
             .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
 
-        if (user == null) return new Response<string>("User not found.", false);
+        if (user == null) return new Response<string>("User not found.");
 
         // Blob'a yükle
         var url = await _blobStorage.UploadAsync("avatars", file);
@@ -159,7 +161,7 @@ public class ProfileService : IProfileService
             .Include(u => u.UserInterests)
             .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
 
-        if (user == null) return new Response<string>("User not found.", false);
+        if (user == null) return new Response<string>("User not found.");
 
         _dbContext.UserInterests.RemoveRange(user.UserInterests);
         foreach (var interest in request.Interests)
@@ -174,6 +176,19 @@ public class ProfileService : IProfileService
         await _dbContext.SaveChangesAsync();
         return new Response<string>("Interests updated successfully.", "Success");
     }
+
+    public async Task<Response<List<int>>> GetInterestsAsync()
+    {
+        var identityUserId = _authenticatedUser.UserId;
+        var user = await _dbContext.Users
+            .Include(u => u.UserInterests)
+            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
+
+        if (user == null) return new Response<List<int>>("User not found.");
+
+        var interests = user.UserInterests.Select(i => (int)i.Interest).ToList();
+        return new Response<List<int>>(interests);
+    }
     public async Task<Response<string>> DeleteUserAsync()
     {
         var identityUserId = _authenticatedUser.UserId;
@@ -185,10 +200,10 @@ public class ProfileService : IProfileService
             .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
 
         if (user == null)
-            return new Response<string>("User not found.", false);
+            return new Response<string>("User not found.");
 
         if (user.Profile == null)
-            return new Response<string>("Profile not found.", false);
+            return new Response<string>("Profile not found.");
 
         // Soft delete profile
         user.IsActive = false;

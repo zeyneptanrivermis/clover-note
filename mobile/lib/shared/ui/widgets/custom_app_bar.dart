@@ -14,6 +14,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? leading;
   final List<Widget>? actions;
   final AppBarAction selectedAction;
+  final String? avatarUrl;
 
   const CustomAppBar({
     super.key,
@@ -21,6 +22,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leading,
     this.actions,
     this.selectedAction = AppBarAction.none,
+    this.avatarUrl,
   });
 
   @override
@@ -137,34 +139,46 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                             },
                             isDark: isDark,
                           ),
-                          const SizedBox(width: 16),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.popUntil(context, (route) => route.isFirst);
-                              MainWrapper.globalKey.currentState?.switchToTab(4);
-                            },
-                            child: Container(
-                              width: 30,
-                              height: 30,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: (isDark
-                                          ? AppColors.darkPrimary
-                                          : AppColors.lightPrimary)
-                                      .withOpacity(0.15),
-                                  width: 1,
-                                ),
-                                image: const DecorationImage(
-                                  image: NetworkImage(
-                                    'https://lh3.googleusercontent.com/aida-public/AB6AXuBWIuxplhesC19wbj1z44tQLRPKW5NyVbmab_LhaVEAtzj73h20JX5LBHAKk27KsAXV1Uy89oYDbyJxg-xw1auYqVSEjbW9GW-CudfwN1V1aWOsBP3sP2vO9mfkJccRqUNNZv2jddFPhsyiMBarqT_wLmNZPEMFy5LjiPylaMeTtge1nsSokNPTtIdRTec_IOhuB9OjHCnIv_bit9_Qr5odb91juN_QBv9VqLxEkzrLuJEo3fjBiBYJPIdReo0Mllum0J67vCUuRGA5',
-                                  ),
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                            ),
-                          ),
                         ],
+                        const SizedBox(width: 16),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.popUntil(
+                                context, (route) => route.isFirst);
+                            MainWrapper.globalKey.currentState?.switchToTab(4);
+                          },
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: (isDark
+                                        ? AppColors.darkPrimary
+                                        : AppColors.lightPrimary)
+                                    .withOpacity(0.15),
+                                width: 1,
+                              ),
+                              image: (avatarUrl != null &&
+                                      avatarUrl!.isNotEmpty)
+                                  ? DecorationImage(
+                                      image: NetworkImage(avatarUrl!),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : null,
+                            ),
+                            child: (avatarUrl == null || avatarUrl!.isEmpty)
+                                ? Icon(
+                                    Icons.person,
+                                    size: 18,
+                                    color: (isDark
+                                            ? AppColors.darkPrimary
+                                            : AppColors.lightPrimary)
+                                        .withOpacity(0.5),
+                                  )
+                                : null,
+                          ),
+                        ),
                       ],
                     ),
                   ],

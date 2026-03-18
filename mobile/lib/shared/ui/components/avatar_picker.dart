@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 
@@ -88,6 +89,12 @@ class AvatarPicker extends StatelessWidget {
 
   Widget _buildAvatarImage() {
     if (localPath != null) {
+      if (kIsWeb) {
+        return Image.network(
+          localPath!,
+          fit: BoxFit.cover,
+        );
+      }
       return Image.file(
         File(localPath!),
         fit: BoxFit.cover,
