@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using CleanArchitecture.Core.Entities;
 using System.Linq;
+using CleanArchitecture.Core.DTOs.User;
 
 namespace CleanArchitecture.Infrastructure.Services;
 
@@ -188,4 +189,42 @@ public class ProfileService : IProfileService
         var interests = user.UserInterests.Select(i => (int)i.Interest).ToList();
         return new Response<List<int>>(interests);
     }
+    public async Task<Response<string>> DeleteUserAsync()
+    {
+        var identityUserId = _authenticatedUser.UserId;
+
+        var user = await _dbContext.Users
+            .AsTracking()
+            .Include(u => u.Profile)
+            .Include(u => u.UserInterests)
+            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
+
+        if (user == null)
+            return new Response<string>("User not found.");
+
+        if (user.Profile == null)
+            return new Response<string>("Profile not found.");
+
+        // Soft delete profile
+        user.IsActive = false;
+        user.DeletedAt = DateTime.UtcNow;
+
+        // Interests temizle (isteğe bağlı)
+        if (user.UserInterests.Any())
+        {
+            _dbContext.UserInterests.RemoveRange(user.UserInterests);
+        }
+
+        // Avatar sil (opsiyonel ama iyi olur)
+        if (!string.IsNullOrEmpty(user.Profile.AvatarUrl))
+        {
+            //await _blobStorage.DeleteAsync(user.Profile.AvatarUrl);
+            user.Profile.AvatarUrl = null;
+        }
+
+        await _dbContext.SaveChangesAsync();
+
+        return new Response<string>("Profile deleted (soft) successfully.", "Success");
+    }
+
 }

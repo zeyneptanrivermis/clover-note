@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using CleanArchitecture.Core.DTOs.Profile;
+using CleanArchitecture.Core.DTOs.User;
 using CleanArchitecture.Core.Wrappers;
 using Microsoft.AspNetCore.Http;
 
@@ -13,5 +14,6 @@ public interface IProfileService
     Task<Response<string>> UploadAvatarAsync(Microsoft.AspNetCore.Http.IFormFile file);
 
     Task<Response<string>> UpdateInterestsAsync(UpdateInterestsRequest request);
+    Task<Response<string>> DeleteUserAsync();
     Task<Response<List<int>>> GetInterestsAsync();
 }
