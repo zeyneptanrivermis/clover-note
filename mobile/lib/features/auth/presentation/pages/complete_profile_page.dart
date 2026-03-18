@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile/features/auth/data/models/enum_model.dart';
 import 'package:mobile/features/auth/data/repositories/enum_repository.dart';
-import '../../../../shared/ui/components/app_button.dart';
-import '../../../../shared/ui/components/app_dropdown.dart';
-import '../../../../shared/ui/components/avatar_picker.dart';
-import '../../../../shared/ui/components/app_chip_input.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../data/repositories/auth_repository.dart';
-import '../../../../core/network/interceptors/error_interceptor.dart';
+import 'package:mobile/shared/ui/components/app_button.dart';
+import 'package:mobile/shared/ui/components/app_dropdown.dart';
+import 'package:mobile/shared/ui/components/avatar_picker.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/features/profile/data/repositories/profile_repository.dart';
+import 'package:mobile/features/profile/data/models/profile_model.dart';
+import 'package:mobile/core/network/interceptors/error_interceptor.dart';
 
 class CompleteProfilePage extends StatefulWidget {
   const CompleteProfilePage({super.key});
@@ -18,17 +18,20 @@ class CompleteProfilePage extends StatefulWidget {
 }
 
 class _CompleteProfilePageState extends State<CompleteProfilePage> {
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _surnameController = TextEditingController();
   final TextEditingController _bioController = TextEditingController();
 
   int? _selectedUniversityId;
   int? _selectedDepartmentId;
-  int? _selectedGrade;
+  final List<int> _selectedInterests = [];
 
   final EnumRepository _enumRepository = EnumRepository();
-  final AuthRepository _authRepository = AuthRepository();
+  final ProfileRepository _profileRepository = ProfileRepository();
 
   List<EnumModel> _universities = [];
   List<EnumModel> _departments = [];
+  List<EnumModel> _allInterests = [];
   bool _enumsLoading = true;
 
   XFile? _pickedImage;
@@ -45,13 +48,15 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
     try {
       final unis = await _enumRepository.getUniversities();
       final depts = await _enumRepository.getDepartments();
+      final ints = await _enumRepository.getInterests();
       setState(() {
         _universities = unis;
         _departments = depts;
+        _allInterests = ints;
         _enumsLoading = false;
       });
     } catch (e) {
-      setState(() => _enumsLoading = false);
+      if (mounted) setState(() => _enumsLoading = false);
     }
   }
 
@@ -100,7 +105,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F2421),
+                    color: AppColors.lightHeading,
                   ),
                 ),
               ),
@@ -146,10 +151,10 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFF6F9F6F).withOpacity(0.1),
+              color: AppColors.success.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: const Color(0xFF6F9F6F), size: 32),
+            child: Icon(icon, color: AppColors.success, size: 32),
           ),
           const SizedBox(height: 12),
           Text(
@@ -157,7 +162,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF4B524C),
+              color: AppColors.lightBody,
             ),
           ),
         ],
@@ -167,6 +172,8 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
 
   @override
   void dispose() {
+    _nameController.dispose();
+    _surnameController.dispose();
     _bioController.dispose();
     super.dispose();
   }
@@ -177,15 +184,25 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
     try {
       String? avatarUrl;
       if (_pickedImage != null) {
-        avatarUrl = await _authRepository.uploadAvatar(_pickedImage!.path);
+        avatarUrl = await _profileRepository.uploadAvatar(_pickedImage!);
       }
 
-      await _authRepository.updateProfile(
-        bio: _bioController.text.isNotEmpty ? _bioController.text : null,
-        universite: _selectedUniversityId,
-        departman: _selectedDepartmentId,
-        avatarUrl: avatarUrl,
+      // Update basic profile
+      await _profileRepository.updateProfile(
+        ProfileModel(
+          name: _nameController.text.trim(),
+          surname: _surnameController.text.trim(),
+          bio: _bioController.text.isNotEmpty ? _bioController.text : null,
+          universite: _selectedUniversityId,
+          departman: _selectedDepartmentId,
+          avatarUrl: avatarUrl,
+        ),
       );
+
+      // Update interests separately
+      if (_selectedInterests.isNotEmpty) {
+        await _profileRepository.updateInterests(_selectedInterests);
+      }
 
       if (mounted) _showSuccessDialog();
     } catch (e) {
@@ -225,7 +242,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
             children: [
               const Icon(
                 Icons.check_circle_rounded,
-                color: Color(0xFF6F9F6F),
+                color: AppColors.success,
                 size: 80,
               ),
               const SizedBox(height: 24),
@@ -234,7 +251,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1F2421),
+                  color: AppColors.lightHeading,
                 ),
               ),
               const SizedBox(height: 12),
@@ -243,7 +260,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 15,
-                  color: Color(0xFF8A918C),
+                  color: AppColors.lightSubtle,
                   height: 1.5,
                 ),
               ),
@@ -265,201 +282,262 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: const SizedBox(width: 48),
-        title: const Text(
-          'CloverNote',
-          style: TextStyle(
-            color: Color(0xFF6F9F6F),
-            fontWeight: FontWeight.bold,
-            fontSize: 22,
-          ),
-        ),
-        centerTitle: false,
+    return Theme(
+      data: Theme.of(context).copyWith(
+        brightness: Brightness.light, // Force light components for this page
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        physics: const BouncingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Profili Tamamla',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1F2421),
-                ),
-              ),
+      child: Scaffold(
+        backgroundColor: AppColors.lightBackground,
+        appBar: AppBar(
+          backgroundColor: AppColors.lightBackground,
+          elevation: 0,
+          leading: const SizedBox(width: 48),
+          title: const Text(
+            'CloverNote',
+            style: TextStyle(
+              color: AppColors.success,
+              fontWeight: FontWeight.bold,
+              fontSize: 22,
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Akademik yolculuğuna başlamadan önce seni biraz tanıyalım.',
-              style: TextStyle(
-                fontSize: 15,
-                color: Color(0xFF8A918C),
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 32),
-
-            AvatarPicker(
-              localPath: _pickedImage?.path,
-              onTap: _showImageSourceDialog,
-            ),
-
-            const SizedBox(height: 48),
-
-            AppDropdown<int>(
-              label: 'Üniversite',
-              hintText: _enumsLoading ? 'Yükleniyor...' : 'Üniversite Seçiniz',
-              value: _selectedUniversityId,
-              items: _universities.map((uni) {
-                return DropdownMenuItem(value: uni.id, child: Text(uni.name));
-              }).toList(),
-              onChanged: (value) {
-                if (!_enumsLoading)
-                  setState(() => _selectedUniversityId = value);
-              },
-            ),
-
-            const SizedBox(height: 24),
-
-            AppDropdown<int>(
-              label: 'Bölüm',
-              hintText: _enumsLoading ? 'Yükleniyor...' : 'Bölüm Seçiniz',
-              value: _selectedDepartmentId,
-              items: _departments.map((dept) {
-                return DropdownMenuItem(value: dept.id, child: Text(dept.name));
-              }).toList(),
-              onChanged: (value) {
-                if (!_enumsLoading)
-                  setState(() => _selectedDepartmentId = value);
-              },
-            ),
-
-            const SizedBox(height: 24),
-
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Sınıf',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF4B524C),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 12,
-              children: [
-                _buildGradeChip(label: 'Hazırlık', id: 0),
-                _buildGradeChip(label: '1', id: 1),
-                _buildGradeChip(label: '2', id: 2),
-                _buildGradeChip(label: '3', id: 3),
-                _buildGradeChip(label: '4', id: 4),
-                _buildGradeChip(label: 'Lisansüstü', id: 5),
-              ],
-            ),
-
-            const SizedBox(height: 32),
-
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Hakkında (Biyografi)',
+          ),
+          centerTitle: false,
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Profili Tamamla',
                   style: TextStyle(
-                    color: Color(0xFF4B524C),
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.lightHeading,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Akademik yolculuğuna başlamadan önce seni biraz tanıyalım.',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: AppColors.lightSubtle,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              AvatarPicker(
+                localPath: _pickedImage?.path,
+                onTap: _showImageSourceDialog,
+              ),
+
+              const SizedBox(height: 48),
+
+              _buildTextField('Ad', _nameController, hint: 'Adınızı giriniz'),
+              const SizedBox(height: 24),
+              _buildTextField('Soyad', _surnameController, hint: 'Soyadınızı giriniz'),
+              const SizedBox(height: 24),
+
+              AppDropdown<int>(
+                label: 'Üniversite',
+                hintText: _enumsLoading ? 'Yükleniyor...' : 'Üniversite Seçiniz',
+                value: _selectedUniversityId,
+                items: _universities.map((uni) {
+                  return DropdownMenuItem(
+                    value: uni.id,
+                    child: Text(uni.name, overflow: TextOverflow.ellipsis),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  if (!_enumsLoading)
+                    setState(() => _selectedUniversityId = value);
+                },
+              ),
+
+              const SizedBox(height: 24),
+
+              AppDropdown<int>(
+                label: 'Bölüm',
+                hintText: _enumsLoading ? 'Yükleniyor...' : 'Bölüm Seçiniz',
+                value: _selectedDepartmentId,
+                items: _departments.map((dept) {
+                  return DropdownMenuItem(
+                    value: dept.id,
+                    child: Text(dept.name, overflow: TextOverflow.ellipsis),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  if (!_enumsLoading)
+                    setState(() => _selectedDepartmentId = value);
+                },
+              ),
+
+              const SizedBox(height: 24),
+
+              // INTERESTS SECTION
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'İlgi Alanları',
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
+                    color: AppColors.lightHeading,
                   ),
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _bioController,
-                  maxLines: 4,
-                  maxLength: 150,
-                  style: const TextStyle(
-                    color: Color(0xFF1F2421),
-                    fontSize: 16,
+              ),
+              const SizedBox(height: 12),
+              _enumsLoading 
+                ? const Center(child: CircularProgressIndicator())
+                : Wrap(
+                    spacing: 8,
+                    runSpacing: 12,
+                    children: _allInterests.map((interest) {
+                      final isSelected = _selectedInterests.contains(interest.id);
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            if (isSelected) {
+                              _selectedInterests.remove(interest.id);
+                            } else {
+                              _selectedInterests.add(interest.id);
+                            }
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: isSelected ? AppColors.success : Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: isSelected ? AppColors.success : AppColors.lightBorder,
+                            ),
+                          ),
+                          child: Text(
+                            interest.name,
+                            style: TextStyle(
+                              color: isSelected ? Colors.white : AppColors.lightBody,
+                              fontSize: 13,
+                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
                   ),
-                  decoration: InputDecoration(
-                    hintText: 'Kendinden kısaca bahset...',
-                    hintStyle: const TextStyle(
-                      color: Color(0xFFB7BDB7),
-                      fontSize: 15,
+
+              const SizedBox(height: 32),
+
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Hakkında (Biyografi)',
+                    style: TextStyle(
+                      color: AppColors.lightHeading,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                     ),
-                    filled: true,
-                    fillColor: const Color(0xFFF9FAFB),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: const EdgeInsets.all(20),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _bioController,
+                    maxLines: 4,
+                    maxLength: 150,
+                    style: const TextStyle(
+                      color: AppColors.lightHeading,
+                      fontSize: 16,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Kendinden kısaca bahset...',
+                      hintStyle: const TextStyle(
+                        color: AppColors.lightSubtle,
+                        fontSize: 15,
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(color: AppColors.lightBorder),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(color: AppColors.lightBorder),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(color: AppColors.success, width: 1.5),
+                      ),
+                      contentPadding: const EdgeInsets.all(20),
+                    ),
+                  ),
+                ],
+              ),
 
-            const SizedBox(height: 64),
+              const SizedBox(height: 64),
 
-            AppButton(
-              text: 'Yolculuğa Başla',
-              onPressed: _handleCompleteProfile,
-              isLoading: _isLoading,
-            ),
+              // Use success color for the main button as per user's preference
+              AppButton(
+                text: 'Yolculuğa Başla',
+                onPressed: _handleCompleteProfile,
+                isLoading: _isLoading,
+              ),
 
-            const SizedBox(height: 48),
-          ],
+              const SizedBox(height: 48),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildGradeChip({required String label, required int id}) {
-    final bool isSelected = _selectedGrade == id;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedGrade = id),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF6F9F6F) : Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: isSelected
-                ? const Color(0xFF6F9F6F)
-                : const Color(0xFFF3F4F6),
-            width: 1.5,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: const Color(0xFF6F9F6F).withOpacity(0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
+  Widget _buildTextField(String label, TextEditingController controller, {String? hint}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
           label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFF8A918C),
+          style: const TextStyle(
+            color: AppColors.lightHeading,
             fontSize: 14,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: FontWeight.w600,
           ),
         ),
-      ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: controller,
+          style: const TextStyle(
+            color: AppColors.lightHeading,
+            fontSize: 16,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: const TextStyle(
+              color: AppColors.lightSubtle,
+              fontSize: 15,
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: const BorderSide(color: AppColors.lightBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: const BorderSide(color: AppColors.lightBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: const BorderSide(color: AppColors.success, width: 1.5),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          ),
+        ),
+      ],
     );
   }
 }

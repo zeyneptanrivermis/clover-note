@@ -42,4 +42,10 @@ public class ProfileController : ControllerBase
     {
         return Ok(await _profileService.UpdateInterestsAsync(request));
     }
+
+    [HttpGet("interests")]
+    public async Task<IActionResult> GetInterests()
+    {
+        return Ok(await _profileService.GetInterestsAsync());
+    }
 }

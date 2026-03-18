@@ -1,5 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../auth/data/models/enum_model.dart';
+import '../../../auth/data/repositories/enum_repository.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../data/models/profile_model.dart';
+import '../../data/repositories/profile_repository.dart';
+import '../../../../core/network/dio_client.dart';
+import '../../../../core/network/interceptors/error_interceptor.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -9,28 +18,158 @@ class EditProfilePage extends StatefulWidget {
 }
 
 class _EditProfilePageState extends State<EditProfilePage> {
-  final TextEditingController _nameController = TextEditingController(
-    text: 'Sarah Mitchell',
-  );
-  final TextEditingController _bioController = TextEditingController(
-    text:
-        'PhD Candidate focusing on Algebraic Topology. Sharing my weekly lecture notes and research summaries.',
-  );
+  final ProfileRepository _profileRepository = ProfileRepository();
+  final EnumRepository _enumRepository = EnumRepository();
+  final ImagePicker _picker = ImagePicker();
 
-  String _selectedUniversity = 'Stanford University';
-  String _selectedDepartment = 'Department of Mathematics';
+  late TextEditingController _nameController;
+  late TextEditingController _bioController;
+
+  bool _isLoading = true;
+  bool _isSaving = false;
+  ProfileModel? _profile;
+
+  List<EnumModel> _universities = [];
+  List<EnumModel> _departments = [];
+  List<EnumModel> _allInterests = [];
+
+  int? _selectedUniversityId;
+  int? _selectedDepartmentId;
+  final List<int> _selectedInterests = [];
 
   bool _isPublicProfile = true;
   bool _isActivityTimelineVisible = true;
 
-  final List<String> _interestAreas = [
-    'Algebraic Topology',
-    'Calculus',
-    'Linear Algebra',
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController();
+    _bioController = TextEditingController();
+    _loadInitialData();
+  }
+
+  Future<void> _loadInitialData() async {
+    try {
+      final results = await Future.wait<dynamic>([
+        _profileRepository.getProfile(),
+        _enumRepository.getUniversities(),
+        _enumRepository.getDepartments(),
+        _enumRepository.getInterests(),
+        _profileRepository.getInterests(),
+      ]);
+
+      setState(() {
+        _profile = results[0] as ProfileModel;
+        _universities = results[1] as List<EnumModel>;
+        _departments = results[2] as List<EnumModel>;
+        _allInterests = results[3] as List<EnumModel>;
+        final userInterests = results[4] as List<int>;
+
+        final fullName = [
+          _profile?.name,
+          _profile?.surname
+        ].where((e) => e != null && e.isNotEmpty).join(' ');
+        
+        _nameController.text = fullName;
+        _bioController.text = _profile?.bio ?? "";
+        _selectedUniversityId = _profile?.universite;
+        _selectedDepartmentId = _profile?.departman;
+        _selectedInterests.clear();
+        _selectedInterests.addAll(userInterests);
+
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _bioController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleSave() async {
+    setState(() => _isSaving = true);
+    try {
+      final names = _nameController.text.trim().split(' ');
+      final firstName = names.isNotEmpty ? names[0] : "";
+      final lastName = names.length > 1 ? names.sublist(1).join(' ') : "";
+
+      await _profileRepository.updateProfile(
+        ProfileModel(
+          name: firstName,
+          surname: lastName,
+          bio: _bioController.text.trim(),
+          universite: _selectedUniversityId,
+          departman: _selectedDepartmentId,
+          interests: _selectedInterests,
+        ),
+      );
+
+      if (_selectedInterests.isNotEmpty) {
+        await _profileRepository.updateInterests(_selectedInterests);
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profil başarıyla güncellendi.')),
+        );
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Hata: ${e.toString()}')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _pickAvatar() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      setState(() => _isSaving = true);
+      try {
+        final newUrl = await _profileRepository.uploadAvatar(image);
+        final formattedUrl = ApiEndpoints.getImageUrl(newUrl);
+        await DioClient.instance.storage.write(key: 'user_avatar', value: formattedUrl);
+        // Refresh the global app bar avatar
+        MainWrapper.globalKey.currentState?.refreshAvatar();
+        setState(() {
+          _profile = ProfileModel(
+            name: _profile?.name,
+            surname: _profile?.surname,
+            bio: _profile?.bio,
+            universite: _profile?.universite,
+            departman: _profile?.departman,
+            avatarUrl: formattedUrl,
+          );
+        });
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Avatar yüklenemedi.')),
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _isSaving = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -39,22 +178,29 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ? AppColors.darkBackground
           : AppColors.lightBackground,
       appBar: _buildAppBar(context, isDark),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        child: Column(
-          children: [
-            _buildMainInfoCard(isDark),
-            const SizedBox(height: 24),
-            _buildInterestsCard(isDark),
-            const SizedBox(height: 24),
-            _buildPreferencesCard(isDark),
-            const SizedBox(height: 24),
-            _buildSecurityCard(isDark),
-            const SizedBox(height: 24),
-            _buildDangerZone(isDark),
-            const SizedBox(height: 48),
-          ],
-        ),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+            child: Column(
+              children: [
+                _buildMainInfoCard(isDark),
+                const SizedBox(height: 24),
+                _buildInterestsCard(isDark),
+                const SizedBox(height: 24),
+                _buildSecurityCard(isDark),
+                const SizedBox(height: 24),
+                _buildDangerZone(isDark),
+                const SizedBox(height: 48),
+              ],
+            ),
+          ),
+          if (_isSaving)
+            Container(
+              color: Colors.black26,
+              child: const Center(child: CircularProgressIndicator()),
+            ),
+        ],
       ),
     );
   }
@@ -88,7 +234,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       centerTitle: true,
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: _isSaving ? null : _handleSave,
           child: const Text(
             'Kaydet',
             style: TextStyle(
@@ -115,29 +261,25 @@ class _EditProfilePageState extends State<EditProfilePage> {
           const SizedBox(height: 20),
           _buildTextArea('BİYO', _bioController, isDark),
           const SizedBox(height: 20),
-          _buildDropdown(
+          _buildDropdown<int>(
             'ÜNİVERSİTE',
-            _selectedUniversity,
-            [
-              'Stanford University',
-              'MIT',
-              'Harvard University',
-              'Oxford University',
-            ],
-            (val) => setState(() => _selectedUniversity = val!),
+            _selectedUniversityId,
+            _universities.map((e) => DropdownMenuItem<int>(
+              value: e.id,
+              child: Text(e.name, overflow: TextOverflow.ellipsis),
+            )).toList(),
+            (val) => setState(() => _selectedUniversityId = val),
             isDark,
           ),
           const SizedBox(height: 20),
-          _buildDropdown(
+          _buildDropdown<int>(
             'BÖLÜM',
-            _selectedDepartment,
-            [
-              'Department of Mathematics',
-              'Computer Science',
-              'Physics',
-              'Philosophy',
-            ],
-            (val) => setState(() => _selectedDepartment = val!),
+            _selectedDepartmentId,
+            _departments.map((e) => DropdownMenuItem<int>(
+              value: e.id,
+              child: Text(e.name, overflow: TextOverflow.ellipsis),
+            )).toList(),
+            (val) => setState(() => _selectedDepartmentId = val),
             isDark,
           ),
         ],
@@ -148,56 +290,63 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget _buildAvatarPicker(bool isDark) {
     return Column(
       children: [
-        Stack(
-          children: [
-            Container(
-              height: 96,
-              width: 96,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isDark ? AppColors.lightBody : Colors.white,
-                  width: 4,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 4,
-                  ),
-                ],
-                image: const DecorationImage(
-                  image: NetworkImage(
-                    'https://lh3.googleusercontent.com/aida-public/AB6AXuBWIuxplhesC19wbj1z44tQLRPKW5NyVbmab_LhaVEAtzj73h20JX5LBHAKk27KsAXV1Uy89oYDbyJxg-xw1auYqVSEjbW9GW-CudfwN1V1aWOsBP3sP2vO9mfkJccRqUNNZv2jddFPhsyiMBarqT_wLmNZPEMFy5LjiPylaMeTtge1nsSokNPTtIdRTec_IOhuB9OjHCnIv_bit9_Qr5odb91juN_QBv9VqLxEkzrLuJEo3fjBiBYJPIdReo0Mllum0J67vCUuRGA5',
-                  ),
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.all(8),
+        GestureDetector(
+          onTap: _pickAvatar,
+          child: Stack(
+            children: [
+              Container(
+                height: 96,
+                width: 96,
                 decoration: BoxDecoration(
-                  color: AppColors.lightPrimary,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 4),
+                  border: Border.all(
+                    color: isDark ? AppColors.lightBody : Colors.white,
+                    width: 4,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.lightPrimary.withOpacity(0.3),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 4,
                     ),
                   ],
                 ),
-                child: const Icon(
-                  Icons.photo_camera,
-                  size: 14,
-                  color: Colors.white,
+                child: CircleAvatar(
+                  radius: 50,
+                  backgroundColor: AppColors.lightSurface,
+                  backgroundImage: (_profile?.avatarUrl != null && _profile!.avatarUrl!.isNotEmpty)
+                      ? NetworkImage(_profile!.avatarUrl!)
+                      : null,
+                  child: (_profile?.avatarUrl == null || _profile!.avatarUrl!.isEmpty)
+                      ? const Icon(Icons.person, size: 50, color: Colors.grey)
+                      : null,
                 ),
               ),
-            ),
-          ],
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightPrimary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.lightPrimary.withOpacity(0.3),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.photo_camera,
+                    size: 14,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         const Text(
@@ -325,11 +474,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  Widget _buildDropdown(
+  Widget _buildDropdown<T>(
     String label,
-    String value,
-    List<String> items,
-    Function(String?) onChanged,
+    T? value,
+    List<DropdownMenuItem<T>> items,
+    Function(T?) onChanged,
     bool isDark,
   ) {
     return Column(
@@ -357,7 +506,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             ),
           ),
           child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
+            child: DropdownButton<T>(
               value: value,
               isExpanded: true,
               icon: const Icon(Icons.expand_more, color: AppColors.lightSubtle),
@@ -368,9 +517,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
               dropdownColor: isDark ? AppColors.darkSurface : Colors.white,
               onChanged: onChanged,
-              items: items.map((String item) {
-                return DropdownMenuItem<String>(value: item, child: Text(item));
-              }).toList(),
+              items: items,
             ),
           ),
         ),
@@ -391,7 +538,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              ..._interestAreas.map((area) => _buildInterestChip(area, isDark)),
+              ..._selectedInterests.map((interestId) {
+                final interest = _allInterests.firstWhere(
+                  (i) => i.id == interestId,
+                  orElse: () => EnumModel(id: interestId, name: "Unknown"),
+                );
+                return _buildInterestChip(interest.name, interest.id, isDark);
+              }),
               _buildAddInterestChip(isDark),
             ],
           ),
@@ -400,7 +553,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  Widget _buildInterestChip(String label, bool isDark) {
+  Widget _buildInterestChip(String label, int id, bool isDark) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -421,7 +574,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: () => setState(() => _interestAreas.remove(label)),
+            onTap: () => setState(() => _selectedInterests.remove(id)),
             child: const Icon(
               Icons.close,
               size: 14,
@@ -434,34 +587,110 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Widget _buildAddInterestChip(bool isDark) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(
-          color: isDark ? AppColors.lightBody : AppColors.lightBorder,
+    return GestureDetector(
+      onTap: () => _showAddInterestsDialog(isDark),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+          borderRadius: BorderRadius.circular(99),
+          border: Border.all(
+            color: isDark ? AppColors.lightBody : AppColors.lightBorder,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.add,
+              size: 14,
+              color: AppColors.lightSubtle,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              'Yeni Ekle',
+              style: TextStyle(
+                color: AppColors.lightSubtle,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
         ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.add,
-            size: 14,
-            color: isDark ? AppColors.lightSubtle : AppColors.lightSubtle,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            'Yeni Ekle',
-            style: TextStyle(
-              color: isDark ? AppColors.lightSubtle : AppColors.lightSubtle,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
+    );
+  }
+
+  void _showAddInterestsDialog(bool isDark) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: isDark ? AppColors.darkBackground : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Container(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'İlgi Alanı Ekle',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: _allInterests.map((interest) {
+                          final isSelected = _selectedInterests.contains(interest.id);
+                          return GestureDetector(
+                            onTap: () {
+                              setModalState(() {
+                                if (isSelected) {
+                                  _selectedInterests.remove(interest.id);
+                                } else {
+                                  _selectedInterests.add(interest.id);
+                                }
+                              });
+                              setState(() {}); // Main UI update
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected ? AppColors.lightPrimary : Colors.transparent,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: AppColors.lightPrimary),
+                              ),
+                              child: Text(
+                                interest.name,
+                                style: TextStyle(
+                                  color: isSelected ? Colors.white : AppColors.lightPrimary,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Tamam'),
+                  ),
+                ],
+              ),
+            );
+          }
+        );
+      },
     );
   }
 

@@ -11,6 +11,8 @@ import '../../../community/presentation/pages/community_discovery_page.dart';
 import '../../../calendar/presentation/pages/academic_calendar_page.dart';
 
 import '../../../../shared/ui/widgets/custom_app_bar.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../../../core/network/dio_client.dart';
 
 class MainWrapper extends StatefulWidget {
   MainWrapper({Key? key}) : super(key: key ?? globalKey);
@@ -26,6 +28,27 @@ class _MainWrapperState extends State<MainWrapper> {
   int _currentIndex = 0;
   bool _isHubOpen = false;
   bool _isMenuVisible = true;
+  String? _avatarUrl;
+  final _storage = DioClient.instance.storage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAvatar();
+  }
+
+  Future<void> _loadAvatar() async {
+    final avatar = await _storage.read(key: 'user_avatar');
+    if (mounted) {
+      setState(() {
+        _avatarUrl = avatar;
+      });
+    }
+  }
+
+  void refreshAvatar() {
+    _loadAvatar();
+  }
 
   final List<Widget> _pages = [
     const FeedPage(), // 0: Ana Sayfa
@@ -116,6 +139,7 @@ class _MainWrapperState extends State<MainWrapper> {
             curve: Curves.easeInOutCubic,
             child: SafeArea(
               child: CustomAppBar(
+                avatarUrl: _avatarUrl,
                 actions: _currentIndex == 4
                     ? [
                         IconButton(
