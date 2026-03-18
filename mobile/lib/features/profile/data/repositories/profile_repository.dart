@@ -5,6 +5,8 @@ import 'package:mobile/core/network/dio_client.dart';
 import 'package:mobile/core/network/interceptors/error_interceptor.dart';
 import 'package:mobile/features/auth/data/models/enum_model.dart';
 import 'package:mobile/features/profile/data/models/profile_model.dart';
+import 'package:http_parser/http_parser.dart';
+import 'package:mime/mime.dart';
 
 class ProfileRepository {
   final Dio _dio;
@@ -39,15 +41,25 @@ class ProfileRepository {
     final fileName = file.name;
     final bytes = await file.readAsBytes();
     
+    final mimeType = lookupMimeType(fileName) ?? 'image/jpeg';
     final formData = FormData.fromMap({
-      'file': MultipartFile.fromBytes(bytes, filename: fileName),
+      'file': MultipartFile.fromBytes(
+        bytes,
+        filename: fileName,
+        contentType: MediaType.parse(mimeType),
+      ),
     });
 
     final response = await _dio.post(ApiEndpoints.uploadAvatar, data: formData);
     final data = response.data as Map<String, dynamic>;
 
-    if (data['succeeded'] == true && data['data'] != null) {
-      return data['data'] as String;
+    final url = (data['data'] ?? data['Data'] ?? data['message'] ?? data['Message']) as String?;
+    if (url != null && url.startsWith('http')) {
+      return url;
+    }
+    
+    if ((data['succeeded'] == true || data['Succeeded'] == true) && url != null) {
+      return url;
     }
     throw ApiException(message: 'Avatar yükleme başarısız oldu.');
   }
@@ -78,11 +90,29 @@ class ProfileRepository {
 
   Future<List<EnumModel>> getUniversities() async {
     final response = await _dio.get(ApiEndpoints.universities);
-    return (response.data as List).map((e) => EnumModel.fromJson(e)).toList();
+    final data = response.data;
+    if (data is Map<String, dynamic> && data.containsKey('data')) {
+      return (data['data'] as List).map((e) => EnumModel.fromJson(e)).toList();
+    }
+    return (data as List).map((e) => EnumModel.fromJson(e)).toList();
   }
 
   Future<List<EnumModel>> getDepartments() async {
     final response = await _dio.get(ApiEndpoints.departments);
-    return (response.data as List).map((e) => EnumModel.fromJson(e)).toList();
+    final data = response.data;
+    if (data is Map<String, dynamic> && data.containsKey('data')) {
+      return (data['data'] as List).map((e) => EnumModel.fromJson(e)).toList();
+    }
+    return (data as List).map((e) => EnumModel.fromJson(e)).toList();
+  }
+
+  Future<String> deleteAccount() async {
+    final response = await _dio.delete(ApiEndpoints.deleteUser);
+    final data = response.data as Map<String, dynamic>;
+
+    if (data['succeeded'] == true || data['Succeeded'] == true) {
+      return data['message'] ?? data['Message'] ?? 'Hesabınız silindi.';
+    }
+    throw ApiException(message: data['message'] ?? data['Message'] ?? 'Hesap silme başarısız oldu.');
   }
 }

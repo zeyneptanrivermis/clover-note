@@ -8,6 +8,7 @@ class ProfileModel {
   final String? departmentName;
   final String? universityName;
   final List<int>? interests;
+  final List<String>? interestNames;
 
   ProfileModel({
     this.name,
@@ -19,19 +20,21 @@ class ProfileModel {
     this.departmentName,
     this.universityName,
     this.interests,
+    this.interestNames,
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
     return ProfileModel(
-      name: json['name'] as String? ?? json['firstName'] as String?,
-      surname: json['surname'] as String? ?? json['lastName'] as String?,
-      avatarUrl: (json['avatarUrl'] ?? json['imageUrl'] ?? json['profileImage'] ?? json['photoUrl'] ?? json['photo']) as String?,
-      bio: json['bio'] as String?,
-      universite: json['universite'] as int? ?? json['university'] as int?,
-      departman: json['departman'] as int? ?? json['department'] as int?,
-      departmentName: json['departmentName'] as String? ?? json['departmanName'] as String?,
-      universityName: json['universityName'] as String? ?? json['universiteName'] as String?,
-      interests: ((json['interests'] ?? json['userInterests'] ?? json['interestIds'] ?? json['interestList']) as List<dynamic>?)?.map((e) {
+      name: json['name'] as String? ?? json['firstName'] as String? ?? json['FirstName'] as String?,
+      surname: json['surname'] as String? ?? json['lastName'] as String? ?? json['LastName'] as String?,
+      avatarUrl: (json['avatarUrl'] ?? json['imageUrl'] ?? json['profileImage'] ?? json['photoUrl'] ?? json['photo'] ?? json['AvatarUrl']) as String?,
+      bio: (json['bio'] ?? json['Bio']) as String?,
+      universite: _parseInt(json['universite'] ?? json['university'] ?? json['University']),
+      departman: _parseInt(json['departman'] ?? json['department'] ?? json['Department']),
+      departmentName: json['departmentName'] as String? ?? json['departmanName'] as String? ?? json['department'] as String? ?? json['Department'] as String?,
+      universityName: json['universityName'] as String? ?? json['universiteName'] as String? ?? json['university'] as String? ?? json['University'] as String?,
+      interestNames: (json['interests'] ?? json['userInterests'] ?? json['interestIds'] ?? json['interestList'] ?? json['Interests']) is List ? (json['interests'] ?? json['userInterests'] ?? json['interestIds'] ?? json['interestList'] ?? json['Interests'] as List).whereType<String>().toList() : null,
+      interests: ((json['interests'] ?? json['userInterests'] ?? json['interestIds'] ?? json['interestList'] ?? json['Interests']) as List<dynamic>?)?.map((e) {
         if (e is int) return e;
         if (e is String) return int.tryParse(e) ?? -1;
         if (e is Map<String, dynamic>) {
@@ -40,6 +43,13 @@ class ProfileModel {
         return -1;
       }).where((id) => id != -1).toList(),
     );
+  }
+
+  static int? _parseInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    return null;
   }
 
   Map<String, dynamic> toJson() {

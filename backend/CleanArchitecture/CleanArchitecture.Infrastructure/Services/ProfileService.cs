@@ -209,6 +209,16 @@ public class ProfileService : IProfileService
         user.IsActive = false;
         user.DeletedAt = DateTime.UtcNow;
 
+        // Sync with identity user
+        var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>()
+            .AsTracking()
+            .FirstOrDefaultAsync(u => u.Id == identityUserId);
+        if (appUser != null)
+        {
+            appUser.IsActive = false;
+            appUser.DeletedAt = DateTime.UtcNow;
+        }
+
         // Interests temizle (isteğe bağlı)
         if (user.UserInterests.Any())
         {

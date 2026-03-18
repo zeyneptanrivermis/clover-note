@@ -1,4 +1,4 @@
-﻿using CleanArchitecture.Core.DTOs.Account;
+using CleanArchitecture.Core.DTOs.Account;
 using CleanArchitecture.Core.DTOs.Email;
 using CleanArchitecture.Core.Enums;
 using CleanArchitecture.Core.Exceptions;
@@ -64,6 +64,10 @@ namespace CleanArchitecture.Infrastructure.Services
             {
                 throw new ApiException($"No Accounts Registered with {request.Email}.");
             }
+            if (!user.IsActive && user.DeletedAt != null)
+            {
+                throw new ApiException("Hesabınız silinmiştir.");
+            }
             var result = await _signInManager.PasswordSignInAsync(user.UserName, request.Password, false, lockoutOnFailure: false);
             if (!result.Succeeded)
             {
@@ -113,14 +117,20 @@ namespace CleanArchitecture.Infrastructure.Services
 
             var userWithSameEmail = await _userManager.FindByEmailAsync(request.Email);
             if (userWithSameEmail != null)
+            {
+                if (!userWithSameEmail.IsActive)
+                    throw new ApiException("Hesabınız silinmiştir.");
+
                 throw new ApiException($"Email {request.Email} is already registered.");
+            }
 
             var appUser = new ApplicationUser
             {
                 Email = request.Email,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
-                UserName = request.UserName
+                UserName = request.UserName,
+                IsActive = true
             };
 
             using var transaction = await _dbContext.Database.BeginTransactionAsync();

@@ -671,7 +671,12 @@ class _SettingsPageState extends State<SettingsPage> {
       child: Column(
         children: [
           _buildActionItem('Çıkış Yap', Icons.logout, isDark, showDivider: true),
-          _buildActionItem('Hesabı Sil', Icons.delete_forever, isDark),
+          _buildActionItem(
+            'Hesabı Sil', 
+            Icons.delete_forever, 
+            isDark,
+            onTap: () => _showDeleteConfirmationDialog(context),
+          ),
         ],
       ),
     );
@@ -682,6 +687,7 @@ class _SettingsPageState extends State<SettingsPage> {
     IconData icon,
     bool isDark, {
     bool showDivider = false,
+    VoidCallback? onTap,
   }) {
     return Column(
       children: [
@@ -695,7 +701,7 @@ class _SettingsPageState extends State<SettingsPage> {
               fontWeight: FontWeight.w800,
             ),
           ),
-          onTap: () {},
+          onTap: onTap,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -753,5 +759,80 @@ class _SettingsPageState extends State<SettingsPage> {
         ],
       ),
     );
+  }
+
+  void _showDeleteConfirmationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Hesabı Sil',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+        content: const Text(
+          'Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz ve tüm verileriniz kalıcı olarak silinecektir.',
+          style: TextStyle(fontSize: 14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              'VAZGEÇ',
+              style: TextStyle(
+                color: AppColors.lightSubtle,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context); // Dialogu kapat
+              _handleDeleteAccount();
+            },
+            child: const Text(
+              'SİL',
+              style: TextStyle(
+                color: Color(0xFFE11D48),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleDeleteAccount() async {
+    try {
+      setState(() => _isLoading = true);
+      
+      final message = await _profileRepository.deleteAccount();
+      
+      if (mounted) {
+        // Başarı mesajı göster
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: AppColors.success,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+
+        // Auth sayfasına yönlendir ve geçmişi sil
+        Navigator.pushNamedAndRemoveUntil(context, '/auth', (route) => false);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hata: $e'),
+            backgroundColor: const Color(0xFFE11D48),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 }

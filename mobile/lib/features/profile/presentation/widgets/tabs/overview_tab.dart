@@ -6,12 +6,14 @@ import '../../../../../features/auth/data/models/enum_model.dart';
 class OverviewTab extends StatefulWidget {
   final bool isDark;
   final List<int> interests;
+  final List<String> interestNames;
   final List<EnumModel> allInterests;
 
   const OverviewTab({
     super.key, 
     required this.isDark,
     this.interests = const [],
+    this.interestNames = const [],
     this.allInterests = const [],
   });
 
@@ -41,17 +43,20 @@ class _OverviewTabState extends State<OverviewTab>
           
           _buildSectionHeader('İLGİ ALANLARI'),
           const SizedBox(height: 12),
-          if (widget.interests.isNotEmpty)
+          if (widget.interests.isNotEmpty || widget.interestNames.isNotEmpty)
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: widget.interests.map((id) {
-                final interest = widget.allInterests.firstWhere(
-                  (e) => e.id == id,
-                  orElse: () => EnumModel(id: id, name: "Unknown ($id)"),
-                );
-                return _buildInterestChip(interest.name);
-              }).toList(),
+              children: [
+                ...widget.interests.map((id) {
+                  final interest = widget.allInterests.firstWhere(
+                    (e) => e.id == id,
+                    orElse: () => EnumModel(id: id, name: "Unknown ($id)"),
+                  );
+                  return _buildInterestChip(interest.name);
+                }),
+                ...widget.interestNames.map((name) => _buildInterestChip(name)),
+              ],
             )
           else
             Text(
