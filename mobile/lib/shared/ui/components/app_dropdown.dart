@@ -21,36 +21,45 @@ class AppDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    
+    final textColor = isDark ? AppColors.darkHeading : AppColors.lightHeading;
+    final hintColor = isDark ? AppColors.darkSubtle : AppColors.lightSubtle;
+    final surfaceColor = isDark ? AppColors.darkSurface : Colors.white;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.lightHeading,
+          style: TextStyle(
+            color: textColor,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<T>(
+          isExpanded: true,
           value: value,
           items: items,
           onChanged: onChanged,
-          dropdownColor: AppColors.darkSurface,
-          style: const TextStyle(color: AppColors.lightHeading, fontSize: 15),
-          icon: const Icon(
+          dropdownColor: surfaceColor,
+          style: TextStyle(color: textColor, fontSize: 15),
+          icon: Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: AppColors.lightBody,
+            color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
           ),
           decoration: InputDecoration(
             hintText: hintText,
-            hintStyle: const TextStyle(
-              color: AppColors.lightBody,
+            hintStyle: TextStyle(
+              color: hintColor,
               fontSize: 14,
             ),
             filled: true,
-            fillColor: AppColors.darkSurface,
+            fillColor: surfaceColor,
             prefixIcon: prefixIcon,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -58,16 +67,16 @@ class AppDropdown<T> extends StatelessWidget {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
+              borderSide: BorderSide(color: borderColor),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
+              borderSide: BorderSide(color: borderColor),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AppColors.lightPrimary,
+              borderSide: BorderSide(
+                color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
                 width: 1.5,
               ),
             ),

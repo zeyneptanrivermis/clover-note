@@ -1,16 +1,15 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-
-import '../../../auth/data/models/auth_request_models.dart';
-import '../../../auth/data/repositories/auth_repository.dart';
-import '../../../auth/domain/auth_state.dart';
+import '../../data/models/auth_request_models.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../domain/auth_state.dart';
 import '../../../../core/network/interceptors/error_interceptor.dart';
 
 class AuthController extends ChangeNotifier {
   final AuthRepository _repository;
 
   AuthController({AuthRepository? repository})
-      : _repository = repository ?? AuthRepository();
+    : _repository = repository ?? AuthRepository();
 
   AuthState _state = const AuthState();
   AuthState get state => _state;
@@ -21,10 +20,7 @@ class AuthController extends ChangeNotifier {
   }
 
   // ─── Login ───
-  Future<bool> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> login({required String email, required String password}) async {
     _setState(_state.copyWith(status: AuthStatus.loading));
 
     try {
@@ -32,16 +28,12 @@ class AuthController extends ChangeNotifier {
         LoginRequest(email: email, password: password),
       );
 
-      _setState(AuthState(
-        status: AuthStatus.authenticated,
-        user: user,
-      ));
+      _setState(AuthState(status: AuthStatus.authenticated, user: user));
       return true;
     } catch (e) {
-      _setState(AuthState(
-        status: AuthStatus.error,
-        errorMessage: _extractError(e),
-      ));
+      _setState(
+        AuthState(status: AuthStatus.error, errorMessage: _extractError(e)),
+      );
       return false;
     }
   }
@@ -53,54 +45,53 @@ class AuthController extends ChangeNotifier {
     required String username,
     required String email,
     required String password,
+    required String confirmPassword,
   }) async {
     _setState(_state.copyWith(status: AuthStatus.loading));
 
     try {
-      final message = await _repository.register(
+      final user = await _repository.register(
         RegisterRequest(
           firstName: firstName,
           lastName: lastName,
           email: email,
           username: username,
           password: password,
+          confirmPassword: confirmPassword,
         ),
       );
 
-      _setState(AuthState(
-        status: AuthStatus.unauthenticated,
-        successMessage: message,
-      ));
+      _setState(AuthState(status: AuthStatus.authenticated, user: user));
       return true;
     } catch (e) {
-      _setState(AuthState(
-        status: AuthStatus.error,
-        errorMessage: _extractError(e),
-      ));
+      _setState(
+        AuthState(status: AuthStatus.error, errorMessage: _extractError(e)),
+      );
       return false;
     }
   }
 
   // ─── Forgot Password ───
-  Future<bool> forgotPassword({required String email}) async {
+  Future<String?> forgotPassword({required String email}) async {
     _setState(_state.copyWith(status: AuthStatus.loading));
 
     try {
-      final message = await _repository.forgotPassword(
+      final token = await _repository.forgotPassword(
         ForgotPasswordRequest(email: email),
       );
 
-      _setState(AuthState(
-        status: AuthStatus.unauthenticated,
-        successMessage: message,
-      ));
-      return true;
+      _setState(
+        AuthState(
+          status: AuthStatus.unauthenticated,
+          successMessage: 'Şifre sıfırlama kodu alındı.',
+        ),
+      );
+      return token; // token'ı döndür
     } catch (e) {
-      _setState(AuthState(
-        status: AuthStatus.error,
-        errorMessage: _extractError(e),
-      ));
-      return false;
+      _setState(
+        AuthState(status: AuthStatus.error, errorMessage: _extractError(e)),
+      );
+      return null;
     }
   }
 
@@ -123,16 +114,14 @@ class AuthController extends ChangeNotifier {
         ),
       );
 
-      _setState(AuthState(
-        status: AuthStatus.unauthenticated,
-        successMessage: message,
-      ));
+      _setState(
+        AuthState(status: AuthStatus.unauthenticated, successMessage: message),
+      );
       return true;
     } catch (e) {
-      _setState(AuthState(
-        status: AuthStatus.error,
-        errorMessage: _extractError(e),
-      ));
+      _setState(
+        AuthState(status: AuthStatus.error, errorMessage: _extractError(e)),
+      );
       return false;
     }
   }
@@ -153,10 +142,7 @@ class AuthController extends ChangeNotifier {
 
     try {
       final user = await _repository.refreshToken();
-      _setState(AuthState(
-        status: AuthStatus.authenticated,
-        user: user,
-      ));
+      _setState(AuthState(status: AuthStatus.authenticated, user: user));
       return true;
     } catch (_) {
       await _repository.clearTokens();
@@ -179,10 +165,9 @@ class AuthController extends ChangeNotifier {
   // ─── State Temizleme ───
   void clearError() {
     if (_state.errorMessage != null) {
-      _setState(_state.copyWith(
-        status: AuthStatus.unauthenticated,
-        errorMessage: null,
-      ));
+      _setState(
+        _state.copyWith(status: AuthStatus.unauthenticated, errorMessage: null),
+      );
     }
   }
 

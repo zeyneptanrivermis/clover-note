@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 
+import '../../../../../features/auth/data/models/enum_model.dart';
+
 class OverviewTab extends StatefulWidget {
   final bool isDark;
+  final List<int> interests;
+  final List<EnumModel> allInterests;
 
-  const OverviewTab({super.key, required this.isDark});
+  const OverviewTab({
+    super.key, 
+    required this.isDark,
+    this.interests = const [],
+    this.allInterests = const [],
+  });
 
   @override
   State<OverviewTab> createState() => _OverviewTabState();
@@ -28,6 +37,31 @@ class _OverviewTabState extends State<OverviewTab>
           _buildSectionHeader('CONTRIBUTION STREAK'),
           const SizedBox(height: 16),
           _buildStreakCard(),
+          const SizedBox(height: 24),
+          
+          _buildSectionHeader('İLGİ ALANLARI'),
+          const SizedBox(height: 12),
+          if (widget.interests.isNotEmpty)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: widget.interests.map((id) {
+                final interest = widget.allInterests.firstWhere(
+                  (e) => e.id == id,
+                  orElse: () => EnumModel(id: id, name: "Unknown ($id)"),
+                );
+                return _buildInterestChip(interest.name);
+              }).toList(),
+            )
+          else
+            Text(
+              'Henüz ilgi alanı eklenmemiş.',
+              style: TextStyle(
+                fontSize: 13,
+                color: widget.isDark ? Colors.white.withOpacity(0.3) : AppColors.lightSubtle,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
           const SizedBox(height: 32),
 
           Row(
@@ -109,21 +143,22 @@ class _OverviewTabState extends State<OverviewTab>
   }
 
   Widget _buildStreakCard() {
+    final isDark = widget.isDark;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: widget.isDark ? AppColors.darkSurface : Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        color: isDark ? AppColors.darkSurface : Colors.white,
+        borderRadius: BorderRadius.circular(32),
         border: Border.all(
-          color: widget.isDark
+          color: isDark
               ? Colors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -131,27 +166,35 @@ class _OverviewTabState extends State<OverviewTab>
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.local_fire_department,
-                color: Colors.orange,
-                size: 28,
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.local_fire_department,
+                  color: Colors.orange,
+                  size: 26,
+                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 16),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     '12 Days',
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 24,
                       fontWeight: FontWeight.w900,
-                      color: widget.isDark ? Colors.white : AppColors.darkSurface,
+                      color: isDark ? Colors.white : AppColors.darkSurface,
+                      letterSpacing: -0.5,
                     ),
                   ),
                   const Text(
                     'Current Streak',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 13,
                       color: AppColors.lightSubtle,
                       fontWeight: FontWeight.w600,
                     ),
@@ -161,17 +204,17 @@ class _OverviewTabState extends State<OverviewTab>
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                  horizontal: 12,
+                  vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.orange.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Text(
                   'BEST: 24',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w900,
                     color: Colors.orange,
                   ),
@@ -179,17 +222,17 @@ class _OverviewTabState extends State<OverviewTab>
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 28),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStreakDay('MON', 0.3),
-              _buildStreakDay('TUE', 0.5),
-              _buildStreakDay('WED', 0.7),
-              _buildStreakDay('THU', 0.4),
+              _buildStreakDay('MON', 0.2),
+              _buildStreakDay('TUE', 0.4),
+              _buildStreakDay('WED', 0.6),
+              _buildStreakDay('THU', 0.3),
               _buildStreakDay('FRI', 1.0, isToday: true),
-              _buildStreakDay('SAT', 0.2),
-              _buildStreakDay('SUN', 0.1),
+              _buildStreakDay('SAT', 0.15),
+              _buildStreakDay('SUN', 0.25),
             ],
           ),
         ],
@@ -201,11 +244,11 @@ class _OverviewTabState extends State<OverviewTab>
     return Column(
       children: [
         Container(
-          height: 60,
-          width: 32,
+          height: 64,
+          width: 34,
           decoration: BoxDecoration(
-            color: AppColors.lightSurface,
-            borderRadius: BorderRadius.circular(12),
+            color: widget.isDark ? Colors.white.withOpacity(0.05) : const Color(0xFFF1F4F1),
+            borderRadius: BorderRadius.circular(14),
           ),
           alignment: Alignment.bottomCenter,
           child: FractionallySizedBox(
@@ -213,20 +256,21 @@ class _OverviewTabState extends State<OverviewTab>
             child: Container(
               decoration: BoxDecoration(
                 color: isToday
-                    ? AppColors.lightPrimary
-                    : AppColors.lightPrimary.withOpacity(0.4),
-                borderRadius: BorderRadius.circular(12),
+                    ? AppColors.darkSurface
+                    : AppColors.lightSubtle.withOpacity(0.5),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Text(
           day,
           style: TextStyle(
             fontSize: 10,
             fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
             color: isToday ? AppColors.darkSurface : AppColors.lightSubtle,
+            letterSpacing: 0.5,
           ),
         ),
       ],
@@ -237,33 +281,38 @@ class _OverviewTabState extends State<OverviewTab>
     return Column(
       children: [
         Container(
-          width: 56,
-          height: 56,
+          width: 60,
+          height: 60,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [color.withOpacity(0.7), color],
-            ),
+            color: color,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
+                color: color.withOpacity(0.4),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
               ),
             ],
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                color.withOpacity(0.8),
+                color,
+              ],
+            ),
           ),
-          child: Icon(icon, color: Colors.white, size: 24),
+          child: Icon(icon, color: Colors.white, size: 28),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Text(
           label,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: AppColors.lightSubtle,
+            color: AppColors.lightBody,
+            height: 1.2,
           ),
           maxLines: 2,
         ),
@@ -425,6 +474,25 @@ class _OverviewTabState extends State<OverviewTab>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildInterestChip(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.lightPrimary.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: AppColors.lightPrimary.withOpacity(0.2)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: AppColors.lightPrimary,
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }

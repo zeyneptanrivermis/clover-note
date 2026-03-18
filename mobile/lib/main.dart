@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'core/network/dio_client.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_manager.dart';
+import 'core/theme/app_colors.dart';
 import 'features/auth/presentation/controllers/auth_controller.dart';
 import 'features/auth/presentation/pages/auth_page.dart';
+import 'features/auth/presentation/pages/splash_screen.dart';
 import 'features/navigation/presentation/pages/main_wrapper.dart';
 
 void main() {
@@ -27,6 +29,10 @@ class MyApp extends StatelessWidget {
           darkTheme: AppTheme.darkTheme,
           themeMode: ThemeManager().themeMode,
           home: const SplashGate(),
+          routes: {
+            '/home': (context) => MainWrapper(),
+            '/auth': (context) => const AuthPage(),
+          },
         );
       },
     );
@@ -45,6 +51,7 @@ class SplashGate extends StatefulWidget {
 class _SplashGateState extends State<SplashGate> {
   bool _isChecking = true;
   bool _isAuthenticated = false;
+  bool _isAnimationFinished = false;
 
   @override
   void initState() {
@@ -66,15 +73,29 @@ class _SplashGateState extends State<SplashGate> {
     controller.dispose();
   }
 
+  void _onAnimationFinish() {
+    setState(() {
+      _isAnimationFinished = true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_isChecking) {
-      return Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
+    if (!_isAnimationFinished) {
+      return SplashScreen(
+        onFinish: _onAnimationFinish,
       );
+    }
+
+    if (_isChecking) {
+       // Typically, the 2-second animation is longer than the token check. 
+       // If not, we show a background while it finishes.
+       return Scaffold(
+         backgroundColor: AppColors.lightPrimary,
+         body: Center(
+           child: CircularProgressIndicator(color: Colors.white),
+         ),
+       );
     }
 
     return _isAuthenticated ? MainWrapper() : const AuthPage();

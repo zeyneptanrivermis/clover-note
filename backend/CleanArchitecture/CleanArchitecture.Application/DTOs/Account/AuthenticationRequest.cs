@@ -1,12 +1,8 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace CleanArchitecture.Core.DTOs.Account;
-
-public class AuthenticationRequest
+namespace CleanArchitecture.Core.DTOs.Account
 {
-    [Required]
-    [EmailAddress]
-    public string Email { get; set; } = null!;
-    [Required]
-    public string Password { get; set; } = null!;
+    public class AuthenticationRequest
+    {
+        public string Email { get; set; } = null!;
+        public string Password { get; set; } = null!;
+    }
 }

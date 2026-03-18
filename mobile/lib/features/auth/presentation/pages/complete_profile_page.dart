@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../../../shared/ui/components/app_text_field.dart';
-import '../../../../shared/ui/components/app_button.dart';
-import '../../../../shared/ui/components/app_dropdown.dart';
-import '../../../../shared/ui/components/avatar_picker.dart';
-import '../../../../shared/ui/components/app_chip_input.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mobile/features/auth/data/models/enum_model.dart';
+import 'package:mobile/features/auth/data/repositories/enum_repository.dart';
+import 'package:mobile/shared/ui/components/app_button.dart';
+import 'package:mobile/shared/ui/components/app_dropdown.dart';
+import 'package:mobile/shared/ui/components/avatar_picker.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/features/profile/data/repositories/profile_repository.dart';
+import 'package:mobile/features/profile/data/models/profile_model.dart';
+import 'package:mobile/core/network/interceptors/error_interceptor.dart';
 
 class CompleteProfilePage extends StatefulWidget {
   const CompleteProfilePage({super.key});
@@ -14,218 +18,526 @@ class CompleteProfilePage extends StatefulWidget {
 }
 
 class _CompleteProfilePageState extends State<CompleteProfilePage> {
-  final TextEditingController _fullNameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _departmentController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _surnameController = TextEditingController();
   final TextEditingController _bioController = TextEditingController();
-  
-  String? _selectedUniversity;
-  final List<String> _universities = [
-    'Stanford University',
-    'MIT',
-    'Harvard University',
-    'University of Oxford',
-    'Cambridge University'
-  ];
 
-  final List<String> _selectedInterests = [
-    'Machine Learning',
-    'UI Design', 
-    'Microeconomics',
-    'Algorithms'
-  ];
+  int? _selectedUniversityId;
+  int? _selectedDepartmentId;
+  final List<int> _selectedInterests = [];
 
+  final EnumRepository _enumRepository = EnumRepository();
+  final ProfileRepository _profileRepository = ProfileRepository();
+
+  List<EnumModel> _universities = [];
+  List<EnumModel> _departments = [];
+  List<EnumModel> _allInterests = [];
+  bool _enumsLoading = true;
+
+  XFile? _pickedImage;
+  final ImagePicker _picker = ImagePicker();
   bool _isLoading = false;
 
   @override
+  void initState() {
+    super.initState();
+    _loadEnums();
+  }
+
+  Future<void> _loadEnums() async {
+    try {
+      final unis = await _enumRepository.getUniversities();
+      final depts = await _enumRepository.getDepartments();
+      final ints = await _enumRepository.getInterests();
+      setState(() {
+        _universities = unis;
+        _departments = depts;
+        _allInterests = ints;
+        _enumsLoading = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _enumsLoading = false);
+    }
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: source,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        imageQuality: 85,
+      );
+      if (image != null) {
+        setState(() => _pickedImage = image);
+      }
+    } catch (e) {
+      debugPrint('Error picking image: $e');
+    }
+  }
+
+  void _showImageSourceDialog() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  'Profil Fotoğrafı Seç',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.lightHeading,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildSourceItem(
+                    icon: Icons.camera_alt_rounded,
+                    label: 'Kamera',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _pickImage(ImageSource.camera);
+                    },
+                  ),
+                  _buildSourceItem(
+                    icon: Icons.photo_library_rounded,
+                    label: 'Galeri',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _pickImage(ImageSource.gallery);
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSourceItem({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.success.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.success, size: 32),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.lightBody,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
   void dispose() {
-    _fullNameController.dispose();
-    _emailController.dispose();
-    _departmentController.dispose();
+    _nameController.dispose();
+    _surnameController.dispose();
     _bioController.dispose();
     super.dispose();
   }
 
   void _handleCompleteProfile() async {
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
-    // Simulate network request
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      String? avatarUrl;
+      if (_pickedImage != null) {
+        avatarUrl = await _profileRepository.uploadAvatar(_pickedImage!);
+      }
 
-    if (mounted) {
-      setState(() {
-        _isLoading = false;
-      });
-      // TODO: Navigate to Home Dashboard
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile Completed!')),
+      // Update basic profile
+      await _profileRepository.updateProfile(
+        ProfileModel(
+          name: _nameController.text.trim(),
+          surname: _surnameController.text.trim(),
+          bio: _bioController.text.isNotEmpty ? _bioController.text : null,
+          universite: _selectedUniversityId,
+          departman: _selectedDepartmentId,
+          avatarUrl: avatarUrl,
+        ),
       );
+
+      // Update interests separately
+      if (_selectedInterests.isNotEmpty) {
+        await _profileRepository.updateInterests(_selectedInterests);
+      }
+
+      if (mounted) _showSuccessDialog();
+    } catch (e) {
+      if (mounted) {
+        final message = e is ApiException ? e.message : 'Bir hata oluştu.';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: AppColors.statusError,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _showSuccessDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: Container(
+          padding: const EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(32),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.success,
+                size: 80,
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'Hoş Geldin!',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.lightHeading,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Profilin başarıyla oluşturuldu. Akademik yolculuğun başlıyor.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: AppColors.lightSubtle,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 32),
+              AppButton(
+                text: 'Hadi Başlayalım',
+                onPressed: () {
+                  Navigator.of(
+                    context,
+                  ).pushNamedAndRemoveUntil('/home', (route) => false);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgDarkPrimary,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const SizedBox(),
-        centerTitle: true,
-        actions: const [SizedBox(width: 48)], // Balance the leading icon
+    return Theme(
+      data: Theme.of(context).copyWith(
+        brightness: Brightness.light, // Force light components for this page
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const Text(
-              'Complete Your Profile',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
+      child: Scaffold(
+        backgroundColor: AppColors.lightBackground,
+        appBar: AppBar(
+          backgroundColor: AppColors.lightBackground,
+          elevation: 0,
+          leading: const SizedBox(width: 48),
+          title: const Text(
+            'CloverNote',
+            style: TextStyle(
+              color: AppColors.success,
+              fontWeight: FontWeight.bold,
+              fontSize: 22,
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Personalize your profile to connect with classmates and discover relevant notes.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 32),
-            
-            // Avatar Picker
-            AvatarPicker(
-              onTap: () {
-                // TODO: Implement image picker
-                print('Pick image');
-              },
-            ),
-            
-            const SizedBox(height: 32),
-            
-            // Full Name
-            AppTextField(
-              label: 'Full Name',
-              hintText: 'e.g. Jane Doe',
-              controller: _fullNameController,
-              prefixIcon: const Icon(Icons.person, color: AppColors.textSecondary, size: 20),
-            ),
-            
-            const SizedBox(height: 16),
-            
-            // University Email
-            AppTextField(
-              label: 'University Email',
-              hintText: 'jane.doe@university.edu',
-              controller: _emailController,
-              prefixIcon: const Icon(Icons.school, color: AppColors.textSecondary, size: 20),
-              keyboardType: TextInputType.emailAddress,
-            ),
-            
-            const SizedBox(height: 16),
-            
-            // University Dropdown
-            AppDropdown<String>(
-              label: 'University',
-              hintText: 'Select your university',
-              value: _selectedUniversity,
-              items: _universities.map((uni) {
-                return DropdownMenuItem(
-                  value: uni,
-                  child: Text(uni),
-                );
-              }).toList(),
-              onChanged: (value) {
-                setState(() {
-                  _selectedUniversity = value;
-                });
-              },
-              prefixIcon: const Icon(Icons.account_balance, color: AppColors.textSecondary, size: 20),
-            ),
-            
-            const SizedBox(height: 16),
-            
-            // Department
-            AppTextField(
-              label: 'Department',
-              hintText: 'e.g. Computer Science',
-              controller: _departmentController,
-              prefixIcon: const Icon(Icons.science, color: AppColors.textSecondary, size: 20),
-            ),
-            
-            const SizedBox(height: 16),
-            
-            // Bio
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Bio',
+          ),
+          centerTitle: false,
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Profili Tamamla',
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.lightHeading,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Akademik yolculuğuna başlamadan önce seni biraz tanıyalım.',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: AppColors.lightSubtle,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 32),
+
+              AvatarPicker(
+                localPath: _pickedImage?.path,
+                onTap: _showImageSourceDialog,
+              ),
+
+              const SizedBox(height: 48),
+
+              _buildTextField('Ad', _nameController, hint: 'Adınızı giriniz'),
+              const SizedBox(height: 24),
+              _buildTextField('Soyad', _surnameController, hint: 'Soyadınızı giriniz'),
+              const SizedBox(height: 24),
+
+              AppDropdown<int>(
+                label: 'Üniversite',
+                hintText: _enumsLoading ? 'Yükleniyor...' : 'Üniversite Seçiniz',
+                value: _selectedUniversityId,
+                items: _universities.map((uni) {
+                  return DropdownMenuItem(
+                    value: uni.id,
+                    child: Text(uni.name, overflow: TextOverflow.ellipsis),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  if (!_enumsLoading)
+                    setState(() => _selectedUniversityId = value);
+                },
+              ),
+
+              const SizedBox(height: 24),
+
+              AppDropdown<int>(
+                label: 'Bölüm',
+                hintText: _enumsLoading ? 'Yükleniyor...' : 'Bölüm Seçiniz',
+                value: _selectedDepartmentId,
+                items: _departments.map((dept) {
+                  return DropdownMenuItem(
+                    value: dept.id,
+                    child: Text(dept.name, overflow: TextOverflow.ellipsis),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  if (!_enumsLoading)
+                    setState(() => _selectedDepartmentId = value);
+                },
+              ),
+
+              const SizedBox(height: 24),
+
+              // INTERESTS SECTION
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'İlgi Alanları',
+                  style: TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.lightHeading,
                   ),
                 ),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _bioController,
-                  maxLines: 3,
-                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 15),
-                  decoration: InputDecoration(
-                    hintText: 'Tell us about your academic goals...',
-                    hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
-                    filled: true,
-                    fillColor: AppColors.bgDarkSecondary,
-                    prefixIcon: const Padding(
-                      padding: EdgeInsets.only(bottom: 40), // Align icon to top
-                      child: Icon(Icons.edit_note, color: AppColors.textSecondary, size: 20),
+              ),
+              const SizedBox(height: 12),
+              _enumsLoading 
+                ? const Center(child: CircularProgressIndicator())
+                : Wrap(
+                    spacing: 8,
+                    runSpacing: 12,
+                    children: _allInterests.map((interest) {
+                      final isSelected = _selectedInterests.contains(interest.id);
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            if (isSelected) {
+                              _selectedInterests.remove(interest.id);
+                            } else {
+                              _selectedInterests.add(interest.id);
+                            }
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: isSelected ? AppColors.success : Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: isSelected ? AppColors.success : AppColors.lightBorder,
+                            ),
+                          ),
+                          child: Text(
+                            interest.name,
+                            style: TextStyle(
+                              color: isSelected ? Colors.white : AppColors.lightBody,
+                              fontSize: 13,
+                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+
+              const SizedBox(height: 32),
+
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Hakkında (Biyografi)',
+                    style: TextStyle(
+                      color: AppColors.lightHeading,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                     ),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primaryBlue)),
                   ),
-                ),
-              ],
-            ),
-            
-            const SizedBox(height: 24),
-            
-            // Interest Areas
-            AppChipInput(
-              label: 'Interest Areas',
-              selectedTags: _selectedInterests,
-              onAddMore: () {
-                // TODO: Implement add tag logic
-                print('Add more interests');
-              },
-            ),
-            
-            const SizedBox(height: 40),
-            
-            // Get Started Button
-            AppButton(
-              text: 'Get Started',
-              onPressed: _handleCompleteProfile,
-              isLoading: _isLoading,
-            ),
-            
-            const SizedBox(height: 24),
-          ],
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _bioController,
+                    maxLines: 4,
+                    maxLength: 150,
+                    style: const TextStyle(
+                      color: AppColors.lightHeading,
+                      fontSize: 16,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Kendinden kısaca bahset...',
+                      hintStyle: const TextStyle(
+                        color: AppColors.lightSubtle,
+                        fontSize: 15,
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(color: AppColors.lightBorder),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(color: AppColors.lightBorder),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: const BorderSide(color: AppColors.success, width: 1.5),
+                      ),
+                      contentPadding: const EdgeInsets.all(20),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 64),
+
+              // Use success color for the main button as per user's preference
+              AppButton(
+                text: 'Yolculuğa Başla',
+                onPressed: _handleCompleteProfile,
+                isLoading: _isLoading,
+              ),
+
+              const SizedBox(height: 48),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildTextField(String label, TextEditingController controller, {String? hint}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.lightHeading,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: controller,
+          style: const TextStyle(
+            color: AppColors.lightHeading,
+            fontSize: 16,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: const TextStyle(
+              color: AppColors.lightSubtle,
+              fontSize: 15,
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: const BorderSide(color: AppColors.lightBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: const BorderSide(color: AppColors.lightBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: const BorderSide(color: AppColors.success, width: 1.5),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          ),
+        ),
+      ],
     );
   }
 }

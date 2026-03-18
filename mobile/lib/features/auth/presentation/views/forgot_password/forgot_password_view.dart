@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../../../../shared/ui/components/app_text_field.dart';
-import '../../../../../shared/ui/components/app_button.dart';
-import '../../../../../core/theme/app_colors.dart';
-import 'otp_verification_view.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import '../../controllers/auth_controller.dart';
+import 'new_password_view.dart';
 
 class ForgotPasswordView extends StatefulWidget {
-  const ForgotPasswordView({super.key});
+  final AuthController controller;
+
+  const ForgotPasswordView({super.key, required this.controller});
 
   @override
   State<ForgotPasswordView> createState() => _ForgotPasswordViewState();
@@ -13,7 +14,6 @@ class ForgotPasswordView extends StatefulWidget {
 
 class _ForgotPasswordViewState extends State<ForgotPasswordView> {
   final TextEditingController _emailController = TextEditingController();
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -21,27 +21,43 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
     super.dispose();
   }
 
-  void _handleSendResetLink() async {
-    setState(() {
-      _isLoading = true;
-    });
+  Future<void> _handleSendResetLink() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      _showSnackBar('Lütfen e-posta adresinizi girin.', isError: true);
+      return;
+    }
 
-    // Simulate network request
-    await Future.delayed(const Duration(seconds: 2));
+    widget.controller.clearError();
 
-    if (mounted) {
-      setState(() {
-        _isLoading = false;
-      });
-      
-      // Navigate to OTP Verification
+    final token = await widget.controller.forgotPassword(email: email);
+
+    if (!mounted) return;
+
+    if (token != null) {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => OtpVerificationView(email: _emailController.text),
+          builder: (context) => NewPasswordView(email: email, token: token),
         ),
       );
+    } else if (widget.controller.state.errorMessage != null) {
+      _showSnackBar(widget.controller.state.errorMessage!, isError: true);
     }
+  }
+
+  void _showSnackBar(String message, {bool isError = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
   }
 
   @override
@@ -51,131 +67,196 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
     final primaryColor = theme.colorScheme.primary;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: isDark ? Colors.white : AppColors.lightHeading,
-            size: 20,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: IconButton(
+            icon: Icon(
+              Icons.arrow_back,
+              color: isDark ? Colors.white : AppColors.lightHeading,
+            ),
+            onPressed: () => Navigator.pop(context),
           ),
-          onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          'RECOVERY',
-          style: TextStyle(
-            color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
-            fontSize: 12,
-            letterSpacing: 1.5,
-            fontWeight: FontWeight.bold,
-          ),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: primaryColor,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.school, color: Colors.white, size: 18),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'CloverNote',
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: isDark ? Colors.white : AppColors.lightHeading,
+                fontSize: 18,
+                letterSpacing: -0.5,
+              ),
+            ),
+          ],
         ),
         centerTitle: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: primaryColor.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.lock_reset_rounded,
-                size: 48,
-                color: primaryColor,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Forgot Password?',
-              style: theme.textTheme.headlineLarge?.copyWith(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'No worries! Enter your university email and we\'ll send you recovery instructions.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: 14,
-                color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 40),
-            
-            AppTextField(
-              label: 'UNIVERSITY EMAIL',
-              hintText: 'e.g., student@university.edu',
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              prefixIcon: Icon(
-                Icons.alternate_email_rounded,
-                color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
-                size: 20,
-              ),
-            ),
-            
-            const SizedBox(height: 32),
-            
-            AppButton(
-              text: 'Send Reset Link',
-              icon: Icons.arrow_forward,
-              onPressed: _handleSendResetLink,
-              isLoading: _isLoading,
-            ),
-            
-            const Spacer(),
-            
-            TextButton.icon(
-              onPressed: () => Navigator.pop(context),
-              icon: Icon(Icons.arrow_back, size: 16, color: primaryColor),
-              label: Text(
-                'Back to Login',
-                style: TextStyle(
-                  color: primaryColor,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            
-            const SizedBox(height: 16),
-            
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Need more help? ',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
-                    fontSize: 12,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    // TODO: Implement contact support
-                  },
-                  child: Text(
-                    'Contact Registrar',
-                    style: TextStyle(
-                      color: primaryColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: ListenableBuilder(
+            listenable: widget.controller,
+            builder: (context, _) {
+              final isLoading = widget.controller.state.isLoading;
+
+              return Column(
+                children: [
+                  const SizedBox(height: 40),
+                  Center(
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: primaryColor.withOpacity(0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(Icons.lock_reset, size: 48, color: primaryColor),
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          'Şifre Sıfırlama',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineLarge?.copyWith(
+                            fontSize: 28,
+                            color: isDark ? Colors.white : AppColors.lightHeading,
+                            letterSpacing: -1.0,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'E-posta adresinizi girin, size şifre sıfırlama bağlantısı gönderelim.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontSize: 16,
+                            color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-          ],
+                  const SizedBox(height: 32),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: theme.cardTheme.color,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withOpacity(0.05)
+                            : AppColors.lightSurface,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'E-posta Adresi',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? AppColors.darkBody : AppColors.lightHeading,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _emailController,
+                          enabled: !isLoading,
+                          keyboardType: TextInputType.emailAddress,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'isim@email.com',
+                            hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.lightSubtle,
+                            ),
+                            filled: true,
+                            fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                            border: theme.inputDecorationTheme.border,
+                            enabledBorder: theme.inputDecorationTheme.enabledBorder,
+                            focusedBorder: theme.inputDecorationTheme.focusedBorder?.copyWith(
+                              borderSide: BorderSide(color: primaryColor),
+                            ),
+                            contentPadding: const EdgeInsets.all(16),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 56,
+                          child: ElevatedButton(
+                            onPressed: isLoading ? null : _handleSendResetLink,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: primaryColor,
+                              disabledBackgroundColor: primaryColor.withOpacity(0.6),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              elevation: 4,
+                              shadowColor: primaryColor.withOpacity(0.3),
+                            ),
+                            child: isLoading
+                                ? const SizedBox(
+                                    height: 24,
+                                    width: 24,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.5,
+                                    ),
+                                  )
+                                : Text(
+                                    'Sıfırlama Bağlantısı Gönder',
+                                    style: theme.textTheme.bodyLarge?.copyWith(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 48),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.arrow_back, size: 18, color: primaryColor),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Giriş Sayfasına Dön',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: primaryColor,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
+import 'package:mobile/core/network/interceptors/refresh_token_interceptor.dart';
 import 'api_endpoints.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/error_interceptor.dart';
@@ -38,6 +40,15 @@ class DioClient {
       ),
     );
 
+    // Bypassing SSL certificate verification for local development (10.0.2.2)
+    _dio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () {
+        final client = HttpClient();
+        client.badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+        return client;
+      },
+    );
+
     _dio.interceptors.addAll([
       AuthInterceptor(storage: _storage),
       ErrorInterceptor(),
@@ -47,6 +58,7 @@ class DioClient {
         error: true,
         logPrint: (obj) => print('[DIO] $obj'),
       ),
+      RefreshTokenInterceptor(dio: _dio, storage: _storage)
     ]);
 
     _initialized = true;

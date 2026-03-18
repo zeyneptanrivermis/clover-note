@@ -1,11 +1,19 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 
 class AvatarPicker extends StatelessWidget {
   final VoidCallback onTap;
-  final ImageProvider? image;
+  final String? avatarUrl;
+  final String? localPath;
 
-  const AvatarPicker({super.key, required this.onTap, this.image});
+  const AvatarPicker({
+    super.key,
+    required this.onTap,
+    this.avatarUrl,
+    this.localPath,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -15,42 +23,48 @@ class AvatarPicker extends StatelessWidget {
         child: Column(
           children: [
             Stack(
+              alignment: Alignment.center,
               children: [
+                // Main Circle
                 Container(
-                  width: 96,
-                  height: 96,
+                  width: 120,
+                  height: 120,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.darkSurface,
-                    border: Border.all(color: AppColors.lightBorder),
-                    image: image != null
-                        ? DecorationImage(image: image!, fit: BoxFit.cover)
-                        : null,
+                    color: AppColors.lightSurface,
+                    border: Border.all(
+                      color: AppColors.lightBorder,
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
-                  child: image == null
-                      ? const Icon(
-                          Icons.person_rounded,
-                          size: 48,
-                          color: AppColors.lightBody,
-                        )
-                      : null,
+                  child: ClipOval(
+                    child: _buildAvatarImage(),
+                  ),
                 ),
+                // Camera Icon Overlay
                 Positioned(
-                  right: 0,
-                  bottom: 0,
+                  right: 4,
+                  bottom: 4,
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.lightPrimary,
+                      color: AppColors.success,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.darkBackground,
-                        width: 2,
+                        color: Colors.white,
+                        width: 3,
                       ),
                     ),
                     child: const Icon(
                       Icons.camera_alt_rounded,
-                      size: 16,
+                      size: 20,
                       color: Colors.white,
                     ),
                   ),
@@ -59,12 +73,50 @@ class AvatarPicker extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Upload profile photo',
-              style: TextStyle(color: AppColors.lightBody, fontSize: 12),
+              'AVATAR SEÇ',
+              style: TextStyle(
+                color: AppColors.lightSubtle,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.2,
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildAvatarImage() {
+    if (localPath != null) {
+      if (kIsWeb) {
+        return Image.network(
+          localPath!,
+          fit: BoxFit.cover,
+        );
+      }
+      return Image.file(
+        File(localPath!),
+        fit: BoxFit.cover,
+      );
+    }
+    
+    if (avatarUrl != null && avatarUrl!.isNotEmpty) {
+      return Image.network(
+        avatarUrl!,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
+      );
+    }
+
+    return _buildPlaceholder();
+  }
+
+  Widget _buildPlaceholder() {
+    return const Icon(
+      Icons.add_rounded,
+      size: 40,
+      color: AppColors.lightSubtle,
     );
   }
 }

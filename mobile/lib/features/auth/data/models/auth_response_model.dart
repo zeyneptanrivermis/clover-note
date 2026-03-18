@@ -8,6 +8,7 @@ class AuthResponseModel {
   final List<String> roles;
   final bool isVerified;
   final String refreshToken;
+  final String? avatarUrl;
 
   const AuthResponseModel({
     required this.id,
@@ -19,6 +20,7 @@ class AuthResponseModel {
     required this.roles,
     required this.isVerified,
     required this.refreshToken,
+    this.avatarUrl,
   });
 
   factory AuthResponseModel.fromJson(Map<String, dynamic> json) {
@@ -35,6 +37,7 @@ class AuthResponseModel {
           [],
       isVerified: json['isVerified'] as bool? ?? false,
       refreshToken: json['refreshToken'] as String? ?? '',
+      avatarUrl: (json['avatarUrl'] ?? json['imageUrl'] ?? json['profileImage'] ?? json['photoUrl'] ?? json['photo']) as String?,
     );
   }
 
@@ -48,5 +51,6 @@ class AuthResponseModel {
         'roles': roles,
         'isVerified': isVerified,
         'refreshToken': refreshToken,
+        'avatarUrl': avatarUrl,
       };
 }

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:mobile/features/auth/presentation/views/login/login_view.dart';
+import 'package:mobile/features/auth/presentation/views/register/register_view.dart';
 import '../controllers/auth_controller.dart';
-import '../widgets/login_view.dart';
-import '../widgets/register_view.dart';
+
 import 'dart:ui';
 
 class AuthPage extends StatefulWidget {

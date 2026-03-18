@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mobile/features/auth/data/models/enum_model.dart';
 
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_client.dart';
@@ -12,8 +13,8 @@ class AuthRepository {
   final FlutterSecureStorage _storage;
 
   AuthRepository()
-      : _dio = DioClient.instance.dio,
-        _storage = DioClient.instance.storage;
+    : _dio = DioClient.instance.dio,
+      _storage = DioClient.instance.storage;
 
   // ─── Login ───
   Future<AuthResponseModel> login(LoginRequest request) async {
@@ -28,27 +29,35 @@ class AuthRepository {
   }
 
   // ─── Register ───
-  Future<String> register(RegisterRequest request) async {
-    final response = await _dio.post(
-      ApiEndpoints.register,
-      data: request.toJson(),
-    );
+  Future<AuthResponseModel> register(RegisterRequest request) async {
+    await _dio.post(ApiEndpoints.register, data: request.toJson());
 
-    // Backend string mesaj döner
-    if (response.data is String) return response.data;
-    if (response.data is Map && response.data['message'] != null) {
-      return response.data['message'];
-    }
-    return 'Kayıt başarılı. Lütfen e-postanızı doğrulayın.';
+    // Register sonrası otomatik login yap (İsteğe bağlı, bazen email onayı gerekir)
+    return login(LoginRequest(email: request.email, password: request.password));
+  }
+
+  // ─── Confirm Email ───
+  Future<void> confirmEmail(String userId, String code) async {
+    await _dio.get(
+      ApiEndpoints.confirmEmail,
+      queryParameters: {'userId': userId, 'code': code},
+    );
   }
 
   // ─── Forgot Password ───
   Future<String> forgotPassword(ForgotPasswordRequest request) async {
-    await _dio.post(
+    final response = await _dio.post(
       ApiEndpoints.forgotPassword,
       data: request.toJson(),
     );
-    return 'Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.';
+
+    // Response'dan token'ı çek
+    if (response.data is Map && response.data['body'] != null) {
+      final body = response.data['body'] as String;
+      final tokenStart = body.indexOf(' - ') + 3;
+      return body.substring(tokenStart);
+    }
+    throw ApiException(message: 'Token alınamadı.');
   }
 
   // ─── Reset Password ───
@@ -66,7 +75,9 @@ class AuthRepository {
   Future<AuthResponseModel> refreshToken() async {
     final storedRefreshToken = await _storage.read(key: 'refresh_token');
     if (storedRefreshToken == null) {
-      throw ApiException(message: 'Oturum süresi doldu. Lütfen tekrar giriş yapın.');
+      throw ApiException(
+        message: 'Oturum süresi doldu. Lütfen tekrar giriş yapın.',
+      );
     }
 
     final response = await _dio.post(
@@ -84,10 +95,7 @@ class AuthRepository {
     try {
       final storedRefreshToken = await _storage.read(key: 'refresh_token');
       if (storedRefreshToken != null) {
-        await _dio.post(
-          ApiEndpoints.logout,
-          data: '"$storedRefreshToken"',
-        );
+        await _dio.post(ApiEndpoints.logout, data: '"$storedRefreshToken"');
       }
     } catch (_) {
       // Logout başarısız olsa bile local token'ları temizle
@@ -105,6 +113,10 @@ class AuthRepository {
     await _storage.write(key: 'user_name', value: response.userName);
     await _storage.write(key: 'first_name', value: response.firstName);
     await _storage.write(key: 'last_name', value: response.lastName);
+    if (response.avatarUrl != null) {
+      final formattedAvatar = ApiEndpoints.getImageUrl(response.avatarUrl);
+      await _storage.write(key: 'user_avatar', value: formattedAvatar);
+    }
   }
 
   Future<void> clearTokens() async {
