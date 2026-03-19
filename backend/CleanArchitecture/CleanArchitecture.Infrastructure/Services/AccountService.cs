@@ -157,7 +157,7 @@ namespace CleanArchitecture.Infrastructure.Services
                 await transaction.CommitAsync();
 
                 var verificationUri = await SendVerificationEmail(appUser, origin);
-                return $"User Registered. Please confirm your account by visiting this URL {verificationUri}";
+                return $"User Registered. Please check your email to confirm your account.";
             }
             catch
             {
@@ -222,7 +222,14 @@ namespace CleanArchitecture.Infrastructure.Services
             var _enpointUri = new Uri(string.Concat($"{origin}/", route));
             var verificationUri = QueryHelpers.AddQueryString(_enpointUri.ToString(), "userId", user.Id.ToString());
             verificationUri = QueryHelpers.AddQueryString(verificationUri, "code", code);
-            //Email Service Call Here
+            
+            await _emailService.SendAsync(new EmailRequest()
+            {
+                To = user.Email,
+                Body = $"Please confirm your account by clicking this link: <a href='{verificationUri}'>{verificationUri}</a>",
+                Subject = "Confirm Registration"
+            });
+
             return verificationUri;
         }
 
@@ -252,7 +259,7 @@ namespace CleanArchitecture.Infrastructure.Services
             };
         }
 
-        public async Task<EmailRequest> ForgotPassword(ForgotPasswordRequest model, string origin)
+        public async Task<string> ForgotPassword(ForgotPasswordRequest model, string origin)
         {
             var account = await _userManager.FindByEmailAsync(model.Email);
 
@@ -264,13 +271,13 @@ namespace CleanArchitecture.Infrastructure.Services
             var _enpointUri = new Uri(string.Concat($"{origin}/", route));
             var emailRequest = new EmailRequest()
             {
-                Body = $"You reset token is - {code}",
+                Body = $"Your password reset token is: <b>{code}</b>. Please use this token to reset your password.",
                 To = model.Email,
                 Subject = "Reset Password",
             };
-            //TODO: Attach Email Service here and configure it via appsettings
-            //await _emailService.SendAsync(emailRequest);
-            return emailRequest;
+            
+            await _emailService.SendAsync(emailRequest);
+            return "Password reset email sent.";
         }
 
         public async Task<string> ResetPassword(ResetPasswordRequest model)

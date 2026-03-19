@@ -1,4 +1,4 @@
-﻿using CleanArchitecture.Core.DTOs.Email;
+using CleanArchitecture.Core.DTOs.Email;
 using CleanArchitecture.Core.Exceptions;
 using CleanArchitecture.Core.Interfaces;
 using CleanArchitecture.Core.Settings;
