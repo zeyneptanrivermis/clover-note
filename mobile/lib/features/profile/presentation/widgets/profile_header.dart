@@ -227,7 +227,9 @@ class ProfileHeader extends StatelessWidget {
   }
 
   Widget _buildBadgeChips() {
-    return Row(
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: const [
         BadgeChip(
           label: 'TOP CONTRIBUTOR',
@@ -235,7 +237,6 @@ class ProfileHeader extends StatelessWidget {
           textColor: AppColors.lightPrimary,
           borderColor: Colors.transparent,
         ),
-        SizedBox(width: 8),
         BadgeChip(
           label: 'RESEARCHER',
           bgColor: Color(0xFFF1F5F1), 

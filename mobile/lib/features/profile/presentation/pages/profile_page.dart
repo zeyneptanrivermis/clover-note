@@ -39,6 +39,7 @@ class _ProfilePageState extends State<ProfilePage>
   String? _bio;
   String? _departmentName;
   List<int> _interests = [];
+  List<String> _interestNames = [];
   List<EnumModel> _allInterests = [];
   bool _isLoading = true;
   bool _isUploadingAvatar = false;
@@ -92,6 +93,7 @@ class _ProfilePageState extends State<ProfilePage>
           _bio = data.bio;
           _departmentName = deptName;
           _interests = userInterests;
+          _interestNames = data.interestNames ?? [];
           _allInterests = allInterests;
           _isLoading = false;
         });
@@ -292,6 +294,7 @@ class _ProfilePageState extends State<ProfilePage>
               OverviewTab(
                 isDark: isDark,
                 interests: _interests,
+                interestNames: _interestNames,
                 allInterests: _allInterests,
               ),
               SavedTab(isDark: isDark),

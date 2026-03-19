@@ -128,4 +128,13 @@ class ProfileController extends ChangeNotifier {
       return false;
     }
   }
+
+  Future<bool> deleteAccount() async {
+    try {
+      await _repository.deleteAccount();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 }
