@@ -19,3 +19,4 @@ ios/Pods/
 *.docx
 *.pdf
 
+backend/build_errors.txt
