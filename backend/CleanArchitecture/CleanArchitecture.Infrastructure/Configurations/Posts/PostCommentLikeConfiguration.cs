@@ -11,5 +11,13 @@ public class PostCommentLikeConfiguration : IEntityTypeConfiguration<PostComment
         builder.ToTable("PostCommentLikes");
 
         builder.HasKey(x => new { x.UserId, x.PostCommentId });
+
+        builder.HasOne(x => x.User)
+            .WithMany()
+            .HasForeignKey(x => x.UserId);
+
+        builder.HasOne(x => x.PostComment)
+            .WithMany()
+            .HasForeignKey(x => x.PostCommentId);
     }
 }

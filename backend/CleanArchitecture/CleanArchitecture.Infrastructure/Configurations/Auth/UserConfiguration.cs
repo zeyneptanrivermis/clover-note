@@ -18,6 +18,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .IsRequired()
             .HasMaxLength(100);
 
-        builder.HasQueryFilter(x => x.IsActive && x.DeletedAt == null);
+        builder.HasIndex(x => x.IdentityId)
+            .IsUnique();
     }
 }

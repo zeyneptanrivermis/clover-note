@@ -19,7 +19,7 @@ public class NoteVersionConfiguration : IEntityTypeConfiguration<NoteVersion>
         builder
             .HasOne(x => x.Creator)
             .WithMany()
-            .HasForeignKey(x => x.CreatedBy)
+            .HasForeignKey(x => x.CreatorId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

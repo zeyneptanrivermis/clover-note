@@ -1,5 +1,5 @@
 class ApiEndpoints {
-  static const String serverUrl = 'https://localhost:9001';
+  static const String serverUrl = 'http://localhost:5000';
   static const String baseUrl = '$serverUrl/api/';
 
   static String getImageUrl(String? path) {

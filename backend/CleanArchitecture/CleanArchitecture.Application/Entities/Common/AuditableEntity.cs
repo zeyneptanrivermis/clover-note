@@ -6,7 +6,7 @@ public abstract class AuditableEntity : BaseEntity
 {
     public string CreatedBy { get; set; } =  null!;
 
-    public DateTime Created { get; set; }= DateTime.UtcNow; 
+    public DateTime Created { get; set; }
 
     public string? LastModifiedBy { get; set; }
 

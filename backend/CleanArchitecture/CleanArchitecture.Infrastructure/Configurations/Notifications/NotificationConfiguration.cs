@@ -10,6 +10,9 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
     {
         builder.ToTable("Notifications");
 
+        builder.HasIndex(x => x.UserId);
+        builder.HasIndex(x => x.IsRead);
+
         builder.Property(x => x.Type)
             .IsRequired()
             .HasMaxLength(100);

@@ -3,13 +3,13 @@ using System;
 
 namespace CleanArchitecture.Core.Entities.Calendar;
 
-public class CalendarReminder : BaseEntity
+public class CalendarReminder : AuditableEntity
 {
     public Guid EventId { get; set; }
 
     public Guid UserId { get; set; }
 
-    public Guid RemindBeforeMinutes { get; set; }
+    public int RemindBeforeMinutes { get; set; }
 
     public bool IsSent { get; set; }
 
@@ -18,6 +18,4 @@ public class CalendarReminder : BaseEntity
     public int? SnoozeMinutes { get; set; }
 
     public DateTime RemindAt { get; set; }
-
-    public DateTime CreatedAt { get; set; }
 }

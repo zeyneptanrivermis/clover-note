@@ -11,5 +11,9 @@ public class NoteEmbeddingConfiguration : IEntityTypeConfiguration<NoteEmbedding
         builder.ToTable("NoteEmbeddings");
 
         builder.HasKey(x => x.NoteVersionId);
+
+        builder.Property(x => x.Embedding)
+            .IsRequired()
+            .HasMaxLength(4000);
     }
 }

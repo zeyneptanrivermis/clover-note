@@ -1,19 +1,20 @@
+using System;
+using System.Collections.Generic;
 using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.Entities.Common;
 using CleanArchitecture.Core.Entities.Communities;
 using CleanArchitecture.Core.Entities.Notes;
-using System;
-using System.Collections.Generic;
+using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Posts;
 
-public class Post : AuditableEntity
+public class Post : AuditableEntity, ISoftDeletable
 {
     public Guid CommunityId { get; set; }
 
     public Guid UserId { get; set; }
 
-    public string PostType { get; set; } = null!;
+    public PostType PostType { get; set; } = PostType.Standard;
 
     public string Title { get; set; } = null!;
 
@@ -25,7 +26,7 @@ public class Post : AuditableEntity
 
     public bool IsPinned { get; set; }
 
-    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
 
     public int LikeCount { get; set; }
 

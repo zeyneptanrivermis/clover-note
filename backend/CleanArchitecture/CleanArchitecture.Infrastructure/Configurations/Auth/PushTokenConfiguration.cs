@@ -14,6 +14,9 @@ public class PushTokenConfiguration : IEntityTypeConfiguration<PushToken>
             .IsRequired()
             .HasMaxLength(500);
 
+        builder.HasIndex(x => x.Token)
+            .IsUnique();
+
         builder.Property(x => x.Platform)
             .IsRequired()
             .HasMaxLength(50);

@@ -13,5 +13,8 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         builder.Property(x => x.Token)
             .IsRequired()
             .HasMaxLength(200);
+
+        builder.HasIndex(x => x.Token)
+            .IsUnique();
     }
 }

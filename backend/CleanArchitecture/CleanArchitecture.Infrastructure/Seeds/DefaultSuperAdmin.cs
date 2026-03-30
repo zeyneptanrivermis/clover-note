@@ -1,4 +1,4 @@
-﻿using CleanArchitecture.Core.Enums;
+using CleanArchitecture.Core.Enums;
 using CleanArchitecture.Infrastructure.Models;
 using Microsoft.AspNetCore.Identity;
 using System.Linq;
@@ -15,8 +15,6 @@ namespace CleanArchitecture.Infrastructure.Seeds
             {
                 UserName = "superadmin",
                 Email = "superadmin@gmail.com",
-                FirstName = "Mukesh",
-                LastName = "Murugan",
                 EmailConfirmed = true,
                 PhoneNumberConfirmed = true
             };

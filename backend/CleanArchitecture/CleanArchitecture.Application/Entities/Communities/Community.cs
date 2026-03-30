@@ -1,10 +1,11 @@
+using System;
 using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.Entities.Common;
-using System;
+using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Communities;
 
-public class Community : AuditableEntity
+public class Community : AuditableEntity, ISoftDeletable
 {
     public Guid OwnerId { get; set; }
 
@@ -14,7 +15,7 @@ public class Community : AuditableEntity
 
     public string? AvatarUrl { get; set; }
 
-    public string Visibility { get; set; } = "public";
+    public VisibilityType Visibility { get; set; } = VisibilityType.Public;
 
     public string Category { get; set; } = null!;
 

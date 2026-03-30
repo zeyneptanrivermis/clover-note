@@ -1,5 +1,7 @@
-using CleanArchitecture.Core.Entities.Common;
 using System;
+using CleanArchitecture.Core.Entities.Auth;
+using CleanArchitecture.Core.Entities.Common;
+using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Communities;
 
@@ -11,7 +13,7 @@ public class CommunityInvitation : BaseEntity
 
     public Guid InvitedBy { get; set; }
 
-    public string Status { get; set; } = "pending";
+    public InvitationStatus Status { get; set; } = InvitationStatus.Pending;
 
     public DateTime ExpiresAt { get; set; }
 }

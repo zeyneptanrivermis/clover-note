@@ -14,8 +14,9 @@ public class NoteConfiguration : IEntityTypeConfiguration<Note>
             .IsRequired()
             .HasMaxLength(200);
 
-        builder.Property(x => x.Visibility)
-            .HasDefaultValue("private");
+        builder.HasIndex(x => x.CreatorId);
+        builder.HasIndex(x => x.RepositoryId);
+        builder.HasIndex(x => x.Visibility);
 
         builder
             .HasOne(x => x.Creator)

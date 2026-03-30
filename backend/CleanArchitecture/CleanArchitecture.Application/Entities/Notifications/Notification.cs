@@ -3,7 +3,7 @@ using System;
 
 namespace CleanArchitecture.Core.Entities.Notifications;
 
-public class Notification : BaseEntity
+public class Notification : AuditableEntity
 {
     public Guid UserId { get; set; }
 
@@ -11,9 +11,7 @@ public class Notification : BaseEntity
 
     public string ReferenceType { get; set; } = null!;
 
-    public int ReferenceId { get; set; }
+    public Guid ReferenceId { get; set; }
 
     public bool IsRead { get; set; }
-
-    public DateTime CreatedAt { get; set; }
 }

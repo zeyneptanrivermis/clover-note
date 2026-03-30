@@ -4,17 +4,15 @@ using System;
 
 namespace CleanArchitecture.Core.Entities.Notes;
 
-public class NoteVersion : BaseEntity
+public class NoteVersion : AuditableEntity
 {
     public Guid NoteId { get; set; }
+
+    public Guid CreatorId { get; set; }
 
     public int VersionNumber { get; set; }
 
     public string FileUrl { get; set; } = null!;
-
-    public Guid CreatedBy { get; set; }
-
-    public DateTime CreatedAt { get; set; }
 
     public Note Note { get; set; } = null!;
 

@@ -64,7 +64,10 @@ namespace CleanArchitecture.Infrastructure.Services
             {
                 throw new ApiException($"No Accounts Registered with {request.Email}.");
             }
-            if (!user.IsActive && user.DeletedAt != null)
+
+            // Status checking from domain User table
+            var domainUser = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == user.Id);
+            if (domainUser != null && !domainUser.IsActive && domainUser.DeletedAt != null)
             {
                 throw new ApiException("Hesabınız silinmiştir.");
             }
@@ -91,7 +94,7 @@ namespace CleanArchitecture.Infrastructure.Services
             
             // Link to domain User entity if exists, otherwise we might need a different strategy.
             // For now, following legacy logic of saving to RefreshTokens table.
-            var domainUser = await _dbContext.Users.FirstOrDefaultAsync(u => u.IdentityId == user.Id);
+            domainUser ??= await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == user.Id);
             if (domainUser != null)
             {
                 var refreshTokenEntity = new CleanArchitecture.Core.Entities.Auth.RefreshToken
@@ -118,7 +121,8 @@ namespace CleanArchitecture.Infrastructure.Services
             var userWithSameEmail = await _userManager.FindByEmailAsync(request.Email);
             if (userWithSameEmail != null)
             {
-                if (!userWithSameEmail.IsActive)
+                var domainUserForEmail = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == userWithSameEmail.Id);
+                if (domainUserForEmail != null && !domainUserForEmail.IsActive)
                     throw new ApiException("Bu e-posta adresiyle ilişkili hesap silinmiştir.");
 
                 throw new ApiException($"Email {request.Email} is already registered.");
@@ -127,10 +131,7 @@ namespace CleanArchitecture.Infrastructure.Services
             var appUser = new ApplicationUser
             {
                 Email = request.Email,
-                FirstName = request.FirstName,
-                LastName = request.LastName,
-                UserName = request.UserName,
-                IsActive = true
+                UserName = request.UserName
             };
 
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
@@ -151,7 +152,7 @@ namespace CleanArchitecture.Infrastructure.Services
                     CreatedBy = appUser.Id,
                     Created = DateTime.UtcNow
                 };
-                _dbContext.Users.Add(domainUser);
+                _dbContext.AppUsers.Add(domainUser);
                 await _dbContext.SaveChangesAsync();
 
                 await transaction.CommitAsync();

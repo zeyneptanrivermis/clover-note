@@ -1,5 +1,6 @@
-using CleanArchitecture.Core.Entities.Auth;
 using System;
+using CleanArchitecture.Core.Entities.Auth;
+using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Repositories;
 
@@ -9,7 +10,7 @@ public class RepositoryMember
 
     public Guid UserId { get; set; }
 
-    public string Role { get; set; } = "member";
+    public RepositoryMemberRole Role { get; set; } = RepositoryMemberRole.Member;
 
     public DateTime JoinedAt { get; set; }
 

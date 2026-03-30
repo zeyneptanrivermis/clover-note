@@ -1,11 +1,12 @@
-using CleanArchitecture.Core.Entities.Auth;
-using CleanArchitecture.Core.Entities.Common;
 using System;
 using System.Collections.Generic;
+using CleanArchitecture.Core.Entities.Auth;
+using CleanArchitecture.Core.Entities.Common;
+using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Repositories;
 
-public class Repository : AuditableEntity
+public class Repository : AuditableEntity, ISoftDeletable
 {
     public Guid OwnerId { get; set; }
 
@@ -13,7 +14,7 @@ public class Repository : AuditableEntity
 
     public string? Description { get; set; }
 
-    public string Visibility { get; set; } = "private";
+    public VisibilityType Visibility { get; set; } = VisibilityType.Private;
 
     public DateTime? DeletedAt { get; set; }
 

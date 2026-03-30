@@ -5,7 +5,7 @@ using System;
 
 namespace CleanArchitecture.Core.Entities.QA;
 
-public class QaAnswer : AuditableEntity
+public class QaAnswer : AuditableEntity, ISoftDeletable
 {
     public Guid PostId { get; set; }
 
@@ -17,7 +17,7 @@ public class QaAnswer : AuditableEntity
 
     public bool IsAccepted { get; set; }
 
-    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
 
     public Post Post { get; set; } = null!;
 
