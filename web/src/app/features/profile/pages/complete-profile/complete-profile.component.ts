@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProfileService, EnumModel, UpdateProfileRequest } from '../../../../core/services/profile.service';
-import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-complete-profile',
@@ -21,6 +20,7 @@ export class CompleteProfileComponent implements OnInit {
   selectedAvatarFile: File | null = null;
   avatarPreviewUrl: string | null = null;
   hasAvatarError = false;
+  isAvatarLoading = true;
 
   selectedInterests: number[] = [];
 
@@ -61,6 +61,7 @@ export class CompleteProfileComponent implements OnInit {
   loadInitialProfile(): void {
     this.profileService.getMyProfile().subscribe({
       next: (res) => {
+        this.isAvatarLoading = false;
         if (res.succeeded && res.data) {
           const foundUni = this.universities.find(u => u.name.replace(/\s+/g, '') === res.data.university?.replace(/\s+/g, ''));
           const foundDept = this.departments.find(d => d.name.replace(/\s+/g, '') === res.data.department?.replace(/\s+/g, ''));
@@ -72,7 +73,7 @@ export class CompleteProfileComponent implements OnInit {
             university: foundUni ? foundUni.id : (res.data.university ? parseInt(res.data.university, 10) : null),
             department: foundDept ? foundDept.id : (res.data.department ? parseInt(res.data.department, 10) : null)
           });
-          
+
           if (res.data.interests) {
             res.data.interests.forEach(interestName => {
               const foundInterest = this.availableInterests.find(i => i.name.replace(/\s+/g, '') === interestName.replace(/\s+/g, ''));
@@ -81,17 +82,13 @@ export class CompleteProfileComponent implements OnInit {
               }
             });
           }
-          
+
           if (res.data.avatarUrl) {
-             if (res.data.avatarUrl.includes('clovernote.blob.core.windows.net')) {
-                const name = `${res.data.firstName || 'U'} ${res.data.lastName || ''}`;
-                this.avatarPreviewUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=10B981&color=fff&size=256`;
-             } else {
-                this.avatarPreviewUrl = res.data.avatarUrl;
-             }
+            this.avatarPreviewUrl = res.data.avatarUrl;
           }
         }
-      }
+      },
+      error: () => { this.isAvatarLoading = false; }
     });
   }
 
@@ -156,6 +153,7 @@ export class CompleteProfileComponent implements OnInit {
         next: (res) => {
           if (res.succeeded) {
             this.isLoading = false;
+            localStorage.setItem('profileSetupSeen', 'true');
             this.router.navigate(['/profile']);
           } else {
             this.isLoading = false;
@@ -191,6 +189,7 @@ export class CompleteProfileComponent implements OnInit {
   }
 
   skip(): void {
+    localStorage.setItem('profileSetupSeen', 'true');
     this.router.navigate(['/feed']);
   }
 }

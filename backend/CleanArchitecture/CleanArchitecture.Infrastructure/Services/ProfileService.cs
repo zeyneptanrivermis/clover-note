@@ -9,7 +9,7 @@ using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using CleanArchitecture.Core.Entities;
-using System.Linq;
+using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.DTOs.User;
 
 namespace CleanArchitecture.Infrastructure.Services;
@@ -27,17 +27,29 @@ public class ProfileService : IProfileService
         _blobStorage = blobStorage;
     }
 
+    private async Task<User?> GetCurrentUserAsync(bool tracking = false, bool includeProfile = false, bool includeInterests = false)
+    {
+        var query = _dbContext.Users.AsQueryable();
+
+        if (tracking)
+            query = query.AsTracking();
+
+        if (includeProfile)
+            query = query.Include(u => u.Profile);
+
+        if (includeInterests)
+            query = query.Include(u => u.UserInterests);
+
+        return await query.FirstOrDefaultAsync(u => u.IdentityId == _authenticatedUser.UserId);
+    }
+
     public async Task<Response<object>> GetProfileAsync()
     {
-        var identityUserId = _authenticatedUser.UserId;
-        var user = await _dbContext.Users
-            .Include(u => u.Profile)
-            .Include(u => u.UserInterests)
-            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
+        var user = await GetCurrentUserAsync(tracking: false, includeProfile: true, includeInterests: true);
 
         if (user == null) return new Response<object>("User not found.");
 
-        var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == identityUserId);
+        var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == _authenticatedUser.UserId);
 
         return new Response<object>(new
         {
@@ -54,12 +66,7 @@ public class ProfileService : IProfileService
 
     public async Task<Response<string>> UpdateProfileAsync(UpdateProfileRequest request)
     {
-        var identityUserId = _authenticatedUser.UserId;
-        var user = await _dbContext.Users
-            .AsTracking()
-            .Include(u => u.Profile)
-            .Include(u => u.UserInterests)
-            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
+        var user = await GetCurrentUserAsync(tracking: true, includeProfile: true, includeInterests: true);
 
         if (user == null) return new Response<string>("User not found.");
 
@@ -77,31 +84,31 @@ public class ProfileService : IProfileService
         if (request.Bio != null) user.Profile.Bio = request.Bio;
         if (request.Universite != null) user.Profile.University = request.Universite;
         if (request.Departman != null) user.Profile.Department = request.Departman;
-        
+
         // Update user identity names if provided
         if (!string.IsNullOrWhiteSpace(request.Name))
         {
             user.Name = request.Name;
             user.Profile.FirstName = request.Name;
         }
-        
+
         if (!string.IsNullOrWhiteSpace(request.Surname))
         {
             user.Surname = request.Surname;
             user.Profile.LastName = request.Surname;
         }
-        
+
         // Synchronize with ApplicationUser Identity
         if (!string.IsNullOrWhiteSpace(request.Name) || !string.IsNullOrWhiteSpace(request.Surname))
         {
-            var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == identityUserId);
+            var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == _authenticatedUser.UserId);
             if (appUser != null)
             {
                 if (!string.IsNullOrWhiteSpace(request.Name)) appUser.FirstName = request.Name;
                 if (!string.IsNullOrWhiteSpace(request.Surname)) appUser.LastName = request.Surname;
             }
         }
-        
+
         if (request.Interests != null)
         {
             _dbContext.UserInterests.RemoveRange(user.UserInterests);
@@ -123,11 +130,7 @@ public class ProfileService : IProfileService
 
     public async Task<Response<string>> UploadAvatarAsync(IFormFile file)
     {
-        var identityUserId = _authenticatedUser.UserId;
-        var user = await _dbContext.Users
-            .AsTracking()
-            .Include(u => u.Profile)
-            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
+        var user = await GetCurrentUserAsync(tracking: true, includeProfile: true, includeInterests: false);
 
         if (user == null) return new Response<string>("User not found.");
 
@@ -150,16 +153,12 @@ public class ProfileService : IProfileService
         user.Profile.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
 
-        return new Response<string>(url);
+        return new Response<string>(data: url);
     }
 
     public async Task<Response<string>> UpdateInterestsAsync(UpdateInterestsRequest request)
     {
-        var identityUserId = _authenticatedUser.UserId;
-        var user = await _dbContext.Users
-            .AsTracking()
-            .Include(u => u.UserInterests)
-            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
+        var user = await GetCurrentUserAsync(tracking: true, includeProfile: false, includeInterests: true);
 
         if (user == null) return new Response<string>("User not found.");
 
@@ -179,25 +178,17 @@ public class ProfileService : IProfileService
 
     public async Task<Response<List<int>>> GetInterestsAsync()
     {
-        var identityUserId = _authenticatedUser.UserId;
-        var user = await _dbContext.Users
-            .Include(u => u.UserInterests)
-            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
+        var user = await GetCurrentUserAsync(tracking: false, includeProfile: false, includeInterests: true);
 
         if (user == null) return new Response<List<int>>("User not found.");
 
         var interests = user.UserInterests.Select(i => (int)i.Interest).ToList();
         return new Response<List<int>>(interests);
     }
+
     public async Task<Response<string>> DeleteUserAsync()
     {
-        var identityUserId = _authenticatedUser.UserId;
-
-        var user = await _dbContext.Users
-            .AsTracking()
-            .Include(u => u.Profile)
-            .Include(u => u.UserInterests)
-            .FirstOrDefaultAsync(u => u.IdentityId == identityUserId);
+        var user = await GetCurrentUserAsync(tracking: true, includeProfile: true, includeInterests: true);
 
         if (user == null)
             return new Response<string>("User not found.");
@@ -205,27 +196,27 @@ public class ProfileService : IProfileService
         if (user.Profile == null)
             return new Response<string>("Profile not found.");
 
-        // Soft delete profile
+        // Soft delete: domain User entity (query filter buraya bakıyor)
         user.IsActive = false;
         user.DeletedAt = DateTime.UtcNow;
 
-        // Sync with identity user
+        // Sync with ApplicationUser (login kontrolü buraya bakıyor)
         var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>()
             .AsTracking()
-            .FirstOrDefaultAsync(u => u.Id == identityUserId);
+            .FirstOrDefaultAsync(u => u.Id == _authenticatedUser.UserId);
         if (appUser != null)
         {
             appUser.IsActive = false;
             appUser.DeletedAt = DateTime.UtcNow;
         }
 
-        // Interests temizle (isteğe bağlı)
+        // Interests temizle
         if (user.UserInterests.Any())
         {
             _dbContext.UserInterests.RemoveRange(user.UserInterests);
         }
 
-        // Avatar sil (opsiyonel ama iyi olur)
+        // Avatar temizle
         if (!string.IsNullOrEmpty(user.Profile.AvatarUrl))
         {
             //await _blobStorage.DeleteAsync(user.Profile.AvatarUrl);
@@ -236,5 +227,4 @@ public class ProfileService : IProfileService
 
         return new Response<string>("Profile deleted (soft) successfully.", "Success");
     }
-
 }

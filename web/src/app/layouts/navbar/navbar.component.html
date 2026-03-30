@@ -140,22 +140,31 @@
       <div class="relative" *ngIf="authService.isLoggedIn()">
         <button (click)="toggleProfileMenu()"
           class="flex items-center gap-2.5 p-1 pr-3 rounded-full border border-gray-200 bg-white hover:bg-gray-50 hover:border-green-200 transition-all duration-300 shadow-sm group">
-          
+
+          <!-- Skeleton Avatar -->
+          <div *ngIf="isLoading" class="w-9 h-9 rounded-full bg-slate-200 animate-pulse flex-shrink-0"></div>
+
           <!-- Avatar or Initials -->
-          <div class="relative">
-            <img *ngIf="profile.avatar && !hasAvatarError" 
-              [src]="profile.avatar" 
+          <div class="relative" *ngIf="!isLoading">
+            <img *ngIf="profile.avatar && !hasAvatarError"
+              [src]="profile.avatar"
               alt="Profile"
               (error)="onAvatarError()"
               class="w-9 h-9 rounded-full object-cover ring-2 ring-transparent group-hover:ring-green-100 transition-all">
-            
-            <div *ngIf="!profile.avatar || hasAvatarError" 
+
+            <div *ngIf="!profile.avatar || hasAvatarError"
               class="w-9 h-9 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white text-sm font-bold shadow-inner border border-white/20 group-hover:shadow-lg group-hover:scale-105 transition-all">
               {{ initials }}
             </div>
           </div>
 
-          <div class="flex flex-col items-start hidden sm:flex">
+          <!-- Skeleton Name -->
+          <div *ngIf="isLoading" class="flex flex-col gap-1 hidden sm:flex">
+            <div class="h-3 w-20 bg-slate-200 animate-pulse rounded"></div>
+            <div class="h-2 w-14 bg-slate-200 animate-pulse rounded"></div>
+          </div>
+
+          <div class="flex flex-col items-start hidden sm:flex" *ngIf="!isLoading">
             <span class="text-[13px] font-bold text-gray-700 leading-tight group-hover:text-green-700 transition-colors">{{ profile.name }}</span>
             <span class="text-[10px] text-gray-400 font-medium tracking-tighter">{{ profileData?.userName ? '@' + profileData?.userName : profile.email || '@user' }}</span>
           </div>

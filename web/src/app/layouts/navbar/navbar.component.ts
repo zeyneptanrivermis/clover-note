@@ -18,7 +18,8 @@ export class NavbarComponent implements OnInit {
   notifications: Array<{ id: number, message: string, time: string, read: boolean }> = [];
 
   profileData: UserProfile | null = null;
-  
+  isLoading: boolean = false;
+
   profile: { name: string, email: string, avatar: string } = {
     name: '',
     email: '',
@@ -34,6 +35,7 @@ export class NavbarComponent implements OnInit {
   ngOnInit(): void {
     this.initializeNotifications();
     if (this.authService.isLoggedIn()) {
+      this.isLoading = true;
       this.subscribeToProfile();
       this.loadProfile();
     }
@@ -49,6 +51,7 @@ export class NavbarComponent implements OnInit {
           email: '',
           avatar: (p.avatarUrl && !isFakeUrl) ? p.avatarUrl : `https://ui-avatars.com/api/?name=${encodeURIComponent((p.firstName?.trim() || 'U') + ' ' + (p.lastName?.trim() || ''))}&background=10B981&color=fff&size=40`
         };
+        this.isLoading = false;
       }
     });
   }
@@ -72,8 +75,9 @@ export class NavbarComponent implements OnInit {
               `https://ui-avatars.com/api/?name=${encodeURIComponent((p.firstName?.trim() || 'U') + ' ' + (p.lastName?.trim() || ''))}&background=10B981&color=fff&size=40`
           };
         }
+        this.isLoading = false;
       },
-      error: () => {}
+      error: () => { this.isLoading = false; }
     });
   }
 

@@ -17,5 +17,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.Surname)
             .IsRequired()
             .HasMaxLength(100);
+
+        builder.HasQueryFilter(x => x.IsActive && x.DeletedAt == null);
     }
 }

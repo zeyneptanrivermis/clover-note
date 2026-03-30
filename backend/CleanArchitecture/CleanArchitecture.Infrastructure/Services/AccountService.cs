@@ -119,7 +119,7 @@ namespace CleanArchitecture.Infrastructure.Services
             if (userWithSameEmail != null)
             {
                 if (!userWithSameEmail.IsActive)
-                    throw new ApiException("Hesabınız silinmiştir.");
+                    throw new ApiException("Bu e-posta adresiyle ilişkili hesap silinmiştir.");
 
                 throw new ApiException($"Email {request.Email} is already registered.");
             }

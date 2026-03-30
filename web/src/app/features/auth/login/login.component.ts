@@ -54,28 +54,29 @@ export class LoginComponent implements OnInit {
           if (response.refreshToken) {
             localStorage.setItem('refreshToken', response.refreshToken);
           }
-          // Check if profile is new (no bio set) → redirect to complete profile
-          this.profileService.getMyProfile().subscribe({
-            next: (profileRes) => {
-              const profile = profileRes?.data;
-              if (!profile?.bio) {
-                this.router.navigate(['/profile/complete']);
-              } else {
-                this.router.navigate(['/feed']);
-              }
-            },
-            error: () => {
-              // If profile fetch fails just go to feed
-              this.router.navigate(['/feed']);
-            }
-          });
+          // First login: redirect to complete profile unless already seen
+          if (localStorage.getItem('profileSetupSeen') !== 'true') {
+            this.profileService.getMyProfile().subscribe({
+              next: (profileRes) => {
+                if (!profileRes?.data?.bio) {
+                  this.router.navigate(['/profile/complete']);
+                } else {
+                  localStorage.setItem('profileSetupSeen', 'true');
+                  this.router.navigate(['/feed']);
+                }
+              },
+              error: () => this.router.navigate(['/feed'])
+            });
+          } else {
+            this.router.navigate(['/feed']);
+          }
         } else {
           this.errorMessage = response.message || 'Login başarısız oldu.';
         }
       },
-      error: (err) => {
+      error: () => {
         this.isLoading = false;
-        this.errorMessage = this.authService.handleError(err);
+        this.errorMessage = 'E-posta veya şifre hatalı.';
       }
     });
   }

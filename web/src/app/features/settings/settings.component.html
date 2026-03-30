@@ -1,1 +1,74 @@
-<p>settings works!</p>
+<div class="min-h-screen bg-gray-50/50 p-6">
+  <div class="max-w-2xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Ayarlar</h1>
+      <p class="text-sm text-gray-500 mt-1">Hesap tercihlerinizi yönetin.</p>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="bg-white rounded-2xl border border-red-100 shadow-sm overflow-hidden">
+      <div class="px-6 py-4 bg-red-50/50 border-b border-red-100">
+        <h2 class="text-sm font-bold text-red-700 uppercase tracking-wider">Tehlikeli Bölge</h2>
+      </div>
+      <div class="px-6 py-5 flex items-center justify-between gap-4">
+        <div>
+          <p class="text-sm font-semibold text-gray-800">Hesabı Sil</p>
+          <p class="text-xs text-gray-500 mt-0.5">Hesabınız kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+        </div>
+        <button (click)="openDeleteModal()"
+          class="flex-shrink-0 px-4 py-2 text-sm font-semibold text-red-600 border border-red-200 rounded-xl hover:bg-red-50 hover:border-red-300 transition-all duration-200">
+          Hesabı Sil
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div *ngIf="showDeleteModal"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+  (click)="closeDeleteModal()">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6 space-y-5"
+    (click)="$event.stopPropagation()">
+
+    <!-- Icon -->
+    <div class="flex justify-center">
+      <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center">
+        <svg class="w-7 h-7 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <h3 class="text-lg font-bold text-gray-900">Hesabı Sil</h3>
+      <p class="text-sm text-gray-500 mt-1">
+        Tüm verileriniz kalıcı olarak silinecek. Bu işlem geri alınamaz.
+      </p>
+    </div>
+
+    <!-- Error -->
+    <p *ngIf="deleteError" class="text-sm text-red-600 text-center bg-red-50 rounded-xl px-4 py-2">
+      {{ deleteError }}
+    </p>
+
+    <div class="flex gap-3">
+      <button (click)="closeDeleteModal()" [disabled]="isDeleting"
+        class="flex-1 py-2.5 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors disabled:opacity-50">
+        Vazgeç
+      </button>
+      <button (click)="confirmDelete()" [disabled]="isDeleting"
+        class="flex-1 py-2.5 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2">
+        <svg *ngIf="isDeleting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+        {{ isDeleting ? 'Siliniyor...' : 'Evet, Sil' }}
+      </button>
+    </div>
+  </div>
+</div>

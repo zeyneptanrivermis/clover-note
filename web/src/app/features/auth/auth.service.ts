@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
@@ -133,6 +133,6 @@ export class AuthService {
     if (error.error?.errors) {
       return Object.values(error.error.errors).flat().join(', ');
     }
-    return error.error?.message || 'Bir hata oluştu';
+    return error.error?.Message || error.error?.message || 'Bir hata oluştu';
   }
 }

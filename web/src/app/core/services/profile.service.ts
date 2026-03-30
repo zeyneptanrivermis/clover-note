@@ -161,4 +161,10 @@ export class ProfileService {
       tap(res => console.log('[ProfileService] Avatar upload response:', res))
     );
   }
+
+  deleteAccount(): Observable<ProfileResponse<string>> {
+    return this.http.delete<ProfileResponse<string>>(`${this.baseUrl}/delete-user`, {
+      headers: this.getHeaders()
+    });
+  }
 }
