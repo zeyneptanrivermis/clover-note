@@ -40,8 +40,13 @@ namespace CleanArchitecture.Infrastructure
             #region Services
             services.AddTransient<IAccountService, AccountService>();
             services.AddTransient<IProfileService, ProfileService>();
+            services.AddScoped<IFollowService, FollowService>();
+            services.AddScoped<INotificationService, NotificationService>();
+            services.AddTransient<IPushNotificationService, PushNotificationService>();
+            services.AddTransient<IUserService, UserService>(); // Yeni eklendi
             #endregion
             services.Configure<JWTSettings>(configuration.GetSection("JWTSettings"));
+            services.Configure<NotificationHubSettings>(configuration.GetSection("NotificationHub"));
             services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -101,6 +106,7 @@ namespace CleanArchitecture.Infrastructure
             // services.AddTransient(typeof(IGenericRepositoryAsync<>), typeof(GenericRepositoryAsync<>));
             // services.AddTransient<IProductRepositoryAsync, ProductRepositoryAsync>();
             // services.AddTransient<ICategoryRepositoryAsync, CategoryRepositoryAsync>();
+            services.AddScoped<IUserSearchRepository, CleanArchitecture.Infrastructure.Repositories.UserSearchRepository>();
             #endregion
         }
     }

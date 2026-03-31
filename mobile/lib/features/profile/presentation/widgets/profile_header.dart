@@ -11,6 +11,13 @@ class ProfileHeader extends StatelessWidget {
   final String? departmentName;
   final VoidCallback? onAvatarTap;
   final VoidCallback? onSettingsTap;
+  final int followerCount;
+  final int followingCount;
+  final int noteCount;
+  final bool isOwnProfile;
+  final int followStatus; // 0: None, 1: Pending, 2: Following
+  final bool isFollowLoading;
+  final VoidCallback? onFollowTap;
 
   const ProfileHeader({
     super.key, 
@@ -22,6 +29,13 @@ class ProfileHeader extends StatelessWidget {
     this.departmentName,
     this.onAvatarTap,
     this.onSettingsTap,
+    this.followerCount = 0,
+    this.followingCount = 0,
+    this.noteCount = 0,
+    this.isOwnProfile = true,
+    this.followStatus = 0,
+    this.isFollowLoading = false,
+    this.onFollowTap,
   });
 
   @override
@@ -81,7 +95,7 @@ class ProfileHeader extends StatelessWidget {
             ),
             child: CircleAvatar(
               radius: 46,
-              backgroundColor: AppColors.lightSurface, // slate-100
+              backgroundColor: AppColors.lightSurface,
               backgroundImage: (avatarUrl != null && avatarUrl!.isNotEmpty)
                   ? NetworkImage(avatarUrl!)
                   : null,
@@ -90,20 +104,21 @@ class ProfileHeader extends StatelessWidget {
                   : null,
             ),
           ),
-          Positioned(
-            bottom: 6,
-            right: 6,
-            child: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                color: AppColors.success, // primary green
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 3),
+          if (isOwnProfile)
+            Positioned(
+              bottom: 6,
+              right: 6,
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: AppColors.success,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 3),
+                ),
+                child: const Icon(Icons.camera_alt, size: 12, color: Colors.white),
               ),
-              child: const Icon(Icons.camera_alt, size: 12, color: Colors.white),
             ),
-          ),
         ],
       ),
     );
@@ -119,33 +134,73 @@ class ProfileHeader extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                _buildStatItem('0', 'Followers'),
+                _buildStatItem(followerCount.toString(), 'Followers'),
                 const SizedBox(width: 16),
-                _buildStatItem('0', 'Notes'),
+                _buildStatItem(noteCount.toString(), 'Notes'),
                 const SizedBox(width: 16),
-                _buildStatItem('0', 'Likes'),
+                _buildStatItem(followingCount.toString(), 'Following'),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () {},
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.darkSurface, 
-              foregroundColor: Colors.white,
-              elevation: 4,
-              shadowColor: AppColors.darkSurface.withOpacity(0.3),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
-              ),
-            ),
-            child: const Text(
-              'Follow',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-            ),
-          ),
+          _buildFollowButton(),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFollowButton() {
+    if (isOwnProfile) {
+      return ElevatedButton.icon(
+        onPressed: onSettingsTap,
+        icon: const Icon(Icons.edit, size: 16),
+        label: const Text(
+          'Düzenle',
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.lightSurface,
+          foregroundColor: AppColors.lightHeading,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
+        ),
+      );
+    }
+
+    final bool isFollowing = followStatus == 2;
+    final bool isPending = followStatus == 1;
+    final bool showLightButton = isFollowing || isPending;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      child: ElevatedButton(
+        onPressed: isFollowLoading ? null : onFollowTap,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: showLightButton ? AppColors.lightSurface : AppColors.darkSurface,
+          foregroundColor: showLightButton ? AppColors.lightHeading : Colors.white,
+          elevation: showLightButton ? 0 : 4,
+          shadowColor: showLightButton ? Colors.transparent : AppColors.darkSurface.withOpacity(0.3),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+            side: showLightButton 
+                ? BorderSide(color: AppColors.lightBorder) 
+                : BorderSide.none,
+          ),
+        ),
+        child: isFollowLoading
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.lightSubtle),
+              )
+            : Text(
+                isFollowing ? 'Takiptesin' : (isPending ? 'İstek Gönderildi' : 'Takip Et'),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+              ),
       ),
     );
   }
@@ -207,7 +262,7 @@ class ProfileHeader extends StatelessWidget {
       style: const TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w700,
-        color: AppColors.lightPrimary, // Using the teal/green brand color
+        color: AppColors.lightPrimary,
       ),
     );
   }
@@ -219,7 +274,7 @@ class ProfileHeader extends StatelessWidget {
         fontSize: 14.5,
         color: isDark
             ? Colors.white.withOpacity(0.7)
-            : AppColors.lightBody, // slate-600
+            : AppColors.lightBody,
         height: 1.5,
         fontWeight: FontWeight.w500,
       ),

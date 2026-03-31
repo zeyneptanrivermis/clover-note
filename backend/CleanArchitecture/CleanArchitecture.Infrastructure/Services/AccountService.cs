@@ -156,15 +156,25 @@ namespace CleanArchitecture.Infrastructure.Services
                 await _dbContext.SaveChangesAsync();
 
                 await transaction.CommitAsync();
-
-                var verificationUri = await SendVerificationEmail(appUser, origin);
-                return $"User Registered. Please check your email to confirm your account.";
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Registration failed: {Message} | Inner: {Inner}", ex.Message, ex.InnerException?.Message);
                 await transaction.RollbackAsync();
                 throw;
             }
+
+            // Email gönderimi transaction dışında — başarısız olsa bile kayıt tamamlanır
+            try
+            {
+                await SendVerificationEmail(appUser, origin);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Verification email could not be sent for {Email}", appUser.Email);
+            }
+
+            return $"User Registered. Please check your email to confirm your account.";
         }
 
         private async Task<JwtSecurityToken> GenerateJWToken(ApplicationUser user)
@@ -220,16 +230,28 @@ namespace CleanArchitecture.Infrastructure.Services
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
             var route = "api/account/confirm-email/";
+            
+            // Origin boş gelirse (mobile app) fallback kullan
+            if (string.IsNullOrWhiteSpace(origin))
+                origin = "http://localhost:5000";
+            
             var _enpointUri = new Uri(string.Concat($"{origin}/", route));
             var verificationUri = QueryHelpers.AddQueryString(_enpointUri.ToString(), "userId", user.Id.ToString());
             verificationUri = QueryHelpers.AddQueryString(verificationUri, "code", code);
             
-            await _emailService.SendAsync(new EmailRequest()
+            try
             {
-                To = user.Email,
-                Body = $"Please confirm your account by clicking this link: <a href='{verificationUri}'>{verificationUri}</a>",
-                Subject = "Confirm Registration"
-            });
+                await _emailService.SendAsync(new EmailRequest()
+                {
+                    To = user.Email,
+                    Body = $"Please confirm your account by clicking this link: <a href='{verificationUri}'>{verificationUri}</a>",
+                    Subject = "Confirm Registration"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Verification email could not be sent to {Email}", user.Email);
+            }
 
             return verificationUri;
         }

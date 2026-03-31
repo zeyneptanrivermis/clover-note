@@ -11,4 +11,5 @@ public class UpdateProfileRequest
     public Universite? Universite { get; set; }
     public Departman? Departman { get; set; }
     public List<Interests>? Interests { get; set; }
+    public bool? IsPrivate { get; set; }
 }

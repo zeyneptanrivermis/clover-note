@@ -17,10 +17,14 @@ import '../../data/repositories/profile_repository.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../features/auth/data/models/enum_model.dart';
 import '../../../../features/auth/data/repositories/enum_repository.dart';
+import '../../../discovery/data/follow_service.dart';
 import 'edit_profile_page.dart';
+import '../../../../core/network/signalr_service.dart';
+import 'dart:async';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  final String? userId;
+  const ProfilePage({super.key, this.userId});
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -32,6 +36,7 @@ class _ProfilePageState extends State<ProfilePage>
   final AuthRepository _authRepository = AuthRepository();
   final ProfileRepository _profileRepository = ProfileRepository();
   final EnumRepository _enumRepository = EnumRepository();
+  final FollowService _followService = FollowService(); // Yeni eklendi
   final ImagePicker _picker = ImagePicker();
   String? _firstName;
   String? _lastName;
@@ -43,21 +48,52 @@ class _ProfilePageState extends State<ProfilePage>
   List<EnumModel> _allInterests = [];
   bool _isLoading = true;
   bool _isUploadingAvatar = false;
+  int _followerCount = 0;
+  int _followingCount = 0;
+  bool _isFollowing = false;
+  bool _isFollowLoading = false;
+  bool _isPrivate = false;
+  int _followStatus = 0;
+  StreamSubscription? _followSubscription;
+  String? _currentProfileUserId;
 
   @override
   void initState() {
     super.initState();
     _loadProfile();
-    _tabController = TabController(length: 6, vsync: this);
+    // Tab length changes based on whether it is own profile
+    _tabController = TabController(
+      length: widget.userId == null ? 6 : 1, 
+      vsync: this
+    );
+
+    // SignalR Takip Durumu Dinleyicisi
+    _followSubscription = SignalRService.instance.onFollowStatusChanged.listen((data) {
+      final String? incomingUserId = data['userId']?.toString();
+      
+      // Eğer bu profil (kendi profilimiz veya baktığımız kişi) ise güncelle
+      if (incomingUserId != null && incomingUserId == _currentProfileUserId) {
+        if (mounted) {
+          setState(() {
+            _followerCount = data['followerCount'] ?? _followerCount;
+            _followingCount = data['followingCount'] ?? _followingCount;
+            // Eğer başkasının profilindeysek takip butonunu da güncelle
+            if (widget.userId != null) {
+              _isFollowing = data['isFollowing'] ?? _isFollowing;
+            }
+          });
+        }
+      }
+    });
   }
 
   Future<void> _loadProfile() async {
     try {
       final results = await Future.wait<dynamic>([
-        _profileRepository.getProfile(),
+        _profileRepository.getProfile(userId: widget.userId),
         _enumRepository.getInterests(),
         _enumRepository.getDepartments(),
-        _profileRepository.getInterests(),
+        widget.userId == null ? _profileRepository.getInterests() : Future.value(<int>[]),
       ]);
       
       final data = results[0] as ProfileModel;
@@ -95,6 +131,11 @@ class _ProfilePageState extends State<ProfilePage>
           _interests = userInterests;
           _interestNames = data.interestNames ?? [];
           _allInterests = allInterests;
+          _followerCount = data.followerCount ?? 0;
+          _followingCount = data.followingCount ?? 0;
+          _followStatus = data.followStatus ?? 0;
+          _isPrivate = data.isPrivate;
+          _isFollowing = _followStatus == 2; // Following = 2
           _isLoading = false;
         });
       }
@@ -104,6 +145,43 @@ class _ProfilePageState extends State<ProfilePage>
       }
     }
   }
+
+  Future<void> _handleFollowTap() async {
+    if (widget.userId == null) return;
+    
+    setState(() => _isFollowLoading = true);
+    
+    try {
+      if (_isFollowing) {
+        await _followService.unfollowUser(widget.userId!);
+        if (mounted) {
+          setState(() {
+            _isFollowing = false;
+            _followerCount--;
+          });
+        }
+      } else {
+        await _followService.followUser(widget.userId!);
+        if (mounted) {
+          setState(() {
+            _isFollowing = true; 
+            _followerCount++;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('İşlem sırasında bir hata oluştu.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isFollowLoading = false);
+      }
+    }
+  }
+
 
   Future<void> _pickAndUploadAvatar(ImageSource source) async {
     try {
@@ -184,6 +262,7 @@ class _ProfilePageState extends State<ProfilePage>
   @override
   void dispose() {
     _tabController.dispose();
+    _followSubscription?.cancel();
     super.dispose();
   }
 
@@ -220,6 +299,7 @@ class _ProfilePageState extends State<ProfilePage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isOwnProfile = widget.userId == null;
 
     if (_isLoading) {
       return const Scaffold(
@@ -229,8 +309,10 @@ class _ProfilePageState extends State<ProfilePage>
       );
     }
 
-    return Stack(
-      children: [
+    return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+      body: Stack(
+        children: [
         NestedScrollView(
           physics: const BouncingScrollPhysics(),
           headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -246,7 +328,13 @@ class _ProfilePageState extends State<ProfilePage>
                   avatarUrl: _avatarUrl,
                   bio: _bio,
                   departmentName: _departmentName,
-                  onAvatarTap: _showImageSourceDialog,
+                  isOwnProfile: widget.userId == null,
+                  followerCount: _followerCount,
+                  followingCount: _followingCount,
+                  followStatus: _followStatus,
+                  isFollowLoading: _isFollowLoading,
+                  onFollowTap: _handleFollowTap,
+                  onAvatarTap: widget.userId == null ? _showImageSourceDialog : null,
                   onSettingsTap: () async {
                     final result = await Navigator.push(
                       context,
@@ -276,11 +364,13 @@ class _ProfilePageState extends State<ProfilePage>
                       labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                       tabs: [
                         _buildTab('Genel Bakış', 0),
-                        _buildTab('Kaydedilenler', 1),
-                        _buildTab('Beğenilenler', 2),
-                        _buildTab('Depolar', 3),
-                        _buildTab('Topluluklar', 4),
-                        _buildTab('Aktivite', 5),
+                        if (widget.userId == null) ...[
+                          _buildTab('Kaydedilenler', 1),
+                          _buildTab('Beğenilenler', 2),
+                          _buildTab('Depolar', 3),
+                          _buildTab('Topluluklar', 4),
+                          _buildTab('Aktivite', 5),
+                        ],
                       ],
                     ),
                   ),
@@ -288,8 +378,10 @@ class _ProfilePageState extends State<ProfilePage>
               ),
             ];
           },
-          body: TabBarView(
-            controller: _tabController,
+          body: (!isOwnProfile && _isPrivate && _followStatus != 2)
+              ? _buildLockedProfileView(isDark)
+              : TabBarView(
+                  controller: _tabController,
             children: [
               OverviewTab(
                 isDark: isDark,
@@ -297,11 +389,13 @@ class _ProfilePageState extends State<ProfilePage>
                 interestNames: _interestNames,
                 allInterests: _allInterests,
               ),
-              SavedTab(isDark: isDark),
-              LikedTab(isDark: isDark),
-              RepositoriesTab(isDark: isDark),
-              CommunitiesTab(isDark: isDark),
-              ActivityTab(isDark: isDark),
+              if (widget.userId == null) ...[
+                SavedTab(isDark: isDark),
+                LikedTab(isDark: isDark),
+                RepositoriesTab(isDark: isDark),
+                CommunitiesTab(isDark: isDark),
+                ActivityTab(isDark: isDark),
+              ],
             ],
           ),
         ),
@@ -312,7 +406,44 @@ class _ProfilePageState extends State<ProfilePage>
               child: CircularProgressIndicator(color: Colors.white),
             ),
           ),
-      ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLockedProfileView(bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 64),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          const SizedBox(height: 32),
+          const Icon(
+            Icons.lock_outline_rounded,
+            size: 80,
+            color: AppColors.lightSubtle,
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Bu hesap gizlidir',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: isDark ? Colors.white : AppColors.lightHeading,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Paylaşımları, beğenileri ve detayları görmek için takip isteği gönder.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

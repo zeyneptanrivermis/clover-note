@@ -28,6 +28,7 @@ class _MainWrapperState extends State<MainWrapper> {
   int _currentIndex = 0;
   bool _isHubOpen = false;
   bool _isMenuVisible = true;
+  Widget? _subPage;
   String? _avatarUrl;
   final _storage = DioClient.instance.storage;
 
@@ -98,6 +99,19 @@ class _MainWrapperState extends State<MainWrapper> {
     });
   }
 
+  void pushPage(Widget page) {
+    setState(() {
+      _subPage = page;
+      _isMenuVisible = true;
+    });
+  }
+
+  void closeSubPage() {
+    setState(() {
+      _subPage = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -109,7 +123,6 @@ class _MainWrapperState extends State<MainWrapper> {
           backgroundColor: isDark
               ? AppColors.darkBackground
               : AppColors.lightBackground,
-          extendBody: true,
           body: NotificationListener<ScrollUpdateNotification>(
             onNotification: (notification) {
               final double? delta = notification.scrollDelta;
@@ -122,7 +135,18 @@ class _MainWrapperState extends State<MainWrapper> {
               }
               return false;
             },
-            child: IndexedStack(index: _currentIndex, children: _pages),
+            child: Stack(
+              children: [
+                IndexedStack(index: _currentIndex, children: _pages),
+                if (_subPage != null)
+                  Positioned.fill(
+                    child: Container(
+                      color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+                      child: _subPage!,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
 
@@ -139,6 +163,12 @@ class _MainWrapperState extends State<MainWrapper> {
             curve: Curves.easeInOutCubic,
             child: SafeArea(
               child: CustomAppBar(
+                leading: _subPage != null 
+                  ? IconButton(
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                      onPressed: closeSubPage,
+                    ) 
+                  : null,
                 avatarUrl: _avatarUrl,
                 actions: _currentIndex == 4
                     ? [

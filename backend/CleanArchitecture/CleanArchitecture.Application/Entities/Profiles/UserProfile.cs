@@ -17,6 +17,8 @@ public class UserProfile : AuditableEntity
     public Universite? University { get; set; }
     public Departman? Department { get; set; }
 
+    public bool IsPrivate { get; set; } = false;
+
     // Navigation properties
     public UserEntity User { get; set; } = null!;
 

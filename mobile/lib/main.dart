@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+// import 'package:firebase_core/firebase_core.dart'; // Prod'da açılacak
 import 'core/network/dio_client.dart';
+import 'core/network/signalr_service.dart';
+import 'core/services/push_notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_manager.dart';
 import 'core/theme/app_colors.dart';
@@ -8,8 +11,9 @@ import 'features/auth/presentation/pages/auth_page.dart';
 import 'features/auth/presentation/pages/splash_screen.dart';
 import 'features/navigation/presentation/pages/main_wrapper.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // await Firebase.initializeApp(); // Prod'da açılacak (google-services.json gerektirir)
   DioClient.instance.init();
   runApp(const MyApp());
 }
@@ -62,6 +66,12 @@ class _SplashGateState extends State<SplashGate> {
   Future<void> _checkAuth() async {
     final controller = AuthController();
     final result = await controller.tryAutoLogin();
+
+    // Authenticate olmuşsa SignalR ve Push Notification bağlantılarını başlat
+    if (result && mounted) {
+      SignalRService.instance.connect();
+      // PushNotificationService.instance.initialize(context); // Prod'da açılacak
+    }
 
     if (mounted) {
       setState(() {

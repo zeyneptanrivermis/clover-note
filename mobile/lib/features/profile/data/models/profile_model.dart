@@ -9,6 +9,10 @@ class ProfileModel {
   final String? universityName;
   final List<int>? interests;
   final List<String>? interestNames;
+  final int? followerCount;
+  final int? followingCount;
+  final int? followStatus;
+  final bool isPrivate;
 
   ProfileModel({
     this.name,
@@ -21,6 +25,10 @@ class ProfileModel {
     this.universityName,
     this.interests,
     this.interestNames,
+    this.followerCount,
+    this.followingCount,
+    this.followStatus,
+    this.isPrivate = false,
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
@@ -42,6 +50,10 @@ class ProfileModel {
         }
         return -1;
       }).where((id) => id != -1).toList(),
+      followerCount: json['followerCount'] as int? ?? json['FollowerCount'] as int?,
+      followingCount: json['followingCount'] as int? ?? json['FollowingCount'] as int?,
+      followStatus: json['followStatus'] as int? ?? json['FollowStatus'] as int?,
+      isPrivate: json['isPrivate'] as bool? ?? json['IsPrivate'] as bool? ?? false,
     );
   }
 
@@ -60,6 +72,7 @@ class ProfileModel {
       if (bio != null) 'bio': bio,
       if (universite != null) 'universite': universite,
       if (departman != null) 'departman': departman,
+      'isPrivate': isPrivate,
     };
   }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using CleanArchitecture.Core.DTOs.Profile;
 using CleanArchitecture.Core.Interfaces;
@@ -23,6 +24,12 @@ public class ProfileController : ControllerBase
     public async Task<IActionResult> GetProfile()
     {
         return Ok(await _profileService.GetProfileAsync());
+    }
+
+    [HttpGet("{userId}")]
+    public async Task<IActionResult> GetProfile(Guid userId)
+    {
+        return Ok(await _profileService.GetProfileAsync(userId));
     }
 
     [HttpPut]

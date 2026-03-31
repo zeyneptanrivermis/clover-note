@@ -22,23 +22,7 @@ class _FeedPageState extends State<FeedPage> {
         const SliverToBoxAdapter(
           child: SizedBox(height: 64),
         ), // Global header space
-        // Search Bar
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-          sliver: SliverToBoxAdapter(
-            child: SearchInput(
-              hintText: 'Ders notlarını, depoları arayın...',
-              onFilterTap: () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => const AdvancedFiltersSheet(),
-                );
-              },
-            ),
-          ),
-        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
         // Filters
         SliverToBoxAdapter(
