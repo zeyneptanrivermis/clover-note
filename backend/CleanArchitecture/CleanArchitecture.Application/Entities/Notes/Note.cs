@@ -1,12 +1,13 @@
+using System;
+using System.Collections.Generic;
 using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.Entities.Common;
 using CleanArchitecture.Core.Entities.Repositories;
-using System;
-using System.Collections.Generic;
+using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Notes;
 
-public class Note : AuditableEntity
+public class Note : AuditableEntity, ISoftDeletable
 {
     public Guid RepositoryId { get; set; }
 
@@ -18,7 +19,7 @@ public class Note : AuditableEntity
 
     public string FileType { get; set; } = null!;
 
-    public string Visibility { get; set; } = "private";
+    public VisibilityType Visibility { get; set; } = VisibilityType.Private;
 
     public int ShareCount { get; set; }
 

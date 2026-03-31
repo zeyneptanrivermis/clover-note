@@ -4,5 +4,11 @@
         <name>CleanArchitecture.WebApi</name>
     </assembly>
     <members>
+        <member name="T:CleanArchitecture.WebApi.Services.SignalRNotifier">
+            <summary>
+            WebApi-layer implementation of IRealTimeNotifier using SignalR hub context.
+            Registered in DI at the WebApi layer to keep Infrastructure clean.
+            </summary>
+        </member>
     </members>
 </doc>

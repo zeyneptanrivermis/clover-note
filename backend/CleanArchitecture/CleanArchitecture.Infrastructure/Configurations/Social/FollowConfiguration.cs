@@ -12,6 +12,8 @@ public class FollowConfiguration : IEntityTypeConfiguration<Follow>
 
         builder.HasKey(x => new { x.FollowerId, x.FollowingId });
 
+        builder.HasIndex(x => new { x.FollowerId, x.FollowingId });
+
         builder
             .HasOne(x => x.Follower)
             .WithMany()

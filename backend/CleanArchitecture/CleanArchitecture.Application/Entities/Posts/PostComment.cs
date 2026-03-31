@@ -1,10 +1,10 @@
+using System;
 using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.Entities.Common;
-using System;
 
 namespace CleanArchitecture.Core.Entities.Posts;
 
-public class PostComment : AuditableEntity
+public class PostComment : AuditableEntity, ISoftDeletable
 {
     public Guid PostId { get; set; }
 
@@ -18,7 +18,7 @@ public class PostComment : AuditableEntity
 
     public bool IsAccepted { get; set; }
 
-    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
 
     public Post Post { get; set; } = null!;
 

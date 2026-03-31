@@ -1,12 +1,40 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/notification_item.dart';
+import '../controllers/notification_controller.dart';
+import '../../data/models/notification_model.dart';
 import '../../../../shared/ui/widgets/custom_app_bar.dart';
 import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 
-class NotificationsPage extends StatelessWidget {
+class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
+
+  @override
+  State<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends State<NotificationsPage> {
+  late final NotificationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = NotificationController();
+    _controller.addListener(_onStateChanged);
+    _controller.loadNotifications();
+  }
+
+  void _onStateChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onStateChanged);
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,76 +48,10 @@ class NotificationsPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 80), // Space for CustomAppBar
+                  const SizedBox(height: 80),
                   _buildFilterChips(),
                   const SizedBox(height: 24),
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.only(bottom: 100),
-                      physics: const BouncingScrollPhysics(),
-                      children: [
-                        _buildSectionHeader('YENİ', onAction: () {}),
-                        const SizedBox(height: 16),
-                        NotificationItem(
-                          type: NotificationType.social,
-                          category: 'Sosyal',
-                          avatarUrl: 'https://i.pravatar.cc/150?u=Alex',
-                          title: 'Alex, Kalkülüs Notlarını beğendi',
-                          subtitle: '',
-                          timeAgo: '2dk önce',
-                          isUnread: true,
-                        ),
-                        NotificationItem(
-                          type: NotificationType.academic,
-                          category: 'Akademik',
-                          avatarUrl: '',
-                          title:
-                              'Sınav hatırlatıcısı: Yarın 10:00\'da Fizik Vizesi',
-                          subtitle: '',
-                          timeAgo: '15dk önce',
-                          isUnread: true,
-                        ),
-                        const SizedBox(height: 24),
-                        _buildSectionHeader('DAHA ÖNCE'),
-                        const SizedBox(height: 16),
-                        NotificationItem(
-                          type: NotificationType.social,
-                          category: 'Davetler',
-                          avatarUrl: 'https://i.pravatar.cc/150?u=Sarah',
-                          title: 'Sarah seni Katılımcı olmaya davet etti',
-                          subtitle: '',
-                          timeAgo: '2sa önce',
-                          trailingAction: Row(
-                            children: [
-                              Expanded(
-                                child: _buildActionButton(
-                                  'Kabul Et',
-                                  onPressed: () {},
-                                  isPrimary: true,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: _buildActionButton(
-                                  'Reddet',
-                                  onPressed: () {},
-                                  isPrimary: false,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        NotificationItem(
-                          type: NotificationType.system,
-                          category: 'Moderasyon',
-                          avatarUrl: '',
-                          title: 'CS101 Topluluğu için yeni üye isteği',
-                          subtitle: '',
-                          timeAgo: '4sa önce',
-                        ),
-                      ],
-                    ),
-                  ),
+                  Expanded(child: _buildContent()),
                 ],
               ),
             ),
@@ -97,10 +59,11 @@ class NotificationsPage extends StatelessWidget {
 
           // Floating App Bar
           const Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: CustomAppBar(selectedAction: AppBarAction.notifications)),
+            top: 0,
+            left: 0,
+            right: 0,
+            child: CustomAppBar(selectedAction: AppBarAction.notifications),
+          ),
 
           // Custom Bottom Nav Bar
           Positioned(
@@ -108,8 +71,7 @@ class NotificationsPage extends StatelessWidget {
             left: 0,
             right: 0,
             child: CustomBottomNavBar(
-              currentIndex:
-                  -1, // No tab selected specifically for notifications, or 0
+              currentIndex: -1,
               isHubOpen: false,
               onTap: (index) {
                 Navigator.popUntil(context, (route) => route.isFirst);
@@ -117,12 +79,149 @@ class NotificationsPage extends StatelessWidget {
               },
               onAddTap: () {
                 Navigator.popUntil(context, (route) => route.isFirst);
-                // Fallback to trigger MainWrapper hub if needed, but going to first route is enough
               },
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildContent() {
+    final state = _controller.state;
+
+    if (state.status == NotificationLoadStatus.loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.lightPrimary),
+      );
+    }
+
+    if (state.status == NotificationLoadStatus.error) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, size: 48, color: AppColors.lightSubtle),
+            const SizedBox(height: 16),
+            Text(
+              'Bildirimler yüklenemedi',
+              style: TextStyle(color: AppColors.lightSubtle, fontSize: 16),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => _controller.loadNotifications(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.lightPrimary,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Tekrar Dene'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final unread = state.unreadNotifications;
+    final read = state.readNotifications;
+
+    if (unread.isEmpty && read.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.notifications_none_rounded, size: 64, color: AppColors.lightSubtle.withOpacity(0.5)),
+            const SizedBox(height: 16),
+            Text(
+              'Henüz bildirim yok',
+              style: TextStyle(
+                color: AppColors.lightSubtle,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Yeni bildirimler burada görünecek',
+              style: TextStyle(
+                color: AppColors.lightSubtle.withOpacity(0.7),
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 100),
+      physics: const BouncingScrollPhysics(),
+      children: [
+        if (unread.isNotEmpty) ...[
+          _buildSectionHeader('YENİ', onAction: () => _controller.markAllAsRead()),
+          const SizedBox(height: 16),
+          ...unread.map((n) => _buildNotificationItem(n)),
+        ],
+        if (read.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          _buildSectionHeader('DAHA ÖNCE'),
+          const SizedBox(height: 16),
+          ...read.map((n) => _buildNotificationItem(n)),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildNotificationItem(NotificationModel n) {
+    NotificationType type;
+    switch (n.type) {
+      case 'follow':
+      case 'like':
+        type = NotificationType.social;
+        break;
+      case 'invite':
+        type = NotificationType.invite;
+        break;
+      case 'academic':
+      case 'exam':
+        type = NotificationType.academic;
+        break;
+      default:
+        type = NotificationType.system;
+    }
+
+    String category;
+    switch (n.type) {
+      case 'follow':
+        category = 'Takip';
+        break;
+      case 'like':
+        category = 'Beğeni';
+        break;
+      case 'invite':
+        category = 'Davet';
+        break;
+      case 'academic':
+      case 'exam':
+        category = 'Akademik';
+        break;
+      default:
+        category = 'Sistem';
+    }
+
+    return NotificationItem(
+      type: type,
+      category: category,
+      avatarUrl: n.actorAvatarUrl ?? '',
+      title: n.title,
+      subtitle: n.message ?? '',
+      timeAgo: n.timeAgo,
+      isUnread: !n.isRead,
+      onTap: () {
+        if (!n.isRead) {
+          _controller.markAsRead(n.id);
+        }
+      },
     );
   }
 
@@ -135,34 +234,35 @@ class NotificationsPage extends StatelessWidget {
         itemCount: filters.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final isSelected = index == 0;
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            decoration: BoxDecoration(
-              color: isSelected ? AppColors.lightPrimary : Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isSelected
-                    ? AppColors.lightPrimary
-                    : AppColors.lightBorder,
+          final isSelected = _controller.state.selectedFilter == filters[index];
+          return GestureDetector(
+            onTap: () => _controller.setFilter(filters[index]),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.lightPrimary : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: isSelected ? AppColors.lightPrimary : AppColors.lightBorder,
+                ),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: AppColors.lightPrimary.withOpacity(0.2),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : null,
               ),
-              boxShadow: isSelected
-                  ? [
-                      BoxShadow(
-                        color: AppColors.lightPrimary.withOpacity(0.2),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Center(
-              child: Text(
-                filters[index],
-                style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.lightSubtle,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  fontSize: 14,
+              child: Center(
+                child: Text(
+                  filters[index],
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.lightSubtle,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ),
@@ -198,29 +298,6 @@ class NotificationsPage extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-
-  Widget _buildActionButton(
-    String label, {
-    required VoidCallback onPressed,
-    required bool isPrimary,
-  }) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isPrimary
-            ? AppColors.lightPrimary
-            : AppColors.lightSurface,
-        foregroundColor: isPrimary ? Colors.white : AppColors.lightSubtle,
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-      ),
     );
   }
 }

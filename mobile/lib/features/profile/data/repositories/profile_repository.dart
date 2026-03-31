@@ -13,8 +13,9 @@ class ProfileRepository {
 
   ProfileRepository() : _dio = DioClient.instance.dio;
 
-  Future<ProfileModel> getProfile() async {
-    final response = await _dio.get(ApiEndpoints.getProfile);
+  Future<ProfileModel> getProfile({String? userId}) async {
+    final endpoint = userId != null ? ApiEndpoints.userProfile(userId) : ApiEndpoints.getProfile;
+    final response = await _dio.get(endpoint);
     final json = response.data as Map<String, dynamic>;
     if (json.containsKey('data') && json['data'] != null) {
       return ProfileModel.fromJson(json['data'] as Map<String, dynamic>);

@@ -1,6 +1,7 @@
+using System;
 using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.Entities.Common;
-using System;
+using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Repositories;
 
@@ -12,9 +13,9 @@ public class RepositoryInvitation : BaseEntity
 
     public Guid InvitedBy { get; set; }
 
-    public string Role { get; set; } = "member";
+    public RepositoryMemberRole Role { get; set; } = RepositoryMemberRole.Member;
 
-    public string Status { get; set; } = "pending";
+    public InvitationStatus Status { get; set; } = InvitationStatus.Pending;
 
     public DateTime ExpiresAt { get; set; }
 

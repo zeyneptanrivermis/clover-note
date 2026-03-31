@@ -1,4 +1,4 @@
-﻿using CleanArchitecture.Core.Entities;
+using CleanArchitecture.Core.Entities;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,6 +22,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using CleanArchitecture.Infrastructure.Models;
 using System;
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore.Query;
 
 
 namespace CleanArchitecture.Infrastructure.Contexts;
@@ -44,7 +46,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     }
 
     // AUTH
-    public DbSet<User> Users => Set<User>();
+    public DbSet<User> AppUsers => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<PushToken> PushTokens => Set<PushToken>();
     public DbSet<UserNotificationSettings> UserNotificationSettings => Set<UserNotificationSettings>();
@@ -119,29 +121,56 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Notification> Notifications => Set<Notification>();
 
 
-    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default){
-    foreach (var entry in ChangeTracker.Entries<AuditableEntity>())
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        if (entry.State == EntityState.Added)
+        foreach (var entry in ChangeTracker.Entries<AuditableEntity>())
         {
-            entry.Entity.CreatedBy = "system";
-            entry.Entity.Created = DateTime.UtcNow;
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.CreatedBy = _authenticatedUser.UserId ?? "system";
+                entry.Entity.Created = DateTime.UtcNow;
+            }
+            if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.LastModifiedBy = _authenticatedUser.UserId ?? "system";
+                entry.Entity.LastModified = DateTime.UtcNow;
+            }
         }
-        if (entry.State == EntityState.Modified)
-        {
-            entry.Entity.LastModifiedBy = "system";
-            entry.Entity.LastModified = DateTime.UtcNow;
-        }
+        return await base.SaveChangesAsync(cancellationToken);
     }
-    return await base.SaveChangesAsync(cancellationToken);
-}
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
+        // PostgreSQL Extension for Sequential GUIDs
+        builder.HasPostgresExtension("uuid-ossp");
+
         // Load all Fluent Configurations automatically
         builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+        // Global Rules (Query Filters & Sequential IDs)
+        foreach (var entityType in builder.Model.GetEntityTypes())
+        {
+            // 1. Soft Delete Filter
+            if (typeof(ISoftDeletable).IsAssignableFrom(entityType.ClrType))
+            {
+                builder.Entity(entityType.ClrType).HasQueryFilter(ConvertFilterExpression<ISoftDeletable>(e => e.DeletedAt == null, entityType.ClrType));
+            }
+
+            // 2. User Specific Filter (IsActive)
+            if (entityType.ClrType == typeof(User))
+            {
+                builder.Entity<User>().HasQueryFilter(u => u.IsActive && u.DeletedAt == null);
+            }
+
+            // 3. Sequential GUIDs for all "Id" properties
+            var idProperty = entityType.FindProperty("Id");
+            if (idProperty != null && idProperty.ClrType == typeof(Guid))
+            {
+                idProperty.SetDefaultValueSql("uuid_generate_v1mc()");
+            }
+        }
 
         // Decimal precision global rule
         foreach (var property in builder.Model.GetEntityTypes()
@@ -150,5 +179,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         {
             property.SetColumnType("decimal(18,6)");
         }
+    }
+
+    private static LambdaExpression ConvertFilterExpression<TInterface>(
+        Expression<Func<TInterface, bool>> filterExpression,
+        Type entityType)
+    {
+        var newParam = Expression.Parameter(entityType);
+        var newBody = ReplacingExpressionVisitor.Replace(filterExpression.Parameters.Single(), newParam, filterExpression.Body);
+        return Expression.Lambda(newBody, newParam);
     }
 }

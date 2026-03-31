@@ -14,5 +14,8 @@ public class NoteViewConfiguration : IEntityTypeConfiguration<NoteView>
             .HasOne(x => x.Note)
             .WithMany()
             .HasForeignKey(x => x.NoteId);
+
+        builder.HasIndex(x => x.NoteId);
+        builder.HasIndex(x => x.UserId);
     }
 }

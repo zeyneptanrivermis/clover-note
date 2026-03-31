@@ -1,9 +1,10 @@
-using CleanArchitecture.Core.Entities.Common;
 using System;
+using CleanArchitecture.Core.Entities.Common;
+using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Comments;
 
-public class CommentReport : BaseEntity
+public class CommentReport : AuditableEntity
 {
     public Guid CommentId { get; set; }
 
@@ -11,7 +12,5 @@ public class CommentReport : BaseEntity
 
     public string Reason { get; set; } = null!;
 
-    public string Status { get; set; } = "pending";
-
-    public DateTime CreatedAt { get; set; }
+    public ReportStatus Status { get; set; } = ReportStatus.Pending;
 }

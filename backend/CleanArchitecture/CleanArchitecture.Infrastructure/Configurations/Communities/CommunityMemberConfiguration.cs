@@ -13,8 +13,13 @@ public class CommunityMemberConfiguration : IEntityTypeConfiguration<CommunityMe
         builder.HasKey(x => new { x.CommunityId, x.UserId });
 
         builder
-            .HasOne<Community>()
+            .HasOne(x => x.Community)
             .WithMany()
             .HasForeignKey(x => x.CommunityId);
+
+        builder
+            .HasOne(x => x.User)
+            .WithMany()
+            .HasForeignKey(x => x.UserId);
     }
 }

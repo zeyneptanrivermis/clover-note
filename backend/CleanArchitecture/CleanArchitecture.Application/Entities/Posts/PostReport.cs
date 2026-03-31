@@ -1,9 +1,10 @@
-using CleanArchitecture.Core.Entities.Common;
 using System;
+using CleanArchitecture.Core.Entities.Common;
+using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Posts;
 
-public class PostReport : BaseEntity
+public class PostReport : AuditableEntity
 {
     public Guid PostId { get; set; }
 
@@ -11,7 +12,5 @@ public class PostReport : BaseEntity
 
     public string Reason { get; set; } = null!;
 
-    public string Status { get; set; } = "pending";
-
-    public DateTime CreatedAt { get; set; }
+    public ReportStatus Status { get; set; } = ReportStatus.Pending;
 }

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -29,7 +30,7 @@ public class ProfileService : IProfileService
 
     private async Task<User?> GetCurrentUserAsync(bool tracking = false, bool includeProfile = false, bool includeInterests = false)
     {
-        var query = _dbContext.Users.AsQueryable();
+        var query = _dbContext.AppUsers.AsQueryable();
 
         if (tracking)
             query = query.AsTracking();
@@ -51,6 +52,9 @@ public class ProfileService : IProfileService
 
         var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == _authenticatedUser.UserId);
 
+        var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
+        var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
+
         return new Response<object>(new
         {
             FirstName = user.Name,
@@ -60,7 +64,49 @@ public class ProfileService : IProfileService
             University = user.Profile?.University?.ToString(),
             Department = user.Profile?.Department?.ToString(),
             user.Profile?.AvatarUrl,
-            Interests = user.UserInterests.Select(i => i.Interest.ToString()).ToList()
+            IsPrivate = user.Profile?.IsPrivate ?? false,
+            Interests = user.UserInterests.Select(i => i.Interest.ToString()).ToList(),
+            FollowerCount = followerCount,
+            FollowingCount = followingCount
+        });
+    }
+
+    public async Task<Response<object>> GetProfileAsync(Guid userId)
+    {
+        var user = await _dbContext.AppUsers
+            .Include(u => u.Profile)
+            .Include(u => u.UserInterests)
+            .FirstOrDefaultAsync(u => u.Id == userId);
+
+        if (user == null) return new Response<object>("User not found.");
+
+        var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>()
+            .FirstOrDefaultAsync(u => u.Id == user.IdentityId);
+
+        var currentAppUser = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == _authenticatedUser.UserId);
+        var currentAppUserId = currentAppUser?.Id ?? Guid.Empty;
+
+        var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
+        var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
+        var followStatus = await _dbContext.Follows
+            .Where(f => f.FollowerId == currentAppUserId && f.FollowingId == user.Id)
+            .Select(f => f.Status)
+            .FirstOrDefaultAsync();
+
+        return new Response<object>(new
+        {
+            FirstName = user.Name,
+            LastName = user.Surname,
+            UserName = appUser?.UserName,
+            user.Profile?.Bio,
+            University = user.Profile?.University?.ToString(),
+            Department = user.Profile?.Department?.ToString(),
+            user.Profile?.AvatarUrl,
+            IsPrivate = user.Profile?.IsPrivate ?? false,
+            Interests = user.UserInterests.Select(i => i.Interest.ToString()).ToList(),
+            FollowerCount = followerCount,
+            FollowingCount = followingCount,
+            FollowStatus = (int)followStatus
         });
     }
 
@@ -74,9 +120,7 @@ public class ProfileService : IProfileService
         {
             user.Profile = new UserProfile
             {
-                UserId = user.Id,
-                FirstName = user.Name,
-                LastName = user.Surname,
+                UserId = user.Id
             };
             _dbContext.Profiles.Add(user.Profile);
         }
@@ -84,29 +128,17 @@ public class ProfileService : IProfileService
         if (request.Bio != null) user.Profile.Bio = request.Bio;
         if (request.Universite != null) user.Profile.University = request.Universite;
         if (request.Departman != null) user.Profile.Department = request.Departman;
+        if (request.IsPrivate != null) user.Profile.IsPrivate = request.IsPrivate.Value;
 
         // Update user identity names if provided
         if (!string.IsNullOrWhiteSpace(request.Name))
         {
             user.Name = request.Name;
-            user.Profile.FirstName = request.Name;
         }
 
         if (!string.IsNullOrWhiteSpace(request.Surname))
         {
             user.Surname = request.Surname;
-            user.Profile.LastName = request.Surname;
-        }
-
-        // Synchronize with ApplicationUser Identity
-        if (!string.IsNullOrWhiteSpace(request.Name) || !string.IsNullOrWhiteSpace(request.Surname))
-        {
-            var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == _authenticatedUser.UserId);
-            if (appUser != null)
-            {
-                if (!string.IsNullOrWhiteSpace(request.Name)) appUser.FirstName = request.Name;
-                if (!string.IsNullOrWhiteSpace(request.Surname)) appUser.LastName = request.Surname;
-            }
         }
 
         if (request.Interests != null)
@@ -122,7 +154,6 @@ public class ProfileService : IProfileService
             }
         }
 
-        user.Profile.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
 
         return new Response<string>("Profile updated successfully.", "Success");
@@ -142,15 +173,12 @@ public class ProfileService : IProfileService
         {
             user.Profile = new UserProfile
             {
-                UserId = user.Id,
-                FirstName = user.Name,
-                LastName = user.Surname,
+                UserId = user.Id
             };
             _dbContext.Profiles.Add(user.Profile);
         }
 
         user.Profile.AvatarUrl = url;
-        user.Profile.UpdatedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
 
         return new Response<string>(data: url);
@@ -196,19 +224,9 @@ public class ProfileService : IProfileService
         if (user.Profile == null)
             return new Response<string>("Profile not found.");
 
-        // Soft delete: domain User entity (query filter buraya bakıyor)
+        // Soft delete: domain User entity (query filter - authenticate check buraya bakıyor)
         user.IsActive = false;
         user.DeletedAt = DateTime.UtcNow;
-
-        // Sync with ApplicationUser (login kontrolü buraya bakıyor)
-        var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>()
-            .AsTracking()
-            .FirstOrDefaultAsync(u => u.Id == _authenticatedUser.UserId);
-        if (appUser != null)
-        {
-            appUser.IsActive = false;
-            appUser.DeletedAt = DateTime.UtcNow;
-        }
 
         // Interests temizle
         if (user.UserInterests.Any())

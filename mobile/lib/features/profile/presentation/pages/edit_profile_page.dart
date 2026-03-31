@@ -37,7 +37,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   int? _selectedDepartmentId;
   final List<int> _selectedInterests = [];
 
-  bool _isPublicProfile = true;
+  bool _isPrivateProfile = false;
   bool _isActivityTimelineVisible = true;
 
   @override
@@ -77,6 +77,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
         _selectedInterests.clear();
         _selectedInterests.addAll(userInterests);
 
+        _isPrivateProfile = _profile?.isPrivate ?? false;
+
         _isLoading = false;
       });
     } catch (e) {
@@ -106,6 +108,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           universite: _selectedUniversityId,
           departman: _selectedDepartmentId,
           interests: _selectedInterests,
+          isPrivate: _isPrivateProfile,
         ),
       );
 
@@ -187,6 +190,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 _buildMainInfoCard(isDark),
                 const SizedBox(height: 24),
                 _buildInterestsCard(isDark),
+                const SizedBox(height: 24),
+                _buildPreferencesCard(isDark),
                 const SizedBox(height: 24),
                 _buildSecurityCard(isDark),
                 const SizedBox(height: 24),
@@ -704,10 +709,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
           _buildCardHeader('Tercihler', Icons.visibility, isDark),
           const SizedBox(height: 16),
           _buildPrefSwitchItem(
-            'Açık Profil',
-            'Başkalarının profil sayfanızı görmesine izin verin',
-            _isPublicProfile,
-            (v) => setState(() => _isPublicProfile = v),
+            'Profilimi Gizle',
+            'Sadece onayladığın kişilerin paylaşımlarını görmesine izin ver',
+            _isPrivateProfile,
+            (v) => setState(() => _isPrivateProfile = v),
             isDark,
           ),
           const Divider(height: 32),

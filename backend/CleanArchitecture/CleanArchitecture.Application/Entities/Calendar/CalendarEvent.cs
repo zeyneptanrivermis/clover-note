@@ -31,4 +31,9 @@ public class CalendarEvent : AuditableEntity
     public DateTime StartAt { get; set; }
 
     public DateTime EndAt { get; set; }
+
+    // Navigation properties
+    public Auth.User User { get; set; } = null!;
+    public Communities.Community? Community { get; set; }
+    public Notes.Note? Note { get; set; }
 }

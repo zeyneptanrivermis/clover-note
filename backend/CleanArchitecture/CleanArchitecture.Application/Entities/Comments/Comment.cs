@@ -5,7 +5,7 @@ using CleanArchitecture.Core.Entities.Notes;
 
 namespace CleanArchitecture.Core.Entities.Comments;
 
-public class Comment : AuditableEntity
+public class Comment : AuditableEntity, ISoftDeletable
 {
     public Guid NoteId { get; set; }
 
@@ -19,7 +19,7 @@ public class Comment : AuditableEntity
 
     public bool IsAccepted { get; set; }
 
-    public bool IsDeleted { get; set; }
+    public DateTime? DeletedAt { get; set; }
 
     public Note Note { get; set; } = null!;
 

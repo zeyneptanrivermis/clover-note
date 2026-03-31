@@ -1,5 +1,7 @@
 class ApiEndpoints {
-  static const String serverUrl = 'https://localhost:9001';
+  // Android Emulator: 10.0.2.2 = host makinenin localhost'u
+  // Fiziksel cihaz: bilgisayarın local IP adresini kullanın
+  static const String serverUrl = 'http://10.0.2.2:5000';
   static const String baseUrl = '$serverUrl/api/';
 
   static String getImageUrl(String? path) {
@@ -21,10 +23,27 @@ class ApiEndpoints {
   // Profile
   static const String uploadAvatar = 'Profile/avatar';
   static const String getProfile = 'Profile';
+  static String userProfile(String userId) => 'Profile/$userId';
   static const String updateInterests = 'Profile/interests';
   static const String userInterests = 'Profile/interests';
   static const String deleteUser = 'Profile/delete-user';
   static const String universities = 'Enum/universities';
   static const String departments = 'Enum/departments';
   static const String interestsEnum = 'Enum/interests';
+
+  // Follow
+  static String follow(String userId) => 'Follow/$userId';
+  static String unfollow(String userId) => 'Follow/$userId';
+  static String followers(String userId) => 'Follow/$userId/followers';
+  static String following(String userId) => 'Follow/$userId/following';
+  static String followStatus(String userId) => 'Follow/$userId/status';
+
+  // Notifications
+  static const String notifications = 'Notification';
+  static String markNotificationRead(String id) => 'Notification/$id/read';
+  static const String markAllNotificationsRead = 'Notification/read-all';
+  static const String unreadNotificationCount = 'Notification/unread-count';
+
+  // Users
+  static const String searchUsers = 'Users/search';
 }

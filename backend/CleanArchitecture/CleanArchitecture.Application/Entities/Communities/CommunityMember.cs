@@ -1,5 +1,5 @@
-using CleanArchitecture.Core.Entities.Auth;
 using System;
+using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Communities;
 
@@ -9,7 +9,7 @@ public class CommunityMember
 
     public Guid UserId { get; set; }
 
-    public string Role { get; set; } = "member";
+    public CommunityMemberRole Role { get; set; } = CommunityMemberRole.Member;
 
     public bool IsBanned { get; set; }
 
@@ -18,4 +18,8 @@ public class CommunityMember
     public string? BanReason { get; set; }
 
     public DateTime JoinedAt { get; set; }
+
+    // Navigation properties
+    public Auth.User User { get; set; } = null!;
+    public Community Community { get; set; } = null!;
 }

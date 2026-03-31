@@ -64,7 +64,10 @@ namespace CleanArchitecture.Infrastructure.Services
             {
                 throw new ApiException($"No Accounts Registered with {request.Email}.");
             }
-            if (!user.IsActive && user.DeletedAt != null)
+
+            // Status checking from domain User table
+            var domainUser = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == user.Id);
+            if (domainUser != null && !domainUser.IsActive && domainUser.DeletedAt != null)
             {
                 throw new ApiException("Hesabınız silinmiştir.");
             }
@@ -91,7 +94,7 @@ namespace CleanArchitecture.Infrastructure.Services
             
             // Link to domain User entity if exists, otherwise we might need a different strategy.
             // For now, following legacy logic of saving to RefreshTokens table.
-            var domainUser = await _dbContext.Users.FirstOrDefaultAsync(u => u.IdentityId == user.Id);
+            domainUser ??= await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == user.Id);
             if (domainUser != null)
             {
                 var refreshTokenEntity = new CleanArchitecture.Core.Entities.Auth.RefreshToken
@@ -118,7 +121,8 @@ namespace CleanArchitecture.Infrastructure.Services
             var userWithSameEmail = await _userManager.FindByEmailAsync(request.Email);
             if (userWithSameEmail != null)
             {
-                if (!userWithSameEmail.IsActive)
+                var domainUserForEmail = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == userWithSameEmail.Id);
+                if (domainUserForEmail != null && !domainUserForEmail.IsActive)
                     throw new ApiException("Bu e-posta adresiyle ilişkili hesap silinmiştir.");
 
                 throw new ApiException($"Email {request.Email} is already registered.");
@@ -127,10 +131,7 @@ namespace CleanArchitecture.Infrastructure.Services
             var appUser = new ApplicationUser
             {
                 Email = request.Email,
-                FirstName = request.FirstName,
-                LastName = request.LastName,
-                UserName = request.UserName,
-                IsActive = true
+                UserName = request.UserName
             };
 
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
@@ -151,19 +152,29 @@ namespace CleanArchitecture.Infrastructure.Services
                     CreatedBy = appUser.Id,
                     Created = DateTime.UtcNow
                 };
-                _dbContext.Users.Add(domainUser);
+                _dbContext.AppUsers.Add(domainUser);
                 await _dbContext.SaveChangesAsync();
 
                 await transaction.CommitAsync();
-
-                var verificationUri = await SendVerificationEmail(appUser, origin);
-                return $"User Registered. Please check your email to confirm your account.";
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Registration failed: {Message} | Inner: {Inner}", ex.Message, ex.InnerException?.Message);
                 await transaction.RollbackAsync();
                 throw;
             }
+
+            // Email gönderimi transaction dışında — başarısız olsa bile kayıt tamamlanır
+            try
+            {
+                await SendVerificationEmail(appUser, origin);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Verification email could not be sent for {Email}", appUser.Email);
+            }
+
+            return $"User Registered. Please check your email to confirm your account.";
         }
 
         private async Task<JwtSecurityToken> GenerateJWToken(ApplicationUser user)
@@ -219,16 +230,28 @@ namespace CleanArchitecture.Infrastructure.Services
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
             var route = "api/account/confirm-email/";
+            
+            // Origin boş gelirse (mobile app) fallback kullan
+            if (string.IsNullOrWhiteSpace(origin))
+                origin = "http://localhost:5000";
+            
             var _enpointUri = new Uri(string.Concat($"{origin}/", route));
             var verificationUri = QueryHelpers.AddQueryString(_enpointUri.ToString(), "userId", user.Id.ToString());
             verificationUri = QueryHelpers.AddQueryString(verificationUri, "code", code);
             
-            await _emailService.SendAsync(new EmailRequest()
+            try
             {
-                To = user.Email,
-                Body = $"Please confirm your account by clicking this link: <a href='{verificationUri}'>{verificationUri}</a>",
-                Subject = "Confirm Registration"
-            });
+                await _emailService.SendAsync(new EmailRequest()
+                {
+                    To = user.Email,
+                    Body = $"Please confirm your account by clicking this link: <a href='{verificationUri}'>{verificationUri}</a>",
+                    Subject = "Confirm Registration"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Verification email could not be sent to {Email}", user.Email);
+            }
 
             return verificationUri;
         }

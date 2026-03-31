@@ -5,13 +5,11 @@ using CleanArchitecture.Core.Entities.Profiles;
 using CleanArchitecture.Core.Entities.Social;
 namespace CleanArchitecture.Core.Entities.Auth;
 
-public class User : AuditableEntity
+public class User : AuditableEntity, ISoftDeletable
 {
     public string Name { get; set; } = null!;
     public string Surname { get; set; } = null!;
-    public string IdentityId { get; set; } = null!; // ApplicationUser.Id
-
-    // Bunlar kalır
+    public string IdentityId { get; set; } = null!;
     public bool IsActive { get; set; }
     public DateTime? DeletedAt { get; set; }
     public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();

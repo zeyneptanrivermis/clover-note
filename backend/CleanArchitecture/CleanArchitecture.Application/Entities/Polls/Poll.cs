@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace CleanArchitecture.Core.Entities.Polls;
 
-public class Poll : BaseEntity
+public class Poll : AuditableEntity
 {
     public Guid PostId { get; set; }
 
@@ -14,8 +14,6 @@ public class Poll : BaseEntity
     public bool IsMultipleChoice { get; set; }
 
     public DateTime? EndsAt { get; set; }
-
-    public DateTime CreatedAt { get; set; }
 
     public Post Post { get; set; } = null!;
 

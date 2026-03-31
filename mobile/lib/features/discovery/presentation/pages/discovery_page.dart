@@ -5,9 +5,88 @@ import '../../../../shared/ui/widgets/filter_chip_list.dart';
 import '../../../../shared/ui/widgets/discovery_note_card.dart';
 import '../../../../shared/ui/widgets/advanced_filters_sheet.dart';
 import '../../../../shared/ui/widgets/section_header.dart';
+import '../../../../core/models/user_search_result.dart';
+import '../widgets/user_search_card.dart';
+import '../../data/user_search_repository.dart';
+import '../../data/follow_service.dart';
+import '../../../profile/presentation/pages/profile_page.dart';
+import '../../../navigation/presentation/pages/main_wrapper.dart';
+import 'dart:async';
 
-class DiscoveryPage extends StatelessWidget {
+class DiscoveryPage extends StatefulWidget {
   const DiscoveryPage({super.key});
+
+  @override
+  State<DiscoveryPage> createState() => _DiscoveryPageState();
+}
+
+class _DiscoveryPageState extends State<DiscoveryPage> {
+  final UserSearchRepository _repository = UserSearchRepository();
+  final FollowService _followService = FollowService();
+  final TextEditingController _searchController = TextEditingController();
+  
+  List<UserSearchResult> _searchResults = [];
+  bool _isLoading = false;
+  Timer? _debounce;
+
+  void _onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () async {
+      if (query.isEmpty) {
+        setState(() {
+          _searchResults = [];
+          _isLoading = false;
+        });
+        return;
+      }
+
+      setState(() => _isLoading = true);
+      try {
+        final results = await _repository.searchUsers(query);
+        setState(() {
+          _searchResults = results;
+          _isLoading = false;
+        });
+      } catch (e) {
+        setState(() => _isLoading = false);
+      }
+    });
+  }
+
+  Future<void> _handleFollowTap(UserSearchResult user) async {
+    print('--- Takip Butonuna Basıldı: ${user.userName} | Status: ${user.followStatus} ---');
+    try {
+      if (user.followStatus == FollowStatus.none) {
+        await _followService.followUser(user.id);
+        print('Takip isteği gönderildi.');
+      } else if (user.followStatus == FollowStatus.following || user.followStatus == FollowStatus.pending) {
+        // Takip ediliyorsa veya istek beklemedeyse geri çek/takibi bırak
+        await _followService.unfollowUser(user.id);
+        print('Takip/İstek geri çekildi.');
+      }
+      
+      // Gerçek durumu backend'den tekrar çekip güncelle
+      final updatedResults = await _repository.searchUsers(_searchController.text);
+      print('Arama sonuçları yenilendi.');
+      setState(() {
+        _searchResults = updatedResults;
+      });
+    } catch (e) {
+      print('TAKİP HATASI: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('İşlem başarısız: $e')),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +101,9 @@ class DiscoveryPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24),
           sliver: SliverToBoxAdapter(
             child: SearchInput(
+              controller: _searchController,
               hintText: 'Dersleri, hocaları arayın...',
+              onChanged: _onSearchChanged,
               onFilterTap: () {
                 showModalBottomSheet(
                   context: context,
@@ -35,6 +116,37 @@ class DiscoveryPage extends StatelessWidget {
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 24)),
+
+        // Search Results
+        if (_isLoading)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(24.0),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          )
+        else if (_searchResults.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) => UserSearchCard(
+                  user: _searchResults[index],
+                  onFollowTap: () => _handleFollowTap(_searchResults[index]),
+                  onCardTap: () {
+                    MainWrapper.globalKey.currentState?.pushPage(
+                      ProfilePage(userId: _searchResults[index].id),
+                    );
+                  },
+                ),
+                childCount: _searchResults.length,
+              ),
+            ),
+          ),
+
+        if (_searchResults.isNotEmpty)
+          const SliverToBoxAdapter(
+              child: Divider(height: 48, indent: 24, endIndent: 24)),
 
         // Universities Section
         const SliverPadding(
