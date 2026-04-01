@@ -166,7 +166,7 @@ public class ProfileService : IProfileService
         if (user == null) return new Response<string>("User not found.");
 
         // Blob'a yükle
-        var url = await _blobStorage.UploadAsync("avatars", file);
+        var url = await _blobStorage.UploadAvatarAsync(user.Id.ToString(), file);
 
         // URL'yi direkt DB'ye kaydet
         if (user.Profile == null)
