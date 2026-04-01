@@ -5,6 +5,9 @@ using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Processing;
 
 namespace CleanArchitecture.Infrastructure.Services
 {
@@ -51,6 +54,46 @@ namespace CleanArchitecture.Infrastructure.Services
                 ContentType = file.ContentType
             });
             return blobClient.Uri.ToString();
+        }
+
+        public async Task<string> UploadAvatarAsync(string userId, IFormFile file){
+            var containerClient = _blobServiceClient.GetBlobContainerClient("avatars");
+
+            var blobName = $"{userId}.jpg";
+            var blobClient = containerClient.GetBlobClient(blobName);
+
+            using var image = await Image.LoadAsync(file.OpenReadStream());
+
+            // (opsiyonel) resize 
+            image.Mutate(x => x.Resize(new ResizeOptions
+            {
+                Size = new Size(300, 300),
+                Mode = ResizeMode.Crop
+            }));
+
+            using var ms = new MemoryStream();
+
+            await image.SaveAsync(ms, new JpegEncoder
+            {
+                Quality = 75
+            });
+
+            ms.Position = 0;
+
+            await blobClient.UploadAsync(ms, new BlobUploadOptions
+            {
+                HttpHeaders = new BlobHttpHeaders
+                {
+                    ContentType = "image/jpeg"
+                }
+            });
+
+            return blobClient.Uri.ToString();
+        }
+        
+        internal async Task DeleteAsync(string avatarUrl)
+        {
+            throw new NotImplementedException();
         }
     }
     
