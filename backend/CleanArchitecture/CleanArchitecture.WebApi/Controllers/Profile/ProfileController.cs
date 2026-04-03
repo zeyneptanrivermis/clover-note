@@ -26,10 +26,10 @@ public class ProfileController : ControllerBase
         return Ok(await _profileService.GetProfileAsync());
     }
 
-    [HttpGet("{userId}")]
-    public async Task<IActionResult> GetProfile(Guid userId)
+    [HttpGet("{userIdOrUsername}")]
+    public async Task<IActionResult> GetProfile(string userIdOrUsername)
     {
-        return Ok(await _profileService.GetProfileAsync(userId));
+        return Ok(await _profileService.GetProfileAsync(userIdOrUsername));
     }
 
     [HttpPut]
