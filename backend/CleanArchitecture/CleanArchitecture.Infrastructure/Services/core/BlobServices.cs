@@ -18,7 +18,6 @@ namespace CleanArchitecture.Infrastructure.Services
         public BlobStorageService(IConfiguration config)
         {
             var connStr = config.GetSection("ConnectionStrings")["AzureStorage"];
-            Console.WriteLine($"Connection string: {connStr}");  // ekle
             
             _blobServiceClient = new BlobServiceClient(connStr);
             InitializeContainersAsync().GetAwaiter().GetResult();
@@ -42,11 +41,10 @@ namespace CleanArchitecture.Infrastructure.Services
             }
         }
 
-        public async Task<string> UploadAsync(string containerName, IFormFile file)
+        public async Task<string> UploadAsync(string containerName, IFormFile file, string blobName)
         {
             var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
 
-            var blobName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
             var blobClient = containerClient.GetBlobClient(blobName);
 
             await blobClient.UploadAsync(file.OpenReadStream(), new BlobHttpHeaders

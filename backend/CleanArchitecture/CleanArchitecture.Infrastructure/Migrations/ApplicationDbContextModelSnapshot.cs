@@ -835,7 +835,7 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Property<string>("LastModifiedBy")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("RepositoryId")
+                    b.Property<Guid?>("RepositoryId")
                         .HasColumnType("uuid");
 
                     b.Property<int>("ShareCount")
@@ -2167,10 +2167,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("CleanArchitecture.Core.Entities.Repositories.Repository", "Repository")
-                        .WithMany()
+                        .WithMany("Notes")
                         .HasForeignKey("RepositoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Creator");
 
@@ -2643,6 +2642,8 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Navigation("Invitations");
 
                     b.Navigation("Members");
+
+                    b.Navigation("Notes");
                 });
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Social.Badge", b =>
