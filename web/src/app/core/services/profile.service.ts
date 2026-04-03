@@ -42,6 +42,7 @@ export interface ContributionDay {
 }
 
 export interface UserProfile {
+  id?: string;
   firstName: string;
   lastName: string;
   email?: string;
@@ -50,6 +51,7 @@ export interface UserProfile {
   bio?: string;
   university?: string;
   department?: string;
+  isPrivate?: boolean;
   notesCount: number;
   followersCount: number;
   followingCount: number;
@@ -61,6 +63,7 @@ export interface UserProfile {
   communities: CommunityInfo[];
   totalContributions: number;
   contributionHistory: ContributionDay[];
+  followStatus?: number;
 }
 
 export interface UpdateProfileRequest {
@@ -71,6 +74,7 @@ export interface UpdateProfileRequest {
   universite?: number;
   departman?: number;
   interests?: number[];
+  isPrivate?: boolean;
 }
 
 export interface EnumModel {
@@ -164,6 +168,12 @@ export class ProfileService {
 
   deleteAccount(): Observable<ProfileResponse<string>> {
     return this.http.delete<ProfileResponse<string>>(`${this.baseUrl}/delete-user`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  getPublicProfile(userId: string): Observable<ProfileResponse<UserProfile>> {
+    return this.http.get<ProfileResponse<UserProfile>>(`${this.baseUrl}/${userId}`, {
       headers: this.getHeaders()
     });
   }

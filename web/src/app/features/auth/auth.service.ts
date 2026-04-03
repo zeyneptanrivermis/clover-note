@@ -130,9 +130,19 @@ export class AuthService {
 
   handleError(error: any): string {
     console.log('Error Response:', error);
+    // Validation errors object (ASP.NET ModelState)
     if (error.error?.errors) {
       return Object.values(error.error.errors).flat().join(', ');
     }
-    return error.error?.Message || error.error?.message || 'Bir hata oluştu';
+    // ErrorHandlerMiddleware format: { Message: "...", Errors: [...] }
+    if (error.error?.Errors?.length) {
+      return error.error.Errors.join(', ');
+    }
+    const msg = error.error?.Message || error.error?.message;
+    if (msg) return msg;
+    // Plain text response
+    if (typeof error.error === 'string' && error.error.trim()) return error.error.trim();
+    if (error.status === 0) return 'Sunucuya ulaşılamıyor.';
+    return 'Bir hata oluştu.';
   }
 }
