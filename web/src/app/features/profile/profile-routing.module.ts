@@ -4,7 +4,8 @@ import { ProfileComponent } from './profile.component';
 import { CompleteProfileComponent } from './pages/complete-profile/complete-profile.component';
 const routes: Routes = [
   { path: '', component: ProfileComponent },
-  { path: 'complete', component: CompleteProfileComponent }
+  { path: 'complete', component: CompleteProfileComponent },
+  { path: ':id', component: ProfileComponent }
 ];
 
 @NgModule({

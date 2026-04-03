@@ -9,6 +9,7 @@ namespace CleanArchitecture.WebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class NotesController : ControllerBase
 {
     private readonly INoteService _noteService;
@@ -17,26 +18,29 @@ public class NotesController : ControllerBase
     {
         _noteService = noteService;
     }
-[HttpPost]
-[Authorize]
-public async Task<IActionResult> Create([FromForm] CreateNoteDto dto)
-{
-    try
+
+    [HttpGet]
+    public async Task<IActionResult> GetMyNotes()
     {
-        var result = await _noteService.CreateNoteAsync(dto);
-
-        if (!result.Succeeded)
-            return BadRequest(result);
-
-        return Ok(new { message = "test" });
+        return Ok(await _noteService.GetMyNotesAsync());
     }
-    catch (Exception ex)
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromForm] CreateNoteDto dto)
     {
-        Console.WriteLine("🔥 CONTROLLER ERROR:");
-        Console.WriteLine(ex.Message);
-        Console.WriteLine(ex.StackTrace);
+        try
+        {
+            var result = await _noteService.CreateNoteAsync(dto);
 
-        return StatusCode(500, ex.Message);
+            if (!result.Succeeded)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("CONTROLLER ERROR: " + ex.Message);
+            return StatusCode(500, ex.Message);
+        }
     }
-}
 }

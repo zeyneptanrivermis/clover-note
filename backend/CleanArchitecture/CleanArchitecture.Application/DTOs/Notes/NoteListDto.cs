@@ -1,0 +1,15 @@
+using System;
+
+namespace CleanArchitecture.Core.DTOs.Notes;
+
+public class NoteListDto
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = null!;
+    public string FileUrl { get; set; } = null!;
+    public string FileType { get; set; } = null!;
+    public string Visibility { get; set; } = null!;
+    public Guid? RepositoryId { get; set; }
+    public string? RepositoryName { get; set; }
+    public DateTime CreatedAt { get; set; }
+}

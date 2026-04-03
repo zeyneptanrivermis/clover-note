@@ -11,7 +11,7 @@ public interface IProfileService
 {
     Task<Response<string>> UpdateProfileAsync(UpdateProfileRequest request);
     Task<Response<object>> GetProfileAsync();
-    Task<Response<object>> GetProfileAsync(System.Guid userId);
+    Task<Response<object>> GetProfileAsync(string userIdOrUsername);
     Task<Response<string>> UploadAvatarAsync(Microsoft.AspNetCore.Http.IFormFile file);
 
     Task<Response<string>> UpdateInterestsAsync(UpdateInterestsRequest request);

@@ -208,8 +208,11 @@ public class FollowService : IFollowService
         if (currentUser == null)
             return new Response<object>("User not found.");
 
-        var isFollowing = await _dbContext.Follows
-            .AnyAsync(f => f.FollowerId == currentUser.Id && f.FollowingId == targetUserId);
+        var follow = await _dbContext.Follows
+            .FirstOrDefaultAsync(f => f.FollowerId == currentUser.Id && f.FollowingId == targetUserId);
+
+        var isFollowing = follow?.Status == CleanArchitecture.Core.Enums.FollowStatus.Following;
+        var currentStatus = follow?.Status ?? CleanArchitecture.Core.Enums.FollowStatus.None;
 
         var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == targetUserId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
         var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == targetUserId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
@@ -218,6 +221,7 @@ public class FollowService : IFollowService
         {
             UserId = targetUserId,
             IsFollowing = isFollowing,
+            Status = currentStatus,
             FollowerCount = followerCount,
             FollowingCount = followingCount
         };

@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../features/auth/auth.service';
 import { ProfileService, UserProfile } from '../../core/services/profile.service';
+import { NotificationService, NotificationDto } from '../../core/services/notification.service';
 
 @Component({
   selector: 'app-navbar',
@@ -15,7 +16,9 @@ export class NavbarComponent implements OnInit {
   showNotifications: boolean = false;
   showProfileMenu: boolean = false;
   hasAvatarError: boolean = false;
-  notifications: Array<{ id: number, message: string, time: string, read: boolean }> = [];
+  notifications: NotificationDto[] = [];
+  unreadCount: number = 0;
+  isLoadingNotifications: boolean = false;
 
   profileData: UserProfile | null = null;
   isLoading: boolean = false;
@@ -29,15 +32,28 @@ export class NavbarComponent implements OnInit {
   constructor(
     public authService: AuthService,
     private profileService: ProfileService,
+    private notificationService: NotificationService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
-    this.initializeNotifications();
     if (this.authService.isLoggedIn()) {
       this.isLoading = true;
       this.subscribeToProfile();
       this.loadProfile();
+      this.notificationService.getUnreadCount().subscribe();
+      this.notificationService.unreadCount$.subscribe(count => {
+        this.unreadCount = count;
+      });
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('[data-panel="notifications"]') && !target.closest('[data-panel="profile"]')) {
+      this.showNotifications = false;
+      this.showProfileMenu = false;
     }
   }
 
@@ -81,20 +97,26 @@ export class NavbarComponent implements OnInit {
     });
   }
 
-  initializeNotifications(): void {
-    this.notifications = [];
-  }
-
   onSearch($event: Event): void {
     const event = $event as KeyboardEvent;
-    if (event.key === 'Enter') {
-      console.log('Search for:', this.searchQuery);
+    if (event.key === 'Enter' && this.searchQuery.trim()) {
+      this.router.navigate(['/discovery'], { queryParams: { q: this.searchQuery } });
     }
   }
 
   toggleNotifications(): void {
     this.showNotifications = !this.showNotifications;
     this.showProfileMenu = false;
+    if (this.showNotifications && this.notifications.length === 0) {
+      this.isLoadingNotifications = true;
+      this.notificationService.getNotifications().subscribe({
+        next: (res: any) => {
+          if (res.succeeded) this.notifications = res.data.items || [];
+          this.isLoadingNotifications = false;
+        },
+        error: () => { this.isLoadingNotifications = false; }
+      });
+    }
   }
 
   toggleProfileMenu(): void {
@@ -102,16 +124,28 @@ export class NavbarComponent implements OnInit {
     this.showNotifications = false;
   }
 
-  markNotificationAsRead(id: number): void {
+  markNotificationAsRead(id: string): void {
     const notification = this.notifications.find(n => n.id === id);
-    if (notification) {
-      notification.read = true;
+    if (notification && !notification.isRead) {
+      notification.isRead = true;
+      this.notificationService.markAsRead(id).subscribe();
     }
   }
 
-  clearNotifications(): void {
-    this.notifications = [];
-    this.showNotifications = false;
+  markAllAsRead(): void {
+    this.notificationService.markAllAsRead().subscribe({
+      next: () => { this.notifications.forEach(n => n.isRead = true); }
+    });
+  }
+
+  timeAgo(dateStr: string): string {
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diff = Math.floor((now.getTime() - date.getTime()) / 1000);
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
   }
 
   goToProfile(): void {

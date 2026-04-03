@@ -28,7 +28,7 @@ export class LoginComponent implements OnInit {
     }
 
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(6)]]
     });
   }
@@ -74,9 +74,9 @@ export class LoginComponent implements OnInit {
           this.errorMessage = response.message || 'Login başarısız oldu.';
         }
       },
-      error: () => {
+      error: (err) => {
         this.isLoading = false;
-        this.errorMessage = 'E-posta veya şifre hatalı.';
+        this.errorMessage = this.authService.handleError(err);
       }
     });
   }
