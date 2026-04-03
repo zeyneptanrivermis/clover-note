@@ -55,8 +55,12 @@ public class ProfileService : IProfileService
         var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
         var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
 
+        var notesCount = await _dbContext.Notes.CountAsync(n => n.CreatorId == user.Id);
+        var likesCount = await _dbContext.NoteLikes.CountAsync(nl => nl.Note.CreatorId == user.Id);
+
         return new Response<object>(new
         {
+            Id = user.Id,
             FirstName = user.Name,
             LastName = user.Surname,
             UserName = appUser?.UserName,
@@ -66,22 +70,47 @@ public class ProfileService : IProfileService
             user.Profile?.AvatarUrl,
             IsPrivate = user.Profile?.IsPrivate ?? false,
             Interests = user.UserInterests.Select(i => i.Interest.ToString()).ToList(),
-            FollowerCount = followerCount,
-            FollowingCount = followingCount
+            FollowersCount = followerCount,
+            FollowingCount = followingCount,
+            NotesCount = notesCount,
+            LikesCount = likesCount
         });
     }
 
-    public async Task<Response<object>> GetProfileAsync(Guid userId)
+    public async Task<Response<object>> GetProfileAsync(string userIdOrUsername)
     {
-        var user = await _dbContext.AppUsers
+        bool isGuid = Guid.TryParse(userIdOrUsername, out Guid parsedUserId);
+
+        var query = _dbContext.AppUsers
             .Include(u => u.Profile)
             .Include(u => u.UserInterests)
-            .FirstOrDefaultAsync(u => u.Id == userId);
+            .AsQueryable();
+
+        User? user = null;
+        CleanArchitecture.Infrastructure.Models.ApplicationUser? appUser = null;
+
+        if (isGuid)
+        {
+            user = await query.FirstOrDefaultAsync(u => u.Id == parsedUserId);
+            if (user != null)
+            {
+                appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>()
+                    .FirstOrDefaultAsync(u => u.Id == user.IdentityId);
+            }
+        }
+        else
+        {
+            // Search by username
+            appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>()
+                .FirstOrDefaultAsync(u => u.UserName.ToLower() == userIdOrUsername.ToLower());
+            
+            if (appUser != null)
+            {
+                user = await query.FirstOrDefaultAsync(u => u.IdentityId == appUser.Id);
+            }
+        }
 
         if (user == null) return new Response<object>("User not found.");
-
-        var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>()
-            .FirstOrDefaultAsync(u => u.Id == user.IdentityId);
 
         var currentAppUser = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == _authenticatedUser.UserId);
         var currentAppUserId = currentAppUser?.Id ?? Guid.Empty;
@@ -93,8 +122,12 @@ public class ProfileService : IProfileService
             .Select(f => f.Status)
             .FirstOrDefaultAsync();
 
+        var notesCount = await _dbContext.Notes.CountAsync(n => n.CreatorId == user.Id);
+        var likesCount = await _dbContext.NoteLikes.CountAsync(nl => nl.Note.CreatorId == user.Id);
+
         return new Response<object>(new
         {
+            Id = user.Id,
             FirstName = user.Name,
             LastName = user.Surname,
             UserName = appUser?.UserName,
@@ -104,8 +137,10 @@ public class ProfileService : IProfileService
             user.Profile?.AvatarUrl,
             IsPrivate = user.Profile?.IsPrivate ?? false,
             Interests = user.UserInterests.Select(i => i.Interest.ToString()).ToList(),
-            FollowerCount = followerCount,
+            FollowersCount = followerCount,
             FollowingCount = followingCount,
+            NotesCount = notesCount,
+            LikesCount = likesCount,
             FollowStatus = (int)followStatus
         });
     }
