@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.DTOs.Notes;
@@ -93,5 +94,28 @@ public class NoteService : INoteService
 
         return new Response<object>(result);
     }
-    
+
+    public async Task<Response<List<NoteListDto>>> GetMyNotesAsync()
+    {
+        var userId = _userContext.UserId;
+
+        var notes = await _dbContext.Notes
+            .Where(n => n.CreatorId == userId && n.DeletedAt == null)
+            .Include(n => n.Repository)
+            .OrderByDescending(n => n.Created)
+            .Select(n => new NoteListDto
+            {
+                Id = n.Id,
+                Title = n.Title,
+                FileUrl = n.FileUrl,
+                FileType = n.FileType,
+                Visibility = n.Visibility.ToString(),
+                RepositoryId = n.RepositoryId,
+                RepositoryName = n.Repository != null ? n.Repository.Name : null,
+                CreatedAt = n.Created
+            })
+            .ToListAsync();
+
+        return new Response<List<NoteListDto>>(notes);
+    }
 }
