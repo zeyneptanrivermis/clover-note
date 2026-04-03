@@ -6,6 +6,8 @@ import { FeedComponent } from './feed.component';
 import { FeedPageComponent } from './feed-page/feed-page.component';
 
 
+import { LayoutsModule } from '../../layouts/layouts.module';
+
 @NgModule({
   declarations: [
     FeedComponent,
@@ -13,7 +15,8 @@ import { FeedPageComponent } from './feed-page/feed-page.component';
   ],
   imports: [
     CommonModule,
-    FeedRoutingModule
+    FeedRoutingModule,
+    LayoutsModule
   ]
 })
 export class FeedModule { }
