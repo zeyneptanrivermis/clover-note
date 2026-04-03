@@ -15,6 +15,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using System;
+using CleanArchitecture.Core.Interfaces.Notes;
+using CleanArchitecture.Application.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -42,7 +44,10 @@ builder.Configuration.AddJsonFile("appsettings.Development.json", optional: true
 builder.Services.AddApplicationLayer();
 builder.Services.AddPersistenceInfrastructure(builder.Configuration);
 builder.Services.AddSwaggerExtension();
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.ModelBinderProviders.Insert(0, new CleanArchitecture.WebApi.Binders.JsonModelBinderProvider());
+});
 builder.Services.AddApiVersioningExtension();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpContextAccessor();
@@ -50,7 +55,9 @@ builder.Services.AddScoped<IAuthenticatedUserService, AuthenticatedUserService>(
 builder.Services.AddScoped<BlobStorageService>();
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
-
+builder.Services.AddScoped<INoteService, NoteService>();
+builder.Services.AddScoped<INoteStorage, NoteStorage>();
+builder.Services.AddScoped<IUserContext, UserContext>();
 
 //Build the application
 var app = builder.Build();
