@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import '../../../auth/data/models/enum_model.dart';
 import '../../../auth/data/repositories/enum_repository.dart';
-import '../../../../core/network/api_endpoints.dart';
+import 'package:mobile/core/network/network.dart';
 import '../../data/models/profile_model.dart';
 import '../../data/repositories/profile_repository.dart';
-import '../../../../core/network/dio_client.dart';
+import 'package:mobile/core/network/api/dio_client.dart';
 import '../../../../core/network/interceptors/error_interceptor.dart';
 
 class EditProfilePage extends StatefulWidget {
@@ -118,7 +118,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profil başarıyla güncellendi.')),
+          const SnackBar(content: Text('Profil baÅŸarÄ±yla gÃ¼ncellendi.')),
         );
         Navigator.pop(context, true);
       }
@@ -140,7 +140,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       try {
         final newUrl = await _profileRepository.uploadAvatar(image);
         final formattedUrl = ApiEndpoints.getImageUrl(newUrl);
-        await DioClient.instance.storage.write(key: 'user_avatar', value: formattedUrl);
+        await DioClient.instance.storage.write('user_avatar', formattedUrl);
         // Refresh the global app bar avatar
         MainWrapper.globalKey.currentState?.refreshAvatar();
         setState(() {
@@ -156,7 +156,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Avatar yüklenemedi.')),
+            const SnackBar(content: Text('Avatar yÃ¼klenemedi.')),
           );
         }
       } finally {
@@ -202,7 +202,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ),
           if (_isSaving)
             Container(
-              color: Colors.black26,
+              color: AppColors.black26,
               child: const Center(child: CircularProgressIndicator()),
             ),
         ],
@@ -212,13 +212,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   PreferredSizeWidget _buildAppBar(BuildContext context, bool isDark) {
     return AppBar(
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparent,
       elevation: 0,
       leading: Center(
         child: TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(
-            'İptal',
+            'Ä°ptal',
             style: TextStyle(
               color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
               fontSize: 14,
@@ -229,9 +229,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
       ),
       leadingWidth: 80,
       title: Text(
-        'Profili Düzenle',
+        'Profili DÃ¼zenle',
         style: TextStyle(
-          color: isDark ? Colors.white : AppColors.lightHeading,
+          color: isDark ? AppColors.white : AppColors.lightHeading,
           fontSize: 16,
           fontWeight: FontWeight.w800,
         ),
@@ -264,10 +264,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
           const SizedBox(height: 24),
           _buildTextField('AD SOYAD', _nameController, isDark),
           const SizedBox(height: 20),
-          _buildTextArea('BİYO', _bioController, isDark),
+          _buildTextArea('BÄ°YO', _bioController, isDark),
           const SizedBox(height: 20),
           _buildDropdown<int>(
-            'ÜNİVERSİTE',
+            'ÃœNÄ°VERSÄ°TE',
             _selectedUniversityId,
             _universities.map((e) => DropdownMenuItem<int>(
               value: e.id,
@@ -278,7 +278,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ),
           const SizedBox(height: 20),
           _buildDropdown<int>(
-            'BÖLÜM',
+            'BÃ–LÃœM',
             _selectedDepartmentId,
             _departments.map((e) => DropdownMenuItem<int>(
               value: e.id,
@@ -305,12 +305,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isDark ? AppColors.lightBody : Colors.white,
+                    color: isDark ? AppColors.lightBody : AppColors.white,
                     width: 4,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: AppColors.black.withOpacity(0.05),
                       blurRadius: 4,
                     ),
                   ],
@@ -334,7 +334,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   decoration: BoxDecoration(
                     color: AppColors.lightPrimary,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 4),
+                    border: Border.all(color: AppColors.white, width: 4),
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.lightPrimary.withOpacity(0.3),
@@ -346,7 +346,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   child: const Icon(
                     Icons.photo_camera,
                     size: 14,
-                    color: Colors.white,
+                    color: AppColors.white,
                   ),
                 ),
               ),
@@ -355,7 +355,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         ),
         const SizedBox(height: 12),
         const Text(
-          'AVATARI DEĞİŞTİR',
+          'AVATARI DEÄÄ°ÅTÄ°R',
           style: TextStyle(
             color: AppColors.lightSubtle,
             fontSize: 10,
@@ -514,13 +514,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
             child: DropdownButton<T>(
               value: value,
               isExpanded: true,
-              icon: const Icon(Icons.expand_more, color: AppColors.lightSubtle),
+              icon: Icon(Icons.expand_more, color: AppColors.lightSubtle),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : AppColors.lightHeading,
+                color: isDark ? AppColors.white : AppColors.lightHeading,
               ),
-              dropdownColor: isDark ? AppColors.darkSurface : Colors.white,
+              dropdownColor: isDark ? AppColors.darkSurface : AppColors.white,
               onChanged: onChanged,
               items: items,
             ),
@@ -537,7 +537,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildCardHeader('İlgi Alanları', Icons.label, isDark),
+          _buildCardHeader('Ä°lgi AlanlarÄ±', Icons.label, isDark),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
@@ -629,7 +629,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   void _showAddInterestsDialog(bool isDark) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: isDark ? AppColors.darkBackground : Colors.white,
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -642,7 +642,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'İlgi Alanı Ekle',
+                    'Ä°lgi AlanÄ± Ekle',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
@@ -669,14 +669,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                                 horizontal: 16, vertical: 10,
                               ),
                               decoration: BoxDecoration(
-                                color: isSelected ? AppColors.lightPrimary : Colors.transparent,
+                                color: isSelected ? AppColors.lightPrimary : AppColors.transparent,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: AppColors.lightPrimary),
                               ),
                               child: Text(
                                 interest.name,
                                 style: TextStyle(
-                                  color: isSelected ? Colors.white : AppColors.lightPrimary,
+                                  color: isSelected ? AppColors.white : AppColors.lightPrimary,
                                 ),
                               ),
                             ),
@@ -710,15 +710,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
           const SizedBox(height: 16),
           _buildPrefSwitchItem(
             'Profilimi Gizle',
-            'Sadece onayladığın kişilerin paylaşımlarını görmesine izin ver',
+            'Sadece onayladÄ±ÄŸÄ±n kiÅŸilerin paylaÅŸÄ±mlarÄ±nÄ± gÃ¶rmesine izin ver',
             _isPrivateProfile,
             (v) => setState(() => _isPrivateProfile = v),
             isDark,
           ),
           const Divider(height: 32),
           _buildPrefSwitchItem(
-            'Aktivite Zaman Çizelgesi',
-            'Öğrenme serinizi herkese açık olarak gösterin',
+            'Aktivite Zaman Ã‡izelgesi',
+            'Ã–ÄŸrenme serinizi herkese aÃ§Ä±k olarak gÃ¶sterin',
             _isActivityTimelineVisible,
             (v) => setState(() => _isActivityTimelineVisible = v),
             isDark,
@@ -761,7 +761,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         Switch(
           value: value,
           onChanged: onChanged,
-          activeColor: Colors.white,
+          activeColor: AppColors.white,
           activeTrackColor: AppColors.lightPrimary,
         ),
       ],
@@ -775,7 +775,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildCardHeader('Güvenlik', Icons.lock_open, isDark),
+          _buildCardHeader('GÃ¼venlik', Icons.lock_open, isDark),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -785,7 +785,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 backgroundColor: isDark
                     ? AppColors.darkSurface
                     : AppColors.lightBackground,
-                foregroundColor: isDark ? Colors.white : AppColors.lightHeading,
+                foregroundColor: isDark ? AppColors.white : AppColors.lightHeading,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
@@ -801,7 +801,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   Padding(
                     padding: EdgeInsets.only(left: 16),
                     child: Text(
-                      'Şifreyi Değiştir',
+                      'Åifreyi DeÄŸiÅŸtir',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
@@ -846,7 +846,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Hesabınızı ve tüm ilişkili verileri kalıcı olarak silin. Bu işlem geri alınamaz.',
+            'HesabÄ±nÄ±zÄ± ve tÃ¼m iliÅŸkili verileri kalÄ±cÄ± olarak silin. Bu iÅŸlem geri alÄ±namaz.',
             style: TextStyle(
               fontSize: 12,
               color: Color(0xFFE11D48),
@@ -860,7 +860,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               onPressed: () {},
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFE11D48),
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.white,
                 elevation: 10,
                 shadowColor: const Color(0xFFE11D48).withOpacity(0.3),
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -869,7 +869,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 ),
               ),
               child: const Text(
-                'Hesabı Sil',
+                'HesabÄ± Sil',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
               ),
             ),
@@ -894,7 +894,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            color: isDark ? Colors.white : AppColors.lightHeading,
+            color: isDark ? AppColors.white : AppColors.lightHeading,
           ),
         ),
       ],
@@ -903,14 +903,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   BoxDecoration _cardDecoration(bool isDark) {
     return BoxDecoration(
-      color: isDark ? AppColors.darkSurface.withOpacity(0.8) : Colors.white,
+      color: isDark ? AppColors.darkSurface.withOpacity(0.8) : AppColors.white,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(
         color: isDark ? AppColors.lightBody : AppColors.lightSurface,
       ),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(0.01),
+          color: AppColors.black.withOpacity(0.01),
           blurRadius: 10,
           offset: const Offset(0, 4),
         ),
@@ -918,3 +918,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

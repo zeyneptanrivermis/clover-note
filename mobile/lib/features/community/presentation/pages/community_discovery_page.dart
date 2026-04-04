@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/search_input.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/base/base.dart';
 import 'community_hub_page.dart';
 
 class CommunityDiscoveryPage extends StatelessWidget {
@@ -34,7 +34,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       sliver: SliverToBoxAdapter(
-        child: SearchInput(hintText: 'Bir topluluk arayın...'),
+        child: SearchInput(hintText: 'Bir topluluk arayÄ±n...'),
       ),
     );
   }
@@ -83,7 +83,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Topluluklarınız',
+                  'TopluluklarÄ±nÄ±z',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -93,7 +93,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                 TextButton(
                   onPressed: () {},
                   child: Text(
-                    'Hepsini gör',
+                    'Hepsini gÃ¶r',
                     style: TextStyle(
                       color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
                       fontWeight: FontWeight.w600,
@@ -137,7 +137,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                               border: Border.all(
                                 color: comm['verified'] as bool
                                     ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                                    : Colors.transparent,
+                                    : AppColors.transparent,
                                 width: 2,
                               ),
                               image: DecorationImage(
@@ -153,12 +153,12 @@ class CommunityDiscoveryPage extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.all(2),
                                 decoration: BoxDecoration(
-                                  color: isDark ? AppColors.darkPrimary : AppColors.lightGreen,
+                                  color: isDark ? AppColors.darkPrimary : AppColors.successPrimary,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.verified_user,
-                                  color: Colors.white,
+                                  color: AppColors.n0,
                                   size: 12,
                                 ),
                               ),
@@ -190,7 +190,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
       sliver: SliverToBoxAdapter(
         child: Text(
-          'Toplulukları Keşfet',
+          'TopluluklarÄ± KeÅŸfet',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -203,10 +203,10 @@ class CommunityDiscoveryPage extends StatelessWidget {
 
   Widget _buildTopicFilters(bool isDark) {
     final topics = [
-      'Tüm Konular',
-      'Mühendislik',
-      'İşletme',
-      'Tıp',
+      'TÃ¼m Konular',
+      'MÃ¼hendislik',
+      'Ä°ÅŸletme',
+      'TÄ±p',
       'Edebiyat',
     ];
     return SliverToBoxAdapter(
@@ -225,7 +225,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
               decoration: BoxDecoration(
                 color: isFirst
                     ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                    : (isDark ? AppColors.darkSurface : Colors.white),
+                    : (isDark ? AppColors.darkSurface : AppColors.n0),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isFirst
@@ -240,7 +240,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                     fontSize: 14,
                     fontWeight: isFirst ? FontWeight.bold : FontWeight.w500,
                     color: isFirst
-                        ? Colors.white
+                        ? AppColors.n0
                         : (isDark ? AppColors.darkSubtle : AppColors.lightBody),
                   ),
                 ),
@@ -257,20 +257,20 @@ class CommunityDiscoveryPage extends StatelessWidget {
       {
         'title': 'Organic Chemistry II',
         'type': 'PUBLIC',
-        'members': '2.4b üye',
+        'members': '2.4b Ã¼ye',
         'polls': '12 Aktif Anket',
         'questions': '85 Soru',
-        'gradient': [AppColors.lightPrimary, AppColors.lightGreen],
+        'gradient': [AppColors.lightPrimary, AppColors.successPrimary],
         'image':
             'https://lh3.googleusercontent.com/aida-public/AB6AXuAmzjISsq9v6Y2s9sN7xP5ukODd1lPgQpT5aFJHa-EvXNPiW6JRfltzJplin00Nf-ukgwElNiWU67f-SuiBRst_12cmaPp3IldwB7BU93dfMMxVY4LBPe9p8-sxAJNtnQutnGcf9NKnuxSJCuPJ3GzGqzrTQbz-UjltspDhgAT0N0V6Z3I9dW3YxoyVrjXz4PbOEeDqsIQhJX5jwp8sZhnbpYYosK3GQcz0VbMhZlUDYKXSywtUjg8lqjEjJSOLdGSTg222Q4_AJDvi',
       },
       {
         'title': 'Macroeconomics 101',
         'type': 'PRIVATE',
-        'members': '1.8b üye',
+        'members': '1.8b Ã¼ye',
         'polls': '210 not',
         'questions': '45 Konu',
-        'gradient': [AppColors.success, Colors.teal],
+        'gradient': [AppColors.successPrimary, AppColors.brandPrimaryHover],
         'image':
             'https://lh3.googleusercontent.com/aida-public/AB6AXuBKxHtm4MqF12zwyxpKyDnawfw-oQDkIjRbwXCct--IMsiwOj4CY9ZC7xgQTN2m4grmOqlTDvQs9MOEWcQknSfdLCIeh0aO8stIXzTaQq-XEN4TP_7ngQVsZMWu4dhZpUsuISaJ-NdyUv5GFMD8a5WI8gZtLGE6VWkrr_LM7GMzx1U2PBD3yrN0PNOTzlPgp1xIioua_N3hVrRF3wjqwY_i5nS8WRk0Wr5L0k2C8BlAUB_Ien5O-V9i9NI2Oyw32QZuek0DH051iZDp',
       },
@@ -296,14 +296,14 @@ class CommunityDiscoveryPage extends StatelessWidget {
             child: Container(
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : Colors.white,
+                color: isDark ? AppColors.darkSurface : AppColors.n0,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+                    color: AppColors.n950.withOpacity(isDark ? 0.3 : 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -333,7 +333,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
+                              color: AppColors.n0.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
@@ -342,14 +342,14 @@ class CommunityDiscoveryPage extends StatelessWidget {
                                   data['type'] == 'PUBLIC'
                                       ? Icons.public
                                       : Icons.lock,
-                                  color: Colors.white,
+                                  color: AppColors.n0,
                                   size: 12,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  data['type'] == 'PUBLIC' ? 'HALKA AÇIK' : 'ÖZEL',
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  data['type'] == 'PUBLIC' ? 'HALKA AÃ‡IK' : 'Ã–ZEL',
+                                  style: TextStyle(
+                                    color: AppColors.n0,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -376,7 +376,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                                 height: 64,
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: Colors.white,
+                                    color: AppColors.n0,
                                     width: 4,
                                   ),
                                   borderRadius: BorderRadius.circular(12),
@@ -403,8 +403,8 @@ class CommunityDiscoveryPage extends StatelessWidget {
                                 );
                               },
                               style: ElevatedButton.styleFrom(
-                               backgroundColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                                foregroundColor: Colors.white,
+                               backgroundColor: isDark ? AppColors.n800 : AppColors.n0,
+                                foregroundColor: AppColors.n0,
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(20),
@@ -414,7 +414,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                                 ),
                               ),
                               child: const Text(
-                                'Katıl',
+                                'KatÄ±l',
                                 style: TextStyle(fontWeight: FontWeight.bold),
                               ),
                             ),
@@ -476,3 +476,12 @@ class CommunityDiscoveryPage extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

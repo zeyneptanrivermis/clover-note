@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class RepositoriesTab extends StatefulWidget {
   final bool isDark;
@@ -31,7 +31,7 @@ class _RepositoriesTabState extends State<RepositoriesTab>
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
-                  color: widget.isDark ? Colors.white : AppColors.lightHeading,
+                  color: widget.isDark ? AppColors.white : AppColors.lightHeading,
                 ),
               ),
               ElevatedButton.icon(
@@ -39,10 +39,10 @@ class _RepositoriesTabState extends State<RepositoriesTab>
                 icon: const Icon(Icons.add_circle, size: 18),
                 label: const Text('Create Repository'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.white,
                   foregroundColor: const Color(0xFF475569), // slate-600
                   elevation: 2,
-                  shadowColor: Colors.black.withOpacity(0.1),
+                  shadowColor: AppColors.black.withOpacity(0.1),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 8,
@@ -101,16 +101,16 @@ class _RepositoriesTabState extends State<RepositoriesTab>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: widget.isDark ? AppColors.darkSurface : Colors.white,
+        color: widget.isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: widget.isDark
-              ? Colors.white.withOpacity(0.05)
+              ? AppColors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: AppColors.black.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -134,7 +134,7 @@ class _RepositoriesTabState extends State<RepositoriesTab>
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                             color: widget.isDark
-                                ? Colors.white
+                                ? AppColors.white
                                 : AppColors.lightHeading,
                           ),
                         ),
@@ -242,7 +242,7 @@ class _RepositoriesTabState extends State<RepositoriesTab>
                 decoration: BoxDecoration(
                   color: AppColors.lightSurface,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
+                  border: Border.all(color: AppColors.white, width: 2),
                 ),
                 child: Center(
                   child: Text(
@@ -269,10 +269,19 @@ class _RepositoriesTabState extends State<RepositoriesTab>
         width: 24,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2),
+          border: Border.all(color: AppColors.white, width: 2),
           image: DecorationImage(image: NetworkImage(url), fit: BoxFit.cover),
         ),
       ),
     );
   }
 }
+
+
+
+
+
+
+
+
+

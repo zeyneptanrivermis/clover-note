@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class CommunityHeader extends StatelessWidget {
   final String name;
@@ -20,8 +20,8 @@ class CommunityHeader extends StatelessWidget {
     this.image,
     this.coverImage,
     this.isVerified = true,
-    this.memberCount = '12.4k Üye',
-    this.visibility = 'Açık Grup',
+    this.memberCount = '12.4k Ãœye',
+    this.visibility = 'AÃ§Ä±k Grup',
     required this.description,
     this.isJoined = true,
     required this.onBack,
@@ -65,9 +65,9 @@ class CommunityHeader extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black.withOpacity(0.3),
-                      Colors.transparent,
-                      Colors.black.withOpacity(0.5),
+                      AppColors.black.withOpacity(0.3),
+                      AppColors.transparent,
+                      AppColors.black.withOpacity(0.5),
                     ],
                   ),
                 ),
@@ -101,11 +101,11 @@ class CommunityHeader extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkBackground : Colors.white,
+                      color: isDark ? AppColors.darkBackground : AppColors.white,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
+                          color: AppColors.black.withOpacity(0.1),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -118,7 +118,7 @@ class CommunityHeader extends StatelessWidget {
                           clipBehavior: Clip.antiAlias,
                           child: CircleAvatar(
                             radius: 40,
-                            backgroundColor: isDark ? Colors.white10 : Colors.black.withOpacity(0.05),
+                            backgroundColor: isDark ? AppColors.white10 : AppColors.black.withOpacity(0.05),
                             child: Image.network(
                               (image?.isEmpty ?? true)
                                   ? 'https://images.unsplash.com/photo-1541339907198-e08759dfc3ef?q=80&w=2070&auto=format&fit=crop'
@@ -130,7 +130,7 @@ class CommunityHeader extends StatelessWidget {
                                 return Icon(
                                   Icons.group,
                                   size: 40,
-                                  color: isDark ? Colors.white38 : Colors.black38,
+                                  color: isDark ? AppColors.white38 : AppColors.black38,
                                 );
                               },
                             ),
@@ -142,11 +142,11 @@ class CommunityHeader extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: Colors.indigo,
                               shape: BoxShape.circle,
-                              border: Border.all(color: isDark ? AppColors.darkBackground : Colors.white, width: 2),
+                              border: Border.all(color: isDark ? AppColors.darkBackground : AppColors.white, width: 2),
                             ),
                             child: const Icon(
                               Icons.check,
-                              color: Colors.white,
+                              color: AppColors.white,
                               size: 14,
                             ),
                           ),
@@ -179,7 +179,7 @@ class CommunityHeader extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : AppColors.lightHeading,
+                  color: isDark ? AppColors.white : AppColors.lightHeading,
                 ),
               ),
               
@@ -215,11 +215,11 @@ class CommunityHeader extends StatelessWidget {
   Widget _buildCircularButton({required IconData icon, required VoidCallback onPressed}) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.3),
+        color: AppColors.black.withOpacity(0.3),
         shape: BoxShape.circle,
       ),
       child: IconButton(
-        icon: Icon(icon, color: Colors.white, size: 20),
+        icon: Icon(icon, color: AppColors.white, size: 20),
         onPressed: onPressed,
       ),
     );
@@ -232,14 +232,14 @@ class CommunityHeader extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurface : Colors.white,
+          color: isDark ? AppColors.darkSurface : AppColors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: (isDark ? AppColors.darkBorder : AppColors.lightBorder).withOpacity(0.5),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: AppColors.black.withOpacity(0.05),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -255,7 +255,7 @@ class CommunityHeader extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              isJoined ? 'Katıldın' : 'Katıl',
+              isJoined ? 'KatÄ±ldÄ±n' : 'KatÄ±l',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
@@ -285,3 +285,12 @@ class CommunityHeader extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

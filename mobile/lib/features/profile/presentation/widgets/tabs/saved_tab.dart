@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import '../collection_card.dart';
 import '../../pages/collection_detail_page.dart';
 
@@ -100,9 +100,7 @@ class _SavedTabState extends State<SavedTab>
               ),
               IconButton(
                 onPressed: () {},
-                icon: const Icon(
-                  Icons.create_new_folder_outlined,
-                  color: AppColors.lightPrimary,
+                icon: Icon(Icons.create_new_folder_outlined, color: AppColors.lightPrimary,
                 ),
               ),
             ],
@@ -145,3 +143,11 @@ class _SavedTabState extends State<SavedTab>
     );
   }
 }
+
+
+
+
+
+
+
+

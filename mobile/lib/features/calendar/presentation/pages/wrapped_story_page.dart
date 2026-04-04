@@ -1,6 +1,6 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import '../widgets/wrapped/wrapped_intro_screen.dart';
 import '../widgets/wrapped/wrapped_community_screen.dart';
 import '../widgets/wrapped/wrapped_content_screen.dart';
@@ -142,7 +142,7 @@ class _WrappedStoryPageState extends State<WrappedStoryPage> with SingleTickerPr
               top: MediaQuery.of(context).padding.top + 32,
               right: 16,
               child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                icon: const Icon(Icons.close, color: AppColors.white, size: 28),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ),
@@ -156,16 +156,16 @@ class _WrappedStoryPageState extends State<WrappedStoryPage> with SingleTickerPr
                     width: 24,
                     height: 24,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: AppColors.white.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Icon(Icons.note_alt, size: 14, color: Colors.white),
+                    child: const Icon(Icons.note_alt, size: 14, color: AppColors.white),
                   ),
                   const SizedBox(width: 8),
                   const Text(
                     'CloverNote',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.white,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
@@ -193,15 +193,15 @@ class _WrappedStoryPageState extends State<WrappedStoryPage> with SingleTickerPr
         return Container(
           height: 3,
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.3),
+            color: AppColors.white.withOpacity(0.3),
             borderRadius: BorderRadius.circular(2),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(2),
             child: LinearProgressIndicator(
               value: value,
-              backgroundColor: Colors.transparent,
-              valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+              backgroundColor: AppColors.transparent,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.white),
             ),
           ),
         );
@@ -209,3 +209,12 @@ class _WrappedStoryPageState extends State<WrappedStoryPage> with SingleTickerPr
     );
   }
 }
+
+
+
+
+
+
+
+
+

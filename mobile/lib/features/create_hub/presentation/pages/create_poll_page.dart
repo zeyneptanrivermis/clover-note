@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/shared/ui/widgets/custom_app_bar.dart';
-import 'package:mobile/shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 
 class CreatePollPage extends StatefulWidget {
   const CreatePollPage({super.key});
@@ -12,8 +11,8 @@ class CreatePollPage extends StatefulWidget {
 
 class _CreatePollPageState extends State<CreatePollPage> {
   final List<TextEditingController> _optionControllers = [
-    TextEditingController(text: 'Seçenek 1'),
-    TextEditingController(text: 'Seçenek 2'),
+    TextEditingController(text: 'SeÃ§enek 1'),
+    TextEditingController(text: 'SeÃ§enek 2'),
   ];
 
   @override
@@ -57,7 +56,7 @@ class _CreatePollPageState extends State<CreatePollPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'SEÇENEKLER',
+                  'SEÃ‡ENEKLER',
                   style: TextStyle(
                     color: subtleColor.withOpacity(0.5),
                     fontSize: 12,
@@ -69,7 +68,7 @@ class _CreatePollPageState extends State<CreatePollPage> {
                   onPressed: _addOption,
                   icon: Icon(Icons.add, color: primaryAccent, size: 18),
                   label: Text(
-                    'Seçenek Ekle',
+                    'SeÃ§enek Ekle',
                     style: TextStyle(color: primaryAccent, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -81,7 +80,7 @@ class _CreatePollPageState extends State<CreatePollPage> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _buildTextField(
-                  hint: 'Seçenek ${index + 1}',
+                  hint: 'SeÃ§enek ${index + 1}',
                   controller: _optionControllers[index],
                   cardColor: cardColor,
                   headingColor: headingColor,
@@ -107,15 +106,15 @@ class _CreatePollPageState extends State<CreatePollPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Anketi Başlat',
+                      'Anketi BaÅŸlat',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.black : Colors.white,
+                        color: isDark ? AppColors.black : AppColors.white,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(Icons.check_rounded, color: isDark ? Colors.black : Colors.white, size: 20),
+                    Icon(Icons.check_rounded, color: isDark ? AppColors.black : AppColors.white, size: 20),
                   ],
                 ),
               ),
@@ -170,3 +169,12 @@ class _CreatePollPageState extends State<CreatePollPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

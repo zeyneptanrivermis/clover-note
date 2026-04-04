@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class ApplicationSuccessPage extends StatelessWidget {
   const ApplicationSuccessPage({super.key});
@@ -15,7 +15,7 @@ class ApplicationSuccessPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
         actions: [
@@ -60,7 +60,7 @@ class ApplicationSuccessPage extends StatelessWidget {
                   const Positioned(
                     top: 0,
                     right: 0,
-                    child: Text('🎉', style: TextStyle(fontSize: 24)),
+                    child: Text('ğŸ‰', style: TextStyle(fontSize: 24)),
                   ),
                   Positioned(
                     bottom: 10,
@@ -71,14 +71,14 @@ class ApplicationSuccessPage extends StatelessWidget {
                         color: isDark ? Colors.greenAccent : Colors.green,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.check, size: 12, color: isDark ? Colors.black : Colors.white),
+                      child: Icon(Icons.check, size: 12, color: isDark ? AppColors.black : AppColors.white),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 48),
               Text(
-                'Başvuru Gönderildi 🎉',
+                'BaÅŸvuru GÃ¶nderildi ğŸ‰',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: headingColor,
@@ -88,7 +88,7 @@ class ApplicationSuccessPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Yeni bir topluluk başlatma isteğiniz inceleniyor. 24 saat içinde sizi bilgilendireceğiz.',
+                'Yeni bir topluluk baÅŸlatma isteÄŸiniz inceleniyor. 24 saat iÃ§inde sizi bilgilendireceÄŸiz.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: subtleColor,
@@ -107,9 +107,9 @@ class ApplicationSuccessPage extends StatelessWidget {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text(
-                    'Ana Sayfaya Dön',
+                    'Ana Sayfaya DÃ¶n',
                     style: TextStyle(
-                      color: isDark ? Colors.black : Colors.white,
+                      color: isDark ? AppColors.black : AppColors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -123,3 +123,12 @@ class ApplicationSuccessPage extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

@@ -1,5 +1,4 @@
-import '../../../core/network/dio_client.dart';
-import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/network.dart';
 
 class FollowService {
   final _dio = DioClient.instance.dio;
@@ -20,3 +19,11 @@ class FollowService {
     }
   }
 }
+
+
+
+
+
+
+
+

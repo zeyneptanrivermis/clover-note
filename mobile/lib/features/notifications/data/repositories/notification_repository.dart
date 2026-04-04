@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:mobile/core/network/api_endpoints.dart';
-import 'package:mobile/core/network/dio_client.dart';
+import 'package:mobile/core/network/network.dart';
 import 'package:mobile/features/notifications/data/models/notification_model.dart';
 
 class NotificationRepository {
@@ -42,3 +41,11 @@ class NotificationRepository {
     return 0;
   }
 }
+
+
+
+
+
+
+
+

@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/custom_app_bar.dart';
-import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../widgets/hub_tabs/hub_feed_tab.dart';
 import '../widgets/hub_tabs/hub_notes_tab.dart';
@@ -58,7 +57,7 @@ class _CommunityHubPageState extends State<CommunityHubPage>
               ? (isDark
                   ? AppColors.darkPrimary.withOpacity(0.15)
                   : AppColors.lightPrimary.withOpacity(0.1))
-              : Colors.transparent,
+              : AppColors.transparent,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Text(
@@ -66,7 +65,7 @@ class _CommunityHubPageState extends State<CommunityHubPage>
           style: TextStyle(
             color: isSelected
                 ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                : (isDark ? Colors.white.withOpacity(0.5) : Colors.grey),
+                : (isDark ? AppColors.white.withOpacity(0.5) : Colors.grey),
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
         ),
@@ -80,7 +79,7 @@ class _CommunityHubPageState extends State<CommunityHubPage>
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : Colors.white,
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.white,
       extendBody: true,
       extendBodyBehindAppBar: true,
       body: NestedScrollView(
@@ -91,7 +90,7 @@ class _CommunityHubPageState extends State<CommunityHubPage>
               child: CommunityHeader(
                 name: widget.communityName.isEmpty ? 'Topluluk' : widget.communityName,
                 image: widget.communityImage ?? '',
-                description: 'Kuantum mekaniğinin temellerini keşfediyoruz.',
+                description: 'Kuantum mekaniÄŸinin temellerini keÅŸfediyoruz.',
                 onBack: () => Navigator.pop(context),
                 onMore: () {},
                 onJoinTap: () {},
@@ -102,14 +101,14 @@ class _CommunityHubPageState extends State<CommunityHubPage>
               delegate: _SliverAppBarDelegate(
                 isDark: isDark,
                 child: Container(
-                  color: isDark ? AppColors.darkBackground : Colors.white,
+                  color: isDark ? AppColors.darkBackground : AppColors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: TabBar(
                   controller: _tabController,
                   isScrollable: true,
                   indicatorColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
                   indicatorWeight: 2,
-                  dividerColor: Colors.transparent,
+                  dividerColor: AppColors.transparent,
                   tabAlignment: TabAlignment.start,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   labelPadding: const EdgeInsets.symmetric(horizontal: 4),
@@ -117,7 +116,7 @@ class _CommunityHubPageState extends State<CommunityHubPage>
                     _buildTab('Notlar', 0, isDark),
                     _buildTab('Soru-Cevap', 1, isDark),
                     _buildTab('Anketler', 2, isDark),
-                    _buildTab('Hakkında', 3, isDark),
+                    _buildTab('HakkÄ±nda', 3, isDark),
                   ],
                 ),
                 ),
@@ -152,16 +151,14 @@ class _CommunityHubPageState extends State<CommunityHubPage>
               padding: const EdgeInsets.only(bottom: 70),
               child: FloatingActionButton.extended(
                 onPressed: () {},
-                backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
+                backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(30),
                   side: BorderSide(
                     color: AppColors.lightPrimary.withOpacity(0.2),
                   ),
                 ),
-                icon: const Icon(
-                  Icons.add_comment,
-                  color: AppColors.lightPrimary,
+                icon: Icon(Icons.add_comment, color: AppColors.lightPrimary,
                   size: 20,
                 ),
                 label: const Text(
@@ -200,3 +197,11 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
     return true;
   }
 }
+
+
+
+
+
+
+
+

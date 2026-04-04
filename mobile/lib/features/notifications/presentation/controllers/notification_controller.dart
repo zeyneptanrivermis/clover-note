@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:mobile/core/network/signalr_service.dart';
+import 'package:mobile/core/services/services.dart';
 import 'package:mobile/features/notifications/data/models/notification_model.dart';
 import 'package:mobile/features/notifications/data/repositories/notification_repository.dart';
 
@@ -179,3 +179,11 @@ class NotificationController extends ChangeNotifier {
     super.dispose();
   }
 }
+
+
+
+
+
+
+
+

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import '../pages/wrapped_story_page.dart';
 
 class YearView extends StatelessWidget {
@@ -19,7 +19,7 @@ class YearView extends StatelessWidget {
 
           // Yearly Summary
           Text(
-            'YILLIK ÖZET',
+            'YILLIK Ã–ZET',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
@@ -34,7 +34,7 @@ class YearView extends StatelessWidget {
                 child: _buildSummaryCard(
                   icon: Icons.description_rounded,
                   value: '124',
-                  label: 'Paylaşılan Notlar',
+                  label: 'PaylaÅŸÄ±lan Notlar',
                   iconColor: AppColors.lightPrimary,
                 ),
               ),
@@ -85,7 +85,7 @@ class YearView extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: isDark ? Colors.black.withOpacity(0.3) : AppColors.lightPrimary.withOpacity(0.3),
+              color: isDark ? AppColors.black.withOpacity(0.3) : AppColors.lightPrimary.withOpacity(0.3),
               blurRadius: 15,
               offset: const Offset(0, 8),
             ),
@@ -96,10 +96,10 @@ class YearView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: AppColors.white.withOpacity(0.2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.auto_awesome, color: Colors.white, size: 28),
+              child: const Icon(Icons.auto_awesome, color: AppColors.white, size: 28),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -109,23 +109,23 @@ class YearView extends StatelessWidget {
                   const Text(
                     '2025 Wrapped',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Geçen yılki akademik özetini gör!',
+                    'GeÃ§en yÄ±lki akademik Ã¶zetini gÃ¶r!',
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
+                      color: AppColors.white.withOpacity(0.9),
                       fontSize: 13,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 20),
+            const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.white, size: 20),
           ],
         ),
       ),
@@ -136,11 +136,11 @@ class YearView extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.03) : Colors.white,
+        color: isDark ? AppColors.white.withOpacity(0.03) : AppColors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.05)
+              ? AppColors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
       ),
@@ -151,7 +151,7 @@ class YearView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'AKADEMİK AKTİVİTE',
+                'AKADEMÄ°K AKTÄ°VÄ°TE',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -160,7 +160,7 @@ class YearView extends StatelessWidget {
                 ),
               ),
               Text(
-                'Toplam: 482 Çalışma Saati',
+                'Toplam: 482 Ã‡alÄ±ÅŸma Saati',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -191,13 +191,13 @@ class YearView extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  _buildLegendItem(AppColors.lightPrimary, 'Yüksek'),
+                  _buildLegendItem(AppColors.lightPrimary, 'YÃ¼ksek'),
                   const SizedBox(width: 8),
-                  _buildLegendItem(AppColors.lightBorder, 'Düşük'),
+                  _buildLegendItem(AppColors.lightBorder, 'DÃ¼ÅŸÃ¼k'),
                 ],
               ),
               const Text(
-                'Oca – Ara 2024',
+                'Oca â€“ Ara 2024',
                 style: TextStyle(fontSize: 10, color: AppColors.lightSubtle),
               ),
             ],
@@ -240,13 +240,13 @@ class YearView extends StatelessWidget {
   Widget _buildMonthsGrid() {
     final months = [
       'Oca',
-      'Şub',
+      'Åub',
       'Mar',
       'Nis',
       'May',
       'Haz',
       'Tem',
-      'Ağu',
+      'AÄŸu',
       'Eyl',
       'Eki',
       'Kas',
@@ -311,11 +311,11 @@ class YearView extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.03) : Colors.white,
+        color: isDark ? AppColors.white.withOpacity(0.03) : AppColors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.05)
+              ? AppColors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
       ),
@@ -329,7 +329,7 @@ class YearView extends StatelessWidget {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: isDark ? AppColors.white : AppColors.lightHeading,
             ),
           ),
           const SizedBox(height: 4),
@@ -346,3 +346,12 @@ class YearView extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

@@ -1,8 +1,7 @@
 import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import '../network/dio_client.dart';
-import '../network/api_endpoints.dart';
+import '../network/network.dart';
 
 class PushNotificationService {
   static final PushNotificationService instance = PushNotificationService._internal();
@@ -80,3 +79,11 @@ class PushNotificationService {
     );
   }
 }
+
+
+
+
+
+
+
+

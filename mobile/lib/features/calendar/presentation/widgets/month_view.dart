@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class MonthView extends StatefulWidget {
   final bool isDark;
@@ -30,7 +30,7 @@ class _MonthViewState extends State<MonthView> {
     final date = selectedDate ?? DateTime.now();
 
     final weekdays = [
-      "Pzt","Sal","Çar","Per","Cum","Cmt","Paz"
+      "Pzt","Sal","Ã‡ar","Per","Cum","Cmt","Paz"
     ];
 
     return "${weekdays[date.weekday - 1]} ${date.day}";
@@ -39,8 +39,8 @@ class _MonthViewState extends State<MonthView> {
   Widget _buildMonthHeader() {
 
     final months = [
-      "Ocak","Şubat","Mart","Nisan","Mayıs","Haziran",
-      "Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"
+      "Ocak","Åubat","Mart","Nisan","MayÄ±s","Haziran",
+      "Temmuz","AÄŸustos","EylÃ¼l","Ekim","KasÄ±m","AralÄ±k"
     ];
 
     final monthName = months[focusedMonth.month - 1];
@@ -67,7 +67,7 @@ class _MonthViewState extends State<MonthView> {
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: widget.isDark
-                ? Colors.white
+                ? AppColors.white
                 : AppColors.lightHeading,
           ),
         ),
@@ -103,12 +103,12 @@ class _MonthViewState extends State<MonthView> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: widget.isDark
-                  ? Colors.white.withOpacity(0.03)
-                  : Colors.white,
+                  ? AppColors.white.withOpacity(0.03)
+                  : AppColors.white,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
                 color: widget.isDark
-                    ? Colors.white.withOpacity(0.05)
+                    ? AppColors.white.withOpacity(0.05)
                     : AppColors.lightSurface,
               ),
             ),
@@ -186,11 +186,11 @@ class _MonthViewState extends State<MonthView> {
                                         : FontWeight.w500,
 
                                 color: isSelected
-                                    ? Colors.white
+                                    ? AppColors.white
                                     : (!isCurrentMonth
                                         ? const Color(0xFFCBD5E1)
                                         : (widget.isDark
-                                            ? Colors.white
+                                            ? AppColors.white
                                             : AppColors.lightHeading)),
                               ),
                             ),
@@ -215,7 +215,7 @@ class _MonthViewState extends State<MonthView> {
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: widget.isDark
-                      ? Colors.white
+                      ? AppColors.white
                       : AppColors.lightHeading,
                 ),
               ),
@@ -225,7 +225,7 @@ class _MonthViewState extends State<MonthView> {
           const SizedBox(height: 16),
 
           _buildAgendaItem(
-            title: 'Kalkülüs Vizesi',
+            title: 'KalkÃ¼lÃ¼s Vizesi',
             type: 'SINAV',
             color: Colors.red,
             time: '09:00 - 11:30',
@@ -235,7 +235,7 @@ class _MonthViewState extends State<MonthView> {
 
           _buildAgendaItem(
             title: 'Lab Teslimi',
-            type: 'SON TESLİM',
+            type: 'SON TESLÄ°M',
             color: AppColors.lightPrimary,
             time: 'Son: 14:30',
           ),
@@ -248,7 +248,7 @@ class _MonthViewState extends State<MonthView> {
 
   Widget _buildWeekdayLabels() {
 
-    final weekdays = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+    final weekdays = ['Pzt','Sal','Ã‡ar','Per','Cum','Cmt','Paz'];
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -283,12 +283,12 @@ class _MonthViewState extends State<MonthView> {
 
       decoration: BoxDecoration(
         color: widget.isDark
-            ? Colors.white.withOpacity(0.03)
-            : Colors.white,
+            ? AppColors.white.withOpacity(0.03)
+            : AppColors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: widget.isDark
-              ? Colors.white.withOpacity(0.05)
+              ? AppColors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
       ),
@@ -322,7 +322,7 @@ class _MonthViewState extends State<MonthView> {
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: widget.isDark
-                            ? Colors.white
+                            ? AppColors.white
                             : AppColors.lightHeading,
                       ),
                     ),
@@ -376,3 +376,11 @@ class _MonthViewState extends State<MonthView> {
     );
   }
 }
+
+
+
+
+
+
+
+

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class WrappedIntroScreen extends StatelessWidget {
   final bool isDark;
@@ -30,12 +30,12 @@ class WrappedIntroScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 48,
                   fontWeight: FontWeight.w800,
-                  color: Colors.white,
+                  color: AppColors.white,
                   height: 1.1,
                 ),
               ),
               const Text(
-                'Senin\nAkademik\nYolculuğun',
+                'Senin\nAkademik\nYolculuÄŸun',
                 style: TextStyle(
                   fontSize: 40,
                   fontWeight: FontWeight.w800,
@@ -48,13 +48,13 @@ class WrappedIntroScreen extends StatelessWidget {
               // Stats Cards
               _buildStatCard(
                 title: 'TOPLAM ODAKLANMA',
-                value: '482 Saat\nÇalışma',
+                value: '482 Saat\nÃ‡alÄ±ÅŸma',
                 icon: Icons.access_time_rounded,
               ),
               const SizedBox(height: 16),
               _buildStatCard(
                 title: 'TOPLULUK KATKISI',
-                value: '124 Not Paylaştın',
+                value: '124 Not PaylaÅŸtÄ±n',
                 icon: Icons.note_add_rounded,
               ),
               
@@ -64,11 +64,11 @@ class WrappedIntroScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.white,
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: AppColors.black.withOpacity(0.1),
                       blurRadius: 10,
                       offset: const Offset(0, 5),
                     ),
@@ -80,7 +80,7 @@ class WrappedIntroScreen extends StatelessWidget {
                     Icon(Icons.share_rounded, color: isDark ? const Color(0xFF4a6b4a) : const Color(0xFF4a6b4a), size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      'Paylaş',
+                      'PaylaÅŸ',
                       style: TextStyle(
                         color: isDark ? const Color(0xFF4a6b4a) : const Color(0xFF4a6b4a),
                         fontWeight: FontWeight.bold,
@@ -102,9 +102,9 @@ class WrappedIntroScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
+        color: AppColors.white.withOpacity(0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.15)),
+        border: Border.all(color: AppColors.white.withOpacity(0.15)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -116,7 +116,7 @@ class WrappedIntroScreen extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.7),
+                    color: AppColors.white.withOpacity(0.7),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.0,
@@ -126,7 +126,7 @@ class WrappedIntroScreen extends StatelessWidget {
                 Text(
                   value,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.white,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     height: 1.2,
@@ -139,7 +139,7 @@ class WrappedIntroScreen extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
+              color: AppColors.white.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: const Color(0xFFa2d1a2), size: 24),
@@ -149,3 +149,12 @@ class WrappedIntroScreen extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mobile/core/services/storage_service.dart';
 
 class AuthInterceptor extends Interceptor {
-  final FlutterSecureStorage storage;
+  final StorageService storage;
 
   AuthInterceptor({required this.storage});
 
@@ -11,7 +11,7 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final token = await storage.read(key: 'access_token');
+    final token = await storage.getAccessToken();
 
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
@@ -20,3 +20,11 @@ class AuthInterceptor extends Interceptor {
     handler.next(options);
   }
 }
+
+
+
+
+
+
+
+

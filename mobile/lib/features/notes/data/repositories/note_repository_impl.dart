@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:mobile/core/network/api_endpoints.dart';
-import 'package:mobile/core/network/dio_client.dart';
+import 'package:mobile/core/network/network.dart';
 import '../../domain/models/create_note_request.dart';
 import '../../domain/repositories/note_repository.dart';
 
@@ -38,3 +37,11 @@ class NoteRepositoryImpl implements INoteRepository {
     }
   }
 }
+
+
+
+
+
+
+
+

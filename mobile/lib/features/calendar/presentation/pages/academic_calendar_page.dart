@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import '../widgets/week_view.dart';
 import '../widgets/month_view.dart';
 import '../widgets/year_view.dart';
-import '../../../../shared/ui/widgets/custom_app_bar.dart';
-import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 
 class AcademicCalendarPage extends StatefulWidget {
@@ -36,7 +35,7 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 color: isDark
-                    ? Colors.white.withOpacity(0.05)
+                    ? AppColors.white.withOpacity(0.05)
                     : AppColors.lightBorder.withOpacity(0.5),
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -44,7 +43,7 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
                 children: [
                    _buildToggleButton(0, 'Hafta', isDark),
                   _buildToggleButton(1, 'Ay', isDark),
-                  _buildToggleButton(2, 'Yıl', isDark),
+                  _buildToggleButton(2, 'YÄ±l', isDark),
                 ],
               ),
             ),
@@ -105,7 +104,7 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
       backgroundColor: AppColors.lightPrimary,
       elevation: 10,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: const Icon(Icons.add, size: 28, color: Colors.white),
+      child: const Icon(Icons.add, size: 28, color: AppColors.white),
     ),
   ),
 );
@@ -120,13 +119,13 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color: isSelected
-                ? (isDark ? Colors.white.withOpacity(0.1) : Colors.white)
-                : Colors.transparent,
+                ? (isDark ? AppColors.white.withOpacity(0.1) : AppColors.white)
+                : AppColors.transparent,
             borderRadius: BorderRadius.circular(12),
             boxShadow: isSelected && !isDark
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: AppColors.black.withOpacity(0.05),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -138,7 +137,7 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
               label,
               style: TextStyle(
                 color: isSelected
-                    ? (isDark ? Colors.white : AppColors.lightHeading)
+                    ? (isDark ? AppColors.white : AppColors.lightHeading)
                     : AppColors.lightSubtle,
                 fontSize: 14,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
@@ -150,3 +149,12 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

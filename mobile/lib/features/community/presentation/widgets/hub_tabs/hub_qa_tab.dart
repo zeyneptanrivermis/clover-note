@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class HubQATab extends StatelessWidget {
   final bool isDark;
@@ -72,7 +72,7 @@ class HubQATab extends StatelessWidget {
       decoration: BoxDecoration(
         color: active
             ? AppColors.lightPrimary
-            : (isDark ? AppColors.darkSurface : Colors.white),
+            : (isDark ? AppColors.darkSurface : AppColors.n0),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: active
@@ -86,7 +86,7 @@ class HubQATab extends StatelessWidget {
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: active
-              ? Colors.white
+              ? AppColors.n0
               : (isDark ? AppColors.darkBody : AppColors.lightBody),
         ),
       ),
@@ -104,14 +104,14 @@ class HubQATab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.n0,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.02),
+            color: AppColors.n950.withOpacity(isDark ? 0.2 : 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -129,11 +129,11 @@ class HubQATab extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isSolved
                           ? (isDark
-                                ? AppColors.success.withOpacity(0.1)
-                                : const Color(0xFFD1FAE5))
+                                ? AppColors.successPrimary.withOpacity(0.1)
+                                : AppColors.successSoft)
                           : (isDark
-                                ? Colors.amber.withOpacity(0.1)
-                                : const Color(0xFFFFF3CD)),
+                                ? AppColors.warningPrimary.withOpacity(0.1)
+                                : AppColors.warningSoft),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     padding: const EdgeInsets.symmetric(
@@ -146,7 +146,7 @@ class HubQATab extends StatelessWidget {
                         Icon(
                           isSolved ? Icons.check_circle : Icons.help_outline,
                           size: 14,
-                          color: isSolved ? AppColors.success : Colors.amber,
+                          color: isSolved ? AppColors.successPrimary : AppColors.warningPrimary,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -154,7 +154,7 @@ class HubQATab extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w500,
-                            color: isSolved ? AppColors.success : Colors.amber,
+                            color: isSolved ? AppColors.successPrimary : AppColors.warningPrimary,
                           ),
                         ),
                       ],
@@ -185,7 +185,7 @@ class HubQATab extends StatelessWidget {
             title,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: isDark ? AppColors.n0 : AppColors.lightHeading,
               letterSpacing: -0.2,
             ),
           ),
@@ -251,7 +251,7 @@ class HubQATab extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isDark
                         ? AppColors.lightPrimary.withOpacity(0.1)
-                        : const Color(0xFFF1F5FF),
+                        : AppColors.n100,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
@@ -286,7 +286,7 @@ class HubQATab extends StatelessWidget {
             left: 14,
             child: CircleAvatar(
               radius: 12,
-              backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
+              backgroundColor: isDark ? AppColors.darkSurface : AppColors.n0,
               child: const CircleAvatar(
                 radius: 10,
                 backgroundImage: NetworkImage(
@@ -300,3 +300,11 @@ class HubQATab extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+

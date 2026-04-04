@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mobile/core/network/api_endpoints.dart';
-import 'package:mobile/core/network/dio_client.dart';
+import 'package:mobile/core/network/network.dart';
 import 'package:mobile/core/network/interceptors/error_interceptor.dart';
 import 'package:mobile/features/auth/data/models/enum_model.dart';
 import 'package:mobile/features/profile/data/models/profile_model.dart';
@@ -117,3 +116,11 @@ class ProfileRepository {
     throw ApiException(message: data['message'] ?? data['Message'] ?? 'Hesap silme başarısız oldu.');
   }
 }
+
+
+
+
+
+
+
+

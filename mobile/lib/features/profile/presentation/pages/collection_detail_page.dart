@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class CollectionDetailPage extends StatelessWidget {
   final String title;
@@ -22,7 +22,7 @@ class CollectionDetailPage extends StatelessWidget {
           : AppColors.lightBackground,
       appBar: AppBar(
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         elevation: 0,
         foregroundColor: isDark
             ? AppColors.darkHeading
@@ -62,16 +62,16 @@ class CollectionDetailPage extends StatelessWidget {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.05)
+              ? AppColors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: AppColors.black.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -116,7 +116,7 @@ class CollectionDetailPage extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.9),
+                      color: AppColors.white.withOpacity(0.9),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Text(
@@ -138,7 +138,7 @@ class CollectionDetailPage extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: isDark ? AppColors.white : AppColors.lightHeading,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -157,3 +157,12 @@ class CollectionDetailPage extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

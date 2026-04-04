@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/custom_app_bar.dart';
-import '../../../../shared/ui/widgets/search_input.dart';
-import '../../../../shared/ui/widgets/custom_tab_switcher.dart';
-import '../../../../shared/ui/widgets/repo_card.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
+import 'package:mobile/shared/ui/base/base.dart';
+import 'package:mobile/shared/ui/domain/note/note.dart';
 
 class ReposPage extends StatefulWidget {
   const ReposPage({super.key});
@@ -71,14 +70,14 @@ class _ReposPageState extends State<ReposPage> {
                   'https://i.pravatar.cc/150?u=3',
                   'https://i.pravatar.cc/150?u=4',
                 ],
-                folderColor: AppColors.success, // Emerald
+                folderColor: AppColors.successPrimary, // Emerald
               ),
               const RepoCard(
                 title: 'Modern History Docs',
                 isPrivate: true,
                 noteCount: 8,
                 collaborators: ['https://i.pravatar.cc/150?u=5'],
-                folderColor: AppColors.warning, // Amber
+                folderColor: AppColors.warningPrimary, // Amber
               ),
               const RepoCard(
                 title: 'Archive: Project Alpha',
@@ -95,3 +94,11 @@ class _ReposPageState extends State<ReposPage> {
     );
   }
 }
+
+
+
+
+
+
+
+

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../../../core/models/user_search_result.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class UserSearchCard extends StatelessWidget {
   final UserSearchResult user;
@@ -23,12 +23,12 @@ class UserSearchCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.lightBorder.withOpacity(0.5)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.02),
+              color: AppColors.black.withOpacity(0.02),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -41,7 +41,7 @@ class UserSearchCard extends StatelessWidget {
               backgroundImage: user.avatarUrl != null ? NetworkImage(user.avatarUrl!) : null,
               backgroundColor: AppColors.lightPrimary.withOpacity(0.1),
               child: user.avatarUrl == null
-                  ? const Icon(Icons.person, color: AppColors.lightPrimary)
+                  ? Icon(Icons.person, color: AppColors.lightPrimary)
                   : null,
             ),
             const SizedBox(width: 12),
@@ -82,7 +82,7 @@ class UserSearchCard extends StatelessWidget {
     switch (user.followStatus) {
       case FollowStatus.following:
         buttonColor = Colors.green;
-        buttonText = 'Takibi Bırak';
+        buttonText = 'Takibi BÄ±rak';
         icon = Icons.check;
         break;
       case FollowStatus.pending:
@@ -99,10 +99,10 @@ class UserSearchCard extends StatelessWidget {
     }
 
     return Material(
-      color: Colors.transparent,
+      color: AppColors.transparent,
       child: InkWell(
         onTap: () {
-          print('--- Takip Butonuna Basıldı: ${user.userName} ---');
+          print('--- Takip Butonuna BasÄ±ldÄ±: ${user.userName} ---');
           onFollowTap();
         },
         borderRadius: BorderRadius.circular(20),
@@ -115,12 +115,12 @@ class UserSearchCard extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: Colors.white, size: 14),
+              Icon(icon, color: AppColors.white, size: 14),
               const SizedBox(width: 4),
               Text(
                 buttonText,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AppColors.white,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                 ),
@@ -132,3 +132,12 @@ class UserSearchCard extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

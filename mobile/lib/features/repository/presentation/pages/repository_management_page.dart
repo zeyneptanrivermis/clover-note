@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class RepositoryManagementPage extends StatefulWidget {
   final String repoName;
@@ -20,12 +20,12 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
     },
     {
       'name': 'Jordan Smith',
-      'role': 'Editör',
+      'role': 'EditÃ¶r',
       'avatar': 'https://i.pravatar.cc/150?u=jordan',
     },
     {
       'name': 'Kelly Moore',
-      'role': 'Görüntüleyici',
+      'role': 'GÃ¶rÃ¼ntÃ¼leyici',
       'avatar': 'https://i.pravatar.cc/150?u=kelly',
     },
   ];
@@ -40,22 +40,22 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
           ? AppColors.darkBackground
           : AppColors.lightBackground,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? AppColors.white : AppColors.black,
           ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'DEPO YÖNETİMİ',
+          'DEPO YÃ–NETÄ°MÄ°',
           style: GoogleFonts.lexend(
             fontSize: 14,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.5,
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? AppColors.white : AppColors.black,
           ),
         ),
         centerTitle: true,
@@ -92,14 +92,14 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
                           style: GoogleFonts.lexend(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? AppColors.white : AppColors.black,
                           ),
                         ),
                         Text(
-                          'Ortaklaşa Depo',
+                          'OrtaklaÅŸa Depo',
                           style: GoogleFonts.lexend(
                             fontSize: 12,
-                            color: isDark ? Colors.white38 : Colors.black38,
+                            color: isDark ? AppColors.white38 : AppColors.black38,
                           ),
                         ),
                       ],
@@ -120,7 +120,7 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.0,
-                    color: isDark ? Colors.white38 : Colors.black38,
+                    color: isDark ? AppColors.white38 : AppColors.black38,
                   ),
                 ),
                 TextButton.icon(
@@ -165,14 +165,14 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
             _buildSettingOption(
               icon: Icons.lock_outline,
               title: 'Gizli Depo',
-              description: 'Sadece katılımcılar bu depoyu görebilir',
+              description: 'Sadece katÄ±lÄ±mcÄ±lar bu depoyu gÃ¶rebilir',
               value: true,
               isDark: isDark,
             ),
             _buildSettingOption(
               icon: Icons.history_outlined,
-              title: 'Aktivite Kayıtları',
-              description: 'Değişiklikleri ve katkıları takip edin',
+              title: 'Aktivite KayÄ±tlarÄ±',
+              description: 'DeÄŸiÅŸiklikleri ve katkÄ±larÄ± takip edin',
               value: false,
               isDark: isDark,
             ),
@@ -191,7 +191,7 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
         fontSize: 12,
         fontWeight: FontWeight.bold,
         letterSpacing: 1.0,
-        color: isDark ? Colors.white38 : Colors.black38,
+        color: isDark ? AppColors.white38 : AppColors.black38,
       ),
     );
   }
@@ -207,12 +207,12 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.02) : Colors.white,
+        color: isDark ? AppColors.white.withOpacity(0.02) : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.05)
-              : Colors.black.withOpacity(0.05),
+              ? AppColors.white.withOpacity(0.05)
+              : AppColors.black.withOpacity(0.05),
         ),
       ),
       child: Row(
@@ -228,7 +228,7 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
                   style: GoogleFonts.lexend(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? AppColors.white : AppColors.black,
                   ),
                 ),
                 Text(
@@ -237,7 +237,7 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
                     fontSize: 12,
                     color: isOwner
                         ? const Color(0xFF6366F1)
-                        : (isDark ? Colors.white38 : Colors.black38),
+                        : (isDark ? AppColors.white38 : AppColors.black38),
                   ),
                 ),
               ],
@@ -248,15 +248,15 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
               icon: Icon(
                 Icons.keyboard_arrow_down,
                 size: 18,
-                color: isDark ? Colors.white38 : Colors.black38,
+                color: isDark ? AppColors.white38 : AppColors.black38,
               ),
               itemBuilder: (context) => <PopupMenuEntry<String>>[
-                const PopupMenuItem(value: 'viewer', child: Text('Görüntüleyici')),
-                const PopupMenuItem(value: 'editor', child: Text('Editör')),
+                const PopupMenuItem(value: 'viewer', child: Text('GÃ¶rÃ¼ntÃ¼leyici')),
+                const PopupMenuItem(value: 'editor', child: Text('EditÃ¶r')),
                 const PopupMenuDivider(),
                 const PopupMenuItem(
                   value: 'remove',
-                  child: Text('Kaldır', style: TextStyle(color: Colors.red)),
+                  child: Text('KaldÄ±r', style: TextStyle(color: Colors.red)),
                 ),
               ],
             ),
@@ -276,7 +276,7 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
       padding: const EdgeInsets.only(bottom: 20),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: isDark ? Colors.white38 : Colors.black38),
+          Icon(icon, size: 20, color: isDark ? AppColors.white38 : AppColors.black38),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -287,14 +287,14 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
                   style: GoogleFonts.lexend(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? AppColors.white : AppColors.black,
                   ),
                 ),
                 Text(
                   description,
                   style: GoogleFonts.lexend(
                     fontSize: 11,
-                    color: isDark ? Colors.white38 : Colors.black38,
+                    color: isDark ? AppColors.white38 : AppColors.black38,
                   ),
                 ),
               ],
@@ -314,7 +314,7 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('TEHLİKELİ ALAN', isDark),
+        _buildSectionHeader('TEHLÄ°KELÄ° ALAN', isDark),
         const SizedBox(height: 12),
         Container(
           width: double.infinity,
@@ -328,7 +328,7 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Depoyu Arşivle',
+                'Depoyu ArÅŸivle',
                 style: GoogleFonts.lexend(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -337,7 +337,7 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Bu depoyu herkes için salt okunur yapın.',
+                'Bu depoyu herkes iÃ§in salt okunur yapÄ±n.',
                 style: GoogleFonts.lexend(
                   fontSize: 12,
                   color: Colors.redAccent.withOpacity(0.7),
@@ -354,11 +354,11 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Arşivle',
+                  'ArÅŸivle',
                   style: GoogleFonts.lexend(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.white,
                   ),
                 ),
               ),
@@ -369,3 +369,12 @@ class _RepositoryManagementPageState extends State<RepositoryManagementPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

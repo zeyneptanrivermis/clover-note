@@ -1,7 +1,7 @@
-import 'dart:ui';
+﻿import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
   const CommentsBottomSheet({super.key});
@@ -27,11 +27,11 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        color: isDark ? const Color(0xFF0F172A) : AppColors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: AppColors.black.withOpacity(0.2),
             blurRadius: 30,
             offset: const Offset(0, -10),
           ),
@@ -45,7 +45,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.1) : Colors.black12,
+              color: isDark ? AppColors.white.withOpacity(0.1) : AppColors.black12,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -64,15 +64,15 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                       style: GoogleFonts.lexend(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.white : AppColors.lightHeading,
+                        color: isDark ? AppColors.white : AppColors.lightHeading,
                         letterSpacing: -0.5,
                       ),
                     ),
                     Text(
-                      '24 toplam etkileşim',
+                      '24 toplam etkileÅŸim',
                       style: GoogleFonts.lexend(
                         fontSize: 12,
-                        color: isDark ? Colors.white38 : Colors.black38,
+                        color: isDark ? AppColors.white38 : AppColors.black38,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -83,13 +83,13 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                   icon: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                      color: isDark ? AppColors.white.withOpacity(0.05) : AppColors.black.withOpacity(0.03),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.close_rounded,
                       size: 20,
-                      color: isDark ? Colors.white70 : Colors.black54,
+                      color: isDark ? AppColors.white70 : AppColors.black54,
                     ),
                   ),
                   onPressed: () => Navigator.pop(context),
@@ -106,11 +106,11 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               separatorBuilder: (context, index) => const SizedBox(height: 28),
               itemBuilder: (context, index) {
                 return _buildCommentItem(
-                  author: index == 0 ? 'Dr. James Wilson' : 'Öğrenci ${index + 1}',
-                  meta: '${index + 1}s önce',
+                  author: index == 0 ? 'Dr. James Wilson' : 'Ã–ÄŸrenci ${index + 1}',
+                  meta: '${index + 1}s Ã¶nce',
                   content: index == 0 
-                      ? 'Bu notlar gerçekten hayat kurtarıcı. Özellikle dalga fonksiyonları kısmındaki görseller konuyu çok iyi pekiştirmiş.'
-                      : 'Harika bir paylaşım olmuş, teşekkürler! 🚀',
+                      ? 'Bu notlar gerÃ§ekten hayat kurtarÄ±cÄ±. Ã–zellikle dalga fonksiyonlarÄ± kÄ±smÄ±ndaki gÃ¶rseller konuyu Ã§ok iyi pekiÅŸtirmiÅŸ.'
+                      : 'Harika bir paylaÅŸÄ±m olmuÅŸ, teÅŸekkÃ¼rler! ğŸš€',
                   likes: '${12 - index}',
                   isDark: isDark,
                   hasReplies: index == 0,
@@ -131,10 +131,10 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                   bottom: MediaQuery.of(context).viewInsets.bottom + 24,
                 ),
                 decoration: BoxDecoration(
-                  color: (isDark ? const Color(0xFF1E293B) : Colors.white).withOpacity(0.85),
+                  color: (isDark ? const Color(0xFF1E293B) : AppColors.white).withOpacity(0.85),
                   border: Border(
                     top: BorderSide(
-                      color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05),
+                      color: isDark ? AppColors.white.withOpacity(0.05) : AppColors.black.withOpacity(0.05),
                     ),
                   ),
                 ),
@@ -160,24 +160,24 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         decoration: BoxDecoration(
                           color: isDark 
-                              ? Colors.white.withOpacity(0.03) 
+                              ? AppColors.white.withOpacity(0.03) 
                               : const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(28),
                           border: Border.all(
-                            color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.04),
+                            color: isDark ? AppColors.white.withOpacity(0.08) : AppColors.black.withOpacity(0.04),
                           ),
                         ),
                         child: TextField(
                           controller: _commentController,
                           style: GoogleFonts.lexend(
                             fontSize: 14,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? AppColors.white : AppColors.black,
                             fontWeight: FontWeight.w500,
                           ),
                           decoration: InputDecoration(
-                            hintText: 'Düşüncelerini paylaş...',
+                            hintText: 'DÃ¼ÅŸÃ¼ncelerini paylaÅŸ...',
                             hintStyle: GoogleFonts.lexend(
-                              color: isDark ? Colors.white24 : Colors.black26,
+                              color: isDark ? AppColors.white24 : AppColors.black26,
                               fontWeight: FontWeight.w500,
                             ),
                             border: InputBorder.none,
@@ -212,7 +212,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                         ),
                         child: const Icon(
                           Icons.send_rounded,
-                          color: Colors.white,
+                          color: AppColors.white,
                           size: 20,
                         ),
                       ),
@@ -244,13 +244,13 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isDark ? Colors.white10 : Colors.black.withOpacity(0.05),
+                  color: isDark ? AppColors.white10 : AppColors.black.withOpacity(0.05),
                   width: 1,
                 ),
               ),
               child: CircleAvatar(
                 radius: 18,
-                backgroundColor: isDark ? Colors.white10 : Colors.black.withOpacity(0.03),
+                backgroundColor: isDark ? AppColors.white10 : AppColors.black.withOpacity(0.03),
                 backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=$author'),
               ),
             ),
@@ -266,7 +266,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                         style: GoogleFonts.lexend(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : AppColors.lightHeading,
+                          color: isDark ? AppColors.white : AppColors.lightHeading,
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -278,7 +278,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            'MODERATÖR',
+                            'MODERATÃ–R',
                             style: GoogleFonts.lexend(
                               fontSize: 8,
                               fontWeight: FontWeight.w900,
@@ -292,7 +292,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                     meta,
                     style: GoogleFonts.lexend(
                       fontSize: 11,
-                      color: isDark ? Colors.white38 : Colors.black38,
+                      color: isDark ? AppColors.white38 : AppColors.black38,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -302,7 +302,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             Icon(
               Icons.more_horiz_rounded,
               size: 20,
-              color: isDark ? Colors.white24 : Colors.black12,
+              color: isDark ? AppColors.white24 : AppColors.black12,
             ),
           ],
         ),
@@ -316,7 +316,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 content,
                 style: GoogleFonts.lexend(
                   fontSize: 14,
-                  color: isDark ? Colors.white.withOpacity(0.8) : Colors.black87,
+                  color: isDark ? AppColors.white.withOpacity(0.8) : AppColors.black87,
                   height: 1.5,
                   fontWeight: FontWeight.w400,
                 ),
@@ -333,7 +333,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                   const SizedBox(width: 20),
                   _interactionButton(
                     icon: Icons.reply_rounded,
-                    label: 'Yanıtla',
+                    label: 'YanÄ±tla',
                     isDark: isDark,
                   ),
                 ],
@@ -342,8 +342,8 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 const SizedBox(height: 20),
                 _buildReplyItem(
                   author: 'Merve Kayar',
-                  meta: '1s önce',
-                  content: 'Kesinlikle katılıyorum! Özellikle çift yarık deneyi animasyonu harikaydı.',
+                  meta: '1s Ã¶nce',
+                  content: 'Kesinlikle katÄ±lÄ±yorum! Ã–zellikle Ã§ift yarÄ±k deneyi animasyonu harikaydÄ±.',
                   isDark: isDark,
                 ),
               ],
@@ -368,7 +368,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             size: 16,
             color: isSelected 
                 ? const Color(0xFF6366F1) 
-                : (isDark ? Colors.white38 : Colors.black38),
+                : (isDark ? AppColors.white38 : AppColors.black38),
           ),
           const SizedBox(width: 6),
           Text(
@@ -378,7 +378,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               fontWeight: FontWeight.w700,
               color: isSelected 
                   ? const Color(0xFF6366F1) 
-                  : (isDark ? Colors.white38 : Colors.black38),
+                  : (isDark ? AppColors.white38 : AppColors.black38),
             ),
           ),
         ],
@@ -428,7 +428,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                     style: GoogleFonts.lexend(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : AppColors.lightHeading,
+                      color: isDark ? AppColors.white : AppColors.lightHeading,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -436,7 +436,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                     meta,
                     style: GoogleFonts.lexend(
                       fontSize: 10,
-                      color: isDark ? Colors.white38 : Colors.black38,
+                      color: isDark ? AppColors.white38 : AppColors.black38,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -447,7 +447,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 content,
                 style: GoogleFonts.lexend(
                   fontSize: 13,
-                  color: isDark ? Colors.white.withOpacity(0.7) : Colors.black87,
+                  color: isDark ? AppColors.white.withOpacity(0.7) : AppColors.black87,
                   height: 1.4,
                   fontWeight: FontWeight.w400,
                 ),
@@ -459,3 +459,12 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

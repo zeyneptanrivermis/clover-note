@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/shared/ui/widgets/custom_app_bar.dart';
-import 'package:mobile/shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 
 class CreateNewsPage extends StatefulWidget {
   const CreateNewsPage({super.key});
@@ -47,7 +46,7 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
                   Icon(Icons.add_photo_alternate_outlined, color: subtleColor.withOpacity(0.5), size: 40),
                   const SizedBox(height: 12),
                   Text(
-                    'Kapak Görseli Ekle',
+                    'Kapak GÃ¶rseli Ekle',
                     style: TextStyle(
                       color: subtleColor,
                       fontSize: 14,
@@ -59,11 +58,11 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
             ),
             const SizedBox(height: 24),
 
-            _buildLabel('Başlık', subtleColor),
-            _buildTextField(hint: 'Akılda kalıcı bir başlık girin...', cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
+            _buildLabel('BaÅŸlÄ±k', subtleColor),
+            _buildTextField(hint: 'AkÄ±lda kalÄ±cÄ± bir baÅŸlÄ±k girin...', cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
             const SizedBox(height: 20),
 
-            _buildLabel('İçerik', subtleColor),
+            _buildLabel('Ä°Ã§erik', subtleColor),
             _buildTextField(hint: 'Toplulukta neler oluyor?', maxLines: 5, cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
             const SizedBox(height: 24),
 
@@ -82,7 +81,7 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Herkese Açık Haber',
+                          'Herkese AÃ§Ä±k Haber',
                           style: TextStyle(
                             color: headingColor,
                             fontWeight: FontWeight.bold,
@@ -90,7 +89,7 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'CloverNote\'daki herkes tarafından görülebilir',
+                          'CloverNote\'daki herkes tarafÄ±ndan gÃ¶rÃ¼lebilir',
                           style: TextStyle(
                             color: subtleColor,
                             fontSize: 12,
@@ -125,15 +124,15 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Haberi Yayınla',
+                      'Haberi YayÄ±nla',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.black : Colors.white,
+                        color: isDark ? AppColors.black : AppColors.white,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(Icons.send_rounded, color: isDark ? Colors.black : Colors.white, size: 20),
+                    Icon(Icons.send_rounded, color: isDark ? AppColors.black : AppColors.white, size: 20),
                   ],
                 ),
               ),
@@ -188,3 +187,12 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

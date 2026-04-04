@@ -1,0 +1,249 @@
+﻿import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import '../../../../features/notifications/presentation/pages/notifications_page.dart';
+import '../../../../features/calendar/presentation/pages/academic_calendar_page.dart';
+import '../../../../features/profile/presentation/pages/profile_page.dart';
+import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
+
+enum AppBarAction { calendar, notifications, none }
+
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final String title;
+  final Widget? leading;
+  final List<Widget>? actions;
+  final AppBarAction selectedAction;
+  final String? avatarUrl;
+
+  const CustomAppBar({
+    super.key,
+    this.title = 'CloverNote',
+    this.leading,
+    this.actions,
+    this.selectedAction = AppBarAction.none,
+    this.avatarUrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return SafeArea(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Container(
+          height: 52,
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppColors.lightHeading.withOpacity(0.7)
+                      : AppColors.n0.withOpacity(0.7),
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(
+                    color: isDark
+                        ? AppColors.darkPrimary.withOpacity(0.5)
+                        : AppColors.lightPrimary.withOpacity(0.3),
+                    width: 0.8,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.n950.withOpacity(0.05),
+                      blurRadius: 15,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Logo (LEFT)
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.popUntil(context, (route) => route.isFirst);
+                        MainWrapper.globalKey.currentState?.switchToTab(0);
+                      },
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final logoHeight = 40.0; // Fixed height for impact
+
+                          return SvgPicture.asset(
+                            isDark
+                                ? 'assets/images/dark_mode.svg'
+                                : 'assets/images/light_mode.svg',
+                            height: logoHeight,
+                            fit: BoxFit.contain,
+                            placeholderBuilder: (context) => Text(
+                              title,
+                              style: const TextStyle(
+                                color: AppColors.lightPrimary,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+
+                    // Actions (RIGHT)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (actions != null)
+                          ...actions!
+                        else ...[
+                          _buildAppBarAction(
+                            context,
+                            icon: Icons.calendar_today_outlined,
+                            size: 20,
+                            isSelected:
+                                selectedAction == AppBarAction.calendar,
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const AcademicCalendarPage(),
+                                ),
+                              );
+                            },
+                            isDark: isDark,
+                          ),
+                          const SizedBox(width: 12),
+                          _buildAppBarAction(
+                            context,
+                            icon: Icons.notifications_outlined,
+                            size: 22,
+                            isSelected:
+                                selectedAction == AppBarAction.notifications,
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const NotificationsPage(),
+                                ),
+                              );
+                            },
+                            isDark: isDark,
+                          ),
+                        ],
+                        const SizedBox(width: 16),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.popUntil(
+                                context, (route) => route.isFirst);
+                            MainWrapper.globalKey.currentState?.switchToTab(4);
+                          },
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: (isDark
+                                        ? AppColors.darkPrimary
+                                        : AppColors.lightPrimary)
+                                    .withOpacity(0.15),
+                                width: 1,
+                              ),
+                              image: (avatarUrl != null &&
+                                      avatarUrl!.isNotEmpty)
+                                  ? DecorationImage(
+                                      image: NetworkImage(avatarUrl!),
+                                      fit: BoxFit.cover,
+                                    )
+                                  : null,
+                            ),
+                            child: (avatarUrl == null || avatarUrl!.isEmpty)
+                                ? Icon(
+                                    Icons.person,
+                                    size: 18,
+                                    color: (isDark
+                                            ? AppColors.darkPrimary
+                                            : AppColors.lightPrimary)
+                                        .withOpacity(0.5),
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBarAction(
+    BuildContext context, {
+    required IconData icon,
+    required double size,
+    required VoidCallback onPressed,
+    required bool isDark,
+    bool isSelected = false,
+  }) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (isDark
+                  ? AppColors.darkPrimary.withOpacity(0.12)
+                  : AppColors.lightPrimary.withOpacity(0.1))
+              : AppColors.transparent,
+          shape: BoxShape.circle,
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: (isDark
+                            ? AppColors.darkPrimary
+                            : AppColors.lightPrimary)
+                        .withOpacity(0.05),
+                    blurRadius: 8,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : null,
+        ),
+        child: Icon(
+          icon,
+          color: isDark
+              ? AppColors.darkPrimary
+              : AppColors.lightPrimary,
+          size: size,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Size get preferredSize => const Size.fromHeight(68);
+}
+
+
+
+
+
+
+
+
+
+

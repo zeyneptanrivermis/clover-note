@@ -1,40 +1,27 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mobile/features/auth/presentation/views/login/login_view.dart';
 import 'package:mobile/features/auth/presentation/views/register/register_view.dart';
-import '../controllers/auth_controller.dart';
+import '../providers/auth_provider.dart';
 
 import 'dart:ui';
 
-class AuthPage extends StatefulWidget {
+class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key});
 
   @override
-  State<AuthPage> createState() => _AuthPageState();
+  ConsumerState<AuthPage> createState() => _AuthPageState();
 }
 
-class _AuthPageState extends State<AuthPage> {
+class _AuthPageState extends ConsumerState<AuthPage> {
   // 0 = Register, 1 = Login
   int _currentIndex = 1;
-  late final AuthController _authController;
-
-  @override
-  void initState() {
-    super.initState();
-    _authController = AuthController();
-  }
-
-  @override
-  void dispose() {
-    _authController.dispose();
-    super.dispose();
-  }
 
   void _onToggle(int index) {
-    _authController.clearError();
-    _authController.clearSuccess();
+    ref.read(authProvider.notifier).clearError();
     setState(() {
       _currentIndex = index;
     });
@@ -44,12 +31,9 @@ class _AuthPageState extends State<AuthPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-
     final primaryColor = theme.colorScheme.primary;
-
     final bgColor = theme.scaffoldBackgroundColor;
-
-    final cardColor = isDark ? Color(0xFF1E2321) : Colors.white;
+    final cardColor = isDark ? const Color(0xFF1E2321) : AppColors.white;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -71,7 +55,6 @@ class _AuthPageState extends State<AuthPage> {
                 ),
               ),
               child: Stack(
-                clipBehavior: Clip.none,
                 children: [
                   _buildGlowCircle(
                     top: -60,
@@ -115,7 +98,7 @@ class _AuthPageState extends State<AuthPage> {
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: isDark
-                              ? Colors.white.withOpacity(0.12)
+                              ? AppColors.white.withOpacity(0.12)
                               : AppColors.lightSurface,
                         ),
                         boxShadow: [
@@ -127,7 +110,7 @@ class _AuthPageState extends State<AuthPage> {
                             )
                           else
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
+                              color: AppColors.black.withOpacity(0.2),
                               blurRadius: 20,
                               offset: const Offset(0, 10),
                             ),
@@ -141,7 +124,6 @@ class _AuthPageState extends State<AuthPage> {
                                 padding: const EdgeInsets.all(28),
                                 child: LoginView(
                                   onSignUp: () => _onToggle(0),
-                                  controller: _authController,
                                 ), 
                               )
                             : Padding(
@@ -149,7 +131,6 @@ class _AuthPageState extends State<AuthPage> {
                                 padding: const EdgeInsets.all(28),
                                 child: RegisterView(
                                   onLogin: () => _onToggle(1),
-                                  controller: _authController,
                                 ),
                               ),
                       ),
@@ -158,16 +139,16 @@ class _AuthPageState extends State<AuthPage> {
 
                     if (_currentIndex == 1)
                     _buildFooterSwitcher(
-                      "Hesabınız yok mu?",
-                      "Kayıt Ol",
+                      "HesabÄ±nÄ±z yok mu?",
+                      "KayÄ±t Ol",
                       () => _onToggle(0),
                       primaryColor,
                       isDark,
                     )
                     else if (_currentIndex == 0)
                     _buildFooterSwitcher(
-                      "Zaten bir hesabınız var mı?",
-                      "Giriş Yap",
+                      "Zaten bir hesabÄ±nÄ±z var mÄ±?",
+                      "GiriÅŸ Yap",
                       () => _onToggle(1),
                       primaryColor,
                       isDark,
@@ -231,11 +212,9 @@ class _AuthPageState extends State<AuthPage> {
             fontSize: 15,
           ),
         ),
-        TextButton(
-          onPressed: onTap,
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-          ),
+        const SizedBox(width: 8),
+        GestureDetector(
+          onTap: onTap,
           child: Text(
             action,
             style: GoogleFonts.inter(
@@ -249,3 +228,12 @@ class _AuthPageState extends State<AuthPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

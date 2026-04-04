@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class HubAboutTab extends StatelessWidget {
   final bool isDark;
@@ -20,7 +20,7 @@ class HubAboutTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildAboutText(
-                'Welcome to the Quantum Physics hub! This community is dedicated to university students and researchers exploring the fascinating world of quantum mechanics. From the fundamental principles of wave-particle duality and the Schrödinger equation to advanced topics like quantum entanglement, quantum computing, and field theory.',
+                'Welcome to the Quantum Physics hub! This community is dedicated to university students and researchers exploring the fascinating world of quantum mechanics. From the fundamental principles of wave-particle duality and the SchrÃ¶dinger equation to advanced topics like quantum entanglement, quantum computing, and field theory.',
               ),
               const SizedBox(height: 12),
               _buildAboutText(
@@ -61,7 +61,7 @@ class HubAboutTab extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _buildSectionTitle('Moderators', theme),
-            const Text(
+            Text(
               'View All',
               style: TextStyle(
                 fontSize: 12,
@@ -108,7 +108,7 @@ class HubAboutTab extends StatelessWidget {
       title,
       style: theme.textTheme.titleMedium?.copyWith(
         fontWeight: FontWeight.bold,
-        color: isDark ? Colors.white : AppColors.lightHeading,
+        color: isDark ? AppColors.white : AppColors.lightHeading,
       ),
     );
   }
@@ -117,7 +117,7 @@ class HubAboutTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -142,7 +142,7 @@ class HubAboutTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -166,7 +166,7 @@ class HubAboutTab extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: isDark ? AppColors.white : AppColors.lightHeading,
             ),
           ),
         ],
@@ -177,7 +177,7 @@ class HubAboutTab extends StatelessWidget {
   Widget _buildRulesCard() {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -229,14 +229,14 @@ class HubAboutTab extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text(
-                index,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.lightPrimary,
+                child: Text(
+                  index,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.lightPrimary,
+                  ),
                 ),
-              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -249,7 +249,7 @@ class HubAboutTab extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : AppColors.lightHeading,
+                    color: isDark ? AppColors.white : AppColors.lightHeading,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -274,7 +274,7 @@ class HubAboutTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -319,7 +319,7 @@ class HubAboutTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -370,3 +370,12 @@ class HubAboutTab extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

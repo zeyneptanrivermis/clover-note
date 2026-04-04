@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class PasswordStrengthMeter extends StatelessWidget {
   final String password;
@@ -97,3 +97,11 @@ class PasswordStrengthMeter extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+

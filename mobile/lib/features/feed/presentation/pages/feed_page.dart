@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/search_input.dart';
-import '../../../../shared/ui/widgets/filter_chip_list.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/base/base.dart';
+import 'package:mobile/shared/ui/domain/note/note.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../widgets/feed_post_card.dart';
-import '../../../../shared/ui/widgets/advanced_filters_sheet.dart';
 
 class FeedPage extends StatefulWidget {
   const FeedPage({super.key});
@@ -44,7 +43,7 @@ class _FeedPageState extends State<FeedPage> {
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               // Mockup Item 1: Note
-              const FeedPostCard(
+              FeedPostCard(
                 userName: 'Matematik Topluluğu',
                 userUniversity: 'UCLA',
                 tag: 'Not',
@@ -60,11 +59,11 @@ class _FeedPageState extends State<FeedPage> {
               ),
 
               // Mockup Item: Handwritten Note
-              const FeedPostCard(
+              FeedPostCard(
                 userName: 'Alex Rivera',
                 userUniversity: 'UT Austin',
                 tag: 'El Yazısı',
-                tagColor: Colors.indigo,
+                tagColor: AppColors.brandPrimary,
                 title: 'İleri Kalkülüs - 4. Hafta Notları',
                 description:
                     'Çok değişkenli entegrasyon ve vektör alanları için kapsamlı bir rehber. Vizeler ve finaller için mükemmel!',
@@ -77,11 +76,11 @@ class _FeedPageState extends State<FeedPage> {
               ),
 
               // Mockup Item 2: Poll
-              const FeedPostCard(
+              FeedPostCard(
                 userName: 'Bilgisayar Bilimleri 101',
                 userUniversity: 'Stanford',
                 tag: 'Anket',
-                tagColor: Colors.purple,
+                tagColor: AppColors.brandPrimary,
                 title:
                     'Bitirme projesi için hangi programlama diline odaklanmalıyız?',
                 description:
@@ -92,11 +91,11 @@ class _FeedPageState extends State<FeedPage> {
               ),
 
               // Mockup Item 3: Question
-              const FeedPostCard(
+              FeedPostCard(
                 userName: 'Psikoloji Çalışma Grubu',
                 userUniversity: 'Harvard',
                 tag: 'Soru',
-                tagColor: Colors.orange,
+                tagColor: AppColors.warningPrimary,
                 title:
                     'Biri Bilişsel Çelişkiyi basit terimlerle açıklayabilir mi?',
                 description:
@@ -113,3 +112,11 @@ class _FeedPageState extends State<FeedPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
