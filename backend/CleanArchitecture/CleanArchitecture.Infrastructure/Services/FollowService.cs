@@ -165,7 +165,7 @@ public class FollowService : IFollowService
         var currentUser = await GetCurrentUserAsync();
 
         var followers = await _dbContext.Follows
-            .Where(f => f.FollowingId == userId)
+            .Where(f => f.FollowingId == userId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
             .Include(f => f.Follower)
                 .ThenInclude(u => u.Profile)
             .Select(f => new FollowUserDto
@@ -174,7 +174,7 @@ public class FollowService : IFollowService
                 FullName = f.Follower.Name + " " + f.Follower.Surname,
                 AvatarUrl = f.Follower.Profile != null ? f.Follower.Profile.AvatarUrl : null,
                 IsFollowing = currentUser != null && _dbContext.Follows.Any(
-                    ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowerId)
+                    ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowerId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
             })
             .ToListAsync();
 
@@ -186,7 +186,7 @@ public class FollowService : IFollowService
         var currentUser = await GetCurrentUserAsync();
 
         var following = await _dbContext.Follows
-            .Where(f => f.FollowerId == userId)
+            .Where(f => f.FollowerId == userId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
             .Include(f => f.Following)
                 .ThenInclude(u => u.Profile)
             .Select(f => new FollowUserDto
@@ -195,7 +195,7 @@ public class FollowService : IFollowService
                 FullName = f.Following.Name + " " + f.Following.Surname,
                 AvatarUrl = f.Following.Profile != null ? f.Following.Profile.AvatarUrl : null,
                 IsFollowing = currentUser != null && _dbContext.Follows.Any(
-                    ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowingId)
+                    ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowingId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
             })
             .ToListAsync();
 
