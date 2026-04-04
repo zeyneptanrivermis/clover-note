@@ -46,4 +46,7 @@ class ApiEndpoints {
 
   // Users
   static const String searchUsers = 'Users/search';
+
+  // Notes
+  static const String createNote = 'Notes';
 }

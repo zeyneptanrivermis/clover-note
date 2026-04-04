@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/services/activity_service.dart';
 
 class ActivityTab extends StatefulWidget {
   final bool isDark;
@@ -12,77 +13,101 @@ class ActivityTab extends StatefulWidget {
 
 class _ActivityTabState extends State<ActivityTab>
     with AutomaticKeepAliveClientMixin {
+  final ActivityService _activityService = ActivityService();
+
   @override
   bool get wantKeepAlive => true;
 
   @override
+  void initState() {
+    super.initState();
+    _activityService.addListener(_handleUpdate);
+  }
+
+  @override
+  void dispose() {
+    _activityService.removeListener(_handleUpdate);
+    super.dispose();
+  }
+
+  void _handleUpdate() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
     super.build(context);
-    final isDark = widget.isDark;
+    final activities = _activityService.activities;
+
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
       child: Column(
         children: [
-          Stack(
-            children: [
-              Positioned(
-                left: 19,
-                top: 24,
-                bottom: 24,
-                child: Container(
-                  width: 2,
-                  color: widget.isDark
-                      ? Colors.white.withOpacity(0.05)
-                      : AppColors.lightSurface, // slate-100
+          if (activities.isEmpty)
+            _buildEmptyState()
+          else
+            Stack(
+              children: [
+                Positioned(
+                  left: 19,
+                  top: 24,
+                  bottom: 24,
+                  child: Container(
+                    width: 2,
+                    color: widget.isDark
+                        ? Colors.white.withOpacity(0.05)
+                        : AppColors.lightSurface,
+                  ),
                 ),
-              ),
-              Column(
-                children: [
-                  _buildTimelineItem(
-                    icon: Icons.description,
-                    iconColor: AppColors.lightPrimary,
-                    bgColor: const Color(0xFFEEF2FF), // indigo-50
-                    title: 'Uploaded new note',
-                    subtitle: '"Homology Groups in Data Science"',
-                    time: '2 hours ago',
-                  ),
-                  _buildTimelineItem(
-                    icon: Icons.stars,
-                    iconColor: Colors.orange,
-                    bgColor: const Color(0xFFFFF7ED), // orange-50
-                    title: 'Received badge',
-                    subtitle: 'Top Contributor of the Month',
-                    time: 'Yesterday',
-                  ),
-                  _buildTimelineItem(
-                    icon: Icons.group_add,
-                    iconColor: AppColors.success, // emerald-500
-                    bgColor: const Color(0xFFECFDF5), // emerald-50
-                    title: 'Joined community',
-                    subtitle: 'Advanced Topology Research Circle',
-                    time: '3 days ago',
-                  ),
-                  _buildTimelineItem(
-                    icon: Icons.favorite,
-                    iconColor: Colors.pink,
-                    bgColor: const Color(0xFFFFF1F2), // rose-50
-                    title: 'Favorited a note',
-                    subtitle: '"Differential Geometry Essentials"',
-                    time: 'Oct 24',
-                  ),
-                  _buildTimelineItem(
-                    icon: Icons.description,
-                    iconColor: AppColors.lightPrimary,
-                    bgColor: const Color(0xFFEEF2FF), // indigo-50
-                    title: 'Uploaded new note',
-                    subtitle: '"Introduction to simplicial complexes"',
-                    time: 'Oct 21',
-                    isLast: true,
-                  ),
-                ],
-              ),
-            ],
+                Column(
+                  children: List.generate(activities.length, (index) {
+                    final activity = activities[index];
+                    return _buildTimelineItem(
+                      icon: activity.icon,
+                      iconColor: activity.iconColor,
+                      bgColor: activity.bgColor,
+                      title: activity.title,
+                      subtitle: activity.subtitle,
+                      time: activity.time,
+                      isLast: index == activities.length - 1,
+                    );
+                  }),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Column(
+        children: [
+          Icon(
+            Icons.history_toggle_off_rounded,
+            size: 64,
+            color: widget.isDark ? AppColors.darkSubtle.withOpacity(0.3) : AppColors.lightSubtle.withOpacity(0.3),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Henüz bir aktivite yok',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: widget.isDark ? Colors.white.withOpacity(0.5) : AppColors.lightHeading.withOpacity(0.5),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Not paylaşmaya veya topluluklara katılmaya başladığında buralar şenlenecek.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              color: widget.isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+            ),
           ),
         ],
       ),
@@ -131,9 +156,7 @@ class _ActivityTabState extends State<ActivityTab>
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: widget.isDark
-                        ? Colors.white
-                        : AppColors.lightHeading, // slate-900
+                    color: widget.isDark ? Colors.white : AppColors.lightHeading,
                   ),
                 ),
                 Text(
@@ -141,9 +164,7 @@ class _ActivityTabState extends State<ActivityTab>
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: widget.isDark
-                        ? AppColors.lightSubtle
-                        : const Color(0xFF475569), // slate-600
+                    color: widget.isDark ? AppColors.lightSubtle : const Color(0xFF475569),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -152,7 +173,7 @@ class _ActivityTabState extends State<ActivityTab>
                   style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.lightSubtle, // slate-400
+                    color: AppColors.lightSubtle,
                     letterSpacing: 0.5,
                   ),
                 ),

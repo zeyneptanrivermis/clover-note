@@ -5,9 +5,13 @@ import 'package:mobile/shared/ui/widgets/custom_bottom_nav_bar.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
 import 'select_repository_page.dart';
 
+import 'dart:io';
+import 'package:mobile/features/notes/presentation/controllers/note_controller.dart';
+
 class AddNotePage extends StatefulWidget {
-  final String? selectedRepository;
-  const AddNotePage({super.key, this.selectedRepository});
+  final String? selectedRepositoryName;
+  final String? selectedRepositoryId;
+  const AddNotePage({super.key, this.selectedRepositoryName, this.selectedRepositoryId});
 
   @override
   State<AddNotePage> createState() => _AddNotePageState();
@@ -15,8 +19,54 @@ class AddNotePage extends StatefulWidget {
 
 class _AddNotePageState extends State<AddNotePage> {
   final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _descriptionController = TextEditingController();
-  String _visibility = 'Varsayılan';
+  final TextEditingController _tagController = TextEditingController();
+  String _visibility = 'Açık';
+  
+  final NoteController _controller = NoteController();
+  File? _selectedFile;
+  bool _isUploading = false;
+  List<String> _tags = ['fizik', 'elektromanyetizma'];
+
+  Future<void> _pickFile() async {
+    final file = await _controller.pickNoteFile();
+    if (file != null) {
+      setState(() {
+        _selectedFile = file;
+      });
+    }
+  }
+
+  Future<void> _publishNote() async {
+    if (_selectedFile == null || _titleController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lütfen başlık ve dosya seçiniz')),
+      );
+      return;
+    }
+
+    setState(() => _isUploading = true);
+
+    final success = await _controller.createNote(
+      repositoryId: widget.selectedRepositoryId,
+      title: _titleController.text,
+      file: _selectedFile!,
+      tagIds: [], // Current implementation uses List<Guid> as string for now
+      visibility: _visibility == 'Açık' ? 1 : (_visibility == 'Gizli' ? 2 : 3),
+    );
+
+    setState(() => _isUploading = false);
+
+    if (success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Not başarıyla yayınlandı')),
+      );
+      Navigator.popUntil(context, (route) => route.isFirst);
+    } else if (mounted) {
+       ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Not yayınlanırken bir hata oluştu')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +155,7 @@ class _AddNotePageState extends State<AddNotePage> {
                           ),
                         ),
                         Text(
-                          widget.selectedRepository ?? 'Depo seçilmedi',
+                          widget.selectedRepositoryName ?? 'Depo seçilmedi',
                           style: TextStyle(
                             color: headingColor,
                             fontWeight: FontWeight.bold,
@@ -133,58 +183,82 @@ class _AddNotePageState extends State<AddNotePage> {
             ),
             const SizedBox(height: 24),
 
-            _buildLabel('Dosya Yükle', subtleColor),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(25),
-                border: Border.all(color: headingColor.withOpacity(0.05)),
-              ),
-              child: Column(
-                children: [
-                  // Upload Progress Simulation
-                  Row(
-                    children: [
-                      const Icon(Icons.picture_as_pdf_rounded, color: Colors.teal, size: 32),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+             _buildLabel('Dosya Yükle', subtleColor),
+            InkWell(
+              onTap: _pickFile,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(25),
+                  border: Border.all(
+                    color: _selectedFile != null ? Colors.teal : headingColor.withOpacity(0.05),
+                    width: _selectedFile != null ? 2 : 1,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    if (_selectedFile == null) ...[
+                      const Icon(Icons.cloud_upload_outlined, color: Colors.teal, size: 40),
+                      const SizedBox(height: 12),
+                      Text('PDF veya Doküman Seç', style: TextStyle(color: subtleColor, fontWeight: FontWeight.bold)),
+                    ] else ...[
+                      Row(
+                        children: [
+                          const Icon(Icons.picture_as_pdf_rounded, color: Colors.teal, size: 32),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('ders_notlari_v1.pdf', style: TextStyle(color: headingColor, fontSize: 13, fontWeight: FontWeight.bold)),
-                                Text('%75', style: TextStyle(color: subtleColor, fontSize: 11)),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      _selectedFile!.path.split('/').last,
+                                      style: TextStyle(color: headingColor, fontSize: 13, fontWeight: FontWeight.bold),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    if (_isUploading)
+                                      Text('%75', style: TextStyle(color: subtleColor, fontSize: 11)),
+                                  ],
+                                ),
+                                if (_isUploading) ...[
+                                  const SizedBox(height: 8),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: LinearProgressIndicator(
+                                      value: 0.75,
+                                      backgroundColor: headingColor.withOpacity(0.05),
+                                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.teal),
+                                      minHeight: 6,
+                                    ),
+                                  ),
+                                ] else ...[
+                                  const SizedBox(height: 4),
+                                  Text('Dosya seçildi', style: TextStyle(color: Colors.teal, fontSize: 11)),
+                                ],
                               ],
                             ),
-                            const SizedBox(height: 8),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: LinearProgressIndicator(
-                                value: 0.75,
-                                backgroundColor: headingColor.withOpacity(0.05),
-                                valueColor: const AlwaysStoppedAnimation<Color>(Colors.teal),
-                                minHeight: 6,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 12),
+                          IconButton(
+                            icon: Icon(Icons.close, color: subtleColor.withOpacity(0.5), size: 20),
+                            onPressed: () => setState(() => _selectedFile = null),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Icon(Icons.close, color: subtleColor.withOpacity(0.5), size: 20),
                     ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 24),
 
             _buildLabel('Not Yaz (Opsiyonel)', subtleColor),
             _buildTextField(
-              controller: _descriptionController,
+              controller: _tagController,
               hint: 'İçerik hakkında kısa bilgi veya ek notlar...',
               maxLines: 4,
               cardColor: cardColor,
@@ -198,11 +272,18 @@ class _AddNotePageState extends State<AddNotePage> {
             Wrap(
               spacing: 8,
               children: [
-                _buildTag('fizik', primaryAccent),
-                _buildTag('elektromanyetizma', primaryAccent),
+                ..._tags.map((tag) => _buildTag(tag, primaryAccent)),
                 ActionChip(
                   label: const Text('+', style: TextStyle(color: Colors.teal)),
-                  onPressed: () {},
+                  onPressed: () {
+                    // Simple logic to add tag from tagController if needed
+                    if (_tagController.text.isNotEmpty) {
+                      setState(() {
+                         _tags.add(_tagController.text);
+                         _tagController.clear();
+                      });
+                    }
+                  },
                   backgroundColor: Colors.teal.withOpacity(0.1),
                   side: BorderSide.none,
                 ),
@@ -211,7 +292,7 @@ class _AddNotePageState extends State<AddNotePage> {
             const SizedBox(height: 32),
 
             // Visibility Section
-            _buildLabel('Görünürlük Üstüne Yazma', subtleColor),
+            _buildLabel('Görünürlük', subtleColor),
             DropdownButtonFormField<String>(
               value: _visibility,
               dropdownColor: cardColor,
@@ -220,7 +301,7 @@ class _AddNotePageState extends State<AddNotePage> {
                 fillColor: cardColor,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
               ),
-              items: ['Varsayılan', 'Açık', 'Gizli'].map((String value) {
+              items: ['Açık', 'Gizli', 'Paylaşılan'].map((String value) {
                 return DropdownMenuItem<String>(
                   value: value,
                   child: Text(value, style: TextStyle(color: headingColor)),
@@ -235,22 +316,22 @@ class _AddNotePageState extends State<AddNotePage> {
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                onPressed: () {
-                   Navigator.popUntil(context, (route) => route.isFirst);
-                },
+                onPressed: _isUploading ? null : _publishNote,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryAccent,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
                   elevation: 0,
                 ),
-                child: Text(
-                  'Notu Yayınla',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.black : Colors.white,
-                  ),
-                ),
+                child: _isUploading 
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : Text(
+                      'Notu Yayınla',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.black : Colors.white,
+                      ),
+                    ),
               ),
             ),
             const SizedBox(height: 40),
@@ -310,7 +391,11 @@ class _AddNotePageState extends State<AddNotePage> {
       backgroundColor: primary.withOpacity(0.1),
       side: BorderSide.none,
       deleteIcon: Icon(Icons.close, size: 14, color: primary),
-      onDeleted: () {},
+      onDeleted: () {
+        setState(() {
+          _tags.remove(label);
+        });
+      },
     );
   }
 }
