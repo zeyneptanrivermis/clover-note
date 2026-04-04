@@ -115,15 +115,39 @@ public class ProfileService : IProfileService
         var currentAppUser = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == _authenticatedUser.UserId);
         var currentAppUserId = currentAppUser?.Id ?? Guid.Empty;
 
-        var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
-        var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
         var followStatus = await _dbContext.Follows
             .Where(f => f.FollowerId == currentAppUserId && f.FollowingId == user.Id)
             .Select(f => f.Status)
             .FirstOrDefaultAsync();
 
+        var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
+        var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
         var notesCount = await _dbContext.Notes.CountAsync(n => n.CreatorId == user.Id);
         var likesCount = await _dbContext.NoteLikes.CountAsync(nl => nl.Note.CreatorId == user.Id);
+
+        if (user.Profile?.IsPrivate == true && currentAppUserId != user.Id && followStatus != Core.Enums.FollowStatus.Following)
+        {
+            // Hesap gizli ve takip etmiyoruz. Hiçbir detayı gösterme. 
+            // Arayüzün profil kilidini (lock) çizebilmesi için sadece temel UI verilerini dönüyoruz.
+            return new Response<object>(new
+            {
+                Id = user.Id,
+                FirstName = user.Name,
+                LastName = user.Surname,
+                UserName = appUser?.UserName,
+                AvatarUrl = user.Profile?.AvatarUrl,
+                IsPrivate = true,
+                FollowStatus = (int)followStatus,
+                Bio = (string)null,
+                University = (string)null,
+                Department = (string)null,
+                Interests = new List<string>(),
+                FollowersCount = followerCount, // İstiyorsanız bunu 0 yapabilirsiniz, Instagram gibi uygulamalarda sayılar görünür ancak liste açılamaz.
+                FollowingCount = followingCount,
+                NotesCount = notesCount,
+                LikesCount = likesCount
+            }, "This account is private.");
+        }
 
         return new Response<object>(new
         {
