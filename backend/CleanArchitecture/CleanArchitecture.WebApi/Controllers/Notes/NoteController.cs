@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CleanArchitecture.Core.DTOs.Notes;
 using CleanArchitecture.Core.Interfaces.Notes;
@@ -42,5 +43,17 @@ public class NotesController : ControllerBase
             Console.WriteLine("CONTROLLER ERROR: " + ex.Message);
             return StatusCode(500, ex.Message);
         }
+    }
+    
+    [HttpGet("{id}/open")]
+    [Authorize]
+    public async Task<IActionResult> GetById(Guid id)
+    {
+        var result = await _noteService.OpenNoteByIdAsync(id);
+
+        if (!result.Succeeded)
+            return BadRequest(result.Message);
+
+        return Ok(result.Data);
     }
 }

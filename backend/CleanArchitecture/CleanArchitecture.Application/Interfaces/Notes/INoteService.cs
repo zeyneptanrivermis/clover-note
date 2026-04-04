@@ -1,8 +1,8 @@
-
-
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using CleanArchitecture.Core.DTOs.Notes;
+using CleanArchitecture.Core.Entities.Notes;
 using CleanArchitecture.Core.Wrappers;
 
 namespace CleanArchitecture.Core.Interfaces.Notes
@@ -11,5 +11,6 @@ namespace CleanArchitecture.Core.Interfaces.Notes
     {
         Task<Response<object>> CreateNoteAsync(CreateNoteDto dto);
         Task<Response<List<NoteListDto>>> GetMyNotesAsync();
+        Task<Response<NoteListDto>> OpenNoteByIdAsync(Guid noteId);
     }
 }
