@@ -18,12 +18,7 @@ class SelectRepositoryPage extends StatelessWidget {
     final subtleColor = isDark ? AppColors.darkSubtle : AppColors.lightSubtle;
     final primaryColor = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
 
-    final List<Map<String, String>> repositories = [
-      {'name': 'Advanced Physics 101', 'sub': 'Physics Department'},
-      {'name': 'Calculus II - Spring 24', 'sub': 'Mathematics'},
-      {'name': 'Organic Chemistry', 'sub': 'Chemistry Lab'},
-      {'name': 'Linear Algebra', 'sub': 'Mathematics'},
-    ];
+    final List<Map<String, String>> repositories = [];
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -93,20 +88,20 @@ class SelectRepositoryPage extends StatelessWidget {
           const SizedBox(height: 24),
 
           Expanded(
-            child: ListView.builder(
+            child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: repositories.length,
-              itemBuilder: (context, index) {
-                final repo = repositories[index];
-                return Padding(
+              children: [
+                // Independent Note Option (Special Card)
+                Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: InkWell(
                     onTap: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddNotePage(
-                            selectedRepository: repo['name'],
+                          builder: (context) => const AddNotePage(
+                            selectedRepositoryName: 'Bağımsız Not',
+                            selectedRepositoryId: null,
                           ),
                         ),
                       );
@@ -115,19 +110,21 @@ class SelectRepositoryPage extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: cardColor,
+                        gradient: LinearGradient(
+                          colors: [Colors.teal.withOpacity(0.1), Colors.teal.withOpacity(0.05)],
+                        ),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: headingColor.withOpacity(0.05)),
+                        border: Border.all(color: Colors.teal.withOpacity(0.2), width: 1.5),
                       ),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: Colors.teal.withOpacity(0.1),
+                              color: Colors.teal,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Icon(Icons.folder_rounded, color: Colors.teal, size: 24),
+                            child: const Icon(Icons.note_add_rounded, color: Colors.white, size: 24),
                           ),
                           const SizedBox(width: 16),
                           Expanded(
@@ -135,7 +132,7 @@ class SelectRepositoryPage extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  repo['name']!,
+                                  'Depodan Bağımsız Paylaş',
                                   style: TextStyle(
                                     color: headingColor,
                                     fontSize: 16,
@@ -143,7 +140,7 @@ class SelectRepositoryPage extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  repo['sub']!,
+                                  'Herhangi bir depoya bağlamadan genel paylaşım yapın',
                                   style: TextStyle(
                                     color: subtleColor,
                                     fontSize: 12,
@@ -152,18 +149,124 @@ class SelectRepositoryPage extends StatelessWidget {
                               ],
                             ),
                           ),
-                          Icon(Icons.chevron_right_rounded, color: subtleColor.withOpacity(0.3)),
+                          Icon(Icons.chevron_right_rounded, color: Colors.teal.withOpacity(0.5)),
                         ],
                       ),
                     ),
                   ),
-                );
-              },
+                ),
+                
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      Expanded(child: Divider()),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10),
+                        child: Text('VEYA DEPO SEÇİN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey)),
+                      ),
+                      Expanded(child: Divider()),
+                    ],
+                  ),
+                ),
+
+                // Repository List
+                ...repositories.map((repo) {
+                  final index = repositories.indexOf(repo);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AddNotePage(
+                              selectedRepositoryName: repo['name'],
+                              selectedRepositoryId: '45097486-d98c-482d-8e42-53b4742a784$index', 
+                            ),
+                          ),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: cardColor,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: headingColor.withOpacity(0.05)),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.teal.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(Icons.folder_rounded, color: Colors.teal, size: 24),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    repo['name']!,
+                                    style: TextStyle(
+                                      color: headingColor,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    repo['sub']!,
+                                    style: TextStyle(
+                                      color: subtleColor,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(Icons.chevron_right_rounded, color: subtleColor.withOpacity(0.3)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ],
             ),
           ),
 
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            child: SizedBox(
+               width: double.infinity,
+               child: OutlinedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AddNotePage(
+                          selectedRepositoryName: 'Bağımsız Not',
+                          selectedRepositoryId: null,
+                        ),
+                      ),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    side: const BorderSide(color: Colors.teal),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                  child: const Text('Seçmeden Devam Et (Bağımsız)', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
+               ),
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: Column(
               children: [
                 const Divider(),
