@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../comments/presentation/widgets/comments_bottom_sheet.dart';
 
 class HubFeedTab extends StatelessWidget {
@@ -21,7 +21,7 @@ class HubFeedTab extends StatelessWidget {
         _buildPostCard(
           context,
           'Dr. Sarah Chen',
-          '15m ago • Moderator',
+          '15m ago â€¢ Moderator',
           'Just uploaded the visualization for the double-slit experiment. It helps understand the probability waves much better! Check the Notes tab.',
           imageUrl:
               'https://lh3.googleusercontent.com/aida-public/AB6AXuDmgGoRzOkJb5YWPFC-SrgjX5yEwqq0k_yttaWmUhJVFpIoVIKGOmXk-dElQjBJPhVKZ_A_VuAdytE4tOvjzy2tM5qervEBmTZ36Ct1KoTWdZGwO_Qg2n7yW4a54r_4jt_Nl28awEBM-qg67xAnaKdRGSXTPSwzB_1-FDlDgjzA8XVRXstqf7omPNSul5VUULXBX6GMl2CF8H9LeKWsDNxclNfiFkQ96esQXMC6acPflNhxslyFxpZ__rJtEEfUQ3Uxyw9b3tpD7dz4',
@@ -70,7 +70,7 @@ class HubFeedTab extends StatelessWidget {
                 ),
                 child: const Icon(
                   Icons.campaign,
-                  color: Colors.white,
+                  color: AppColors.white,
                   size: 20,
                 ),
               ),
@@ -104,10 +104,10 @@ class HubFeedTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Exam Prep: Schrödinger’s Equation',
+                      'Exam Prep: SchrÃ¶dingerâ€™s Equation',
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : AppColors.lightHeading,
+                        color: isDark ? AppColors.white : AppColors.lightHeading,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -133,7 +133,7 @@ class HubFeedTab extends StatelessWidget {
               child: Icon(
                 Icons.push_pin,
                 size: 60,
-                color: isDark ? Colors.white : AppColors.lightPrimary,
+                color: isDark ? AppColors.white : AppColors.lightPrimary,
               ),
             ),
           ),
@@ -155,14 +155,14 @@ class HubFeedTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.02),
+            color: AppColors.black.withOpacity(isDark ? 0.2 : 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -173,7 +173,7 @@ class HubFeedTab extends StatelessWidget {
         children: [
           Row(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 18,
                 backgroundImage: NetworkImage(
                   'https://lh3.googleusercontent.com/aida-public/AB6AXuDy830Qm8r4ZOxJ_ViWpn7OJCBac5UTfpLL0pabK3GhMxdQSreJWL2JQXk4vOQwT8CvJcnku5ZqhzzbcChSYoUh5dzbzqHN-I_xkTR92OaquE6UcPRv0naeX7DTpzIFx5KxsTuL95xADvg5ziwHUtGR7GL5yAH0vqdy1CI_1ixdO4Jvzivs7DtKJ2HO-a2-KZtZy9JGxzr1mp_aEfQtvXjZkfwZckObh_TQXSrtmBa61D8pSeVPACbmp9DmVexTkH4cbhj-Ye9l-NUk',
@@ -187,7 +187,7 @@ class HubFeedTab extends StatelessWidget {
                     author,
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : AppColors.lightHeading,
+                      color: isDark ? AppColors.white : AppColors.lightHeading,
                     ),
                   ),
                   Text(
@@ -234,7 +234,7 @@ class HubFeedTab extends StatelessWidget {
                   showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
+                    backgroundColor: AppColors.transparent,
                     builder: (context) => const CommentsBottomSheet(),
                   );
                 },
@@ -287,14 +287,14 @@ class HubFeedTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.02),
+            color: AppColors.black.withOpacity(isDark ? 0.2 : 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -325,7 +325,7 @@ class HubFeedTab extends StatelessWidget {
             title,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: isDark ? AppColors.white : AppColors.lightHeading,
             ),
           ),
           const SizedBox(height: 8),
@@ -347,12 +347,12 @@ class HubFeedTab extends StatelessWidget {
                 width: 60,
                 child: Stack(
                   children: [
-                    const CircleAvatar(
+                    CircleAvatar(
                       radius: 12,
                       backgroundColor: AppColors.lightPrimary,
                       child: Text(
                         'S',
-                        style: TextStyle(fontSize: 10, color: Colors.white),
+                        style: TextStyle(fontSize: 10, color: AppColors.white),
                       ),
                     ),
                     Positioned(
@@ -362,7 +362,7 @@ class HubFeedTab extends StatelessWidget {
                         backgroundColor: Colors.green,
                         child: Text(
                           'M',
-                          style: TextStyle(fontSize: 10, color: Colors.white),
+                          style: TextStyle(fontSize: 10, color: AppColors.white),
                         ),
                       ),
                     ),
@@ -379,7 +379,7 @@ class HubFeedTab extends StatelessWidget {
                           border: Border.all(
                             color: isDark
                                 ? AppColors.darkSurface
-                                : Colors.white,
+                                : AppColors.white,
                             width: 2,
                           ),
                         ),
@@ -412,3 +412,12 @@ class HubFeedTab extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

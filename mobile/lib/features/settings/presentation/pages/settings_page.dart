@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../core/theme/theme_manager.dart';
+import '../../../../core/network/network.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../features/profile/presentation/pages/edit_profile_page.dart';
 import '../../../../features/profile/data/models/profile_model.dart';
 import '../../../../features/profile/data/repositories/profile_repository.dart';
@@ -85,17 +87,25 @@ class _SettingsPageState extends State<SettingsPage> {
       scrolledUnderElevation: 2,
       leading: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            size: 20,
-            color: isDark ? Colors.white : AppColors.darkSurface,
+        child: Container(
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.darkSurface : AppColors.n0,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.n950.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          onPressed: () => Navigator.pop(context),
-          style: IconButton.styleFrom(
-            backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
-            shadowColor: Colors.black.withOpacity(0.05),
-            elevation: 2,
+          child: IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              size: 20,
+              color: isDark ? AppColors.n0 : AppColors.lightHeading,
+            ),
           ),
         ),
       ),
@@ -107,7 +117,7 @@ class _SettingsPageState extends State<SettingsPage> {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: isDark ? AppColors.n0 : AppColors.lightHeading,
             ),
           ),
           const SizedBox(height: 4),
@@ -117,14 +127,14 @@ class _SettingsPageState extends State<SettingsPage> {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
-                  color: AppColors.success,
+                decoration: BoxDecoration(
+                  color: AppColors.successPrimary,
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 6),
-              const Text(
-                'OTOMATİK KAYIT',
+              Text(
+                'OTOMATÄ°K KAYIT',
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -143,14 +153,14 @@ class _SettingsPageState extends State<SettingsPage> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.n0,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.lightBody : AppColors.lightSurface,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: AppColors.n950.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -177,7 +187,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ? NetworkImage(_profile!.avatarUrl!)
                       : null,
                   child: (_profile?.avatarUrl == null || _profile!.avatarUrl!.isEmpty)
-                      ? const Icon(Icons.person, size: 32, color: Colors.grey)
+                      ? const Icon(Icons.person, size: 32, color: AppColors.lightSubtle)
                       : null,
                 ),
               ),
@@ -191,7 +201,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         Text(
                           _profile?.name != null && _profile!.name!.isNotEmpty
                               ? '${_profile!.name} ${_profile!.surname ?? ''}'
-                              : 'Zeynep Tanrıvermiş',
+                              : 'Zeynep TanrÄ±vermiÅŸ',
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
@@ -204,14 +214,14 @@ class _SettingsPageState extends State<SettingsPage> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
+                            color: AppColors.warningSoft,
                             borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: const Color(0xFFFDE68A)),
+                            border: Border.all(color: AppColors.warningPrimary.withOpacity(0.5)),
                           ),
-                          child: const Text(
-                            'SAHİBİ',
+                          child: Text(
+                            'SAHÄ°BÄ°',
                             style: TextStyle(
-                              color: Color(0xFFB45309),
+                              color: AppColors.warningPrimary,
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.5,
@@ -221,7 +231,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ],
                     ),
                     Text(
-                      _profile?.bio ?? 'Akademik notlarımı paylaşıyorum.',
+                      _profile?.bio ?? 'Akademik notlarÄ±mÄ± paylaÅŸÄ±yorum.',
                       style: const TextStyle(
                         color: AppColors.lightSubtle,
                         fontSize: 12,
@@ -230,7 +240,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      _profile?.universityName ?? 'Bilgisayar Mühendisliği',
+                      _profile?.universityName ?? 'Bilgisayar MÃ¼hendisliÄŸi',
                       style: const TextStyle(
                         color: AppColors.lightSubtle,
                         fontSize: 12,
@@ -270,7 +280,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               child: const Text(
-                'Profil Detaylarını Düzenle',
+                'Profil DetaylarÄ±nÄ± DÃ¼zenle',
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
               ),
             ),
@@ -284,7 +294,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Görünüm'),
+        _buildSectionHeader('GÃ¶rÃ¼nÃ¼m'),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(4),
@@ -296,11 +306,11 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           child: Row(
             children: [
-              _buildSegmentItem('Aydınlık', Icons.light_mode, !isDarkMode, () {
+              _buildSegmentItem('AydÄ±nlÄ±k', Icons.light_mode, !isDarkMode, () {
                 ThemeManager().toggleTheme(false);
                 setState(() {});
               }),
-              _buildSegmentItem('Karanlık', Icons.dark_mode, isDarkMode, () {
+              _buildSegmentItem('KaranlÄ±k', Icons.dark_mode, isDarkMode, () {
                 ThemeManager().toggleTheme(true);
                 setState(() {});
               }),
@@ -323,12 +333,12 @@ class _SettingsPageState extends State<SettingsPage> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? Colors.white : Colors.transparent,
+            color: active ? AppColors.n0 : AppColors.transparent,
             borderRadius: BorderRadius.circular(10),
             boxShadow: active
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: AppColors.n950.withOpacity(0.05),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -369,7 +379,7 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : Colors.white,
+            color: isDark ? AppColors.darkSurface : AppColors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isDark ? AppColors.lightBody : AppColors.lightSurface,
@@ -378,22 +388,22 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Column(
             children: [
               _buildSwitchItem(
-                'Sosyal Etkileşimler',
-                'Beğeniler, yorumlar ve bahsetmeler',
+                'Sosyal EtkileÅŸimler',
+                'BeÄŸeniler, yorumlar ve bahsetmeler',
                 socialNotifications,
                 (v) => setState(() => socialNotifications = v),
               ),
               const Divider(height: 1),
               _buildSwitchItem(
                 'Topluluk Aktivitesi',
-                'Katılınan çalışma gruplarından güncellemeler',
+                'KatÄ±lÄ±nan Ã§alÄ±ÅŸma gruplarÄ±ndan gÃ¼ncellemeler',
                 communityActivity,
                 (v) => setState(() => communityActivity = v),
               ),
               const Divider(height: 1),
               _buildSwitchItem(
-                'Akademik Uyarılar',
-                'Son teslim tarihleri ve paylaşılan ders notları',
+                'Akademik UyarÄ±lar',
+                'Son teslim tarihleri ve paylaÅŸÄ±lan ders notlarÄ±',
                 academicAlerts,
                 (v) => setState(() => academicAlerts = v),
               ),
@@ -438,7 +448,7 @@ class _SettingsPageState extends State<SettingsPage> {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: Colors.white,
+            activeColor: AppColors.n0,
             activeTrackColor: AppColors.lightPrimary,
           ),
         ],
@@ -450,11 +460,11 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader('Güvenlik'),
+        _buildSectionHeader('GÃ¼venlik'),
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : Colors.white,
+            color: isDark ? AppColors.darkSurface : AppColors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isDark ? AppColors.lightBody : AppColors.lightSurface,
@@ -464,23 +474,23 @@ class _SettingsPageState extends State<SettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSimpleItem(
-                'İki Faktörlü Doğrulama',
+                'Ä°ki FaktÃ¶rlÃ¼ DoÄŸrulama',
                 icon: Icons.verified_user,
-                iconColor: const Color(0xFF059669),
-                iconBg: const Color(0xFFD1FAE5),
+                iconColor: AppColors.successPrimary,
+                iconBg: AppColors.successSoft,
                 suffix: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
+                    color: AppColors.successSoft,
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text(
-                    'AKTİF',
+                  child: Text(
+                    'AKTÄ°F',
                     style: TextStyle(
-                      color: Color(0xFF059669),
+                      color: AppColors.successPrimary,
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                     ),
@@ -494,7 +504,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'AKTİF OTURUMLAR',
+                      'AKTÄ°F OTURUMLAR',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -506,13 +516,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     _buildSessionItem(
                       Icons.smartphone,
                       'iPhone 15 Pro',
-                      'London, UK • Mevcut Oturum',
+                      'London, UK â€¢ Mevcut Oturum',
                     ),
                     const SizedBox(height: 16),
                     _buildSessionItem(
                       Icons.laptop_mac,
                       'MacBook Air M2',
-                      'London, UK • 2 saat önce',
+                      'London, UK â€¢ 2 saat Ã¶nce',
                       canRevoke: true,
                     ),
                   ],
@@ -559,10 +569,10 @@ class _SettingsPageState extends State<SettingsPage> {
         if (canRevoke)
           TextButton(
             onPressed: () {},
-            child: const Text(
+            child: Text(
               'KALDIR',
               style: TextStyle(
-                color: Color(0xFFE11D48),
+                color: AppColors.errorPrimary,
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
               ),
@@ -578,10 +588,10 @@ class _SettingsPageState extends State<SettingsPage> {
         _buildSectionHeader('Sahip Kontrolleri'),
         const SizedBox(height: 12),
         _buildActionCard(
-          'Depo Varsayılanları',
+          'Depo VarsayÄ±lanlarÄ±',
           Icons.folder_shared,
-          const Color(0xFFD97706),
-          const Color(0xFFFEF3C7),
+          AppColors.warningPrimary,
+          AppColors.warningSoft,
           isDark,
         ),
         const SizedBox(height: 32),
@@ -590,8 +600,8 @@ class _SettingsPageState extends State<SettingsPage> {
         _buildActionCard(
           'Moderasyon Paneli',
           Icons.gavel,
-          const Color(0xFF4F46E5),
-          const Color(0xFFE0E7FF),
+          AppColors.brandPrimary,
+          AppColors.brandPrimary.withOpacity(0.1),
           isDark,
           badge: '8',
         ),
@@ -609,7 +619,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.n0,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.lightBody : AppColors.lightSurface,
@@ -635,22 +645,22 @@ class _SettingsPageState extends State<SettingsPage> {
               Container(
                 width: 20,
                 height: 20,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF43F5E),
+                decoration: BoxDecoration(
+                  color: AppColors.errorPrimary,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   badge,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.n0,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_right, color: AppColors.lightSubtle),
+            Icon(Icons.chevron_right, color: AppColors.lightSubtle),
           ],
         ),
         onTap: () {},
@@ -662,17 +672,17 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _buildAccountActions(bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1F2).withOpacity(isDark ? 0.05 : 0.3),
+        color: AppColors.errorSoft.withOpacity(isDark ? 0.05 : 0.3),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFFECDD3).withOpacity(isDark ? 0.2 : 0.5),
+          color: AppColors.errorSoft.withOpacity(isDark ? 0.2 : 0.5),
         ),
       ),
       child: Column(
         children: [
-          _buildActionItem('Çıkış Yap', Icons.logout, isDark, showDivider: true),
+          _buildActionItem('Ã‡Ä±kÄ±ÅŸ Yap', Icons.logout, isDark, showDivider: true),
           _buildActionItem(
-            'Hesabı Sil', 
+            'HesabÄ± Sil', 
             Icons.delete_forever, 
             isDark,
             onTap: () => _showDeleteConfirmationDialog(context),
@@ -692,11 +702,11 @@ class _SettingsPageState extends State<SettingsPage> {
     return Column(
       children: [
         ListTile(
-          leading: Icon(icon, color: const Color(0xFFE11D48), size: 20),
+          leading: Icon(icon, color: AppColors.errorPrimary, size: 20),
           title: Text(
             title,
-            style: const TextStyle(
-              color: Color(0xFFE11D48),
+            style: TextStyle(
+              color: AppColors.errorPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w800,
             ),
@@ -709,7 +719,7 @@ class _SettingsPageState extends State<SettingsPage> {
         if (showDivider)
           Divider(
             height: 1,
-            color: const Color(0xFFFECDD3).withOpacity(isDark ? 0.2 : 0.5),
+            color: AppColors.errorSoft.withOpacity(isDark ? 0.2 : 0.5),
           ),
       ],
     );
@@ -767,18 +777,18 @@ class _SettingsPageState extends State<SettingsPage> {
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
-          'Hesabı Sil',
+          'HesabÄ± Sil',
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         content: const Text(
-          'Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz ve tüm verileriniz kalıcı olarak silinecektir.',
+          'HesabÄ±nÄ±zÄ± silmek istediÄŸinizden emin misiniz? Bu iÅŸlem geri alÄ±namaz ve tÃ¼m verileriniz kalÄ±cÄ± olarak silinecektir.',
           style: TextStyle(fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text(
-              'VAZGEÇ',
+              'VAZGEÃ‡',
               style: TextStyle(
                 color: AppColors.lightSubtle,
                 fontWeight: FontWeight.w700,
@@ -790,10 +800,10 @@ class _SettingsPageState extends State<SettingsPage> {
               Navigator.pop(context); // Dialogu kapat
               _handleDeleteAccount();
             },
-            child: const Text(
-              'SİL',
+            child: Text(
+              'SÄ°L',
               style: TextStyle(
-                color: Color(0xFFE11D48),
+                color: AppColors.errorPrimary,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -810,17 +820,17 @@ class _SettingsPageState extends State<SettingsPage> {
       final message = await _profileRepository.deleteAccount();
       
       if (mounted) {
-        // Başarı mesajı göster
+        // BaÅŸarÄ± mesajÄ± gÃ¶ster
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(message),
-            backgroundColor: AppColors.success,
+            backgroundColor: AppColors.successPrimary,
             behavior: SnackBarBehavior.floating,
           ),
         );
 
-        // Auth sayfasına yönlendir ve geçmişi sil
-        Navigator.pushNamedAndRemoveUntil(context, '/auth', (route) => false);
+        // Auth sayfasÄ±na yÃ¶nlendir ve geÃ§miÅŸi sil
+        Navigator.pushNamedAndRemoveUntil(context, AppRouter.auth, (route) => false);
       }
     } catch (e) {
       if (mounted) {
@@ -828,7 +838,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Hata: $e'),
-            backgroundColor: const Color(0xFFE11D48),
+            backgroundColor: AppColors.errorPrimary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -836,3 +846,12 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 }
+
+
+
+
+
+
+
+
+

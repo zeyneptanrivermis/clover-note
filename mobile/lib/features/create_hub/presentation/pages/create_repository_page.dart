@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/shared/ui/widgets/custom_app_bar.dart';
-import 'package:mobile/shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
 
 class CreateRepositoryPage extends StatefulWidget {
@@ -14,7 +13,7 @@ class CreateRepositoryPage extends StatefulWidget {
 class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  String _visibility = 'Açık'; // Public
+  String _visibility = 'AÃ§Ä±k'; // Public
   bool _allowContributors = true;
 
   @override
@@ -51,7 +50,7 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
               child: Column(
                 children: [
                   Text(
-                    'Depo Oluştur',
+                    'Depo OluÅŸtur',
                     style: TextStyle(
                       color: headingColor,
                       fontSize: 24,
@@ -60,7 +59,7 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Belgelerinizi ve çalışma materyallerinizi düzenleyin',
+                    'Belgelerinizi ve Ã§alÄ±ÅŸma materyallerinizi dÃ¼zenleyin',
                     style: TextStyle(
                       color: subtleColor,
                       fontSize: 14,
@@ -71,20 +70,20 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
             ),
             const SizedBox(height: 32),
 
-            _buildLabel('Depo Adı *', subtleColor),
+            _buildLabel('Depo AdÄ± *', subtleColor),
             _buildTextField(
               controller: _nameController,
-              hint: 'Örn: İleri Kalkülüs-2024',
+              hint: 'Ã–rn: Ä°leri KalkÃ¼lÃ¼s-2024',
               cardColor: cardColor,
               headingColor: headingColor,
               borderColor: borderColor,
             ),
             const SizedBox(height: 20),
 
-            _buildLabel('Açıklama (İsteğe bağlı)', subtleColor),
+            _buildLabel('AÃ§Ä±klama (Ä°steÄŸe baÄŸlÄ±)', subtleColor),
             _buildTextField(
               controller: _descriptionController,
-              hint: 'Bu depo ne için?',
+              hint: 'Bu depo ne iÃ§in?',
               maxLines: 3,
               cardColor: cardColor,
               headingColor: headingColor,
@@ -92,7 +91,7 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
             ),
             const SizedBox(height: 24),
 
-            _buildLabel('Görünürlük', subtleColor),
+            _buildLabel('GÃ¶rÃ¼nÃ¼rlÃ¼k', subtleColor),
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -102,7 +101,7 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
               ),
               child: Row(
                 children: [
-                  _buildVisibilityOption('Açık', primaryAccent),
+                  _buildVisibilityOption('AÃ§Ä±k', primaryAccent),
                   _buildVisibilityOption('Gizli', primaryAccent),
                   _buildVisibilityOption('Topluluk', primaryAccent),
                 ],
@@ -123,7 +122,7 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                   _buildTag('kalkülüs', primaryAccent),
+                   _buildTag('kalkÃ¼lÃ¼s', primaryAccent),
                    _buildTag('notlar', primaryAccent),
                    ActionChip(
                      label: Text('+', style: TextStyle(color: primaryAccent)),
@@ -160,14 +159,14 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Katılımcılara İzin Ver',
+                          'KatÄ±lÄ±mcÄ±lara Ä°zin Ver',
                           style: TextStyle(
                             color: headingColor,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         Text(
-                          'KİTLE KAYNAKLI NOTLAR',
+                          'KÄ°TLE KAYNAKLI NOTLAR',
                           style: TextStyle(
                             color: subtleColor.withOpacity(0.5),
                             fontSize: 10,
@@ -203,11 +202,11 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Depo Oluştur',
+                  'Depo OluÅŸtur',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.black : Colors.white,
+                    color: isDark ? AppColors.black : AppColors.white,
                   ),
                 ),
               ),
@@ -272,14 +271,14 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? primaryAccent : Colors.transparent,
+            color: isSelected ? primaryAccent : AppColors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
-                color: isSelected ? (isDark ? Colors.black : Colors.white) : Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.4),
+                color: isSelected ? (isDark ? AppColors.black : AppColors.white) : Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.4),
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
               ),
@@ -300,3 +299,12 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

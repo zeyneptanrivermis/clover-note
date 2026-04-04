@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 enum NotificationType { interaction, system, invite, academic, social }
 
@@ -34,12 +34,12 @@ class NotificationItem extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.lightSurface),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
+              color: AppColors.black.withOpacity(0.03),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -94,7 +94,7 @@ class NotificationItem extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    '$category • ',
+                                    '$category â€¢ ',
                                     style: const TextStyle(
                                       color: AppColors.lightSubtle,
                                       fontSize: 12,
@@ -197,7 +197,7 @@ class NotificationItem extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.red,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: AppColors.white, width: 2),
               ),
             ),
           ),
@@ -213,7 +213,7 @@ class NotificationItem extends StatelessWidget {
           color: AppColors.lightPrimary.withOpacity(0.1),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Icon(Icons.groups, color: AppColors.lightPrimary),
+        child: Icon(Icons.groups, color: AppColors.lightPrimary),
       );
     }
 
@@ -240,9 +240,9 @@ class NotificationItem extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: const BoxDecoration(
-                color: Colors.white,
+                color: AppColors.white,
                 shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                boxShadow: [BoxShadow(color: AppColors.black12, blurRadius: 4)],
               ),
               child: const Icon(Icons.favorite, size: 12, color: Colors.pink),
             ),
@@ -294,3 +294,12 @@ class NotificationItem extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

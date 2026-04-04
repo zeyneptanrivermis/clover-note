@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import '../../../../shared/ui/widgets/custom_app_bar.dart'; // For icons if needed, or just material
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/shared/ui/layout/layout.dart'; // For icons if needed, or just material
+import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../features/notes/presentation/pages/note_detail_page.dart';
 import '../../../../features/community/presentation/pages/community_hub_page.dart';
 
@@ -62,7 +62,7 @@ class FeedPostCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 20, left: 16, right: 16),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurface : Colors.white,
+          color: isDark ? AppColors.darkSurface : AppColors.white,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isDark
@@ -71,7 +71,7 @@ class FeedPostCard extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+              color: AppColors.black.withOpacity(isDark ? 0.3 : 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -111,7 +111,7 @@ class FeedPostCard extends StatelessWidget {
                             'https://i.pravatar.cc/150?u=community',
                           ),
                           fit: BoxFit.cover,
-                          colorFilter: isDark ? ColorFilter.mode(Colors.black.withOpacity(0.2), BlendMode.darken) : null,
+                          colorFilter: isDark ? ColorFilter.mode(AppColors.black.withOpacity(0.2), BlendMode.darken) : null,
                         ),
                       ),
                     ),
@@ -257,11 +257,11 @@ class FeedPostCard extends StatelessWidget {
                         padding: const EdgeInsets.all(12),
                         margin: const EdgeInsets.symmetric(horizontal: 24),
                         decoration: BoxDecoration(
-                          color: isDark ? AppColors.darkSurface : Colors.white,
+                          color: isDark ? AppColors.darkSurface : AppColors.white,
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
+                              color: AppColors.black.withOpacity(0.1),
                               blurRadius: 20,
                               offset: const Offset(0, 10),
                             ),
@@ -298,7 +298,7 @@ class FeedPostCard extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   Text(
-                                    '2.4 MB • $pdfPages Pages',
+                                    '2.4 MB â€¢ $pdfPages Pages',
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: isDark
@@ -392,3 +392,12 @@ class FeedPostCard extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

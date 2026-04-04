@@ -1,25 +1,25 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/auth/presentation/views/forgot_password/forgot_password_view.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
-import '../../controllers/auth_controller.dart';
+import 'package:mobile/shared/ui/base/base.dart';
+import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 
-class LoginView extends StatefulWidget {
+class LoginView extends ConsumerStatefulWidget {
   final VoidCallback onSignUp;
-  final AuthController controller;
 
   const LoginView({
     super.key,
     required this.onSignUp,
-    required this.controller,
   });
 
   @override
-  State<LoginView> createState() => _LoginViewState();
+  ConsumerState<LoginView> createState() => _LoginViewState();
 }
 
-class _LoginViewState extends State<LoginView> {
+class _LoginViewState extends ConsumerState<LoginView> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
@@ -36,26 +36,28 @@ class _LoginViewState extends State<LoginView> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      _showSnackBar('Lütfen tüm alanları doldurun.', isError: true);
+      _showSnackBar('LÃ¼tfen e-posta ve ÅŸifrenizi girin.', isError: true);
       return;
     }
 
-    widget.controller.clearError();
+    ref.read(authProvider.notifier).clearError();
 
-    final success = await widget.controller.login(
-      email: email,
-      password: password,
-    );
+    final success = await ref.read(authProvider.notifier).login(
+          email,
+          password,
+        );
 
     if (!mounted) return;
 
     if (success) {
-      Navigator.pushReplacement(
-        context,
+      Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => MainWrapper()),
       );
-    } else if (widget.controller.state.errorMessage != null) {
-      _showSnackBar(widget.controller.state.errorMessage!, isError: true);
+    } else {
+      final error = ref.read(authProvider).errorMessage;
+      if (error != null) {
+        _showSnackBar(error, isError: true);
+      }
     }
   }
 
@@ -65,7 +67,7 @@ class _LoginViewState extends State<LoginView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
+        backgroundColor: isError ? AppColors.errorPrimary : AppColors.successPrimary,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -78,149 +80,92 @@ class _LoginViewState extends State<LoginView> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final primaryColor = theme.colorScheme.primary;
+    final authState = ref.watch(authProvider);
 
-    return ListenableBuilder(
-      listenable: widget.controller,
-      builder: (context, _) {
-        final isLoading = widget.controller.state.isLoading;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'HoÅŸ Geldiniz',
+          style: GoogleFonts.outfit(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: isDark ? AppColors.white : AppColors.brandPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Akademik notlarÄ±nÄ±za eriÅŸmek iÃ§in giriÅŸ yapÄ±n.',
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: 16,
+            color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
+          ),
+        ),
+        const SizedBox(height: 32),
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Tekrar Hoş Geldiniz',
-              style: theme.textTheme.headlineLarge?.copyWith(
-                fontSize: 30,
-                color: isDark ? Colors.white : AppColors.lightHeading,
-                letterSpacing: -0.5,
-              ),
+        _buildLabel('E-posta', theme, isDark),
+        const SizedBox(height: 8),
+        AppTextField(
+          label: 'E-posta',
+          controller: _emailController,
+          hintText: 'isim@email.com',
+          prefixIcon: const Icon(Icons.email_outlined, size: 20),
+          keyboardType: TextInputType.emailAddress,
+          enabled: !authState.isLoading,
+        ),
+        const SizedBox(height: 16),
+
+        _buildLabel('Åifre', theme, isDark),
+        const SizedBox(height: 8),
+        AppTextField(
+          label: 'Åifre',
+          controller: _passwordController,
+          hintText: 'Åifrenizi girin',
+          prefixIcon: const Icon(Icons.lock_outline, size: 20),
+          obscureText: !_isPasswordVisible,
+          enabled: !authState.isLoading,
+          suffixIcon: IconButton(
+            icon: Icon(
+              _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+              color: AppColors.lightSubtle,
+              size: 20,
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Akademik ağınıza erişmek için giriş yapın.',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                fontSize: 16,
-                color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
-              ),
-            ),
-            const SizedBox(height: 32),
+            onPressed: () =>
+                setState(() => _isPasswordVisible = !_isPasswordVisible),
+          ),
+        ),
 
-            _buildLabel('E-posta', theme, isDark),
-            const SizedBox(height: 8),
-            _buildTextField(
-              controller: _emailController,
-              hint: 'isim@email.com',
-              theme: theme,
-              isDark: isDark,
-              keyboardType: TextInputType.emailAddress,
-              enabled: !isLoading,
-            ),
-            const SizedBox(height: 16),
-
-            _buildLabel('Şifre', theme, isDark),
-            const SizedBox(height: 8),
-            Stack(
-              alignment: Alignment.centerRight,
-              children: [
-                _buildTextField(
-                  controller: _passwordController,
-                  hint: 'Şifrenizi girin',
-                  theme: theme,
-                  isDark: isDark,
-                  obscureText: !_isPasswordVisible,
-                  enabled: !isLoading,
-                ),
-                Positioned(
-                  right: 8,
-                  child: IconButton(
-                    icon: Icon(
-                      _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                      color: AppColors.lightSubtle,
-                      size: 20,
-                    ),
-                    onPressed: () =>
-                        setState(() => _isPasswordVisible = !_isPasswordVisible),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: TextButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const ForgotPasswordView(),
                   ),
+                );
+              },
+              child: Text(
+                'Åifrenizi mi unuttunuz?',
+                style: GoogleFonts.inter(
+                  color: primaryColor,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
                 ),
-              ],
+              ),
             ),
+          ),
+        ),
 
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: GestureDetector(
-                  onTap: isLoading
-                      ? null
-                      : () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ForgotPasswordView(
-                                controller: widget.controller,
-                              ),
-                            ),
-                          );
-                        },
-                  child: Text(
-                    'Şifrenizi mi unuttunuz?',
-                    style: GoogleFonts.inter(
-                      color: primaryColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 32),
-            Container(
-              width: double.infinity,
-              height: 60,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  if (!isLoading)
-                    BoxShadow(
-                      color: primaryColor.withOpacity(0.3),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                ],
-              ),
-              child: ElevatedButton(
-                onPressed: isLoading ? null : _handleSignIn,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryColor,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: primaryColor.withOpacity(0.6),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 0,
-                ),
-                child: isLoading
-                    ? const SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2.5,
-                        ),
-                      )
-                    : Text(
-                        'Giriş Yap',
-                        style: GoogleFonts.inter(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-              ),
-            ),
-          ],
-        );
-      },
+        const SizedBox(height: 32),
+        AppButton(
+          text: 'GiriÅŸ Yap',
+          onPressed: _handleSignIn,
+          isLoading: authState.isLoading,
+        ),
+      ],
     );
   }
 
@@ -234,38 +179,6 @@ class _LoginViewState extends State<LoginView> {
       ),
     );
   }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String hint,
-    required ThemeData theme,
-    required bool isDark,
-    bool obscureText = false,
-    bool enabled = true,
-    TextInputType? keyboardType,
-  }) {
-    return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      enabled: enabled,
-      style: theme.textTheme.bodyLarge?.copyWith(
-        color: isDark ? Colors.white : Colors.black,
-      ),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: theme.textTheme.bodyMedium?.copyWith(
-          color: AppColors.lightSubtle,
-        ),
-        filled: true,
-        fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-        border: theme.inputDecorationTheme.border,
-        enabledBorder: theme.inputDecorationTheme.enabledBorder,
-        focusedBorder: theme.inputDecorationTheme.focusedBorder?.copyWith(
-          borderSide: BorderSide(color: theme.colorScheme.primary),
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      ),
-    );
-  }
 }
+
+

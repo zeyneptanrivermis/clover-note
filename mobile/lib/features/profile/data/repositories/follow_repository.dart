@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:mobile/core/network/api_endpoints.dart';
-import 'package:mobile/core/network/dio_client.dart';
+import 'package:mobile/core/network/api/api_endpoints.dart';
+import 'package:mobile/core/network/api/dio_client.dart';
 
 class FollowRepository {
   final Dio _dio;
@@ -52,3 +52,11 @@ class FollowRepository {
     return [];
   }
 }
+
+
+
+
+
+
+
+

@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 import '../widgets/notification_item.dart';
 import '../controllers/notification_controller.dart';
 import '../../data/models/notification_model.dart';
-import '../../../../shared/ui/widgets/custom_app_bar.dart';
-import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 
 class NotificationsPage extends StatefulWidget {
@@ -104,7 +103,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             Icon(Icons.error_outline, size: 48, color: AppColors.lightSubtle),
             const SizedBox(height: 16),
             Text(
-              'Bildirimler yüklenemedi',
+              'Bildirimler yÃ¼klenemedi',
               style: TextStyle(color: AppColors.lightSubtle, fontSize: 16),
             ),
             const SizedBox(height: 12),
@@ -112,7 +111,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               onPressed: () => _controller.loadNotifications(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.lightPrimary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               child: const Text('Tekrar Dene'),
@@ -133,7 +132,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             Icon(Icons.notifications_none_rounded, size: 64, color: AppColors.lightSubtle.withOpacity(0.5)),
             const SizedBox(height: 16),
             Text(
-              'Henüz bildirim yok',
+              'HenÃ¼z bildirim yok',
               style: TextStyle(
                 color: AppColors.lightSubtle,
                 fontSize: 16,
@@ -142,7 +141,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Yeni bildirimler burada görünecek',
+              'Yeni bildirimler burada gÃ¶rÃ¼necek',
               style: TextStyle(
                 color: AppColors.lightSubtle.withOpacity(0.7),
                 fontSize: 14,
@@ -158,13 +157,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
       physics: const BouncingScrollPhysics(),
       children: [
         if (unread.isNotEmpty) ...[
-          _buildSectionHeader('YENİ', onAction: () => _controller.markAllAsRead()),
+          _buildSectionHeader('YENÄ°', onAction: () => _controller.markAllAsRead()),
           const SizedBox(height: 16),
           ...unread.map((n) => _buildNotificationItem(n)),
         ],
         if (read.isNotEmpty) ...[
           const SizedBox(height: 24),
-          _buildSectionHeader('DAHA ÖNCE'),
+          _buildSectionHeader('DAHA Ã–NCE'),
           const SizedBox(height: 16),
           ...read.map((n) => _buildNotificationItem(n)),
         ],
@@ -196,7 +195,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         category = 'Takip';
         break;
       case 'like':
-        category = 'Beğeni';
+        category = 'BeÄŸeni';
         break;
       case 'invite':
         category = 'Davet';
@@ -226,7 +225,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   Widget _buildFilterChips() {
-    final filters = ['Tümü', 'Akademik', 'Sosyal', 'Davetler'];
+    final filters = ['TÃ¼mÃ¼', 'Akademik', 'Sosyal', 'Davetler'];
     return SizedBox(
       height: 40,
       child: ListView.separated(
@@ -240,7 +239,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.lightPrimary : Colors.white,
+                color: isSelected ? AppColors.lightPrimary : AppColors.white,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSelected ? AppColors.lightPrimary : AppColors.lightBorder,
@@ -259,7 +258,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 child: Text(
                   filters[index],
                   style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.lightSubtle,
+                    color: isSelected ? AppColors.white : AppColors.lightSubtle,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                     fontSize: 14,
                   ),
@@ -289,7 +288,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           GestureDetector(
             onTap: onAction,
             child: const Text(
-              'Tümünü okundu işaretle',
+              'TÃ¼mÃ¼nÃ¼ okundu iÅŸaretle',
               style: TextStyle(
                 color: AppColors.lightPrimary,
                 fontWeight: FontWeight.w600,
@@ -301,3 +300,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class LikedTab extends StatefulWidget {
   final bool isDark;
@@ -93,16 +93,16 @@ class _LikedTabState extends State<LikedTab>
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: widget.isDark ? AppColors.darkSurface : Colors.white,
+        color: widget.isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: widget.isDark
-              ? Colors.white.withOpacity(0.05)
+              ? AppColors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: AppColors.black.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -143,7 +143,7 @@ class _LikedTabState extends State<LikedTab>
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.9),
+                      color: AppColors.white.withOpacity(0.9),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -174,7 +174,7 @@ class _LikedTabState extends State<LikedTab>
                     ),
                     child: const Icon(
                       Icons.favorite,
-                      color: Colors.white,
+                      color: AppColors.white,
                       size: 14,
                     ),
                   ),
@@ -188,7 +188,7 @@ class _LikedTabState extends State<LikedTab>
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: widget.isDark ? Colors.white : AppColors.lightHeading,
+              color: widget.isDark ? AppColors.white : AppColors.lightHeading,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -207,3 +207,12 @@ class _LikedTabState extends State<LikedTab>
     );
   }
 }
+
+
+
+
+
+
+
+
+

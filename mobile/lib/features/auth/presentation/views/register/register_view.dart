@@ -1,25 +1,25 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/auth/presentation/widgets/password_strength_meter.dart';
-import '../../controllers/auth_controller.dart';
-import '../../pages/complete_profile_page.dart';
+import 'package:mobile/shared/ui/base/base.dart';
+import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:mobile/features/auth/presentation/pages/complete_profile_page.dart';
 
-class RegisterView extends StatefulWidget {
+class RegisterView extends ConsumerStatefulWidget {
   final VoidCallback onLogin;
-  final AuthController controller;
 
   const RegisterView({
     super.key,
     required this.onLogin,
-    required this.controller,
   });
 
   @override
-  State<RegisterView> createState() => _RegisterViewState();
+  ConsumerState<RegisterView> createState() => _RegisterViewState();
 }
 
-class _RegisterViewState extends State<RegisterView> {
+class _RegisterViewState extends ConsumerState<RegisterView> {
   final TextEditingController _firstNameController = TextEditingController();
   final TextEditingController _lastNameController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
@@ -51,24 +51,23 @@ class _RegisterViewState extends State<RegisterView> {
 
     if (firstName.isEmpty || lastName.isEmpty || username.isEmpty ||
         email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-      _showSnackBar('Lütfen tüm alanları doldurun.', isError: true);
+      _showSnackBar('LÃ¼tfen tÃ¼m alanlarÄ± doldurun.', isError: true);
       return;
     }
 
     if (password != confirmPassword) {
-      _showSnackBar('Şifreler eşleşmiyor.', isError: true);
+      _showSnackBar('Åifreler eÅŸleÅŸmiyor.', isError: true);
       return;
     }
 
-    widget.controller.clearError();
+    ref.read(authProvider.notifier).clearError();
 
-    final success = await widget.controller.register(
-      firstName: firstName,
-      lastName: lastName,
-      username: username,
-      email: email,
-      password: password,
-      confirmPassword: confirmPassword,
+    final success = await ref.read(authProvider.notifier).register(
+      email,
+      password,
+      firstName,
+      lastName,
+      username,
     );
 
     if (!mounted) return;
@@ -78,8 +77,11 @@ class _RegisterViewState extends State<RegisterView> {
         context,
         MaterialPageRoute(builder: (context) => const CompleteProfilePage()),
       );
-    } else if (widget.controller.state.errorMessage != null) {
-      _showSnackBar(widget.controller.state.errorMessage!, isError: true);
+    } else {
+      final error = ref.read(authProvider).errorMessage;
+      if (error != null) {
+        _showSnackBar(error, isError: true);
+      }
     }
   }
 
@@ -101,232 +103,151 @@ class _RegisterViewState extends State<RegisterView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final primaryColor = theme.colorScheme.primary;
+    final authState = ref.watch(authProvider);
 
-    return ListenableBuilder(
-      listenable: widget.controller,
-      builder: (context, _) {
-        final isLoading = widget.controller.state.isLoading;
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Hesap Oluştur',
-              style: theme.textTheme.headlineLarge?.copyWith(
-                fontSize: 30,
-                color: isDark ? Colors.white : AppColors.lightHeading,
-                letterSpacing: -0.5,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Akademik ağınıza katılmak için kayıt olun.',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                fontSize: 16,
-                color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
-              ),
-            ),
-            const SizedBox(height: 28),
-
-            // Ad & Soyad yan yana
-            Row(
-              children: [
-                Expanded(
-                  child: _buildField(
-                    label: 'Ad',
-                    hint: 'Adınız',
-                    controller: _firstNameController,
-                    theme: theme,
-                    isDark: isDark,
-                    enabled: !isLoading,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildField(
-                    label: 'Soyad',
-                    hint: 'Soyadınız',
-                    controller: _lastNameController,
-                    theme: theme,
-                    isDark: isDark,
-                    enabled: !isLoading,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            _buildField(
-              label: 'Kullanıcı Adı',
-              hint: '@kullanici',
-              controller: _usernameController,
-              theme: theme,
-              isDark: isDark,
-              enabled: !isLoading,
-            ),
-            const SizedBox(height: 16),
-
-            _buildField(
-              label: 'E-posta',
-              hint: 'isim@email.com',
-              controller: _emailController,
-              theme: theme,
-              isDark: isDark,
-              keyboardType: TextInputType.emailAddress,
-              enabled: !isLoading,
-            ),
-            const SizedBox(height: 16),
-
-            _buildField(
-              label: 'Şifre',
-              hint: 'Min. 8 karakter',
-              controller: _passwordController,
-              theme: theme,
-              isDark: isDark,
-              isPassword: true,
-              isVisible: _isPasswordVisible,
-              onToggleVisibility: () =>
-                  setState(() => _isPasswordVisible = !_isPasswordVisible),
-              onChanged: (_) => setState(() {}),
-              enabled: !isLoading,
-            ),
-            PasswordStrengthMeter(password: _passwordController.text),
-            const SizedBox(height: 16),
-
-            _buildField(
-              label: 'Şifre Tekrar',
-              hint: 'Şifrenizi tekrar girin',
-              controller: _confirmPasswordController,
-              theme: theme,
-              isDark: isDark,
-              isPassword: true,
-              isVisible: _isConfirmPasswordVisible,
-              onToggleVisibility: () => setState(
-                  () => _isConfirmPasswordVisible = !_isConfirmPasswordVisible),
-              enabled: !isLoading,
-            ),
-            const SizedBox(height: 32),
-
-            Container(
-              width: double.infinity,
-              height: 60,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  if (!isLoading)
-                    BoxShadow(
-                      color: primaryColor.withOpacity(0.3),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                ],
-              ),
-              child: ElevatedButton(
-                onPressed: isLoading ? null : _handleRegister,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryColor,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: primaryColor.withOpacity(0.6),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 0,
-                ),
-                child: isLoading
-                    ? const SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2.5,
-                        ),
-                      )
-                    : Text(
-                        'Kayıt Ol',
-                        style: GoogleFonts.inter(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildField({
-    required String label,
-    required String hint,
-    required TextEditingController controller,
-    required ThemeData theme,
-    required bool isDark,
-    bool isPassword = false,
-    bool isVisible = false,
-    bool enabled = true,
-    TextInputType? keyboardType,
-    VoidCallback? onToggleVisibility,
-    ValueChanged<String>? onChanged,
-  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: isDark ? AppColors.darkBody : AppColors.lightBody,
+          'Hesap OluÅŸtur',
+          style: GoogleFonts.outfit(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: isDark ? AppColors.white : AppColors.brandPrimary,
           ),
         ),
         const SizedBox(height: 8),
-        Stack(
-          alignment: Alignment.centerRight,
+        Text(
+          'Akademik aÄŸÄ±nÄ±za katÄ±lmak iÃ§in kayÄ±t olun.',
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: 16,
+            color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
+          ),
+        ),
+        const SizedBox(height: 28),
+
+        Row(
           children: [
-            TextField(
-              controller: controller,
-              obscureText: isPassword && !isVisible,
-              keyboardType: keyboardType,
-              enabled: enabled,
-              onChanged: onChanged,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: isDark ? Colors.white : Colors.black,
-              ),
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.lightSubtle,
-                ),
-                filled: true,
-                fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-                border: theme.inputDecorationTheme.border,
-                enabledBorder: theme.inputDecorationTheme.enabledBorder,
-                focusedBorder: theme.inputDecorationTheme.focusedBorder?.copyWith(
-                  borderSide: BorderSide(color: theme.colorScheme.primary),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildLabel('Ad', theme, isDark),
+                  const SizedBox(height: 8),
+                  AppTextField(
+                    label: 'Ad',
+                    controller: _firstNameController,
+                    hintText: 'AdÄ±nÄ±z',
+                    enabled: !authState.isLoading,
+                  ),
+                ],
               ),
             ),
-            if (isPassword && onToggleVisibility != null)
-              Positioned(
-                right: 8,
-                child: IconButton(
-                  icon: Icon(
-                    isVisible ? Icons.visibility : Icons.visibility_off,
-                    color: AppColors.lightSubtle,
-                    size: 20,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildLabel('Soyad', theme, isDark),
+                  const SizedBox(height: 8),
+                  AppTextField(
+                    label: 'Soyad',
+                    controller: _lastNameController,
+                    hintText: 'SoyadÄ±nÄ±z',
+                    enabled: !authState.isLoading,
                   ),
-                  onPressed: onToggleVisibility,
-                ),
+                ],
               ),
+            ),
           ],
+        ),
+        const SizedBox(height: 16),
+
+        _buildLabel('KullanÄ±cÄ± AdÄ±', theme, isDark),
+        const SizedBox(height: 8),
+        AppTextField(
+          label: 'KullanÄ±cÄ± AdÄ±',
+          controller: _usernameController,
+          hintText: '@kullanici',
+          prefixIcon: const Icon(Icons.alternate_email, size: 20),
+          enabled: !authState.isLoading,
+        ),
+        const SizedBox(height: 16),
+
+        _buildLabel('E-posta', theme, isDark),
+        const SizedBox(height: 8),
+        AppTextField(
+          label: 'E-posta',
+          controller: _emailController,
+          hintText: 'isim@email.com',
+          prefixIcon: const Icon(Icons.email_outlined, size: 20),
+          keyboardType: TextInputType.emailAddress,
+          enabled: !authState.isLoading,
+        ),
+        const SizedBox(height: 16),
+
+        _buildLabel('Åifre', theme, isDark),
+        const SizedBox(height: 8),
+        AppTextField(
+          label: 'Åifre',
+          controller: _passwordController,
+          hintText: 'Min. 6 karakter',
+          prefixIcon: const Icon(Icons.lock_outline, size: 20),
+          obscureText: !_isPasswordVisible,
+          enabled: !authState.isLoading,
+          onChanged: (_) => setState(() {}),
+          suffixIcon: IconButton(
+            icon: Icon(
+              _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+              color: AppColors.lightSubtle,
+              size: 20,
+            ),
+            onPressed: () =>
+                setState(() => _isPasswordVisible = !_isPasswordVisible),
+          ),
+        ),
+        PasswordStrengthMeter(password: _passwordController.text),
+        const SizedBox(height: 16),
+
+        _buildLabel('Åifre Tekrar', theme, isDark),
+        const SizedBox(height: 8),
+        AppTextField(
+          label: 'Åifre Tekrar',
+          controller: _confirmPasswordController,
+          hintText: 'Åifrenizi tekrar girin',
+          prefixIcon: const Icon(Icons.security_outlined, size: 20),
+          obscureText: !_isConfirmPasswordVisible,
+          enabled: !authState.isLoading,
+          suffixIcon: IconButton(
+            icon: Icon(
+              _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
+              color: AppColors.lightSubtle,
+              size: 20,
+            ),
+            onPressed: () => setState(
+                () => _isConfirmPasswordVisible = !_isConfirmPasswordVisible),
+          ),
+        ),
+        const SizedBox(height: 32),
+
+        AppButton(
+          text: 'KayÄ±t Ol',
+          onPressed: _handleRegister,
+          isLoading: authState.isLoading,
         ),
       ],
     );
   }
+
+  Widget _buildLabel(String text, ThemeData theme, bool isDark) {
+    return Text(
+      text,
+      style: theme.textTheme.bodyLarge?.copyWith(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: isDark ? AppColors.darkBody : AppColors.lightBody,
+      ),
+    );
+  }
 }
+

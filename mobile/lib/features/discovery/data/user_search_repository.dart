@@ -1,5 +1,4 @@
-import '../../../core/network/dio_client.dart';
-import '../../../core/network/api_endpoints.dart';
+import '../../../core/network/network.dart';
 import '../../../core/models/user_search_result.dart';
 
 class UserSearchRepository {
@@ -26,3 +25,11 @@ class UserSearchRepository {
     }
   }
 }
+
+
+
+
+
+
+
+

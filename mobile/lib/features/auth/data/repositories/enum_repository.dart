@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
-import '../../../../core/network/api_endpoints.dart';
-import '../../../../core/network/dio_client.dart';
+import 'package:mobile/core/network/network.dart';
 import '../models/enum_model.dart';
 
 class EnumRepository {
@@ -27,3 +26,10 @@ class EnumRepository {
         .toList();
   }
 }
+
+
+
+
+
+
+

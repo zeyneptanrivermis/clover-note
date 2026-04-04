@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class WrappedContentScreen extends StatelessWidget {
   final bool isDark;
@@ -21,7 +21,7 @@ class WrappedContentScreen extends StatelessWidget {
               height: 200,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.1),
+                color: AppColors.white.withOpacity(0.1),
               ),
             ),
           ),
@@ -44,12 +44,12 @@ class WrappedContentScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 60),
                   const Text(
-                    'Yılın En Popüler Notu',
+                    'YÄ±lÄ±n En PopÃ¼ler Notu',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      color: AppColors.white,
                       height: 1.2,
                     ),
                   ),
@@ -58,9 +58,9 @@ class WrappedContentScreen extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(32),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
+                      color: AppColors.white.withOpacity(0.15),
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: Colors.white.withOpacity(0.2)),
+                      border: Border.all(color: AppColors.white.withOpacity(0.2)),
                     ),
                     child: Column(
                       children: [
@@ -68,19 +68,19 @@ class WrappedContentScreen extends StatelessWidget {
                           width: 80,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: AppColors.white.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Icon(Icons.description_rounded, size: 40, color: Colors.white),
+                          child: const Icon(Icons.description_rounded, size: 40, color: AppColors.white),
                         ),
                         const SizedBox(height: 24),
                         const Text(
-                          'Kalkülüs IV - Hafta 4',
+                          'KalkÃ¼lÃ¼s IV - Hafta 4',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.white,
                           ),
                         ),
                         const SizedBox(height: 32),
@@ -90,17 +90,17 @@ class WrappedContentScreen extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 16),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.1),
+                                  color: AppColors.white.withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Column(
                                   children: [
                                     Text(
-                                      'Görüntülenme',
+                                      'GÃ¶rÃ¼ntÃ¼lenme',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: Colors.white.withOpacity(0.8),
+                                        color: AppColors.white.withOpacity(0.8),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -109,7 +109,7 @@ class WrappedContentScreen extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 24,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.white,
+                                        color: AppColors.white,
                                       ),
                                     ),
                                   ],
@@ -121,7 +121,7 @@ class WrappedContentScreen extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 16),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.1),
+                                  color: AppColors.white.withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Column(
@@ -131,7 +131,7 @@ class WrappedContentScreen extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: Colors.white.withOpacity(0.8),
+                                        color: AppColors.white.withOpacity(0.8),
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -140,7 +140,7 @@ class WrappedContentScreen extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 24,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.white,
+                                        color: AppColors.white,
                                       ),
                                     ),
                                   ],
@@ -154,12 +154,12 @@ class WrappedContentScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
                   const Text(
-                    'Yüzlerce öğrenciye ışık oldun!',
+                    'YÃ¼zlerce Ã¶ÄŸrenciye Ä±ÅŸÄ±k oldun!',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: AppColors.white,
                     ),
                   ),
                 ],
@@ -171,3 +171,12 @@ class WrappedContentScreen extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:mobile/features/profile/data/models/activity_model.dart';
+import 'package:mobile/core/models/models.dart';
+import 'package:mobile/core/services/storage_service.dart';
+import 'package:mobile/core/constants/storage_keys.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:convert';
 
 class ActivityService extends ChangeNotifier {
@@ -13,8 +13,7 @@ class ActivityService extends ChangeNotifier {
     _loadActivities();
   }
 
-  final _storage = const FlutterSecureStorage();
-  static const String _storageKey = 'user_activities_cache';
+  final _storage = StorageService();
   
   final List<ActivityModel> _activities = [];
 
@@ -22,7 +21,7 @@ class ActivityService extends ChangeNotifier {
 
   Future<void> _loadActivities() async {
     try {
-      final jsonStr = await _storage.read(key: _storageKey);
+      final jsonStr = await _storage.getActivities();
       if (jsonStr != null) {
         final List<dynamic> decoded = jsonDecode(jsonStr);
         _activities.clear();
@@ -37,7 +36,7 @@ class ActivityService extends ChangeNotifier {
   Future<void> _saveActivities() async {
     try {
       final jsonStr = jsonEncode(_activities.map((a) => a.toMap()).toList());
-      await _storage.write(key: _storageKey, value: jsonStr);
+      await _storage.saveActivities(jsonStr);
     } catch (e) {
       debugPrint('Aktivite kaydetme hatası: $e');
     }
@@ -63,3 +62,11 @@ class ActivityService extends ChangeNotifier {
     ));
   }
 }
+
+
+
+
+
+
+
+

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/services/activity_service.dart';
 
@@ -56,7 +56,7 @@ class _ActivityTabState extends State<ActivityTab>
                   child: Container(
                     width: 2,
                     color: widget.isDark
-                        ? Colors.white.withOpacity(0.05)
+                        ? AppColors.white.withOpacity(0.05)
                         : AppColors.lightSurface,
                   ),
                 ),
@@ -93,16 +93,16 @@ class _ActivityTabState extends State<ActivityTab>
           ),
           const SizedBox(height: 16),
           Text(
-            'Henüz bir aktivite yok',
+            'HenÃ¼z bir aktivite yok',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: widget.isDark ? Colors.white.withOpacity(0.5) : AppColors.lightHeading.withOpacity(0.5),
+              color: widget.isDark ? AppColors.white.withOpacity(0.5) : AppColors.lightHeading.withOpacity(0.5),
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'Not paylaşmaya veya topluluklara katılmaya başladığında buralar şenlenecek.',
+            'Not paylaÅŸmaya veya topluluklara katÄ±lmaya baÅŸladÄ±ÄŸÄ±nda buralar ÅŸenlenecek.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
@@ -134,10 +134,10 @@ class _ActivityTabState extends State<ActivityTab>
             decoration: BoxDecoration(
               color: widget.isDark ? iconColor.withOpacity(0.1) : bgColor,
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
+              border: Border.all(color: AppColors.white, width: 2),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
+                  color: AppColors.black.withOpacity(0.03),
                   blurRadius: 4,
                   offset: const Offset(0, 2),
                 ),
@@ -156,7 +156,7 @@ class _ActivityTabState extends State<ActivityTab>
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: widget.isDark ? Colors.white : AppColors.lightHeading,
+                    color: widget.isDark ? AppColors.white : AppColors.lightHeading,
                   ),
                 ),
                 Text(
@@ -185,3 +185,12 @@ class _ActivityTabState extends State<ActivityTab>
     );
   }
 }
+
+
+
+
+
+
+
+
+

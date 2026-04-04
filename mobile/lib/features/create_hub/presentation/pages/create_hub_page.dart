@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/shared/ui/widgets/custom_app_bar.dart';
-import 'package:mobile/shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 import 'add_note_page.dart';
 import 'create_community_page.dart';
 import 'create_news_page.dart';
@@ -210,3 +209,11 @@ class CreateHubPage extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+

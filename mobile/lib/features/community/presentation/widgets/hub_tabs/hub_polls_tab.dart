@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class HubPollsTab extends StatelessWidget {
   final bool isDark;
@@ -19,7 +19,7 @@ class HubPollsTab extends StatelessWidget {
           '2 days left',
           [
             _PollOption('Heisenberg Uncertainty', 0.65, isVoted: true),
-            _PollOption('Schrödinger Equation', 0.25),
+            _PollOption('SchrÃ¶dinger Equation', 0.25),
             _PollOption('Bell\'s Theorem', 0.10),
           ],
           248,
@@ -69,7 +69,7 @@ class HubPollsTab extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -135,7 +135,7 @@ class HubPollsTab extends StatelessWidget {
             question,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: isDark ? AppColors.white : AppColors.brandPrimary,
             ),
           ),
           const SizedBox(height: 20),
@@ -186,10 +186,10 @@ class HubPollsTab extends StatelessWidget {
                     color: opt.isVoted
                         ? (isDark
                               ? AppColors.lightPrimary.withOpacity(0.3)
-                              : const Color(0xFFF1F5FF))
+                              : AppColors.brandLight)
                         : (isDark
                               ? AppColors.darkBackground
-                              : Colors.grey[100]),
+                              : AppColors.grey100),
                     borderRadius: BorderRadius.circular(12),
                   ),
                 );
@@ -267,7 +267,7 @@ class HubPollsTab extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark
             ? AppColors.darkSurface.withOpacity(0.5)
-            : Colors.grey[50],
+            : AppColors.grey50,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -286,7 +286,7 @@ class HubPollsTab extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.grey[800] : Colors.grey[200],
+                    color: isDark ? AppColors.grey800 : AppColors.grey200,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
@@ -401,15 +401,15 @@ class HubPollsTab extends StatelessWidget {
       height: 24,
       child: Stack(
         children: [
-          const CircleAvatar(
+          CircleAvatar(
             radius: 12,
             backgroundColor: AppColors.lightPrimary,
           ),
           Positioned(
             left: 14,
-            child: const CircleAvatar(
+            child: CircleAvatar(
               radius: 12,
-              backgroundColor: Colors.green,
+            backgroundColor: AppColors.successPrimary,
             ),
           ),
           Positioned(
@@ -418,10 +418,10 @@ class HubPollsTab extends StatelessWidget {
               width: 24,
               height: 24,
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : Colors.white,
+                color: isDark ? AppColors.darkSurface : AppColors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isDark ? AppColors.darkBackground : Colors.white,
+                  color: isDark ? AppColors.darkBackground : AppColors.white,
                   width: 2,
                 ),
               ),
@@ -451,3 +451,13 @@ class _PollOption {
     this.isWinner = false,
   });
 }
+
+
+
+
+
+
+
+
+
+

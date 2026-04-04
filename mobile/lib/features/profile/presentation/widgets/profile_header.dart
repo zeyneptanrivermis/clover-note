@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/badge_chip.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/domain/user/user.dart';
 
 class ProfileHeader extends StatelessWidget {
   final bool isDark;
@@ -83,11 +83,11 @@ class ProfileHeader extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.n0,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: AppColors.n950.withOpacity(0.08),
                   blurRadius: 15,
                   offset: const Offset(0, 8),
                 ),
@@ -100,7 +100,7 @@ class ProfileHeader extends StatelessWidget {
                   ? NetworkImage(avatarUrl!)
                   : null,
               child: (avatarUrl == null || avatarUrl!.isEmpty)
-                  ? const Icon(Icons.person, size: 40, color: Colors.grey)
+                  ? Icon(Icons.person, size: 40, color: AppColors.n400)
                   : null,
             ),
           ),
@@ -112,11 +112,11 @@ class ProfileHeader extends StatelessWidget {
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: AppColors.success,
+                  color: AppColors.successPrimary,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 3),
+                  border: Border.all(color: AppColors.n0, width: 3),
                 ),
-                child: const Icon(Icons.camera_alt, size: 12, color: Colors.white),
+                child: Icon(Icons.camera_alt, size: 12, color: AppColors.n0),
               ),
             ),
         ],
@@ -155,7 +155,7 @@ class ProfileHeader extends StatelessWidget {
         onPressed: onSettingsTap,
         icon: const Icon(Icons.edit, size: 16),
         label: const Text(
-          'Düzenle',
+          'DÃ¼zenle',
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
         ),
         style: ElevatedButton.styleFrom(
@@ -180,9 +180,9 @@ class ProfileHeader extends StatelessWidget {
         onPressed: isFollowLoading ? null : onFollowTap,
         style: ElevatedButton.styleFrom(
           backgroundColor: showLightButton ? AppColors.lightSurface : AppColors.darkSurface,
-          foregroundColor: showLightButton ? AppColors.lightHeading : Colors.white,
+          foregroundColor: showLightButton ? AppColors.lightHeading : AppColors.n0,
           elevation: showLightButton ? 0 : 4,
-          shadowColor: showLightButton ? Colors.transparent : AppColors.darkSurface.withOpacity(0.3),
+          shadowColor: showLightButton ? AppColors.transparent : AppColors.darkSurface.withOpacity(0.3),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
@@ -198,7 +198,7 @@ class ProfileHeader extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.lightSubtle),
               )
             : Text(
-                isFollowing ? 'Takiptesin' : (isPending ? 'İstek Gönderildi' : 'Takip Et'),
+                isFollowing ? 'Takiptesin' : (isPending ? 'Ä°stek GÃ¶nderildi' : 'Takip Et'),
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
               ),
       ),
@@ -213,7 +213,7 @@ class ProfileHeader extends StatelessWidget {
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w900,
-            color: isDark ? Colors.white : AppColors.lightHeading,
+            color: isDark ? AppColors.n0 : AppColors.lightHeading,
             letterSpacing: -0.5,
           ),
         ),
@@ -243,7 +243,7 @@ class ProfileHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w900,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: isDark ? AppColors.n0 : AppColors.lightHeading,
               letterSpacing: -0.8,
             ),
             maxLines: 1,
@@ -273,7 +273,7 @@ class ProfileHeader extends StatelessWidget {
       style: TextStyle(
         fontSize: 14.5,
         color: isDark
-            ? Colors.white.withOpacity(0.7)
+            ? AppColors.n0.withOpacity(0.7)
             : AppColors.lightBody,
         height: 1.5,
         fontWeight: FontWeight.w500,
@@ -285,20 +285,29 @@ class ProfileHeader extends StatelessWidget {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: const [
+      children: [
         BadgeChip(
           label: 'TOP CONTRIBUTOR',
-          bgColor: Color(0xFFE8ECE8), 
+          bgColor: AppColors.n100, 
           textColor: AppColors.lightPrimary,
-          borderColor: Colors.transparent,
+          borderColor: AppColors.transparent,
         ),
         BadgeChip(
           label: 'RESEARCHER',
-          bgColor: Color(0xFFF1F5F1), 
+          bgColor: AppColors.n50, 
           textColor: AppColors.lightSubtle, 
-          borderColor: Colors.transparent,
+          borderColor: AppColors.transparent,
         ),
       ],
     );
   }
 }
+
+
+
+
+
+
+
+
+

@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/shared/ui/widgets/custom_app_bar.dart';
-import 'package:mobile/shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 
 class CreateQAPage extends StatefulWidget {
   const CreateQAPage({super.key});
@@ -30,11 +29,11 @@ class _CreateQAPageState extends State<CreateQAPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildLabel('Sorunuz', subtleColor),
-            _buildTextField(hint: 'Neye yardıma ihtiyacınız var?', cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
+            _buildTextField(hint: 'Neye yardÄ±ma ihtiyacÄ±nÄ±z var?', cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
             const SizedBox(height: 20),
 
-            _buildLabel('Detaylı Açıklama (İsteğe bağlı)', subtleColor),
-            _buildTextField(hint: 'Daha iyi yanıtlar almak için daha fazla detay ekleyin...', maxLines: 5, cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
+            _buildLabel('DetaylÄ± AÃ§Ä±klama (Ä°steÄŸe baÄŸlÄ±)', subtleColor),
+            _buildTextField(hint: 'Daha iyi yanÄ±tlar almak iÃ§in daha fazla detay ekleyin...', maxLines: 5, cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
             const SizedBox(height: 24),
 
             // Tip Card
@@ -51,7 +50,7 @@ class _CreateQAPageState extends State<CreateQAPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Net detaylar ve kod/matematik parçacıkları içeren sorular %50 daha fazla yanıt alır.',
+                      'Net detaylar ve kod/matematik parÃ§acÄ±klarÄ± iÃ§eren sorular %50 daha fazla yanÄ±t alÄ±r.',
                       style: TextStyle(
                         color: headingColor,
                         fontSize: 12,
@@ -80,15 +79,15 @@ class _CreateQAPageState extends State<CreateQAPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Soruyu Gönder',
+                      'Soruyu GÃ¶nder',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.black : Colors.white,
+                        color: isDark ? AppColors.black : AppColors.white,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(Icons.help_outline_rounded, color: isDark ? Colors.black : Colors.white, size: 20),
+                    Icon(Icons.help_outline_rounded, color: isDark ? AppColors.black : AppColors.white, size: 20),
                   ],
                 ),
               ),
@@ -143,3 +142,12 @@ class _CreateQAPageState extends State<CreateQAPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

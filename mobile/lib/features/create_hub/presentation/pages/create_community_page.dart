@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/shared/ui/widgets/custom_app_bar.dart';
-import 'package:mobile/shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 import 'application_success_page.dart';
 
 class CreateCommunityPage extends StatefulWidget {
@@ -35,7 +34,7 @@ class _CreateCommunityPageState extends State<CreateCommunityPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Topluluk Oluştur',
+              'Topluluk OluÅŸtur',
               style: TextStyle(
                 color: headingColor,
                 fontSize: 32,
@@ -44,7 +43,7 @@ class _CreateCommunityPageState extends State<CreateCommunityPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Bir hub başlatmak için başvuru gönderin',
+              'Bir hub baÅŸlatmak iÃ§in baÅŸvuru gÃ¶nderin',
               style: TextStyle(
                 color: subtleColor,
                 fontSize: 16,
@@ -62,13 +61,13 @@ class _CreateCommunityPageState extends State<CreateCommunityPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildLabel('TOPLULUK ADI', subtleColor),
-                  _buildTextField(hint: 'Örn: Robotik ve Yapay Zeka', headingColor: headingColor, borderColor: borderColor, isDark: isDark),
+                  _buildTextField(hint: 'Ã–rn: Robotik ve Yapay Zeka', headingColor: headingColor, borderColor: borderColor, isDark: isDark),
                   const SizedBox(height: 24),
                   
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildLabel('AÇIKLAMA', subtleColor),
+                      _buildLabel('AÃ‡IKLAMA', subtleColor),
                       Text(
                         '0/500',
                         style: TextStyle(color: subtleColor, fontSize: 12),
@@ -76,7 +75,7 @@ class _CreateCommunityPageState extends State<CreateCommunityPage> {
                     ],
                   ),
                   _buildTextField(
-                    hint: 'Grup üyeleri için açıklama...',
+                    hint: 'Grup Ã¼yeleri iÃ§in aÃ§Ä±klama...',
                     maxLines: 4,
                     headingColor: headingColor,
                     borderColor: borderColor,
@@ -90,8 +89,8 @@ class _CreateCommunityPageState extends State<CreateCommunityPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildLabel('KATEGORİ', subtleColor),
-                            _buildDropdown(['Genel', 'Mühendislik', 'Tıp', 'Sanat', 'Sosyal Bilimler'], cardColor, headingColor, borderColor),
+                            _buildLabel('KATEGORÄ°', subtleColor),
+                            _buildDropdown(['Genel', 'MÃ¼hendislik', 'TÄ±p', 'Sanat', 'Sosyal Bilimler'], cardColor, headingColor, borderColor),
                           ],
                         ),
                       ),
@@ -100,8 +99,8 @@ class _CreateCommunityPageState extends State<CreateCommunityPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildLabel('ÜNİVERSİTE (İSTEĞE BAĞLI)', subtleColor),
-                            _buildDropdown(['Belirtilmemiş', 'İTÜ', 'ODTÜ', 'Boğaziçi', 'Koç'], cardColor, headingColor, borderColor),
+                            _buildLabel('ÃœNÄ°VERSÄ°TE (Ä°STEÄE BAÄLI)', subtleColor),
+                            _buildDropdown(['BelirtilmemiÅŸ', 'Ä°TÃœ', 'ODTÃœ', 'BoÄŸaziÃ§i', 'KoÃ§'], cardColor, headingColor, borderColor),
                           ],
                         ),
                       ),
@@ -112,9 +111,9 @@ class _CreateCommunityPageState extends State<CreateCommunityPage> {
                   _buildToggleCard(cardColor, headingColor, primaryAccent, subtleColor, borderColor),
                   const SizedBox(height: 24),
 
-                  _buildLabel('OLUŞTURMA NEDENİ', subtleColor),
+                  _buildLabel('OLUÅTURMA NEDENÄ°', subtleColor),
                   _buildTextField(
-                    hint: 'Neden bu topluluğu oluşturmak istiyorsunuz?',
+                    hint: 'Neden bu topluluÄŸu oluÅŸturmak istiyorsunuz?',
                     maxLines: 3,
                     headingColor: headingColor,
                     borderColor: borderColor,
@@ -139,9 +138,9 @@ class _CreateCommunityPageState extends State<CreateCommunityPage> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 child: Text(
-                  'Başvuruyu Gönder',
+                  'BaÅŸvuruyu GÃ¶nder',
                   style: TextStyle(
-                    color: isDark ? Colors.black : Colors.white,
+                    color: isDark ? AppColors.black : AppColors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -245,11 +244,11 @@ class _CreateCommunityPageState extends State<CreateCommunityPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Açık Topluluk',
+                  'AÃ§Ä±k Topluluk',
                   style: TextStyle(color: headingColor, fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  'Herkes bulabilir ve katılabilir',
+                  'Herkes bulabilir ve katÄ±labilir',
                   style: TextStyle(color: subtleColor, fontSize: 12),
                 ),
               ],
@@ -265,3 +264,12 @@ class _CreateCommunityPageState extends State<CreateCommunityPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

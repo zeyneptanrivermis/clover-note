@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../feed/presentation/pages/feed_page.dart'; // Ana Sayfa
 import '../../../discovery/presentation/pages/discovery_page.dart'; // Keşfet
 import '../../../profile/presentation/pages/profile_page.dart'; // Profil
@@ -10,9 +10,9 @@ import '../../../notifications/presentation/pages/notifications_page.dart';
 import '../../../community/presentation/pages/community_discovery_page.dart';
 import '../../../calendar/presentation/pages/academic_calendar_page.dart';
 
-import '../../../../shared/ui/widgets/custom_app_bar.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import '../../../../core/network/dio_client.dart';
+import 'package:mobile/core/network/api/api_endpoints.dart';
+import 'package:mobile/core/network/network.dart';
 
 class MainWrapper extends StatefulWidget {
   MainWrapper({Key? key}) : super(key: key ?? globalKey);
@@ -39,7 +39,7 @@ class _MainWrapperState extends State<MainWrapper> {
   }
 
   Future<void> _loadAvatar() async {
-    final avatar = await _storage.read(key: 'user_avatar');
+    final avatar = await DioClient.instance.storage.read('user_avatar');
     if (mounted) {
       setState(() {
         _avatarUrl = avatar;
@@ -266,3 +266,11 @@ class _MainWrapperState extends State<MainWrapper> {
     );
   }
 }
+
+
+
+
+
+
+
+

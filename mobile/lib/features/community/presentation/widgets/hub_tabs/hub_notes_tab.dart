@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class HubNotesTab extends StatelessWidget {
   final bool isDark;
@@ -36,7 +36,7 @@ class HubNotesTab extends StatelessWidget {
             childAspectRatio: 0.7,
             children: [
               _buildNoteCard(
-                'Schrödinger Equation Derivation',
+                'SchrÃ¶dinger Equation Derivation',
                 'Dr. Sarah Chen',
                 'https://lh3.googleusercontent.com/aida-public/AB6AXuDmgGoRzOkJb5YWPFC-SrgjX5yEwqq0k_yttaWmUhJVFpIoVIKGOmXk-dElQjBJPhVKZ_A_VuAdytE4tOvjzy2tM5qervEBmTZ36Ct1KoTWdZGwO_Qg2n7yW4a54r_4jt_Nl28awEBM-qg67xAnaKdRGSXTPSwzB_1-FDlDgjzA8XVRXstqf7omPNSul5VUULXBX6GMl2CF8H9LeKWsDNxclNfiFkQ96esQXMC6acPflNhxslyFxpZ__rJtEEfUQ3Uxyw9b3tpD7dz4',
                 '245',
@@ -82,7 +82,7 @@ class HubNotesTab extends StatelessWidget {
       decoration: BoxDecoration(
         color: active
             ? AppColors.lightPrimary
-            : (isDark ? AppColors.darkSurface : Colors.white),
+            : (isDark ? AppColors.darkSurface : AppColors.white),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: active
@@ -96,7 +96,7 @@ class HubNotesTab extends StatelessWidget {
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: active
-              ? Colors.white
+              ? AppColors.white
               : (isDark ? AppColors.darkBody : AppColors.lightBody),
         ),
       ),
@@ -114,14 +114,14 @@ class HubNotesTab extends StatelessWidget {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.02),
+            color: AppColors.black.withOpacity(isDark ? 0.2 : 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -172,7 +172,7 @@ class HubNotesTab extends StatelessWidget {
                       child: const Text(
                         'PDF',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.white,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -191,7 +191,7 @@ class HubNotesTab extends StatelessWidget {
                     title,
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : AppColors.lightHeading,
+                      color: isDark ? AppColors.white : AppColors.lightHeading,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -256,3 +256,12 @@ class HubNotesTab extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

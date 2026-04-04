@@ -1,10 +1,7 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/search_input.dart';
-import '../../../../shared/ui/widgets/filter_chip_list.dart';
-import '../../../../shared/ui/widgets/discovery_note_card.dart';
-import '../../../../shared/ui/widgets/advanced_filters_sheet.dart';
-import '../../../../shared/ui/widgets/section_header.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/base/base.dart';
+import 'package:mobile/shared/ui/domain/note/note.dart';
 import '../../../../core/models/user_search_result.dart';
 import '../widgets/user_search_card.dart';
 import '../../data/user_search_repository.dart';
@@ -54,28 +51,28 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
   }
 
   Future<void> _handleFollowTap(UserSearchResult user) async {
-    print('--- Takip Butonuna Basıldı: ${user.userName} | Status: ${user.followStatus} ---');
+    print('--- Takip Butonuna BasÄ±ldÄ±: ${user.userName} | Status: ${user.followStatus} ---');
     try {
       if (user.followStatus == FollowStatus.none) {
         await _followService.followUser(user.id);
-        print('Takip isteği gönderildi.');
+        print('Takip isteÄŸi gÃ¶nderildi.');
       } else if (user.followStatus == FollowStatus.following || user.followStatus == FollowStatus.pending) {
-        // Takip ediliyorsa veya istek beklemedeyse geri çek/takibi bırak
+        // Takip ediliyorsa veya istek beklemedeyse geri Ã§ek/takibi bÄ±rak
         await _followService.unfollowUser(user.id);
-        print('Takip/İstek geri çekildi.');
+        print('Takip/Ä°stek geri Ã§ekildi.');
       }
       
-      // Gerçek durumu backend'den tekrar çekip güncelle
+      // GerÃ§ek durumu backend'den tekrar Ã§ekip gÃ¼ncelle
       final updatedResults = await _repository.searchUsers(_searchController.text);
-      print('Arama sonuçları yenilendi.');
+      print('Arama sonuÃ§larÄ± yenilendi.');
       setState(() {
         _searchResults = updatedResults;
       });
     } catch (e) {
-      print('TAKİP HATASI: $e');
+      print('TAKÄ°P HATASI: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('İşlem başarısız: $e')),
+          SnackBar(content: Text('Ä°ÅŸlem baÅŸarÄ±sÄ±z: $e')),
         );
       }
     }
@@ -102,13 +99,13 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           sliver: SliverToBoxAdapter(
             child: SearchInput(
               controller: _searchController,
-              hintText: 'Dersleri, hocaları arayın...',
+              hintText: 'Dersleri, hocalarÄ± arayÄ±n...',
               onChanged: _onSearchChanged,
               onFilterTap: () {
                 showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
+                  backgroundColor: AppColors.transparent,
                   builder: (context) => const AdvancedFiltersSheet(),
                 );
               },
@@ -152,7 +149,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
         const SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: 24),
           sliver: SliverToBoxAdapter(
-            child: SectionHeader(title: 'ÜNİVERSİTELER'),
+            child: SectionHeader(title: 'ÃœNÄ°VERSÄ°TELER'),
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 12)),
@@ -174,7 +171,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
         const SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: 24),
           sliver: SliverToBoxAdapter(
-            child: SectionHeader(title: 'BÖLÜMLER'),
+            child: SectionHeader(title: 'BÃ–LÃœMLER'),
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 16)),
@@ -205,14 +202,14 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.white,
                 border: Border.all(
                   color: AppColors.lightPrimary.withOpacity(0.1),
                 ),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.02),
+                    color: AppColors.black.withOpacity(0.02),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -220,9 +217,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.info_outline,
-                    color: AppColors.lightPrimary,
+                  Icon(Icons.info_outline, color: AppColors.lightPrimary,
                     size: 20,
                   ),
                   const SizedBox(width: 12),
@@ -236,7 +231,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                         ),
                         children: [
                           TextSpan(
-                            text: 'Şu anda en yüksek puanlı notlar gösteriliyor: ',
+                            text: 'Åu anda en yÃ¼ksek puanlÄ± notlar gÃ¶steriliyor: ',
                           ),
                           TextSpan(
                             text: 'Bilgisayar Bilimleri',
@@ -245,7 +240,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          TextSpan(text: ', üniversite: '),
+                          TextSpan(text: ', Ã¼niversite: '),
                           TextSpan(
                             text: 'Stanford.',
                             style: TextStyle(
@@ -276,15 +271,15 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
             ),
             delegate: SliverChildListDelegate([
               const DiscoveryNoteCard(
-                title: 'Algoritmalar - 4. Hafta: Sıralama',
+                title: 'Algoritmalar - 4. Hafta: SÄ±ralama',
                 author: 'Alex Chen',
                 rating: '4.9',
                 reviews: '128',
-                tag: 'DİJİTAL',
+                tag: 'DÄ°JÄ°TAL',
                 color: AppColors.lightPrimary,
               ),
               const DiscoveryNoteCard(
-                title: 'Hücre Biyolojisi: Mitoz',
+                title: 'HÃ¼cre Biyolojisi: Mitoz',
                 author: 'Sarah Y.',
                 rating: '4.7',
                 reviews: '84',
@@ -296,15 +291,15 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 author: 'Mike D.',
                 rating: '4.8',
                 reviews: '210',
-                tag: 'DİJİTAL',
+                tag: 'DÄ°JÄ°TAL',
                 color: AppColors.lightPrimary,
               ),
               const DiscoveryNoteCard(
-                title: 'Veri Yapıları: Karma (Hash)',
+                title: 'Veri YapÄ±larÄ±: Karma (Hash)',
                 author: 'Can Y.',
                 rating: '4.9',
                 reviews: '45',
-                tag: 'DİJİTAL',
+                tag: 'DÄ°JÄ°TAL',
                 color: AppColors.darkPrimary,
               ),
             ]),
@@ -319,12 +314,12 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.lightBorder),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: AppColors.black.withOpacity(0.02),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -347,3 +342,12 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+

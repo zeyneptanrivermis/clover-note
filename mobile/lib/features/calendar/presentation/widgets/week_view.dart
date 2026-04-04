@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class WeekView extends StatelessWidget {
 
@@ -24,7 +24,7 @@ class WeekView extends StatelessWidget {
     final weekDates = _generateWeek(DateTime.now());
 
     final days = [
-      'Pzt','Sal','Çar','Per','Cum','Cmt','Paz'
+      'Pzt','Sal','Ã‡ar','Per','Cum','Cmt','Paz'
     ];
 
     return SingleChildScrollView(
@@ -60,7 +60,7 @@ class WeekView extends StatelessWidget {
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: isDark
-                          ? Colors.white
+                          ? AppColors.white
                           : AppColors.lightHeading,
                     ),
                   ),
@@ -76,7 +76,7 @@ class WeekView extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: isDark ? AppColors.white : AppColors.lightHeading,
             ),
           ),
 
@@ -86,3 +86,11 @@ class WeekView extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+

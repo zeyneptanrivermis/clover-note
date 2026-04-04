@@ -1,8 +1,7 @@
-import 'dart:ui';
+﻿import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/custom_app_bar.dart';
-import '../../../../shared/ui/widgets/custom_bottom_nav_bar.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../../../comments/presentation/widgets/comments_bottom_sheet.dart';
 
@@ -74,11 +73,11 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : Colors.white,
+                color: isDark ? AppColors.darkSurface : AppColors.white,
                 borderRadius: BorderRadius.circular(32),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+                    color: AppColors.black.withOpacity(isDark ? 0.3 : 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -120,7 +119,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                               ),
                               RichText(
                                 text: TextSpan(
-                                  text: 'şurada: ',
+                                  text: 'ÅŸurada: ',
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: isDark
@@ -129,7 +128,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                                   ),
                                   children: [
                                     TextSpan(
-                                      text: 'Matematik Topluluğu',
+                                      text: 'Matematik TopluluÄŸu',
                                       style: TextStyle(
                                         color: isDark
                                             ? AppColors.darkPrimary
@@ -247,7 +246,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                                   child: Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: (isDark ? AppColors.darkSurface : Colors.white).withOpacity(0.9),
+                                      color: (isDark ? AppColors.darkSurface : AppColors.white).withOpacity(0.9),
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
                                         color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -255,15 +254,13 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                                     ),
                                     child: Row(
                                       children: [
-                                        const Icon(
-                                          Icons.picture_as_pdf,
-                                          color: AppColors.lightPrimary,
+                                        Icon(Icons.picture_as_pdf, color: AppColors.lightPrimary,
                                           size: 28,
                                         ),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            'Kalkulüs_IV_Notları.pdf',
+                                            'KalkulÃ¼s_IV_NotlarÄ±.pdf',
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
@@ -287,7 +284,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                                           ),
                                           child: const Icon(
                                             Icons.download,
-                                            color: Colors.white,
+                                            color: AppColors.white,
                                             size: 20,
                                           ),
                                         ),
@@ -319,7 +316,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                             showModalBottomSheet(
                               context: context,
                               isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
+                              backgroundColor: AppColors.transparent,
                               builder: (context) => const CommentsBottomSheet(),
                             );
                           },
@@ -418,7 +415,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             child: Text(
               '$number',
               style: const TextStyle(
-                color: Colors.white,
+                color: AppColors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
@@ -451,7 +448,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: (isDark ? AppColors.darkSurface : Colors.white).withOpacity(0.5),
+        color: (isDark ? AppColors.darkSurface : AppColors.white).withOpacity(0.5),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isDark
@@ -474,7 +471,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                 ),
               ),
               Text(
-                'Hepsini Gör',
+                'Hepsini GÃ¶r',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -512,7 +509,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Matematik Topluluğu',
+                      'Matematik TopluluÄŸu',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -522,7 +519,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                       ),
                     ),
                     Text(
-                      '12.4b Öğrenci • 250 Çevrimiçi',
+                      '12.4b Ã–ÄŸrenci â€¢ 250 Ã‡evrimiÃ§i',
                       style: TextStyle(
                         fontSize: 12,
                         color: isDark
@@ -560,7 +557,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                 ),
               ),
               Text(
-                'Sırala: En Yeni',
+                'SÄ±rala: En Yeni',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -616,7 +613,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                   decoration: BoxDecoration(
                     color: isDark 
                       ? AppColors.darkSurface.withOpacity(0.9) 
-                      : Colors.white.withOpacity(0.9),
+                      : AppColors.white.withOpacity(0.9),
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
                       color: isDark 
@@ -625,7 +622,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
+                        color: AppColors.black.withOpacity(isDark ? 0.2 : 0.04),
                         blurRadius: 20,
                         offset: const Offset(0, 8),
                       ),
@@ -670,7 +667,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                           height: 1.5,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Düşüncelerini bir not bırak...',
+                          hintText: 'DÃ¼ÅŸÃ¼ncelerini bir not bÄ±rak...',
                           hintStyle: TextStyle(
                             fontSize: 15,
                             color: isDark 
@@ -697,7 +694,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                             ),
                             child: const Text(
-                              'Vazgeç',
+                              'VazgeÃ§',
                               style: TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),
@@ -713,7 +710,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                              foregroundColor: Colors.white,
+                              foregroundColor: AppColors.white,
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                               shape: RoundedRectangleBorder(
@@ -721,7 +718,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                               ),
                             ),
                             child: const Text(
-                              'Paylaş',
+                              'PaylaÅŸ',
                               style: TextStyle(fontWeight: FontWeight.w800),
                             ),
                           ),
@@ -737,9 +734,9 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             isDark: isDark,
             userName: 'Jordan Smith',
             content:
-                "Paylaştığın için teşekkürler! Bunlar ders slaytlarından çok daha net.",
-            time: '15dk önce',
-            markerRef: '4. Satır için',
+                "PaylaÅŸtÄ±ÄŸÄ±n iÃ§in teÅŸekkÃ¼rler! Bunlar ders slaytlarÄ±ndan Ã§ok daha net.",
+            time: '15dk Ã¶nce',
+            markerRef: '4. SatÄ±r iÃ§in',
           ),
           const SizedBox(height: 12),
           Padding(
@@ -748,19 +745,19 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
               isDark: isDark,
               userName: 'Alex Rivera',
               content:
-                  "Yardımcı olmasına sevindim! Yarın 5. Haftayı paylaşacağım.",
-              time: '8dk önce',
+                  "YardÄ±mcÄ± olmasÄ±na sevindim! YarÄ±n 5. HaftayÄ± paylaÅŸacaÄŸÄ±m.",
+              time: '8dk Ã¶nce',
               isOP: true,
             ),
           ),
           const SizedBox(height: 20),
           _buildCommentItem(
             isDark: isDark,
-            userName: 'Zeynep Yılmaz',
+            userName: 'Zeynep YÄ±lmaz',
             content:
-                "Bu kısımdaki türev alma adımını tam anlayamadım, tekrar bakar mısın?",
-            time: '20dk önce',
-            markerRef: 'Grafik üzerine',
+                "Bu kÄ±sÄ±mdaki tÃ¼rev alma adÄ±mÄ±nÄ± tam anlayamadÄ±m, tekrar bakar mÄ±sÄ±n?",
+            time: '20dk Ã¶nce',
+            markerRef: 'Grafik Ã¼zerine',
           ),
         ],
       ),
@@ -794,7 +791,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkSurface : Colors.white,
+                      color: isDark ? AppColors.darkSurface : AppColors.white,
                       borderRadius: const BorderRadius.only(
                         topRight: Radius.circular(16),
                         bottomLeft: Radius.circular(16),
@@ -879,7 +876,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                       ),
                       const SizedBox(width: 16),
                       const Text(
-                        'Yanıtla',
+                        'YanÄ±tla',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -897,4 +894,13 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     );
   }
 }
+
+
+
+
+
+
+
+
+
 

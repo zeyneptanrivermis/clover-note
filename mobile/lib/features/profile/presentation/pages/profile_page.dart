@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
-import '../../../../core/network/dio_client.dart';
-import '../../../../core/theme/app_colors.dart';
+import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:mobile/core/network/api/dio_client.dart';
+import 'package:mobile/core/network/api/api_endpoints.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/tabs/overview_tab.dart';
 import '../widgets/tabs/activity_tab.dart';
@@ -11,15 +13,18 @@ import '../widgets/tabs/liked_tab.dart';
 import '../widgets/tabs/repositories_tab.dart';
 import '../widgets/tabs/communities_tab.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mobile/features/auth/data/repositories/auth_repository.dart';
-import '../../data/models/profile_model.dart';
-import '../../data/repositories/profile_repository.dart';
-import '../../../../core/network/api_endpoints.dart';
+import 'package:mobile/features/profile/data/models/profile_model.dart';
+import 'package:mobile/features/profile/data/repositories/profile_repository.dart';
+import 'package:mobile/core/router/app_router.dart';
+import 'package:mobile/core/network/interceptors/error_interceptor.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile/core/network/network.dart';
+import 'package:mobile/core/services/services.dart';
 import '../../../../features/auth/data/models/enum_model.dart';
 import '../../../../features/auth/data/repositories/enum_repository.dart';
 import '../../../discovery/data/follow_service.dart';
 import 'edit_profile_page.dart';
-import '../../../../core/network/signalr_service.dart';
+import 'package:mobile/core/services/signalr_service.dart';
 import 'dart:async';
 
 class ProfilePage extends StatefulWidget {
@@ -33,7 +38,6 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final AuthRepository _authRepository = AuthRepository();
   final ProfileRepository _profileRepository = ProfileRepository();
   final EnumRepository _enumRepository = EnumRepository();
   final FollowService _followService = FollowService(); // Yeni eklendi
@@ -71,13 +75,13 @@ class _ProfilePageState extends State<ProfilePage>
     _followSubscription = SignalRService.instance.onFollowStatusChanged.listen((data) {
       final String? incomingUserId = data['userId']?.toString();
       
-      // Eğer bu profil (kendi profilimiz veya baktığımız kişi) ise güncelle
+      // EÄŸer bu profil (kendi profilimiz veya baktÄ±ÄŸÄ±mÄ±z kiÅŸi) ise gÃ¼ncelle
       if (incomingUserId != null && incomingUserId == _currentProfileUserId) {
         if (mounted) {
           setState(() {
             _followerCount = data['followerCount'] ?? _followerCount;
             _followingCount = data['followingCount'] ?? _followingCount;
-            // Eğer başkasının profilindeysek takip butonunu da güncelle
+            // EÄŸer baÅŸkasÄ±nÄ±n profilindeysek takip butonunu da gÃ¼ncelle
             if (widget.userId != null) {
               _isFollowing = data['isFollowing'] ?? _isFollowing;
             }
@@ -104,7 +108,7 @@ class _ProfilePageState extends State<ProfilePage>
       final formattedAvatarUrl = ApiEndpoints.getImageUrl(data.avatarUrl);
 
       if (data.avatarUrl != null) {
-        await DioClient.instance.storage.write(key: 'user_avatar', value: formattedAvatarUrl);
+        await DioClient.instance.storage.write('user_avatar', formattedAvatarUrl);
         // Refresh the global app bar avatar
         MainWrapper.globalKey.currentState?.refreshAvatar();
       }
@@ -172,7 +176,7 @@ class _ProfilePageState extends State<ProfilePage>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('İşlem sırasında bir hata oluştu.')),
+          const SnackBar(content: Text('Ä°ÅŸlem sÄ±rasÄ±nda bir hata oluÅŸtu.')),
         );
       }
     } finally {
@@ -197,7 +201,7 @@ class _ProfilePageState extends State<ProfilePage>
         
         final newAvatarUrl = await _profileRepository.uploadAvatar(image);
         final formattedNewAvatarUrl = ApiEndpoints.getImageUrl(newAvatarUrl);
-        await DioClient.instance.storage.write(key: 'user_avatar', value: formattedNewAvatarUrl);
+        await DioClient.instance.storage.write('user_avatar', formattedNewAvatarUrl);
         
         if (mounted) {
           setState(() {
@@ -205,7 +209,7 @@ class _ProfilePageState extends State<ProfilePage>
             _isUploadingAvatar = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Profil fotoğrafı güncellendi!')),
+            const SnackBar(content: Text('Profil fotoÄŸrafÄ± gÃ¼ncellendi!')),
           );
         }
       }
@@ -213,7 +217,7 @@ class _ProfilePageState extends State<ProfilePage>
       if (mounted) {
         setState(() => _isUploadingAvatar = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Yükleme sırasında bir hata oluştu.')),
+          const SnackBar(content: Text('YÃ¼kleme sÄ±rasÄ±nda bir hata oluÅŸtu.')),
         );
       }
     }
@@ -232,13 +236,13 @@ class _ProfilePageState extends State<ProfilePage>
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                'Profil Fotoğrafını Değiştir',
+                'Profil FotoÄŸrafÄ±nÄ± DeÄŸiÅŸtir',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
-              title: const Text('Galeriden Seç'),
+              title: const Text('Galeriden SeÃ§'),
               onTap: () {
                 Navigator.pop(context);
                 _pickAndUploadAvatar(ImageSource.gallery);
@@ -246,7 +250,7 @@ class _ProfilePageState extends State<ProfilePage>
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt_rounded),
-              title: const Text('Kamera ile Çek'),
+              title: const Text('Kamera ile Ã‡ek'),
               onTap: () {
                 Navigator.pop(context);
                 _pickAndUploadAvatar(ImageSource.camera);
@@ -277,17 +281,17 @@ class _ProfilePageState extends State<ProfilePage>
         decoration: BoxDecoration(
           color: isSelected
               ? (isDark
-                  ? AppColors.darkPrimary.withOpacity(0.15)
-                  : AppColors.lightPrimary.withOpacity(0.1))
-              : Colors.transparent,
+                  ? AppColors.brandPrimary.withOpacity(0.15)
+                  : AppColors.brandPrimary.withOpacity(0.1))
+              : AppColors.transparent,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Text(
           text,
           style: TextStyle(
             color: isSelected
-                ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                : (isDark ? Colors.white.withOpacity(0.5) : Colors.grey),
+                ? (isDark ? AppColors.brandPrimary : AppColors.brandPrimary)
+                : (isDark ? AppColors.white.withOpacity(0.5) : Colors.grey),
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
         ),
@@ -304,7 +308,7 @@ class _ProfilePageState extends State<ProfilePage>
     if (_isLoading) {
       return const Scaffold(
         body: Center(
-          child: CircularProgressIndicator(color: AppColors.lightPrimary),
+          child: CircularProgressIndicator(color: AppColors.brandPrimary),
         ),
       );
     }
@@ -356,17 +360,17 @@ class _ProfilePageState extends State<ProfilePage>
                     child: TabBar(
                       controller: _tabController,
                       isScrollable: true,
-                      indicatorColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                      indicatorColor: isDark ? AppColors.brandPrimary : AppColors.brandPrimary,
                       indicatorWeight: 2,
-                      dividerColor: Colors.transparent,
+                      dividerColor: AppColors.transparent,
                       tabAlignment: TabAlignment.start,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                       tabs: [
-                        _buildTab('Genel Bakış', 0),
+                        _buildTab('Genel BakÄ±ÅŸ', 0),
                         if (widget.userId == null) ...[
                           _buildTab('Kaydedilenler', 1),
-                          _buildTab('Beğenilenler', 2),
+                          _buildTab('BeÄŸenilenler', 2),
                           _buildTab('Depolar', 3),
                           _buildTab('Topluluklar', 4),
                           _buildTab('Aktivite', 5),
@@ -401,9 +405,9 @@ class _ProfilePageState extends State<ProfilePage>
         ),
         if (_isUploadingAvatar)
           Container(
-            color: Colors.black.withOpacity(0.3),
+            color: AppColors.black.withOpacity(0.3),
             child: const Center(
-              child: CircularProgressIndicator(color: Colors.white),
+              child: CircularProgressIndicator(color: AppColors.white),
             ),
           ),
         ],
@@ -421,7 +425,7 @@ class _ProfilePageState extends State<ProfilePage>
           const Icon(
             Icons.lock_outline_rounded,
             size: 80,
-            color: AppColors.lightSubtle,
+            color: AppColors.brandSubtle,
           ),
           const SizedBox(height: 24),
           Text(
@@ -429,16 +433,16 @@ class _ProfilePageState extends State<ProfilePage>
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w900,
-              color: isDark ? Colors.white : AppColors.lightHeading,
+              color: isDark ? AppColors.white : AppColors.brandHeading,
             ),
           ),
           const SizedBox(height: 12),
           Text(
-            'Paylaşımları, beğenileri ve detayları görmek için takip isteği gönder.',
+            'PaylaÅŸÄ±mlarÄ±, beÄŸenileri ve detaylarÄ± gÃ¶rmek iÃ§in takip isteÄŸi gÃ¶nder.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
-              color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+              color: isDark ? AppColors.brandSubtle : AppColors.brandSubtle,
               height: 1.5,
             ),
           ),
@@ -472,3 +476,12 @@ class _SliverTabDelegate extends SliverPersistentHeaderDelegate {
     return true;
   }
 }
+
+
+
+
+
+
+
+
+

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/ui/widgets/custom_tab_switcher.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 
 class CommunityManagementPage extends StatefulWidget {
   const CommunityManagementPage({super.key});
@@ -24,29 +24,29 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
           ? AppColors.darkBackground
           : AppColors.lightBackground,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? AppColors.n0 : AppColors.n950,
           ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'TOPLULUK YÖNETİMİ',
+          'TOPLULUK YÃ–NETÄ°MÄ°',
           style: GoogleFonts.lexend(
             fontSize: 14,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.5,
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? AppColors.n0 : AppColors.n950,
           ),
         ),
         actions: [
           IconButton(
             icon: Icon(
               Icons.help_outline,
-              color: isDark ? Colors.white70 : Colors.black54,
+              color: isDark ? AppColors.white70 : AppColors.black54,
             ),
             onPressed: () {},
           ),
@@ -60,7 +60,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: CustomTabSwitcher(
-              tabs: const ['Üyeler', 'İçerik', 'Ayarlar'],
+              tabs: const ['Ãœyeler', 'Ä°Ã§erik', 'Ayarlar'],
               onTabChanged: (index) {
                 setState(() {
                   _currentTabIndex = index;
@@ -101,8 +101,8 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
               Expanded(
                 child: _buildActionButton(
                   icon: Icons.person_add_outlined,
-                  label: 'Üye Davet Et',
-                  color: const Color(0xFF6366F1),
+                  label: 'Ãœye Davet Et',
+                  color: AppColors.brandPrimary,
                   isDark: isDark,
                   onTap: () {},
                 ),
@@ -111,8 +111,8 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
               Expanded(
                 child: _buildActionButton(
                   icon: Icons.gavel_outlined,
-                  label: 'Yasaklı Listesi',
-                  color: Colors.redAccent,
+                  label: 'YasaklÄ± Listesi',
+                  color: AppColors.errorPrimary,
                   isDark: isDark,
                   onTap: () {},
                 ),
@@ -129,18 +129,18 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'ÜYELER (1,240)',
+                'ÃœYELER (1,240)',
                 style: GoogleFonts.lexend(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.0,
-                  color: isDark ? Colors.white38 : Colors.black38,
+                  color: isDark ? AppColors.white38 : AppColors.black38,
                 ),
               ),
               Icon(
                 Icons.search,
                 size: 18,
-                color: isDark ? Colors.white38 : Colors.black38,
+                color: isDark ? AppColors.white38 : AppColors.black38,
               ),
             ],
           ),
@@ -154,8 +154,8 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
             itemCount: 10,
             itemBuilder: (context, index) {
               return _buildMemberTile(
-                name: index == 0 ? 'Dr. Sarah Chen' : 'Öğrenci $index',
-                role: index == 0 ? 'Moderatör' : 'Üye',
+                name: index == 0 ? 'Dr. Sarah Chen' : 'Ã–ÄŸrenci $index',
+                role: index == 0 ? 'ModeratÃ¶r' : 'Ãœye',
                 isDark: isDark,
                 showMenu:
                     index !=
@@ -175,17 +175,17 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
         _buildSectionHeader('ONAY BEKLEYENLER', isDark),
         const SizedBox(height: 12),
         _buildContentItem(
-          title: 'Yeni Not: Kuantum Dolanıklığı',
+          title: 'Yeni Not: Kuantum DolanÄ±klÄ±ÄŸÄ±',
           author: 'Alex Rivera',
           type: 'Not',
           isDark: isDark,
         ),
         const SizedBox(height: 32),
-        _buildSectionHeader('SON SABİTLENENLER', isDark),
+        _buildSectionHeader('SON SABÄ°TLENENLER', isDark),
         const SizedBox(height: 12),
         _buildContentItem(
-          title: 'Sınav Hazırlığı: Schrödinger Denklemi',
-          author: 'Moderatör',
+          title: 'SÄ±nav HazÄ±rlÄ±ÄŸÄ±: SchrÃ¶dinger Denklemi',
+          author: 'ModeratÃ¶r',
           type: 'Duyuru',
           isPinned: true,
           isDark: isDark,
@@ -198,24 +198,24 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       children: [
-        _buildSectionHeader('TOPLULUK GÖRÜNÜRLÜĞÜ', isDark),
+        _buildSectionHeader('TOPLULUK GÃ–RÃœNÃœRLÃœÄÃœ', isDark),
         _buildSettingToggle(
-          title: 'Açık Topluluk',
-          subtitle: 'Herkes bulabilir ve katılabilir',
+          title: 'AÃ§Ä±k Topluluk',
+          subtitle: 'Herkes bulabilir ve katÄ±labilir',
           value: true,
           isDark: isDark,
         ),
         const SizedBox(height: 24),
-        _buildSectionHeader('YETKİLER', isDark),
+        _buildSectionHeader('YETKÄ°LER', isDark),
         _buildSettingToggle(
-          title: 'Üyeler paylaşım yapabilir',
-          subtitle: 'Normal üyelerin gönderi oluşturmasına izin ver',
+          title: 'Ãœyeler paylaÅŸÄ±m yapabilir',
+          subtitle: 'Normal Ã¼yelerin gÃ¶nderi oluÅŸturmasÄ±na izin ver',
           value: true,
           isDark: isDark,
         ),
         _buildSettingToggle(
-          title: 'Moderatör Onayı',
-          subtitle: 'Yeni gönderiler onay gerektirir',
+          title: 'ModeratÃ¶r OnayÄ±',
+          subtitle: 'Yeni gÃ¶nderiler onay gerektirir',
           value: false,
           isDark: isDark,
         ),
@@ -232,7 +232,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
           fontSize: 12,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.0,
-          color: isDark ? Colors.white38 : Colors.black38,
+          color: isDark ? AppColors.white38 : AppColors.black38,
         ),
       ),
     );
@@ -282,12 +282,12 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.02) : Colors.white,
+        color: isDark ? AppColors.n0.withOpacity(0.02) : AppColors.n0,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.05)
-              : Colors.black.withOpacity(0.05),
+              ? AppColors.white.withOpacity(0.05)
+              : AppColors.black.withOpacity(0.05),
         ),
       ),
       child: Row(
@@ -306,16 +306,16 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
                   style: GoogleFonts.lexend(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? AppColors.white : AppColors.black,
                   ),
                 ),
                 Text(
                   role,
                   style: GoogleFonts.lexend(
                     fontSize: 12,
-                    color: role == 'Moderatör'
-                        ? const Color(0xFF6366F1)
-                        : (isDark ? Colors.white38 : Colors.black38),
+                    color: role == 'ModeratÃ¶r'
+                        ? AppColors.brandPrimary
+                        : (isDark ? AppColors.n400 : AppColors.n400),
                   ),
                 ),
               ],
@@ -326,18 +326,18 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
               icon: Icon(
                 Icons.more_vert,
                 size: 20,
-                color: isDark ? Colors.white38 : Colors.black38,
+                color: isDark ? AppColors.white38 : AppColors.black38,
               ),
               itemBuilder: (context) => <PopupMenuEntry<String>>[
                 const PopupMenuItem(
                   value: 'promote',
-                  child: Text('Moderatörlüğe Yükselt'),
+                  child: Text('ModeratÃ¶rlÃ¼ÄŸe YÃ¼kselt'),
                 ),
                 const PopupMenuItem(
                   value: 'ban',
                   child: Text(
                     'Topluluktan Yasakla',
-                    style: TextStyle(color: Colors.red),
+                    style: TextStyle(color: AppColors.errorPrimary),
                   ),
                 ),
               ],
@@ -357,12 +357,12 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.02) : Colors.white,
+        color: isDark ? AppColors.n0.withOpacity(0.02) : AppColors.n0,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.05)
-              : Colors.black.withOpacity(0.05),
+              ? AppColors.white.withOpacity(0.05)
+              : AppColors.black.withOpacity(0.05),
         ),
       ),
       child: Column(
@@ -374,7 +374,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: (isPinned ? Colors.orange : const Color(0xFF6366F1))
+                  color: (isPinned ? AppColors.warningPrimary : AppColors.brandPrimary)
                       .withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -383,7 +383,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
                   style: GoogleFonts.lexend(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: isPinned ? Colors.orange : const Color(0xFF6366F1),
+                    color: isPinned ? AppColors.warningPrimary : AppColors.brandPrimary,
                   ),
                 ),
               ),
@@ -394,8 +394,8 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
                       isPinned ? Icons.push_pin : Icons.push_pin_outlined,
                       size: 18,
                       color: isPinned
-                          ? Colors.orange
-                          : (isDark ? Colors.white38 : Colors.black38),
+                          ? AppColors.warningPrimary
+                          : (isDark ? AppColors.n400 : AppColors.n400),
                     ),
                     onPressed: () {},
                   ),
@@ -403,7 +403,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
                     icon: Icon(
                       Icons.delete_outline,
                       size: 18,
-                      color: Colors.redAccent.withOpacity(0.7),
+                      color: AppColors.errorPrimary.withOpacity(0.7),
                     ),
                     onPressed: () {},
                   ),
@@ -417,15 +417,15 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
             style: GoogleFonts.lexend(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.white : AppColors.black,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            'tarafından $author',
+            'tarafÄ±ndan $author',
             style: GoogleFonts.lexend(
               fontSize: 12,
-              color: isDark ? Colors.white38 : Colors.black38,
+              color: isDark ? AppColors.white38 : AppColors.black38,
             ),
           ),
           if (!isPinned) ...[
@@ -436,8 +436,8 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
                   child: OutlinedButton(
                     onPressed: () {},
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.redAccent,
-                      side: const BorderSide(color: Colors.redAccent),
+                      foregroundColor: AppColors.errorPrimary,
+                      side: const BorderSide(color: AppColors.errorPrimary),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -456,7 +456,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
                   child: ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.success,
+                      backgroundColor: AppColors.successPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -466,7 +466,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
                       style: GoogleFonts.lexend(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.n0,
                       ),
                     ),
                   ),
@@ -499,14 +499,14 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
                   style: GoogleFonts.lexend(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? AppColors.white : AppColors.black,
                   ),
                 ),
                 Text(
                   subtitle,
                   style: GoogleFonts.lexend(
                     fontSize: 12,
-                    color: isDark ? Colors.white38 : Colors.black38,
+                    color: isDark ? AppColors.white38 : AppColors.black38,
                   ),
                 ),
               ],
@@ -515,10 +515,19 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
           Switch.adaptive(
             value: value,
             onChanged: (v) {},
-            activeColor: const Color(0xFF6366F1),
+            activeColor: AppColors.brandPrimary,
           ),
         ],
       ),
     );
   }
 }
+
+
+
+
+
+
+
+
+

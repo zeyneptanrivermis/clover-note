@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 import '../../../../../features/auth/data/models/enum_model.dart';
 
@@ -41,7 +41,7 @@ class _OverviewTabState extends State<OverviewTab>
           _buildStreakCard(),
           const SizedBox(height: 24),
           
-          _buildSectionHeader('İLGİ ALANLARI'),
+          _buildSectionHeader('Ä°LGÄ° ALANLARI'),
           const SizedBox(height: 12),
           if (widget.interests.isNotEmpty || widget.interestNames.isNotEmpty)
             Wrap(
@@ -60,10 +60,10 @@ class _OverviewTabState extends State<OverviewTab>
             )
           else
             Text(
-              'Henüz ilgi alanı eklenmemiş.',
+              'HenÃ¼z ilgi alanÄ± eklenmemiÅŸ.',
               style: TextStyle(
                 fontSize: 13,
-                color: widget.isDark ? Colors.white.withOpacity(0.3) : AppColors.lightSubtle,
+                color: widget.isDark ? AppColors.white.withOpacity(0.3) : AppColors.lightSubtle,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -111,8 +111,8 @@ class _OverviewTabState extends State<OverviewTab>
           const SizedBox(height: 16),
           _buildFeaturedCard(
             title: 'Homology Groups in Data Science',
-            subtitle: 'Weekly Research Summary • Week 4',
-            stats: '420  •  56',
+            subtitle: 'Weekly Research Summary â€¢ Week 4',
+            stats: '420  â€¢  56',
             likes: '1.2k',
             icon: Icons.description,
             color: AppColors.lightGreen.withOpacity(0.1),
@@ -122,7 +122,7 @@ class _OverviewTabState extends State<OverviewTab>
           _buildFeaturedCard(
             title: 'Advanced Topology Cheat Sheet',
             subtitle: 'Exam preparation material for PhD',
-            stats: '630  •  124',
+            stats: '630  â€¢  124',
             likes: '890',
             icon: Icons.menu_book,
             color: Colors.green.shade50,
@@ -141,7 +141,7 @@ class _OverviewTabState extends State<OverviewTab>
       style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w800,
-        color: widget.isDark ? Colors.white.withOpacity(0.5) : AppColors.lightSubtle,
+        color: widget.isDark ? AppColors.white.withOpacity(0.5) : AppColors.lightSubtle,
         letterSpacing: 1.2,
       ),
     );
@@ -152,16 +152,16 @@ class _OverviewTabState extends State<OverviewTab>
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(32),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.05)
+              ? AppColors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: AppColors.black.withOpacity(0.04),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -192,7 +192,7 @@ class _OverviewTabState extends State<OverviewTab>
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
-                      color: isDark ? Colors.white : AppColors.darkSurface,
+                      color: isDark ? AppColors.white : AppColors.darkSurface,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -252,7 +252,7 @@ class _OverviewTabState extends State<OverviewTab>
           height: 64,
           width: 34,
           decoration: BoxDecoration(
-            color: widget.isDark ? Colors.white.withOpacity(0.05) : const Color(0xFFF1F4F1),
+            color: widget.isDark ? AppColors.white.withOpacity(0.05) : const Color(0xFFF1F4F1),
             borderRadius: BorderRadius.circular(14),
           ),
           alignment: Alignment.bottomCenter,
@@ -307,7 +307,7 @@ class _OverviewTabState extends State<OverviewTab>
               ],
             ),
           ),
-          child: Icon(icon, color: Colors.white, size: 28),
+          child: Icon(icon, color: AppColors.white, size: 28),
         ),
         const SizedBox(height: 10),
         Text(
@@ -338,16 +338,16 @@ class _OverviewTabState extends State<OverviewTab>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: widget.isDark ? AppColors.darkSurface : Colors.white,
+        color: widget.isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: widget.isDark
-              ? Colors.white.withOpacity(0.05)
+              ? AppColors.white.withOpacity(0.05)
               : AppColors.lightSurface,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: AppColors.black.withOpacity(0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -391,7 +391,7 @@ class _OverviewTabState extends State<OverviewTab>
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
-                          color: widget.isDark ? Colors.white : AppColors.darkSurface,
+                          color: widget.isDark ? AppColors.white : AppColors.darkSurface,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -451,7 +451,7 @@ class _OverviewTabState extends State<OverviewTab>
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      stats.split('•')[0].trim(),
+                      stats.split('â€¢')[0].trim(),
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.lightSubtle,
@@ -466,7 +466,7 @@ class _OverviewTabState extends State<OverviewTab>
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      stats.split('•')[1].trim(),
+                      stats.split('â€¢')[1].trim(),
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.lightSubtle,
@@ -502,3 +502,12 @@ class _OverviewTabState extends State<OverviewTab>
     );
   }
 }
+
+
+
+
+
+
+
+
+

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_colors.dart';
 
 class WrappedSummaryScreen extends StatelessWidget {
   final bool isDark;
@@ -19,12 +19,12 @@ class WrappedSummaryScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(40),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
+                  color: AppColors.white.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(32),
-                  border: Border.all(color: Colors.white.withOpacity(0.2)),
+                  border: Border.all(color: AppColors.white.withOpacity(0.2)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: AppColors.black.withOpacity(0.1),
                       blurRadius: 20,
                     ),
                   ],
@@ -32,12 +32,12 @@ class WrappedSummaryScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     const Text(
-                      '2025 ÖZETİN',
+                      '2025 Ã–ZETÄ°N',
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.5,
-                        color: Colors.white,
+                        color: AppColors.white,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -45,33 +45,33 @@ class WrappedSummaryScreen extends StatelessWidget {
                       width: 80,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.white,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                     const SizedBox(height: 40),
-                    _buildSummaryItem('SERİ GÜNÜ', '365'),
+                    _buildSummaryItem('SERÄ° GÃœNÃœ', '365'),
                     const SizedBox(height: 32),
                     _buildSummaryItem('TOPLAM NOT', '1,248'),
                     const SizedBox(height: 32),
                     Column(
                       children: [
                         Text(
-                          'EN AKTİF TOPLULUK',
+                          'EN AKTÄ°F TOPLULUK',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 2.0,
-                            color: Colors.white.withOpacity(0.8),
+                            color: AppColors.white.withOpacity(0.8),
                           ),
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Tıp Fakültesi',
+                          'TÄ±p FakÃ¼ltesi',
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.white,
                           ),
                         ),
                       ],
@@ -81,11 +81,11 @@ class WrappedSummaryScreen extends StatelessWidget {
                       width: 64,
                       height: 64,
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: AppColors.white.withOpacity(0.2),
                         shape: BoxShape.circle,
                       ),
                       child: const Center(
-                        child: Text('🎓', style: TextStyle(fontSize: 32)),
+                        child: Text('ğŸ“', style: TextStyle(fontSize: 32)),
                       ),
                     ),
                   ],
@@ -93,11 +93,11 @@ class WrappedSummaryScreen extends StatelessWidget {
               ),
               const SizedBox(height: 48),
               const Text(
-                'Bu başarıyı arkadaşlarınla kutla!',
+                'Bu baÅŸarÄ±yÄ± arkadaÅŸlarÄ±nla kutla!',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
-                  color: Colors.white,
+                  color: AppColors.white,
                 ),
               ),
               const SizedBox(height: 24),
@@ -105,11 +105,11 @@ class WrappedSummaryScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.white,
                   borderRadius: BorderRadius.circular(40),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.15),
+                      color: AppColors.black.withOpacity(0.15),
                       blurRadius: 15,
                       offset: const Offset(0, 8),
                     ),
@@ -117,7 +117,7 @@ class WrappedSummaryScreen extends StatelessWidget {
                 ),
                 child: Center(
                   child: Text(
-                    'PAYLAŞ',
+                    'PAYLAÅ',
                     style: TextStyle(
                       color: isDark ? const Color(0xFF1E3A1E) : const Color(0xFF74a174),
                       fontWeight: FontWeight.w900,
@@ -144,7 +144,7 @@ class WrappedSummaryScreen extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: 2.0,
-            color: Colors.white.withOpacity(0.8),
+            color: AppColors.white.withOpacity(0.8),
           ),
         ),
         const SizedBox(height: 4),
@@ -153,7 +153,7 @@ class WrappedSummaryScreen extends StatelessWidget {
           style: const TextStyle(
             fontSize: 48,
             fontWeight: FontWeight.w900,
-            color: Colors.white,
+            color: AppColors.white,
             height: 1.1,
           ),
         ),
@@ -161,3 +161,12 @@ class WrappedSummaryScreen extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+
