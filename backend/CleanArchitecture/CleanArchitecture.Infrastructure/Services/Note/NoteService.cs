@@ -118,4 +118,48 @@ public class NoteService : INoteService
 
         return new Response<List<NoteListDto>>(notes);
     }
+
+    public async Task<Response<NoteListDto>> OpenNoteByIdAsync(Guid noteId)
+    {
+        var userId = _userContext.UserId;
+
+        // 🔹 1. Note çek
+        var note = await _dbContext.Notes
+            .Include(n => n.Repository)
+            .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
+
+        if (note == null)
+            return new Response<NoteListDto>("Note not found");
+
+        // 🔐 Authorization
+        if (note.CreatorId != userId)
+            return new Response<NoteListDto>("Unauthorized");
+
+        // 🔹 2. Azure file list
+        var prefix = $"{note.CreatorId}/{note.Id}/";
+
+        var files = await _noteStorage.GetNoteFilesAsync("notes", prefix);
+
+        // 🔹 3. fallback (eski sistem)
+        if (!files.Any() && !string.IsNullOrEmpty(note.FileUrl))
+        {
+            files.Add(note.FileUrl);
+        }
+
+        // 🔹 4. DTO
+        var dto = new NoteListDto
+        {
+            Id = note.Id,
+            Title = note.Title,
+            FileUrl = note.FileUrl,
+            FileType = note.FileType,
+            Visibility = note.Visibility.ToString(),
+            RepositoryId = note.RepositoryId,
+            RepositoryName = note.Repository?.Name,
+            CreatedAt = note.Created,
+            Tags = new List<string>()
+        };
+
+        return new Response<NoteListDto>(dto);
+    }
 }

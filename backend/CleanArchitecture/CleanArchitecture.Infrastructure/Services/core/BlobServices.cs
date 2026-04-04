@@ -88,10 +88,10 @@ namespace CleanArchitecture.Infrastructure.Services
 
             return blobClient.Uri.ToString();
         }
-        
-        internal async Task DeleteAsync(string avatarUrl)
+
+        public BlobContainerClient GetContainerClient(string containerName)
         {
-            throw new NotImplementedException();
+            return _blobServiceClient.GetBlobContainerClient(containerName);
         }
     }
     

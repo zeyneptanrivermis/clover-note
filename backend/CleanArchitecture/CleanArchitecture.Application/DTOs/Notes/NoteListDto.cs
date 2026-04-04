@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace CleanArchitecture.Core.DTOs.Notes;
 
@@ -12,4 +13,5 @@ public class NoteListDto
     public Guid? RepositoryId { get; set; }
     public string? RepositoryName { get; set; }
     public DateTime CreatedAt { get; set; }
+    public List<string> Tags { get; set; } = new();
 }
