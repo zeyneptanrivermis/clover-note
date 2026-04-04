@@ -119,6 +119,114 @@ public class NoteService : INoteService
         return new Response<List<NoteListDto>>(notes);
     }
 
+    public async Task<Response<object>> UpdateNoteAsync(Guid noteId, UpdateNoteDto dto)
+    {
+        var userId = _userContext.UserId;
+
+        // 🔹 1. Note'u bul, tagler ve versionlar ile birlikte
+        var note = await _dbContext.Notes
+            .Include(n => n.Tags)
+            .Include(n => n.Versions)
+            .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
+
+        if (note == null)
+            return new Response<object>("Note not found");
+
+        if (note.CreatorId != userId)
+            return new Response<object>("Unauthorized");
+
+        bool isUpdated = false;
+
+        // 🔹 2. Title ve Visibility güncelle
+        if (!string.IsNullOrEmpty(dto.Title) && note.Title != dto.Title)
+        {
+            note.Title = dto.Title;
+            isUpdated = true;
+        }
+
+        if (dto.Visibility.HasValue && note.Visibility != dto.Visibility.Value)
+        {
+            note.Visibility = dto.Visibility.Value;
+            isUpdated = true;
+        }
+
+        // 🔹 3. Tag güncelleme
+        if (dto.TagIds != null)
+        {
+            var existingTagIds = note.Tags.Select(t => t.TagId).ToList();
+            var tagsToRemove = note.Tags.Where(t => !dto.TagIds.Contains(t.TagId)).ToList();
+            var tagsToAdd = dto.TagIds.Where(id => !existingTagIds.Contains(id)).ToList();
+
+            if (tagsToRemove.Any())
+            {
+                _dbContext.RemoveRange(tagsToRemove);
+                isUpdated = true;
+            }
+
+            if (tagsToAdd.Any())
+            {
+                var validTagIds = await _dbContext.Tags
+                    .Where(t => tagsToAdd.Contains(t.Id))
+                    .Select(t => t.Id)
+                    .ToListAsync();
+
+                foreach (var tagId in validTagIds)
+                {
+                    note.Tags.Add(new NoteTag
+                    {
+                        NoteId = note.Id,
+                        TagId = tagId
+                    });
+                }
+                if (validTagIds.Any()) isUpdated = true;
+            }
+        }
+
+        // 🔹 4. File upload ve yeni version oluştur
+        if (dto.File != null)
+        {
+            var extension = Path.GetExtension(dto.File.FileName);
+            var blobName = $"{userId}/{note.Id}_{DateTime.UtcNow.Ticks}{extension}";
+
+            var fileUrl = await _noteStorage.UploadNoteAsync("notes", dto.File, blobName);
+
+            note.FileUrl = fileUrl;
+            note.FileType = dto.File.ContentType;
+
+            var maxVersion = note.Versions.Any() ? note.Versions.Max(v => v.VersionNumber) : 0;
+
+            var version = new NoteVersion
+            {
+                Id = Guid.NewGuid(),
+                NoteId = note.Id,
+                CreatorId = userId,
+                VersionNumber = maxVersion + 1,
+                FileUrl = fileUrl,
+                Created = DateTime.UtcNow
+            };
+
+            note.Versions.Add(version);
+            isUpdated = true;
+        }
+
+        // 🔹 5. Kaydet
+        if (isUpdated)
+        {
+            _dbContext.Notes.Update(note);
+            await _dbContext.SaveChangesAsync();
+        }
+
+        // 🔹 6. Minimal response dön
+        var result = new
+        {
+            note.Id,
+            note.Title,
+            note.FileUrl
+        };
+
+        return new Response<object>(result);
+    }
+
     public async Task<Response<NoteListDto>> OpenNoteByIdAsync(Guid noteId)
     {
         var userId = _userContext.UserId;

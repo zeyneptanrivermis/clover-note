@@ -56,4 +56,23 @@ public class NotesController : ControllerBase
 
         return Ok(result.Data);
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(Guid id, [FromForm] UpdateNoteDto dto)
+    {
+        try
+        {
+            var result = await _noteService.UpdateNoteAsync(id, dto);
+
+            if (!result.Succeeded)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("CONTROLLER ERROR: " + ex.Message);
+            return StatusCode(500, ex.Message);
+        }
+    }
 }
