@@ -21,7 +21,10 @@ export class ProfileComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
   heatmapCells: { classes: string }[] = [];
-  
+
+  activeTab: 'overview' | 'activity' = 'overview';
+  activityLog: { type: string; title: string; timestamp: string }[] = [];
+
   // Modal State
   isModalOpen = false;
   editForm!: FormGroup;
@@ -82,6 +85,7 @@ export class ProfileComponent implements OnInit {
     this.initForm();
     this.subscribeToProfile();
     this.loadEnums();
+    this.loadActivityLog();
 
     this.route.paramMap.subscribe(params => {
       this.targetUserId = params.get('id');
@@ -331,6 +335,7 @@ export class ProfileComponent implements OnInit {
         if (res.succeeded) {
           this.isSaving = false;
           this.successMessage = 'Profile updated successfully!';
+          this.logActivity('profile_edit', 'Updated profile');
           this.loadProfile(); // Refresh profile data
           setTimeout(() => this.closeModal(), 1500);
         } else {
@@ -345,6 +350,24 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  loadActivityLog(): void {
+    try {
+      this.activityLog = JSON.parse(localStorage.getItem('clover_activity_log') || '[]');
+    } catch {
+      this.activityLog = [];
+    }
+  }
+
+  formatActivityDate(timestamp: string): string {
+    const d = new Date(timestamp);
+    const now = new Date();
+    const diff = Math.floor((now.getTime() - d.getTime()) / 1000);
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
   generateHeatmap(): void {
     if (this.profile?.contributionHistory?.length) {
       this.heatmapCells = this.profile.contributionHistory.map(day => {
@@ -356,6 +379,15 @@ export class ProfileComponent implements OnInit {
         return { classes: level };
       });
     }
+  }
+
+  private logActivity(type: string, title: string): void {
+    try {
+      const log = JSON.parse(localStorage.getItem('clover_activity_log') || '[]');
+      log.unshift({ type, title, timestamp: new Date().toISOString() });
+      localStorage.setItem('clover_activity_log', JSON.stringify(log.slice(0, 50)));
+      this.activityLog = log.slice(0, 50);
+    } catch {}
   }
 
 }
