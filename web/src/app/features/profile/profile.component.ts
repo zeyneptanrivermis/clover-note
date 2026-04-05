@@ -278,6 +278,29 @@ export class ProfileComponent implements OnInit {
     return this.selectedInterests.includes(interestId);
   }
 
+  get currentStreak(): number {
+    const history = this.profile?.contributionHistory;
+    if (!history?.length) return 0;
+    let streak = 0;
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].count > 0) streak++;
+      else break;
+    }
+    return streak;
+  }
+
+  get lastWeekBars(): { label: string; height: number }[] {
+    const dayLabels = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const history = this.profile?.contributionHistory || [];
+    const last7 = history.slice(-7);
+    if (!last7.length) return dayLabels.map(l => ({ label: l, height: 0 }));
+    const max = Math.max(...last7.map(d => d.count), 1);
+    return last7.map(d => ({
+      label: dayLabels[new Date(d.date).getDay()],
+      height: Math.round((d.count / max) * 100)
+    }));
+  }
+
   closeModal(): void {
     this.isModalOpen = false;
     this.successMessage = '';
