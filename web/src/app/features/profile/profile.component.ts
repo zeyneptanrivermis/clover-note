@@ -39,6 +39,13 @@ export class ProfileComponent implements OnInit {
   selectedInterests: number[] = [];
   isPrivate: boolean = false;
 
+  showFollowersModal = false;
+  showFollowingModal = false;
+  followersList: any[] = [];
+  followingList: any[] = [];
+  isLoadingFollowers = false;
+  isLoadingFollowing = false;
+
   get avatarUrl(): string {
     if (this.profile?.avatarUrl && !this.profile.avatarUrl.includes('clovernote.blob.core.windows.net')) {
       return this.profile.avatarUrl;
@@ -402,6 +409,36 @@ export class ProfileComponent implements OnInit {
         return { classes: level };
       });
     }
+  }
+
+  openFollowersModal(): void {
+    const userId = this.targetUserId || this.profile?.id;
+    if (!userId) return;
+    this.showFollowersModal = true;
+    this.isLoadingFollowers = true;
+    this.followersList = [];
+    this.followService.getFollowers(userId).subscribe({
+      next: (res) => {
+        this.followersList = res.data || [];
+        this.isLoadingFollowers = false;
+      },
+      error: () => { this.isLoadingFollowers = false; }
+    });
+  }
+
+  openFollowingModal(): void {
+    const userId = this.targetUserId || this.profile?.id;
+    if (!userId) return;
+    this.showFollowingModal = true;
+    this.isLoadingFollowing = true;
+    this.followingList = [];
+    this.followService.getFollowing(userId).subscribe({
+      next: (res) => {
+        this.followingList = res.data || [];
+        this.isLoadingFollowing = false;
+      },
+      error: () => { this.isLoadingFollowing = false; }
+    });
   }
 
   private logActivity(type: string, title: string): void {
