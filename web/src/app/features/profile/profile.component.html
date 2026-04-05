@@ -6,8 +6,12 @@
   <main class="flex-1 overflow-y-auto w-full">
     <!-- Hero Banner -->
     <div class="relative">
-      <div class="h-64 w-full bg-gradient-to-br from-green-500 to-emerald-900 overflow-hidden" 
-           style="background-image: linear-gradient(rgba(16, 185, 129, 0.4), rgba(6, 78, 59, 0.8)), url('https://lh3.googleusercontent.com/aida-public/AB6AXuDFw7T6A2w0S3ksm8tK_yQEx-9E_xwEaQZDj_GSsi7Jat42HO0O5k5nNYKNdd3Dbigb33v0nwpYdTpZULb0iFytkL0NeJRUAY_MBmGejK21DyDzdP1T0D17YFRsEM8QBU0NaAklOhA18JV-KA2Fm0hPrFfobOetUl8RnqTpt6jeMgjDVpwY4aQSWN7fs1fq1G3h0iCWYjQd3_hDxCESCpqQ1TCNfe-QDv6t9fpSULdf_Hxln_jv323AEFMV_M3u9p60LJu6hvXV9C4k'); background-size: cover; background-position: center;">
+      <div class="h-48 w-full overflow-hidden bg-gradient-to-br from-green-400 via-emerald-500 to-green-700">
+        <svg class="w-full h-full opacity-10" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" fill="none">
+          <circle cx="60" cy="60" r="80" fill="white"/>
+          <circle cx="340" cy="160" r="100" fill="white"/>
+          <circle cx="200" cy="20" r="50" fill="white"/>
+        </svg>
       </div>
       <div class="max-w-6xl mx-auto px-6 relative">
         <div class="flex flex-col md:flex-row md:items-end -mt-16 gap-6">
@@ -29,9 +33,6 @@
               </div>
             </div>
 
-            <button *ngIf="isOwnProfile" (click)="editProfile()" class="absolute bottom-1 right-1 bg-white p-2 rounded-full shadow-lg text-slate-600 hover:text-green-500 transition-all hover:scale-110 active:scale-95 border border-slate-100" title="Edit Profile">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-            </button>
           </div>
           <div class="flex-1 mb-2">
             <!-- Skeleton Name & Handle -->
