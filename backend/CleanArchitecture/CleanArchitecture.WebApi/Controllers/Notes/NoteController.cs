@@ -1,0 +1,78 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using CleanArchitecture.Core.DTOs.Notes;
+using CleanArchitecture.Core.Interfaces.Notes;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CleanArchitecture.WebApi.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public class NotesController : ControllerBase
+{
+    private readonly INoteService _noteService;
+
+    public NotesController(INoteService noteService)
+    {
+        _noteService = noteService;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetMyNotes()
+    {
+        return Ok(await _noteService.GetMyNotesAsync());
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromForm] CreateNoteDto dto)
+    {
+        try
+        {
+            var result = await _noteService.CreateNoteAsync(dto);
+
+            if (!result.Succeeded)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("CONTROLLER ERROR: " + ex.Message);
+            return StatusCode(500, ex.Message);
+        }
+    }
+    
+    [HttpGet("{id}/open")]
+    [Authorize]
+    public async Task<IActionResult> GetById(Guid id)
+    {
+        var result = await _noteService.OpenNoteByIdAsync(id);
+
+        if (!result.Succeeded)
+            return BadRequest(result.Message);
+
+        return Ok(result.Data);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(Guid id, [FromForm] UpdateNoteDto dto)
+    {
+        try
+        {
+            var result = await _noteService.UpdateNoteAsync(id, dto);
+
+            if (!result.Succeeded)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("CONTROLLER ERROR: " + ex.Message);
+            return StatusCode(500, ex.Message);
+        }
+    }
+}

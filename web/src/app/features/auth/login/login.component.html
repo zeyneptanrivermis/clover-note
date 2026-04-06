@@ -1,4 +1,4 @@
-<main class="w-full max-w-6xl bg-white shadow-2xl rounded-twelve overflow-hidden flex flex-col md:flex-row min-h-[700px]">
+<main class="w-full max-w-6xl mx-auto bg-white shadow-2xl rounded-twelve overflow-hidden flex flex-col md:flex-row min-h-[700px]">
   <!-- BEGIN: LeftPanel (Brand Visual) -->
   <section class="relative w-full md:w-1/2 flex flex-col justify-between p-12 text-white overflow-hidden bg-clover-950">
     <img alt="Lush green clover fields" class="absolute inset-0 w-full h-full object-cover opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwSYenQNJQRMF-mjCFG9OwRnURG5HGSbHCMzKaqCjCT1LKC-BhPU51HSBM8Y3YXjl7Fza1Le10WdHUBjsZguPIdrhMupnk-Lze_RJynWgtDE7IujM-tN0xtlqyBdsIOd9_hf1JNvJWpcEHsBL5_YS1cK5qJIDhDES8X1gehiCxB1sqS7kIL8Nfk4EeCfoJZgOpN0C5cXtzcycif3dANjjiwocZ8cqS7-8auVec4CltnKIWHXcpsIWgCk42DjQQWt074izNwHDQXn4X"/>
@@ -50,7 +50,7 @@
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
         <!-- Email Input -->
         <div class="space-y-1">
-          <label class="text-sm font-semibold text-slate-700" for="email">University Email</label>
+          <label class="text-sm font-semibold text-slate-700" for="email">Username or Email</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
               <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -60,8 +60,8 @@
             <input 
               formControlName="email" 
               id="email" 
-              type="email" 
-              placeholder="name@university.edu" 
+              type="text" 
+              placeholder="Username or name@university.edu" 
               class="block w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-twelve text-slate-900 focus:ring-clover-500 focus:border-clover-500 transition-all placeholder:text-slate-400"
               [class.border-red-500]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
             />

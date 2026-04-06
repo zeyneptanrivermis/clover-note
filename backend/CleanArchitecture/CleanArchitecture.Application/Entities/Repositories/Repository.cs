@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.Entities.Common;
+using CleanArchitecture.Core.Entities.Notes;
 using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Repositories;
@@ -25,4 +26,7 @@ public class Repository : AuditableEntity, ISoftDeletable
 
     public ICollection<RepositoryInvitation> Invitations { get; set; }
         = new List<RepositoryInvitation>();
+
+    public ICollection<Note> Notes { get; set; }
+        = new List<Note>();
 }

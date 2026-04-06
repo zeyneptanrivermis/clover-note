@@ -19,5 +19,11 @@ public class RepositoryConfiguration : IEntityTypeConfiguration<Repository>
             .WithMany()
             .HasForeignKey(x => x.OwnerId)
             .OnDelete(DeleteBehavior.Restrict);
+    
+        builder
+            .HasMany(x => x.Notes)
+            .WithOne(n => n.Repository)
+            .HasForeignKey(n => n.RepositoryId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

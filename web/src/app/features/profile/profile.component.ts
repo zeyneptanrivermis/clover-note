@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ProfileService, UserProfile, EnumModel } from '../../core/services/profile.service';
+import { FollowService } from '../../core/services/follow.service';
 
 @Component({
   selector: 'app-profile',
@@ -12,12 +13,18 @@ import { ProfileService, UserProfile, EnumModel } from '../../core/services/prof
 export class ProfileComponent implements OnInit {
 
   profile: UserProfile | null = null;
+  targetUserId: string | null = null;
+  isOwnProfile = true;
+  followStatus: string = 'None';
   isLoading = true;
   isSaving = false;
   errorMessage = '';
   successMessage = '';
   heatmapCells: { classes: string }[] = [];
-  
+
+  activeTab: 'overview' | 'activity' = 'overview';
+  activityLog: { type: string; title: string; timestamp: string }[] = [];
+
   // Modal State
   isModalOpen = false;
   editForm!: FormGroup;
@@ -30,6 +37,14 @@ export class ProfileComponent implements OnInit {
   departments: EnumModel[] = [];
   availableInterests: EnumModel[] = [];
   selectedInterests: number[] = [];
+  isPrivate: boolean = false;
+
+  showFollowersModal = false;
+  showFollowingModal = false;
+  followersList: any[] = [];
+  followingList: any[] = [];
+  isLoadingFollowers = false;
+  isLoadingFollowing = false;
 
   get avatarUrl(): string {
     if (this.profile?.avatarUrl && !this.profile.avatarUrl.includes('clovernote.blob.core.windows.net')) {
@@ -66,6 +81,8 @@ export class ProfileComponent implements OnInit {
 
   constructor(
     private profileService: ProfileService, 
+    private followService: FollowService,
+    private route: ActivatedRoute,
     private router: Router,
     private fb: FormBuilder
   ) {}
@@ -74,8 +91,20 @@ export class ProfileComponent implements OnInit {
     this.heatmapCells = Array(364).fill(0).map(() => ({ classes: 'bg-slate-100' }));
     this.initForm();
     this.subscribeToProfile();
-    this.loadProfile();
     this.loadEnums();
+    this.loadActivityLog();
+
+    this.route.paramMap.subscribe(params => {
+      this.targetUserId = params.get('id');
+      if (this.targetUserId) {
+        this.isOwnProfile = false;
+        this.loadProfile();
+        this.loadFollowStatus();
+      } else {
+        this.isOwnProfile = true;
+        this.loadProfile();
+      }
+    });
   }
 
   loadEnums(): void {
@@ -115,16 +144,79 @@ export class ProfileComponent implements OnInit {
 
   loadProfile(): void {
     this.isLoading = true;
-    this.profileService.getMyProfile().subscribe({
+    const request = this.isOwnProfile 
+      ? this.profileService.getMyProfile() 
+      : this.profileService.getPublicProfile(this.targetUserId!);
+
+    request.subscribe({
       next: (res) => {
         this.isLoading = false;
         if (!res.succeeded) {
           this.errorMessage = res.message;
+        } else {
+          // Explicitly trigger heatmap and map followStatus after loading public profile
+          if (!this.isOwnProfile && res.data) {
+            this.profile = res.data;
+            this.generateHeatmap();
+            
+            // Map backend integer enum to frontend string
+            const statusMap: Record<number, string> = {
+              0: 'None',
+              1: 'Pending',
+              2: 'Following',
+              3: 'Blocked'
+            };
+            if (res.data.followStatus !== undefined) {
+              this.followStatus = statusMap[res.data.followStatus] || 'None';
+            }
+          }
         }
       },
       error: () => {
         this.isLoading = false;
         this.errorMessage = 'Could not load profile data.';
+      }
+    });
+  }
+
+  loadFollowStatus(): void {
+    // No-op for public profiles, we use data from loadProfile()
+    if (!this.targetUserId || !this.isOwnProfile) return;
+    this.followService.getFollowStatus(this.targetUserId).subscribe(res => {
+      if (res.succeeded && res.data) {
+        let statusStr = res.data.status as any;
+        if (statusStr === 0) statusStr = 'None';
+        else if (statusStr === 1) statusStr = 'Pending';
+        else if (statusStr === 2) statusStr = 'Following';
+        else if (statusStr === 3) statusStr = 'Blocked';
+        this.followStatus = statusStr;
+      }
+    });
+  }
+
+  toggleFollow(): void {
+    if (!this.targetUserId) return;
+    const isFollowingOrPending = this.followStatus === 'Following' || this.followStatus === 'Pending';
+    const action$ = isFollowingOrPending
+      ? this.followService.unfollow(this.targetUserId)
+      : this.followService.follow(this.targetUserId);
+
+    action$.subscribe({
+      next: (res) => {
+        if (res.succeeded !== false) {
+          if (isFollowingOrPending) {
+            const wasFollowing = this.followStatus === 'Following';
+            this.followStatus = 'None';
+            if (wasFollowing && this.profile) {
+               this.profile.followersCount = Math.max(0, (this.profile.followersCount || 1) - 1);
+            }
+          } else {
+            this.followStatus = res.data?.status === 1 || res.data?.status === 'Pending' ? 'Pending' : 'Following';
+            if (this.followStatus === 'Following' && this.profile) {
+              this.profile.followersCount = (this.profile.followersCount || 0) + 1;
+            }
+          }
+        }
       }
     });
   }
@@ -148,6 +240,7 @@ export class ProfileComponent implements OnInit {
       
       this.avatarPreviewUrl = this.avatarUrl; // Seed the preview with the current avatar
       this.selectedAvatarFile = null;
+      this.isPrivate = this.profile.isPrivate ?? false;
 
       // Seed current interests (the profile returns string names, so we map string -> id)
       this.selectedInterests = [];
@@ -190,6 +283,29 @@ export class ProfileComponent implements OnInit {
 
   isSelected(interestId: number): boolean {
     return this.selectedInterests.includes(interestId);
+  }
+
+  get currentStreak(): number {
+    const history = this.profile?.contributionHistory;
+    if (!history?.length) return 0;
+    let streak = 0;
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].count > 0) streak++;
+      else break;
+    }
+    return streak;
+  }
+
+  get lastWeekBars(): { label: string; height: number }[] {
+    const dayLabels = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const history = this.profile?.contributionHistory || [];
+    const last7 = history.slice(-7);
+    if (!last7.length) return dayLabels.map(l => ({ label: l, height: 0 }));
+    const max = Math.max(...last7.map(d => d.count), 1);
+    return last7.map(d => ({
+      label: dayLabels[new Date(d.date).getDay()],
+      height: Math.round((d.count / max) * 100)
+    }));
   }
 
   closeModal(): void {
@@ -240,7 +356,8 @@ export class ProfileComponent implements OnInit {
       avatarUrl: formValues.avatarUrl,
       universite: formValues.university ? Number(formValues.university) : undefined,
       departman: formValues.department ? Number(formValues.department) : undefined,
-      interests: this.selectedInterests
+      interests: this.selectedInterests,
+      isPrivate: this.isPrivate
     };
 
     this.profileService.updateProfile(payload).subscribe({
@@ -248,6 +365,7 @@ export class ProfileComponent implements OnInit {
         if (res.succeeded) {
           this.isSaving = false;
           this.successMessage = 'Profile updated successfully!';
+          this.logActivity('profile_edit', 'Updated profile');
           this.loadProfile(); // Refresh profile data
           setTimeout(() => this.closeModal(), 1500);
         } else {
@@ -262,6 +380,24 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  loadActivityLog(): void {
+    try {
+      this.activityLog = JSON.parse(localStorage.getItem('clover_activity_log') || '[]');
+    } catch {
+      this.activityLog = [];
+    }
+  }
+
+  formatActivityDate(timestamp: string): string {
+    const d = new Date(timestamp);
+    const now = new Date();
+    const diff = Math.floor((now.getTime() - d.getTime()) / 1000);
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
   generateHeatmap(): void {
     if (this.profile?.contributionHistory?.length) {
       this.heatmapCells = this.profile.contributionHistory.map(day => {
@@ -273,6 +409,45 @@ export class ProfileComponent implements OnInit {
         return { classes: level };
       });
     }
+  }
+
+  openFollowersModal(): void {
+    const userId = this.targetUserId || this.profile?.id;
+    if (!userId) return;
+    this.showFollowersModal = true;
+    this.isLoadingFollowers = true;
+    this.followersList = [];
+    this.followService.getFollowers(userId).subscribe({
+      next: (res) => {
+        this.followersList = res.data || [];
+        this.isLoadingFollowers = false;
+      },
+      error: () => { this.isLoadingFollowers = false; }
+    });
+  }
+
+  openFollowingModal(): void {
+    const userId = this.targetUserId || this.profile?.id;
+    if (!userId) return;
+    this.showFollowingModal = true;
+    this.isLoadingFollowing = true;
+    this.followingList = [];
+    this.followService.getFollowing(userId).subscribe({
+      next: (res) => {
+        this.followingList = res.data || [];
+        this.isLoadingFollowing = false;
+      },
+      error: () => { this.isLoadingFollowing = false; }
+    });
+  }
+
+  private logActivity(type: string, title: string): void {
+    try {
+      const log = JSON.parse(localStorage.getItem('clover_activity_log') || '[]');
+      log.unshift({ type, title, timestamp: new Date().toISOString() });
+      localStorage.setItem('clover_activity_log', JSON.stringify(log.slice(0, 50)));
+      this.activityLog = log.slice(0, 50);
+    } catch {}
   }
 
 }

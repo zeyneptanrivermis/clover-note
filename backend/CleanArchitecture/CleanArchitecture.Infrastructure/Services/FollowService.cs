@@ -166,7 +166,7 @@ public class FollowService : IFollowService
 
 <<<<<<< Updated upstream
         var followers = await _dbContext.Follows
-            .Where(f => f.FollowingId == userId)
+            .Where(f => f.FollowingId == userId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
             .Include(f => f.Follower)
                 .ThenInclude(u => u.Profile)
             .Select(f => new FollowUserDto
@@ -175,7 +175,7 @@ public class FollowService : IFollowService
                 FullName = f.Follower.Name + " " + f.Follower.Surname,
                 AvatarUrl = f.Follower.Profile != null ? f.Follower.Profile.AvatarUrl : null,
                 IsFollowing = currentUser != null && _dbContext.Follows.Any(
-                    ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowerId)
+                    ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowerId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
             })
             .ToListAsync();
 =======
@@ -202,7 +202,7 @@ public class FollowService : IFollowService
 
 <<<<<<< Updated upstream
         var following = await _dbContext.Follows
-            .Where(f => f.FollowerId == userId)
+            .Where(f => f.FollowerId == userId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
             .Include(f => f.Following)
                 .ThenInclude(u => u.Profile)
             .Select(f => new FollowUserDto
@@ -211,7 +211,7 @@ public class FollowService : IFollowService
                 FullName = f.Following.Name + " " + f.Following.Surname,
                 AvatarUrl = f.Following.Profile != null ? f.Following.Profile.AvatarUrl : null,
                 IsFollowing = currentUser != null && _dbContext.Follows.Any(
-                    ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowingId)
+                    ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowingId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
             })
             .ToListAsync();
 =======
@@ -269,8 +269,11 @@ public class FollowService : IFollowService
         if (currentUser == null)
             return new Response<object>("User not found.");
 
-        var isFollowing = await _dbContext.Follows
-            .AnyAsync(f => f.FollowerId == currentUser.Id && f.FollowingId == targetUserId);
+        var follow = await _dbContext.Follows
+            .FirstOrDefaultAsync(f => f.FollowerId == currentUser.Id && f.FollowingId == targetUserId);
+
+        var isFollowing = follow?.Status == CleanArchitecture.Core.Enums.FollowStatus.Following;
+        var currentStatus = follow?.Status ?? CleanArchitecture.Core.Enums.FollowStatus.None;
 
         var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == targetUserId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
         var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == targetUserId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
@@ -279,6 +282,7 @@ public class FollowService : IFollowService
         {
             UserId = targetUserId,
             IsFollowing = isFollowing,
+            Status = currentStatus,
             FollowerCount = followerCount,
             FollowingCount = followingCount
         };

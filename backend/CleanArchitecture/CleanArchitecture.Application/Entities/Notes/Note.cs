@@ -9,7 +9,7 @@ namespace CleanArchitecture.Core.Entities.Notes;
 
 public class Note : AuditableEntity, ISoftDeletable
 {
-    public Guid RepositoryId { get; set; }
+    public Guid? RepositoryId { get; set; }
 
     public Guid CreatorId { get; set; }
 
@@ -25,7 +25,7 @@ public class Note : AuditableEntity, ISoftDeletable
 
     public DateTime? DeletedAt { get; set; }
 
-    public Repository Repository { get; set; } = null!;
+    public Repository? Repository { get; set; } = null!;
 
     public User Creator { get; set; } = null!;
 

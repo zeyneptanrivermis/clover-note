@@ -60,6 +60,13 @@ namespace CleanArchitecture.Infrastructure.Services
         public async Task<AuthenticationResponse> AuthenticateAsync(AuthenticationRequest request, string ipAddress)
         {
             var user = await _userManager.FindByEmailAsync(request.Email);
+            
+            // Fallback: If not found by email, try to find by username
+            if (user == null)
+            {
+                user = await _userManager.FindByNameAsync(request.Email);
+            }
+
             if (user == null)
             {
                 throw new ApiException($"No Accounts Registered with {request.Email}.");

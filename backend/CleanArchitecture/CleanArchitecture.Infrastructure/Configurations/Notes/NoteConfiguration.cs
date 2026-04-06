@@ -28,6 +28,7 @@ public class NoteConfiguration : IEntityTypeConfiguration<Note>
             .HasOne(x => x.Repository)
             .WithMany()
             .HasForeignKey(x => x.RepositoryId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.SetNull); 
     }
 }

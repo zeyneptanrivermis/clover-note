@@ -48,11 +48,10 @@ namespace CleanArchitecture.Infrastructure.Services
             }
         }
 
-        public async Task<string> UploadAsync(string containerName, IFormFile file)
+        public async Task<string> UploadAsync(string containerName, IFormFile file, string blobName)
         {
             var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
 
-            var blobName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
             var blobClient = containerClient.GetBlobClient(blobName);
 
             await blobClient.UploadAsync(file.OpenReadStream(), new BlobHttpHeaders

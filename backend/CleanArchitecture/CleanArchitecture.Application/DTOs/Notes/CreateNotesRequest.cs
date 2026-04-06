@@ -1,0 +1,23 @@
+using System;
+using System.Collections.Generic;
+using CleanArchitecture.Core.Entities.Auth;
+using CleanArchitecture.Core.Entities.Notes;
+using CleanArchitecture.Core.Entities.Repositories;
+using CleanArchitecture.Core.Enums;
+using Microsoft.AspNetCore.Http;
+
+namespace CleanArchitecture.Core.DTOs.Notes
+{
+    public class CreateNoteDto
+    {
+        public Guid? RepositoryId { get; set; }
+
+        public string Title { get; set; } = null!;
+
+        public IFormFile File { get; set; } = null!;
+
+        public List<Guid>? TagIds { get; set; }
+
+        public VisibilityType Visibility { get; set; }
+    }
+}
