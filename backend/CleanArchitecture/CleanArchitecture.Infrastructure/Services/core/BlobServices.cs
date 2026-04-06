@@ -3,15 +3,12 @@ using System.IO;
 using System.Threading.Tasks;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
+using Azure.Storage.Sas;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
-<<<<<<< Updated upstream:backend/CleanArchitecture/CleanArchitecture.Infrastructure/Services/BlobServices.cs
-=======
-using Azure.Storage.Sas;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Processing;
->>>>>>> Stashed changes:backend/CleanArchitecture/CleanArchitecture.Infrastructure/Services/core/BlobServices.cs
 
 namespace CleanArchitecture.Infrastructure.Services
 {
@@ -22,11 +19,8 @@ namespace CleanArchitecture.Infrastructure.Services
         public BlobStorageService(IConfiguration config)
         {
             var connStr = config.GetSection("ConnectionStrings")["AzureStorage"];
-<<<<<<< Updated upstream:backend/CleanArchitecture/CleanArchitecture.Infrastructure/Services/BlobServices.cs
             Console.WriteLine($"Connection string: {connStr}");  // ekle
             
-=======
->>>>>>> Stashed changes:backend/CleanArchitecture/CleanArchitecture.Infrastructure/Services/core/BlobServices.cs
             _blobServiceClient = new BlobServiceClient(connStr);
         }
 
@@ -60,8 +54,6 @@ namespace CleanArchitecture.Infrastructure.Services
             });
             return blobClient.Uri.ToString();
         }
-<<<<<<< Updated upstream:backend/CleanArchitecture/CleanArchitecture.Infrastructure/Services/BlobServices.cs
-=======
 
         public async Task<string> UploadAvatarAsync(string userId, IFormFile file){
             var containerClient = _blobServiceClient.GetBlobContainerClient("avatars");
@@ -132,7 +124,6 @@ namespace CleanArchitecture.Infrastructure.Services
                 return null;
             }
         }
->>>>>>> Stashed changes:backend/CleanArchitecture/CleanArchitecture.Infrastructure/Services/core/BlobServices.cs
     }
     
 }
