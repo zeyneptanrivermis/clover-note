@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
@@ -51,12 +51,12 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
 
     if (firstName.isEmpty || lastName.isEmpty || username.isEmpty ||
         email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-      _showSnackBar('LÃ¼tfen tÃ¼m alanlarÄ± doldurun.', isError: true);
+      _showSnackBar('Lütfen tüm alanları doldurun.', isError: true);
       return;
     }
 
     if (password != confirmPassword) {
-      _showSnackBar('Åifreler eÅŸleÅŸmiyor.', isError: true);
+      _showSnackBar('Şifreler eşleşmiyor.', isError: true);
       return;
     }
 
@@ -109,7 +109,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Hesap OluÅŸtur',
+          'Hesap Oluştur',
           style: GoogleFonts.outfit(
             fontSize: 32,
             fontWeight: FontWeight.bold,
@@ -118,7 +118,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Akademik aÄŸÄ±nÄ±za katÄ±lmak iÃ§in kayÄ±t olun.',
+          'Akademik ağınıza katılmak için kayıt olun.',
           style: theme.textTheme.bodyLarge?.copyWith(
             fontSize: 16,
             color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
@@ -137,7 +137,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                   AppTextField(
                     label: 'Ad',
                     controller: _firstNameController,
-                    hintText: 'AdÄ±nÄ±z',
+                    hintText: 'Adınız',
                     enabled: !authState.isLoading,
                   ),
                 ],
@@ -153,7 +153,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                   AppTextField(
                     label: 'Soyad',
                     controller: _lastNameController,
-                    hintText: 'SoyadÄ±nÄ±z',
+                    hintText: 'Soyadınız',
                     enabled: !authState.isLoading,
                   ),
                 ],
@@ -163,10 +163,10 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
         ),
         const SizedBox(height: 16),
 
-        _buildLabel('KullanÄ±cÄ± AdÄ±', theme, isDark),
+        _buildLabel('Kullanıcı Adı', theme, isDark),
         const SizedBox(height: 8),
         AppTextField(
-          label: 'KullanÄ±cÄ± AdÄ±',
+          label: 'Kullanıcı Adı',
           controller: _usernameController,
           hintText: '@kullanici',
           prefixIcon: const Icon(Icons.alternate_email, size: 20),
@@ -186,10 +186,10 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
         ),
         const SizedBox(height: 16),
 
-        _buildLabel('Åifre', theme, isDark),
+        _buildLabel('Şifre', theme, isDark),
         const SizedBox(height: 8),
         AppTextField(
-          label: 'Åifre',
+          label: 'Şifre',
           controller: _passwordController,
           hintText: 'Min. 6 karakter',
           prefixIcon: const Icon(Icons.lock_outline, size: 20),
@@ -209,12 +209,12 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
         PasswordStrengthMeter(password: _passwordController.text),
         const SizedBox(height: 16),
 
-        _buildLabel('Åifre Tekrar', theme, isDark),
+        _buildLabel('Şifre Tekrar', theme, isDark),
         const SizedBox(height: 8),
         AppTextField(
-          label: 'Åifre Tekrar',
+          label: 'Şifre Tekrar',
           controller: _confirmPasswordController,
-          hintText: 'Åifrenizi tekrar girin',
+          hintText: 'Şifrenizi tekrar girin',
           prefixIcon: const Icon(Icons.security_outlined, size: 20),
           obscureText: !_isConfirmPasswordVisible,
           enabled: !authState.isLoading,
@@ -231,7 +231,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
         const SizedBox(height: 32),
 
         AppButton(
-          text: 'KayÄ±t Ol',
+          text: 'Kayıt Ol',
           onPressed: _handleRegister,
           isLoading: authState.isLoading,
         ),

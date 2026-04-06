@@ -13,6 +13,10 @@ class ProfileModel {
   final int? followingCount;
   final int? followStatus;
   final bool isPrivate;
+  final String? userName;
+  final String? id;
+
+  String get fullName => '${name ?? ''} ${surname ?? ''}'.trim();
 
   ProfileModel({
     this.name,
@@ -29,6 +33,8 @@ class ProfileModel {
     this.followingCount,
     this.followStatus,
     this.isPrivate = false,
+    this.userName,
+    this.id,
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
@@ -54,6 +60,8 @@ class ProfileModel {
       followingCount: json['followingCount'] as int? ?? json['FollowingCount'] as int?,
       followStatus: json['followStatus'] as int? ?? json['FollowStatus'] as int?,
       isPrivate: json['isPrivate'] as bool? ?? json['IsPrivate'] as bool? ?? false,
+      userName: json['userName'] as String? ?? json['username'] as String? ?? json['UserName'] as String? ?? json['Username'] as String?,
+      id: json['id'] as String? ?? json['userId'] as String? ?? json['Id'] as String? ?? json['UserId'] as String?,
     );
   }
 

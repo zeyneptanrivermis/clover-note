@@ -1,13 +1,52 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/features/notes/domain/entities/note_entity.dart';
+import 'package:mobile/features/notes/presentation/providers/note_provider.dart';
+import 'package:mobile/features/notes/presentation/pages/note_detail_page.dart';
 
-class HubNotesTab extends StatelessWidget {
+class HubNotesTab extends ConsumerStatefulWidget {
   final bool isDark;
-  const HubNotesTab({super.key, required this.isDark});
+  final String? repositoryId;
+  const HubNotesTab({super.key, required this.isDark, this.repositoryId});
+
+  @override
+  ConsumerState<HubNotesTab> createState() => _HubNotesTabState();
+}
+
+class _HubNotesTabState extends ConsumerState<HubNotesTab> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(noteProvider.notifier).fetchNotes(repositoryId: widget.repositoryId);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final noteState = ref.watch(noteProvider);
+
+    if (noteState.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (noteState.notes.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.description_outlined, size: 64, color: AppColors.grey500),
+            const SizedBox(height: 16),
+            Text(
+              'Henüz buraya bir not eklenmemiş.',
+              style: TextStyle(color: AppColors.grey500),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Column(
       children: [
@@ -17,58 +56,46 @@ class HubNotesTab extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Row(
             children: [
-              _buildFilterChip('All Notes', active: true),
-              _buildFilterChip('Exams'),
-              _buildFilterChip('Lecture Notes'),
-              _buildFilterChip('Projects'),
+              _buildFilterChip('Hepsi', active: true),
+              _buildFilterChip('Sınavlar'),
+              _buildFilterChip('Ders Notları'),
+              _buildFilterChip('Projeler'),
             ],
           ),
         ),
 
         // Notes Grid
         Expanded(
-          child: GridView.count(
-            physics: const BouncingScrollPhysics(),
-            crossAxisCount: 2,
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
-            childAspectRatio: 0.7,
-            children: [
-              _buildNoteCard(
-                'SchrÃ¶dinger Equation Derivation',
-                'Dr. Sarah Chen',
-                'https://lh3.googleusercontent.com/aida-public/AB6AXuDmgGoRzOkJb5YWPFC-SrgjX5yEwqq0k_yttaWmUhJVFpIoVIKGOmXk-dElQjBJPhVKZ_A_VuAdytE4tOvjzy2tM5qervEBmTZ36Ct1KoTWdZGwO_Qg2n7yW4a54r_4jt_Nl28awEBM-qg67xAnaKdRGSXTPSwzB_1-FDlDgjzA8XVRXstqf7omPNSul5VUULXBX6GMl2CF8H9LeKWsDNxclNfiFkQ96esQXMC6acPflNhxslyFxpZ__rJtEEfUQ3Uxyw9b3tpD7dz4',
-                '245',
-                '1.2k',
-                theme,
+          child: RefreshIndicator(
+            onRefresh: () async => ref.read(noteProvider.notifier).fetchNotes(repositoryId: widget.repositoryId),
+            child: GridView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
+                childAspectRatio: 0.7,
               ),
-              _buildNoteCard(
-                'Heisenberg Uncertainty Principle',
-                'Alex Rivera',
-                'https://lh3.googleusercontent.com/aida-public/AB6AXuBAPOkmvB7SqZ7gBqNgqDjA_B8EzKBgBMw1Qv9JP3Z5uSFCETN74YY7jZ9z1ZlQxGiIbtI9sVNILXzgKjNd2Pg9cQ_uCAik9cE9JCliJpaoAPDb7HmUDn4Yz2ed7Lweygdvkg9xoyHfvnM9Ge__7MBXkqJL8-rKg-9lfFzEUiCxnho8tYMBnt7Mo0YzBKOwimJ_CvkdlHEqpJUDEWEpP5FJfryJi2liimcDt0pd1yQpzslHYYXczwFVnmzUoMFSe5KTBOjJ7arR-3QE',
-                '189',
-                '856',
-                theme,
-              ),
-              _buildNoteCard(
-                'Wave-Particle Duality Basics',
-                'Mike K.',
-                null,
-                '56',
-                '210',
-                theme,
-                isPlaceholder: true,
-              ),
-              _buildNoteCard(
-                'Midterm Review Sheet - Unit 1',
-                'Dr. Sarah Chen',
-                'https://lh3.googleusercontent.com/aida-public/AB6AXuDmgGoRzOkJb5YWPFC-SrgjX5yEwqq0k_yttaWmUhJVFpIoVIKGOmXk-dElQjBJPhVKZ_A_VuAdytE4tOvjzy2tM5qervEBmTZ36Ct1KoTWdZGwO_Qg2n7yW4a54r_4jt_Nl28awEBM-qg67xAnaKdRGSXTPSwzB_1-FDlDgjzA8XVRXstqf7omPNSul5VUULXBX6GMl2CF8H9LeKWsDNxclNfiFkQ96esQXMC6acPflNhxslyFxpZ__rJtEEfUQ3Uxyw9b3tpD7dz4',
-                '532',
-                '3.4k',
-                theme,
-              ),
-            ],
+              itemCount: noteState.notes.length,
+              itemBuilder: (context, index) {
+                final note = noteState.notes[index];
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => NoteDetailPage(
+                          noteId: note.id,
+                          noteEntity: note,
+                        ),
+                      ),
+                    );
+                  },
+                  child: _buildNoteCard(note, theme),
+                );
+              },
+            ),
           ),
         ),
       ],
@@ -82,12 +109,12 @@ class HubNotesTab extends StatelessWidget {
       decoration: BoxDecoration(
         color: active
             ? AppColors.lightPrimary
-            : (isDark ? AppColors.darkSurface : AppColors.white),
+            : (widget.isDark ? AppColors.darkSurface : AppColors.white),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: active
               ? AppColors.lightPrimary
-              : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
+              : (widget.isDark ? AppColors.darkBorder : AppColors.lightBorder),
         ),
       ),
       child: Text(
@@ -97,31 +124,23 @@ class HubNotesTab extends StatelessWidget {
           fontWeight: FontWeight.bold,
           color: active
               ? AppColors.white
-              : (isDark ? AppColors.darkBody : AppColors.lightBody),
+              : (widget.isDark ? AppColors.darkBody : AppColors.lightBody),
         ),
       ),
     );
   }
 
-  Widget _buildNoteCard(
-    String title,
-    String author,
-    String? imageUrl,
-    String likes,
-    String downloads,
-    ThemeData theme, {
-    bool isPlaceholder = false,
-  }) {
+  Widget _buildNoteCard(NoteEntity note, ThemeData theme) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.white,
+        color: widget.isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+          color: widget.isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.black.withOpacity(isDark ? 0.2 : 0.02),
+            color: AppColors.black.withOpacity(widget.isDark ? 0.2 : 0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -135,28 +154,20 @@ class HubNotesTab extends StatelessWidget {
             Expanded(
               child: Stack(
                 children: [
-                  if (imageUrl != null)
-                    Image.network(
-                      imageUrl,
-                      width: double.infinity,
-                      height: double.infinity,
-                      fit: BoxFit.cover,
-                    )
-                  else if (isPlaceholder)
-                    Container(
-                      color: isDark
-                          ? AppColors.lightPrimary.withOpacity(0.1)
-                          : const Color(0xFFF1F5FF),
-                      child: Center(
-                        child: Icon(
-                          Icons.description,
-                          size: 40,
-                          color: isDark
-                              ? AppColors.lightPrimary
-                              : AppColors.lightPrimary.withOpacity(0.5),
-                        ),
+                  Container(
+                    color: widget.isDark
+                        ? AppColors.lightPrimary.withOpacity(0.1)
+                        : const Color(0xFFF1F5FF),
+                    child: Center(
+                      child: Icon(
+                        Icons.description,
+                        size: 40,
+                        color: widget.isDark
+                            ? AppColors.lightPrimary
+                            : AppColors.lightPrimary.withOpacity(0.5),
                       ),
                     ),
+                  ),
                   Positioned(
                     top: 8,
                     left: 8,
@@ -169,9 +180,9 @@ class HubNotesTab extends StatelessWidget {
                         color: Colors.red,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Text(
-                        'PDF',
-                        style: TextStyle(
+                      child: Text(
+                        note.fileType.split('/').last.toUpperCase(),
+                        style: const TextStyle(
                           color: AppColors.white,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
@@ -188,10 +199,10 @@ class HubNotesTab extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    note.title,
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: isDark ? AppColors.white : AppColors.lightHeading,
+                      color: widget.isDark ? AppColors.white : AppColors.lightHeading,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -206,10 +217,10 @@ class HubNotesTab extends StatelessWidget {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          author,
+                          note.repositoryName ?? 'Topluluk',
                           style: TextStyle(
                             fontSize: 10,
-                            color: isDark
+                            color: widget.isDark
                                 ? AppColors.darkSubtle
                                 : AppColors.lightSubtle,
                           ),
@@ -222,8 +233,9 @@ class HubNotesTab extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildStat(Icons.favorite, likes),
-                      _buildStat(Icons.download, downloads),
+                      _buildStat(Icons.calendar_today, 
+                          '${note.createdAt.day}.${note.createdAt.month}'),
+                      _buildStat(Icons.visibility_outlined, note.visibility),
                     ],
                   ),
                 ],
@@ -241,7 +253,7 @@ class HubNotesTab extends StatelessWidget {
         Icon(
           icon,
           size: 14,
-          color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+          color: widget.isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
         ),
         const SizedBox(width: 4),
         Text(
@@ -249,13 +261,14 @@ class HubNotesTab extends StatelessWidget {
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.bold,
-            color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+            color: widget.isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
           ),
         ),
       ],
     );
   }
 }
+
 
 
 

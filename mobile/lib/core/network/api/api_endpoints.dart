@@ -35,6 +35,7 @@ class ApiEndpoints {
   static String followers(String userId) => 'Follow/$userId/followers';
   static String following(String userId) => 'Follow/$userId/following';
   static String followStatus(String userId) => 'Follow/$userId/status';
+  static String removeFollower(String userId) => 'Follow/follower/$userId';
 
   // Notifications
   static const String notifications = 'Notification';
@@ -47,6 +48,9 @@ class ApiEndpoints {
 
   // Notes
   static const String createNote = 'Notes';
+  static const String getNotes = 'Notes';
+  static String openNote(String id) => 'Notes/$id/open';
+  static String updateNote(String id) => 'Notes/$id';
 }
 
 

@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
+using Azure.Storage.Sas;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using SixLabors.ImageSharp;
@@ -18,9 +19,9 @@ namespace CleanArchitecture.Infrastructure.Services
         public BlobStorageService(IConfiguration config)
         {
             var connStr = config.GetSection("ConnectionStrings")["AzureStorage"];
+            Console.WriteLine($"Connection string: {connStr}");  // ekle
             
             _blobServiceClient = new BlobServiceClient(connStr);
-            InitializeContainersAsync().GetAwaiter().GetResult();
         }
 
         private async Task InitializeContainersAsync(){
@@ -92,6 +93,36 @@ namespace CleanArchitecture.Infrastructure.Services
         public BlobContainerClient GetContainerClient(string containerName)
         {
             return _blobServiceClient.GetBlobContainerClient(containerName);
+        }
+
+        public async Task<string> GenerateSasUrlAsync(string containerName, string blobName, TimeSpan duration)
+        {
+            try
+            {
+                var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
+                var blobClient = containerClient.GetBlobClient(blobName);
+
+                if (!await blobClient.ExistsAsync()) return null;
+
+                // Create a SAS token that's valid for the specified duration
+                BlobSasBuilder sasBuilder = new BlobSasBuilder()
+                {
+                    BlobContainerName = containerName,
+                    BlobName = blobName,
+                    Resource = "b"
+                };
+
+                sasBuilder.ExpiresOn = DateTimeOffset.UtcNow.Add(duration);
+                sasBuilder.SetPermissions(BlobSasPermissions.Read);
+
+                Uri sasUri = blobClient.GenerateSasUri(sasBuilder);
+                return sasUri.ToString();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"SAS URL generation error: {ex.Message}");
+                return null;
+            }
         }
     }
     

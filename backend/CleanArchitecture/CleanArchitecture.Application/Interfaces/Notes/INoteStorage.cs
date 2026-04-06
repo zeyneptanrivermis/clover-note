@@ -9,5 +9,6 @@ namespace CleanArchitecture.Core.Interfaces
     {
         Task<string> UploadNoteAsync(string containerName, IFormFile file, string blobName);
         Task<List<string>> GetNoteFilesAsync(string containerName, string prefix);
+        Task<string> GenerateSasUrlAsync(string containerName, string blobName, System.TimeSpan duration);
     } 
 }

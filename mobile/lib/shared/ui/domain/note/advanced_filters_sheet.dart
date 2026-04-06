@@ -9,7 +9,7 @@ class AdvancedFiltersSheet extends StatefulWidget {
 }
 
 class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
-  final List<String> _contentTypes = ['Notlar', 'Depolar', 'KullanÄ±cÄ±', 'Anket'];
+  final List<String> _contentTypes = ['Notlar', 'Depolar', 'Kullanıcı', 'Anket'];
   final List<String> _selectedContentTypes = ['Notlar'];
   String _selectedDateRange = 'Hafta';
   double _minLikes = 120;
@@ -45,7 +45,7 @@ class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'GeliÅŸmiÅŸ Filtreler',
+                  'Gelişmiş Filtreler',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -73,7 +73,7 @@ class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSectionHeader(Icons.category_outlined, 'Ä°Ã‡ERÄ°K TÃœRÃœ'),
+                  _buildSectionHeader(Icons.category_outlined, 'İÇERİK TÜRÜ'),
                   const SizedBox(height: 16),
                   Wrap(
                     spacing: 8,
@@ -122,7 +122,7 @@ class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
                   ),
 
                   const SizedBox(height: 32),
-                  _buildSectionHeader(Icons.school_outlined, 'ÃœNÄ°VERSÄ°TE'),
+                  _buildSectionHeader(Icons.school_outlined, 'ÜNİVERSİTE'),
                   const SizedBox(height: 16),
                   Container(
                     decoration: BoxDecoration(
@@ -132,7 +132,7 @@ class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
                     ),
                     child: const TextField(
                       decoration: InputDecoration(
-                        hintText: 'Ãœniversite Ara...',
+                        hintText: 'Üniversite Ara...',
                         prefixIcon: Icon(
                           Icons.search,
                           color: AppColors.lightSubtle,
@@ -150,7 +150,7 @@ class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
                   const SizedBox(height: 32),
                   _buildSectionHeader(
                     Icons.calendar_today_outlined,
-                    'TARÄ°H ARALIÄI',
+                    'TARİH ARALIÄI',
                   ),
                   const SizedBox(height: 16),
                   Container(
@@ -160,7 +160,7 @@ class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
-                      children: ['BugÃ¼n', 'Hafta', 'Ay'].map((range) {
+                      children: ['Bugün', 'Hafta', 'Ay'].map((range) {
                         final isSelected = _selectedDateRange == range;
                         return Expanded(
                           child: GestureDetector(
@@ -204,10 +204,10 @@ class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
                   ),
 
                   const SizedBox(height: 32),
-                  _buildSectionHeader(Icons.trending_up_outlined, 'POPÃœLERLÄ°K'),
+                  _buildSectionHeader(Icons.trending_up_outlined, 'POPÜLERLİK'),
                   const SizedBox(height: 24),
                   _buildSliderSection(
-                    'Min. BeÄŸeni',
+                    'Min. Beğeni',
                     _minLikes,
                     1000,
                     '$_minLikes+',
@@ -217,7 +217,7 @@ class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
                   ),
                   const SizedBox(height: 24),
                   _buildSliderSection(
-                    'Min. GÃ¶rÃ¼ntÃ¼lenme',
+                    'Min. Görüntülenme',
                     _minViews,
                     10000,
                     '${(_minViews / 1000).toStringAsFixed(1)}k+',
@@ -253,7 +253,7 @@ class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
                       });
                     },
                     child: const Text(
-                      'SÄ±fÄ±rla',
+                      'Sıfırla',
                       style: TextStyle(
                         color: AppColors.lightSubtle,
                         fontWeight: FontWeight.bold,

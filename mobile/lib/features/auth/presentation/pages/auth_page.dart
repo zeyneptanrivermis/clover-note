@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
@@ -139,16 +139,16 @@ class _AuthPageState extends ConsumerState<AuthPage> {
 
                     if (_currentIndex == 1)
                     _buildFooterSwitcher(
-                      "HesabÄ±nÄ±z yok mu?",
-                      "KayÄ±t Ol",
+                      "Hesabınız yok mu?",
+                      "Kayıt Ol",
                       () => _onToggle(0),
                       primaryColor,
                       isDark,
                     )
                     else if (_currentIndex == 0)
                     _buildFooterSwitcher(
-                      "Zaten bir hesabÄ±nÄ±z var mÄ±?",
-                      "GiriÅŸ Yap",
+                      "Zaten bir hesabınız var mı?",
+                      "Giriş Yap",
                       () => _onToggle(1),
                       primaryColor,
                       isDark,

@@ -1,6 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/base/base.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 import 'community_hub_page.dart';
 
 class CommunityDiscoveryPage extends StatelessWidget {
@@ -16,9 +17,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
       child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          const SliverToBoxAdapter(
-            child: SizedBox(height: 100),
-          ), // Padding for global header
+          SliverPageLayout(),
           _buildSearchSection(isDark),
           _buildYourCommunitiesSection(isDark),
           _buildDiscoverHeader(isDark),
@@ -34,7 +33,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       sliver: SliverToBoxAdapter(
-        child: SearchInput(hintText: 'Bir topluluk arayÄ±n...'),
+        child: SearchInput(hintText: 'Bir topluluk arayın...'),
       ),
     );
   }
@@ -83,7 +82,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'TopluluklarÄ±nÄ±z',
+                  'Topluluklarınız',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -93,7 +92,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                 TextButton(
                   onPressed: () {},
                   child: Text(
-                    'Hepsini gÃ¶r',
+                    'Hepsini gör',
                     style: TextStyle(
                       color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
                       fontWeight: FontWeight.w600,
@@ -190,7 +189,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
       sliver: SliverToBoxAdapter(
         child: Text(
-          'TopluluklarÄ± KeÅŸfet',
+          'Toplulukları Keşfet',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -203,10 +202,10 @@ class CommunityDiscoveryPage extends StatelessWidget {
 
   Widget _buildTopicFilters(bool isDark) {
     final topics = [
-      'TÃ¼m Konular',
-      'MÃ¼hendislik',
-      'Ä°ÅŸletme',
-      'TÄ±p',
+      'Tüm Konular',
+      'Mühendislik',
+      'İşletme',
+      'Tıp',
       'Edebiyat',
     ];
     return SliverToBoxAdapter(
@@ -257,7 +256,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
       {
         'title': 'Organic Chemistry II',
         'type': 'PUBLIC',
-        'members': '2.4b Ã¼ye',
+        'members': '2.4b üye',
         'polls': '12 Aktif Anket',
         'questions': '85 Soru',
         'gradient': [AppColors.lightPrimary, AppColors.successPrimary],
@@ -267,7 +266,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
       {
         'title': 'Macroeconomics 101',
         'type': 'PRIVATE',
-        'members': '1.8b Ã¼ye',
+        'members': '1.8b üye',
         'polls': '210 not',
         'questions': '45 Konu',
         'gradient': [AppColors.successPrimary, AppColors.brandPrimaryHover],
@@ -347,7 +346,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  data['type'] == 'PUBLIC' ? 'HALKA AÃ‡IK' : 'Ã–ZEL',
+                                  data['type'] == 'PUBLIC' ? 'HALKA AÇIK' : 'ÖZEL',
                                   style: TextStyle(
                                     color: AppColors.n0,
                                     fontSize: 10,
@@ -414,7 +413,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
                                 ),
                               ),
                               child: const Text(
-                                'KatÄ±l',
+                                'Katıl',
                                 style: TextStyle(fontWeight: FontWeight.bold),
                               ),
                             ),

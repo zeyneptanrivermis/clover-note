@@ -298,7 +298,7 @@ class FeedPostCard extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   Text(
-                                    '2.4 MB â€¢ $pdfPages Pages',
+                                    '2.4 MB • $pdfPages Pages',
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: isDark

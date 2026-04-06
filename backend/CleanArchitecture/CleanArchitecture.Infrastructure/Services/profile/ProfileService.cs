@@ -46,35 +46,49 @@ public class ProfileService : IProfileService
 
     public async Task<Response<object>> GetProfileAsync()
     {
-        var user = await GetCurrentUserAsync(tracking: false, includeProfile: true, includeInterests: true);
-
-        if (user == null) return new Response<object>("User not found.");
-
-        var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == _authenticatedUser.UserId);
-
-        var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
-        var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
-
-        var notesCount = await _dbContext.Notes.CountAsync(n => n.CreatorId == user.Id);
-        var likesCount = await _dbContext.NoteLikes.CountAsync(nl => nl.Note.CreatorId == user.Id);
-
-        return new Response<object>(new
+        try 
         {
-            Id = user.Id,
-            FirstName = user.Name,
-            LastName = user.Surname,
-            UserName = appUser?.UserName,
-            user.Profile?.Bio,
-            University = user.Profile?.University?.ToString(),
-            Department = user.Profile?.Department?.ToString(),
-            user.Profile?.AvatarUrl,
-            IsPrivate = user.Profile?.IsPrivate ?? false,
-            Interests = user.UserInterests.Select(i => i.Interest.ToString()).ToList(),
-            FollowersCount = followerCount,
-            FollowingCount = followingCount,
-            NotesCount = notesCount,
-            LikesCount = likesCount
-        });
+            var user = await GetCurrentUserAsync(tracking: false, includeProfile: true, includeInterests: true);
+
+            if (user == null) 
+            {
+                Console.WriteLine($"[PROFILE_ERROR] User not found for IdentityId: {_authenticatedUser.UserId}");
+                return new Response<object>("User not found.");
+            }
+
+            var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == _authenticatedUser.UserId);
+            
+            var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
+            var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
+
+            var notesCount = await _dbContext.Notes.CountAsync(n => n.CreatorId == user.Id);
+            var likesCount = await _dbContext.NoteLikes.CountAsync(nl => nl.Note.CreatorId == user.Id);
+
+            // Mobil uygulama için hem küçük hem büyük harf varyasyonlarını tek bir standartta dönelim
+            return new Response<object>(new
+            {
+                Id = user.Id,
+                name = user.Name,
+                surname = user.Surname,
+                userName = appUser?.UserName,
+                bio = user.Profile?.Bio,
+                universityName = user.Profile?.University?.ToString(),
+                departmentName = user.Profile?.Department?.ToString(),
+                avatarUrl = user.Profile?.AvatarUrl,
+                isPrivate = user.Profile?.IsPrivate ?? false,
+                interests = user.UserInterests.Select(i => (int)i.Interest).ToList(),
+                followerCount = followerCount,
+                followingCount = followingCount,
+                notesCount = notesCount,
+                likesCount = likesCount
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[PROFILE_ERROR] Critical failure: {ex.Message}");
+            Console.WriteLine(ex.StackTrace);
+            return new Response<object>("An error occurred while loading profile.");
+        }
     }
 
     public async Task<Response<object>> GetProfileAsync(string userIdOrUsername)
@@ -132,40 +146,40 @@ public class ProfileService : IProfileService
             return new Response<object>(new
             {
                 Id = user.Id,
-                FirstName = user.Name,
-                LastName = user.Surname,
-                UserName = appUser?.UserName,
-                AvatarUrl = user.Profile?.AvatarUrl,
-                IsPrivate = true,
-                FollowStatus = (int)followStatus,
-                Bio = (string)null,
-                University = (string)null,
-                Department = (string)null,
-                Interests = new List<string>(),
-                FollowersCount = followerCount, // İstiyorsanız bunu 0 yapabilirsiniz, Instagram gibi uygulamalarda sayılar görünür ancak liste açılamaz.
-                FollowingCount = followingCount,
-                NotesCount = notesCount,
-                LikesCount = likesCount
+                name = user.Name,
+                surname = user.Surname,
+                userName = appUser?.UserName,
+                avatarUrl = user.Profile?.AvatarUrl,
+                isPrivate = true,
+                followStatus = (int)followStatus,
+                bio = (string)null,
+                universityName = (string)null,
+                departmentName = (string)null,
+                interests = new List<string>(),
+                followerCount = followerCount,
+                followingCount = followingCount,
+                notesCount = notesCount,
+                likesCount = likesCount
             }, "This account is private.");
         }
 
         return new Response<object>(new
         {
             Id = user.Id,
-            FirstName = user.Name,
-            LastName = user.Surname,
-            UserName = appUser?.UserName,
-            user.Profile?.Bio,
-            University = user.Profile?.University?.ToString(),
-            Department = user.Profile?.Department?.ToString(),
-            user.Profile?.AvatarUrl,
-            IsPrivate = user.Profile?.IsPrivate ?? false,
-            Interests = user.UserInterests.Select(i => i.Interest.ToString()).ToList(),
-            FollowersCount = followerCount,
-            FollowingCount = followingCount,
-            NotesCount = notesCount,
-            LikesCount = likesCount,
-            FollowStatus = (int)followStatus
+            name = user.Name,
+            surname = user.Surname,
+            userName = appUser?.UserName,
+            bio = user.Profile?.Bio,
+            universityName = user.Profile?.University?.ToString(),
+            departmentName = user.Profile?.Department?.ToString(),
+            avatarUrl = user.Profile?.AvatarUrl,
+            isPrivate = user.Profile?.IsPrivate ?? false,
+            interests = user.UserInterests.Select(i => (int)i.Interest).ToList(),
+            followerCount = followerCount,
+            followingCount = followingCount,
+            notesCount = notesCount,
+            likesCount = likesCount,
+            followStatus = (int)followStatus
         });
     }
 

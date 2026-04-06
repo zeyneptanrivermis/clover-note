@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 
 import '../../../../../features/auth/data/models/enum_model.dart';
@@ -41,7 +41,7 @@ class _OverviewTabState extends State<OverviewTab>
           _buildStreakCard(),
           const SizedBox(height: 24),
           
-          _buildSectionHeader('Ä°LGÄ° ALANLARI'),
+          _buildSectionHeader('İLGİ ALANLARI'),
           const SizedBox(height: 12),
           if (widget.interests.isNotEmpty || widget.interestNames.isNotEmpty)
             Wrap(
@@ -60,7 +60,7 @@ class _OverviewTabState extends State<OverviewTab>
             )
           else
             Text(
-              'HenÃ¼z ilgi alanÄ± eklenmemiÅŸ.',
+              'Henüz ilgi alanı eklenmemiş.',
               style: TextStyle(
                 fontSize: 13,
                 color: widget.isDark ? AppColors.white.withOpacity(0.3) : AppColors.lightSubtle,
@@ -111,8 +111,8 @@ class _OverviewTabState extends State<OverviewTab>
           const SizedBox(height: 16),
           _buildFeaturedCard(
             title: 'Homology Groups in Data Science',
-            subtitle: 'Weekly Research Summary â€¢ Week 4',
-            stats: '420  â€¢  56',
+            subtitle: 'Weekly Research Summary • Week 4',
+            stats: '420  •  56',
             likes: '1.2k',
             icon: Icons.description,
             color: AppColors.lightGreen.withOpacity(0.1),
@@ -122,7 +122,7 @@ class _OverviewTabState extends State<OverviewTab>
           _buildFeaturedCard(
             title: 'Advanced Topology Cheat Sheet',
             subtitle: 'Exam preparation material for PhD',
-            stats: '630  â€¢  124',
+            stats: '630  •  124',
             likes: '890',
             icon: Icons.menu_book,
             color: Colors.green.shade50,
@@ -451,7 +451,7 @@ class _OverviewTabState extends State<OverviewTab>
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      stats.split('â€¢')[0].trim(),
+                      stats.split('•')[0].trim(),
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.lightSubtle,
@@ -466,7 +466,7 @@ class _OverviewTabState extends State<OverviewTab>
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      stats.split('â€¢')[1].trim(),
+                      stats.split('•')[1].trim(),
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.lightSubtle,

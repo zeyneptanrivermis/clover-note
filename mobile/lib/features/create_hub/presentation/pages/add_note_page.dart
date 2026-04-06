@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
@@ -7,24 +8,30 @@ import 'select_repository_page.dart';
 import 'dart:io';
 import 'package:mobile/features/notes/presentation/controllers/note_controller.dart';
 
-class AddNotePage extends StatefulWidget {
+class AddNotePage extends ConsumerStatefulWidget {
   final String? selectedRepositoryName;
   final String? selectedRepositoryId;
   const AddNotePage({super.key, this.selectedRepositoryName, this.selectedRepositoryId});
 
   @override
-  State<AddNotePage> createState() => _AddNotePageState();
+  ConsumerState<AddNotePage> createState() => _AddNotePageState();
 }
 
-class _AddNotePageState extends State<AddNotePage> {
+class _AddNotePageState extends ConsumerState<AddNotePage> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _tagController = TextEditingController();
-  String _visibility = 'AÃ§Ä±k';
+  String _visibility = 'Açık';
   
-  final NoteController _controller = NoteController();
+  late final NoteController _controller;
   File? _selectedFile;
   bool _isUploading = false;
   List<String> _tags = ['fizik', 'elektromanyetizma'];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = NoteController(ref);
+  }
 
   Future<void> _pickFile() async {
     final file = await _controller.pickNoteFile();
@@ -38,7 +45,7 @@ class _AddNotePageState extends State<AddNotePage> {
   Future<void> _publishNote() async {
     if (_selectedFile == null || _titleController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('LÃ¼tfen baÅŸlÄ±k ve dosya seÃ§iniz')),
+        const SnackBar(content: Text('Lütfen başlık ve dosya seçiniz')),
       );
       return;
     }
@@ -50,19 +57,19 @@ class _AddNotePageState extends State<AddNotePage> {
       title: _titleController.text,
       file: _selectedFile!,
       tagIds: [], // Current implementation uses List<Guid> as string for now
-      visibility: _visibility == 'AÃ§Ä±k' ? 1 : (_visibility == 'Gizli' ? 2 : 3),
+      visibility: _visibility == 'Açık' ? 1 : (_visibility == 'Gizli' ? 2 : 3),
     );
 
     setState(() => _isUploading = false);
 
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Not baÅŸarÄ±yla yayÄ±nlandÄ±')),
+        const SnackBar(content: Text('Not başarıyla yayınlandı')),
       );
       Navigator.popUntil(context, (route) => route.isFirst);
     } else if (mounted) {
        ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Not yayÄ±nlanÄ±rken bir hata oluÅŸtu')),
+        const SnackBar(content: Text('Not yayınlanırken bir hata oluştu')),
       );
     }
   }
@@ -110,7 +117,7 @@ class _AddNotePageState extends State<AddNotePage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Yeni bir Ã§alÄ±ÅŸma materyali yÃ¼kle veya oluÅŸtur',
+                    'Yeni bir çalışma materyali yükle veya oluştur',
                     style: TextStyle(
                       color: subtleColor,
                       fontSize: 14,
@@ -145,7 +152,7 @@ class _AddNotePageState extends State<AddNotePage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'YÃœKLENEN DEPO',
+                          'YÜKLENEN DEPO',
                           style: TextStyle(
                             color: subtleColor.withOpacity(0.5),
                             fontSize: 10,
@@ -154,7 +161,7 @@ class _AddNotePageState extends State<AddNotePage> {
                           ),
                         ),
                         Text(
-                          widget.selectedRepositoryName ?? 'Depo seÃ§ilmedi',
+                          widget.selectedRepositoryName ?? 'Depo seçilmedi',
                           style: TextStyle(
                             color: headingColor,
                             fontWeight: FontWeight.bold,
@@ -165,24 +172,24 @@ class _AddNotePageState extends State<AddNotePage> {
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('DeÄŸiÅŸtir', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
+                    child: const Text('Değiştir', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 24),
 
-            _buildLabel('Not BaÅŸlÄ±ÄŸÄ± *', subtleColor),
+            _buildLabel('Not Başlığı *', subtleColor),
             _buildTextField(
               controller: _titleController,
-              hint: 'Ã–rn: Maxwell Denklemleri Ä°ncelemesi',
+              hint: 'Örn: Maxwell Denklemleri İncelemesi',
               cardColor: cardColor,
               headingColor: headingColor,
               borderColor: borderColor,
             ),
             const SizedBox(height: 24),
 
-             _buildLabel('Dosya YÃ¼kle', subtleColor),
+             _buildLabel('Dosya Yükle', subtleColor),
             InkWell(
               onTap: _pickFile,
               child: Container(
@@ -201,7 +208,7 @@ class _AddNotePageState extends State<AddNotePage> {
                     if (_selectedFile == null) ...[
                       const Icon(Icons.cloud_upload_outlined, color: Colors.teal, size: 40),
                       const SizedBox(height: 12),
-                      Text('PDF veya DokÃ¼man SeÃ§', style: TextStyle(color: subtleColor, fontWeight: FontWeight.bold)),
+                      Text('PDF veya Doküman Seç', style: TextStyle(color: subtleColor, fontWeight: FontWeight.bold)),
                     ] else ...[
                       Row(
                         children: [
@@ -236,7 +243,7 @@ class _AddNotePageState extends State<AddNotePage> {
                                   ),
                                 ] else ...[
                                   const SizedBox(height: 4),
-                                  Text('Dosya seÃ§ildi', style: TextStyle(color: Colors.teal, fontSize: 11)),
+                                  Text('Dosya seçildi', style: TextStyle(color: Colors.teal, fontSize: 11)),
                                 ],
                               ],
                             ),
@@ -258,7 +265,7 @@ class _AddNotePageState extends State<AddNotePage> {
             _buildLabel('Not Yaz (Opsiyonel)', subtleColor),
             _buildTextField(
               controller: _tagController,
-              hint: 'Ä°Ã§erik hakkÄ±nda kÄ±sa bilgi veya ek notlar...',
+              hint: 'İçerik hakkında kısa bilgi veya ek notlar...',
               maxLines: 4,
               cardColor: cardColor,
               headingColor: headingColor,
@@ -291,7 +298,7 @@ class _AddNotePageState extends State<AddNotePage> {
             const SizedBox(height: 32),
 
             // Visibility Section
-            _buildLabel('GÃ¶rÃ¼nÃ¼rlÃ¼k', subtleColor),
+            _buildLabel('Görünürlük', subtleColor),
             DropdownButtonFormField<String>(
               value: _visibility,
               dropdownColor: cardColor,
@@ -300,7 +307,7 @@ class _AddNotePageState extends State<AddNotePage> {
                 fillColor: cardColor,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
               ),
-              items: ['AÃ§Ä±k', 'Gizli', 'PaylaÅŸÄ±lan'].map((String value) {
+              items: ['Açık', 'Gizli', 'Paylaşılan'].map((String value) {
                 return DropdownMenuItem<String>(
                   value: value,
                   child: Text(value, style: TextStyle(color: headingColor)),
@@ -324,7 +331,7 @@ class _AddNotePageState extends State<AddNotePage> {
                 child: _isUploading 
                   ? const CircularProgressIndicator(color: AppColors.white)
                   : Text(
-                      'Notu YayÄ±nla',
+                      'Notu Yayınla',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

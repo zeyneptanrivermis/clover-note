@@ -1,13 +1,17 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:mobile/features/notes/domain/models/create_note_request.dart';
-import 'package:mobile/features/notes/domain/repositories/note_repository.dart';
-import 'package:mobile/features/notes/data/repositories/note_repository_impl.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../domain/models/create_note_request.dart';
+import '../../domain/entities/note_entity.dart';
+import '../../domain/models/update_note_request.dart';
+import '../providers/note_provider.dart';
 import 'package:mobile/core/services/activity_service.dart';
 
 class NoteController {
-  final INoteRepository _repository = NoteRepositoryImpl();
+  final WidgetRef _ref;
   final ActivityService _activityService = ActivityService();
+
+  NoteController(this._ref);
 
   Future<File?> pickNoteFile() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -36,21 +40,24 @@ class NoteController {
       visibility: visibility,
     );
 
-    final success = await _repository.createNote(request);
+    final result = await _ref.read(noteProvider.notifier).createNote(request);
     
-    // Başarılıysa aktiviteyi kaydet
-    if (success) {
+    if (result) {
       _activityService.addNoteUploadActivity(title);
     }
     
-    return success;
+    return result;
+  }
+
+  Future<void> fetchNotes({String? repositoryId}) async {
+    await _ref.read(noteProvider.notifier).fetchNotes(repositoryId: repositoryId);
+  }
+
+  Future<void> fetchNoteById(String id) async {
+    await _ref.read(noteProvider.notifier).fetchNoteById(id);
+  }
+
+  Future<bool> updateNote(String id, UpdateNoteRequest request) async {
+    return await _ref.read(noteProvider.notifier).updateNote(id, request);
   }
 }
-
-
-
-
-
-
-
-

@@ -42,7 +42,7 @@ class SelectRepositoryPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'Depo SeÃ§',
+                  'Depo Seç',
                   style: TextStyle(
                     color: headingColor,
                     fontSize: 24,
@@ -51,7 +51,7 @@ class SelectRepositoryPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Notun hangi depoya kaydedileceÄŸini belirleyin',
+                  'Notun hangi depoya kaydedileceğini belirleyin',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: subtleColor,
@@ -99,7 +99,7 @@ class SelectRepositoryPage extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) => const AddNotePage(
-                            selectedRepositoryName: 'BaÄŸÄ±msÄ±z Not',
+                            selectedRepositoryName: 'Bağımsız Not',
                             selectedRepositoryId: null,
                           ),
                         ),
@@ -131,7 +131,7 @@ class SelectRepositoryPage extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Depodan BaÄŸÄ±msÄ±z PaylaÅŸ',
+                                  'Depodan Bağımsız Paylaş',
                                   style: TextStyle(
                                     color: headingColor,
                                     fontSize: 16,
@@ -139,7 +139,7 @@ class SelectRepositoryPage extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  'Herhangi bir depoya baÄŸlamadan genel paylaÅŸÄ±m yapÄ±n',
+                                  'Herhangi bir depoya bağlamadan genel paylaşım yapın',
                                   style: TextStyle(
                                     color: subtleColor,
                                     fontSize: 12,
@@ -162,7 +162,7 @@ class SelectRepositoryPage extends StatelessWidget {
                       Expanded(child: Divider()),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 10),
-                        child: Text('VEYA DEPO SEÃ‡Ä°N', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey)),
+                        child: Text('VEYA DEPO SEÇİN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey)),
                       ),
                       Expanded(child: Divider()),
                     ],
@@ -248,7 +248,7 @@ class SelectRepositoryPage extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                         builder: (context) => const AddNotePage(
-                          selectedRepositoryName: 'BaÄŸÄ±msÄ±z Not',
+                          selectedRepositoryName: 'Bağımsız Not',
                           selectedRepositoryId: null,
                         ),
                       ),
@@ -259,7 +259,7 @@ class SelectRepositoryPage extends StatelessWidget {
                     side: const BorderSide(color: Colors.teal),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   ),
-                  child: const Text('SeÃ§meden Devam Et (BaÄŸÄ±msÄ±z)', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
+                  child: const Text('Seçmeden Devam Et (Bağımsız)', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
                ),
             ),
           ),
@@ -281,7 +281,7 @@ class SelectRepositoryPage extends StatelessWidget {
                   },
                   icon: const Icon(Icons.add_circle_outline, color: Colors.teal),
                   label: const Text(
-                    'Yeni Depo OluÅŸtur',
+                    'Yeni Depo Oluştur',
                     style: TextStyle(
                       color: Colors.teal,
                       fontWeight: FontWeight.bold,

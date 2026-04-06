@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 
 class LikedTab extends StatefulWidget {
@@ -19,8 +19,9 @@ class _LikedTabState extends State<LikedTab>
   Widget build(BuildContext context) {
     super.build(context);
     final isDark = widget.isDark;
-    return Padding(
-      padding: const EdgeInsets.all(16),
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 120), // Alt nav bar için geniş boşluk
       child: Column(
         children: [
           GridView.builder(
@@ -79,6 +80,7 @@ class _LikedTabState extends State<LikedTab>
               letterSpacing: 1.5,
             ),
           ),
+          const SizedBox(height: 40),
         ],
       ),
     );

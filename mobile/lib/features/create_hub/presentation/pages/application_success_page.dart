@@ -78,7 +78,7 @@ class ApplicationSuccessPage extends StatelessWidget {
               ),
               const SizedBox(height: 48),
               Text(
-                'BaÅŸvuru GÃ¶nderildi ğŸ‰',
+                'Başvuru Gönderildi ğŸ‰',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: headingColor,
@@ -88,7 +88,7 @@ class ApplicationSuccessPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Yeni bir topluluk baÅŸlatma isteÄŸiniz inceleniyor. 24 saat iÃ§inde sizi bilgilendireceÄŸiz.',
+                'Yeni bir topluluk başlatma isteğiniz inceleniyor. 24 saat içinde sizi bilgilendireceğiz.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: subtleColor,
@@ -107,7 +107,7 @@ class ApplicationSuccessPage extends StatelessWidget {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text(
-                    'Ana Sayfaya DÃ¶n',
+                    'Ana Sayfaya Dön',
                     style: TextStyle(
                       color: isDark ? AppColors.black : AppColors.white,
                       fontSize: 16,

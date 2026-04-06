@@ -255,11 +255,28 @@ public class NoteService : INoteService
         }
 
         // 🔹 4. DTO
+        var fileUrl = note.FileUrl;
+        if (!string.IsNullOrEmpty(fileUrl))
+        {
+            try
+            {
+                var uri = new Uri(fileUrl);
+                // Extract blob name from URL (everything after /notes/)
+                var blobName = uri.AbsolutePath.Substring(uri.AbsolutePath.IndexOf("/notes/") + 7);
+                var sasUrl = await _noteStorage.GenerateSasUrlAsync("notes", blobName, System.TimeSpan.FromMinutes(15));
+                if (!string.IsNullOrEmpty(sasUrl))
+                {
+                    fileUrl = sasUrl;
+                }
+            }
+            catch { /* fallback to original url if parsing fails */ }
+        }
+
         var dto = new NoteListDto
         {
             Id = note.Id,
             Title = note.Title,
-            FileUrl = note.FileUrl,
+            FileUrl = fileUrl,
             FileType = note.FileType,
             Visibility = note.Visibility.ToString(),
             RepositoryId = note.RepositoryId,

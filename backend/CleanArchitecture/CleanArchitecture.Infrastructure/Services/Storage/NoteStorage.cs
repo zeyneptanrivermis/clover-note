@@ -39,5 +39,10 @@ namespace CleanArchitecture.Infrastructure.Services
 
             return result;
         }
+
+        public async Task<string> GenerateSasUrlAsync(string containerName, string blobName, System.TimeSpan duration)
+        {
+            return await _blobStorage.GenerateSasUrlAsync(containerName, blobName, duration);
+        }
     }
 }

@@ -36,12 +36,12 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
     final confirmPassword = _confirmPasswordController.text;
 
     if (password.isEmpty || confirmPassword.isEmpty) {
-      _showSnackBar('LÃ¼tfen tÃ¼m alanlarÄ± doldurun.', isError: true);
+      _showSnackBar('Lütfen tüm alanları doldurun.', isError: true);
       return;
     }
 
     if (password != confirmPassword) {
-      _showSnackBar('Åifreler eÅŸleÅŸmiyor.', isError: true);
+      _showSnackBar('Åifreler eşleşmiyor.', isError: true);
       return;
     }
 
@@ -59,7 +59,7 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
       Navigator.of(context).popUntil((route) => route.isFirst);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Åifreniz baÅŸarÄ±yla gÃ¼ncellendi. GiriÅŸ yapabilirsiniz.'),
+          content: const Text('Åifreniz başarıyla güncellendi. Giriş yapabilirsiniz.'),
           backgroundColor: Colors.green.shade700,
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.all(16),
@@ -110,7 +110,7 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Åifre GÃ¼ncelle',
+          'Åifre Güncelle',
           style: theme.textTheme.headlineMedium?.copyWith(
             color: isDark ? AppColors.white : AppColors.lightHeading,
             fontSize: 16,
@@ -135,7 +135,7 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
             ),
             const SizedBox(height: 8),
             Text(
-              'GÃ¼venli bir ÅŸifre belirleyin.',
+              'Güvenli bir şifre belirleyin.',
               style: theme.textTheme.bodyLarge?.copyWith(
                 fontSize: 14,
                 color: isDark ? AppColors.brandSubtle : AppColors.brandSubtle,
@@ -149,7 +149,7 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
             AppTextField(
               label: 'Yeni Åifre',
               controller: _passwordController,
-              hintText: 'Yeni ÅŸifrenizi girin',
+              hintText: 'Yeni şifrenizi girin',
               obscureText: !_isPasswordVisible,
               onChanged: (_) => setState(() {}),
               enabled: !isLoading,
@@ -218,7 +218,7 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
                         ),
                       )
                     : const Text(
-                        'Åifremi GÃ¼ncelle',
+                        'Åifremi Güncelle',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,

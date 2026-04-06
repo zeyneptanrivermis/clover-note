@@ -164,19 +164,18 @@ public class FollowService : IFollowService
     {
         var currentUser = await GetCurrentUserAsync();
 
-        var followers = await _dbContext.Follows
-            .Where(f => f.FollowingId == userId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
-            .Include(f => f.Follower)
-                .ThenInclude(u => u.Profile)
-            .Select(f => new FollowUserDto
-            {
-                UserId = f.FollowerId,
-                FullName = f.Follower.Name + " " + f.Follower.Surname,
-                AvatarUrl = f.Follower.Profile != null ? f.Follower.Profile.AvatarUrl : null,
-                IsFollowing = currentUser != null && _dbContext.Follows.Any(
-                    ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowerId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
-            })
-            .ToListAsync();
+        var followers = await (from f in _dbContext.Follows
+                              join identity in _dbContext.Users on f.Follower.IdentityId equals identity.Id
+                              where f.FollowingId == userId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following
+                              select new FollowUserDto
+                              {
+                                  UserId = f.FollowerId,
+                                  FullName = f.Follower.Name + " " + f.Follower.Surname,
+                                  UserName = identity.UserName,
+                                  AvatarUrl = f.Follower.Profile != null ? f.Follower.Profile.AvatarUrl : null,
+                                  IsFollowing = currentUser != null && _dbContext.Follows.Any(
+                                      ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowerId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
+                              }).ToListAsync();
 
         return new Response<List<object>>(followers.Cast<object>().ToList());
     }
@@ -185,21 +184,51 @@ public class FollowService : IFollowService
     {
         var currentUser = await GetCurrentUserAsync();
 
-        var following = await _dbContext.Follows
-            .Where(f => f.FollowerId == userId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
-            .Include(f => f.Following)
-                .ThenInclude(u => u.Profile)
-            .Select(f => new FollowUserDto
-            {
-                UserId = f.FollowingId,
-                FullName = f.Following.Name + " " + f.Following.Surname,
-                AvatarUrl = f.Following.Profile != null ? f.Following.Profile.AvatarUrl : null,
-                IsFollowing = currentUser != null && _dbContext.Follows.Any(
-                    ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowingId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
-            })
-            .ToListAsync();
+        var following = await (from f in _dbContext.Follows
+                              join identity in _dbContext.Users on f.Following.IdentityId equals identity.Id
+                              where f.FollowerId == userId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following
+                              select new FollowUserDto
+                              {
+                                  UserId = f.FollowingId,
+                                  FullName = f.Following.Name + " " + f.Following.Surname,
+                                  UserName = identity.UserName,
+                                  AvatarUrl = f.Following.Profile != null ? f.Following.Profile.AvatarUrl : null,
+                                  IsFollowing = currentUser != null && _dbContext.Follows.Any(
+                                      ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowingId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
+                              }).ToListAsync();
 
         return new Response<List<object>>(following.Cast<object>().ToList());
+    }
+
+    public async Task<Response<object>> RemoveFollowerAsync(Guid followerId)
+    {
+        var currentUser = await GetCurrentUserAsync();
+        if (currentUser == null)
+            return new Response<object>("User not found.");
+
+        var follow = await _dbContext.Follows
+            .AsTracking()
+            .FirstOrDefaultAsync(f => f.FollowerId == followerId && f.FollowingId == currentUser.Id);
+
+        if (follow == null)
+            return new Response<object>("Follower relationship not found.");
+
+        _dbContext.Follows.Remove(follow);
+        await _dbContext.SaveChangesAsync();
+
+        var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == currentUser.Id && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
+        var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == currentUser.Id && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
+
+        var statusDto = new FollowStatusDto
+        {
+            UserId = currentUser.Id,
+            IsFollowing = false,
+            Status = CleanArchitecture.Core.Enums.FollowStatus.None,
+            FollowerCount = followerCount,
+            FollowingCount = followingCount
+        };
+
+        return new Response<object>(statusDto, "Follower removed successfully.");
     }
 
     public async Task<Response<object>> GetFollowStatusAsync(Guid targetUserId)

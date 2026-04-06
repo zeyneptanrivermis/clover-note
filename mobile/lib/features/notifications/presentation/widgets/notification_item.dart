@@ -94,7 +94,7 @@ class NotificationItem extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    '$category â€¢ ',
+                                    '$category • ',
                                     style: const TextStyle(
                                       color: AppColors.lightSubtle,
                                       fontSize: 12,

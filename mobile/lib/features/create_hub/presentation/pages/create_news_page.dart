@@ -46,7 +46,7 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
                   Icon(Icons.add_photo_alternate_outlined, color: subtleColor.withOpacity(0.5), size: 40),
                   const SizedBox(height: 12),
                   Text(
-                    'Kapak GÃ¶rseli Ekle',
+                    'Kapak Görseli Ekle',
                     style: TextStyle(
                       color: subtleColor,
                       fontSize: 14,
@@ -58,11 +58,11 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
             ),
             const SizedBox(height: 24),
 
-            _buildLabel('BaÅŸlÄ±k', subtleColor),
-            _buildTextField(hint: 'AkÄ±lda kalÄ±cÄ± bir baÅŸlÄ±k girin...', cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
+            _buildLabel('Başlık', subtleColor),
+            _buildTextField(hint: 'Akılda kalıcı bir başlık girin...', cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
             const SizedBox(height: 20),
 
-            _buildLabel('Ä°Ã§erik', subtleColor),
+            _buildLabel('İçerik', subtleColor),
             _buildTextField(hint: 'Toplulukta neler oluyor?', maxLines: 5, cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
             const SizedBox(height: 24),
 
@@ -81,7 +81,7 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Herkese AÃ§Ä±k Haber',
+                          'Herkese Açık Haber',
                           style: TextStyle(
                             color: headingColor,
                             fontWeight: FontWeight.bold,
@@ -89,7 +89,7 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'CloverNote\'daki herkes tarafÄ±ndan gÃ¶rÃ¼lebilir',
+                          'CloverNote\'daki herkes tarafından görülebilir',
                           style: TextStyle(
                             color: subtleColor,
                             fontSize: 12,
@@ -124,7 +124,7 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Haberi YayÄ±nla',
+                      'Haberi Yayınla',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
