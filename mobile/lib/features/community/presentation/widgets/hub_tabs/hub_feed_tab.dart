@@ -21,7 +21,7 @@ class HubFeedTab extends StatelessWidget {
         _buildPostCard(
           context,
           'Dr. Sarah Chen',
-          '15m ago â€¢ Moderator',
+          '15m ago • Moderator',
           'Just uploaded the visualization for the double-slit experiment. It helps understand the probability waves much better! Check the Notes tab.',
           imageUrl:
               'https://lh3.googleusercontent.com/aida-public/AB6AXuDmgGoRzOkJb5YWPFC-SrgjX5yEwqq0k_yttaWmUhJVFpIoVIKGOmXk-dElQjBJPhVKZ_A_VuAdytE4tOvjzy2tM5qervEBmTZ36Ct1KoTWdZGwO_Qg2n7yW4a54r_4jt_Nl28awEBM-qg67xAnaKdRGSXTPSwzB_1-FDlDgjzA8XVRXstqf7omPNSul5VUULXBX6GMl2CF8H9LeKWsDNxclNfiFkQ96esQXMC6acPflNhxslyFxpZ__rJtEEfUQ3Uxyw9b3tpD7dz4',

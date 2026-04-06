@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 
 class MonthView extends StatefulWidget {
@@ -30,7 +30,7 @@ class _MonthViewState extends State<MonthView> {
     final date = selectedDate ?? DateTime.now();
 
     final weekdays = [
-      "Pzt","Sal","Ã‡ar","Per","Cum","Cmt","Paz"
+      "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"
     ];
 
     return "${weekdays[date.weekday - 1]} ${date.day}";
@@ -39,8 +39,8 @@ class _MonthViewState extends State<MonthView> {
   Widget _buildMonthHeader() {
 
     final months = [
-      "Ocak","Åubat","Mart","Nisan","MayÄ±s","Haziran",
-      "Temmuz","AÄŸustos","EylÃ¼l","Ekim","KasÄ±m","AralÄ±k"
+      "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+      "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
     ];
 
     final monthName = months[focusedMonth.month - 1];
@@ -224,20 +224,16 @@ class _MonthViewState extends State<MonthView> {
 
           const SizedBox(height: 16),
 
-          _buildAgendaItem(
-            title: 'KalkÃ¼lÃ¼s Vizesi',
-            type: 'SINAV',
-            color: Colors.red,
-            time: '09:00 - 11:30',
-          ),
 
-          const SizedBox(height: 12),
-
-          _buildAgendaItem(
-            title: 'Lab Teslimi',
-            type: 'SON TESLÄ°M',
-            color: AppColors.lightPrimary,
-            time: 'Son: 14:30',
+          const SizedBox(height: 24),
+          const Center(
+            child: Text(
+              'Bugün için planlanmış bir etkinlik bulunmuyor.',
+              style: TextStyle(
+                color: AppColors.lightSubtle,
+                fontSize: 14,
+              ),
+            ),
           ),
 
           const SizedBox(height: 100),
@@ -248,7 +244,7 @@ class _MonthViewState extends State<MonthView> {
 
   Widget _buildWeekdayLabels() {
 
-    final weekdays = ['Pzt','Sal','Ã‡ar','Per','Cum','Cmt','Paz'];
+    final weekdays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -103,7 +103,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
                 child: Text(
-                  'Profil FotoÄŸrafÄ± SeÃ§',
+                  'Profil Fotoğrafı Seç',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -209,7 +209,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
       if (mounted) _showSuccessDialog();
     } catch (e) {
       if (mounted) {
-        final message = e is ApiException ? e.message : 'Bir hata oluÅŸtu.';
+        final message = e is ApiException ? e.message : 'Bir hata oluştu.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(message),
@@ -249,7 +249,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
               ),
               const SizedBox(height: 24),
               const Text(
-                'HoÅŸ Geldin!',
+                'Hoş Geldin!',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -258,7 +258,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Profilin baÅŸarÄ±yla oluÅŸturuldu. Akademik yolculuÄŸun baÅŸlÄ±yor.',
+                'Profilin başarıyla oluşturuldu. Akademik yolculuğun başlıyor.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 15,
@@ -268,7 +268,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
               ),
               const SizedBox(height: 32),
               AppButton(
-                text: 'Hadi BaÅŸlayalÄ±m',
+                text: 'Hadi Başlayalım',
                 onPressed: () {
                   Navigator.of(
                     context,
@@ -323,7 +323,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
               ),
               const SizedBox(height: 12),
               const Text(
-                'Akademik yolculuÄŸuna baÅŸlamadan Ã¶nce seni biraz tanÄ±yalÄ±m.',
+                'Akademik yolculuğuna başlamadan önce seni biraz tanıyalım.',
                 style: TextStyle(
                   fontSize: 15,
                   color: AppColors.lightSubtle,
@@ -339,14 +339,14 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
 
               const SizedBox(height: 48),
 
-              _buildTextField('Ad', _nameController, hint: 'AdÄ±nÄ±zÄ± giriniz'),
+              _buildTextField('Ad', _nameController, hint: 'Adınızı giriniz'),
               const SizedBox(height: 24),
-              _buildTextField('Soyad', _surnameController, hint: 'SoyadÄ±nÄ±zÄ± giriniz'),
+              _buildTextField('Soyad', _surnameController, hint: 'Soyadınızı giriniz'),
               const SizedBox(height: 24),
 
               AppDropdown<int>(
-                label: 'Ãœniversite',
-                hintText: _enumsLoading ? 'YÃ¼kleniyor...' : 'Ãœniversite SeÃ§iniz',
+                label: 'Üniversite',
+                hintText: _enumsLoading ? 'Yükleniyor...' : 'Üniversite Seçiniz',
                 value: _selectedUniversityId,
                 items: _universities.map((uni) {
                   return DropdownMenuItem(
@@ -363,8 +363,8 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
               const SizedBox(height: 24),
 
               AppDropdown<int>(
-                label: 'BÃ¶lÃ¼m',
-                hintText: _enumsLoading ? 'YÃ¼kleniyor...' : 'BÃ¶lÃ¼m SeÃ§iniz',
+                label: 'Bölüm',
+                hintText: _enumsLoading ? 'Yükleniyor...' : 'Bölüm Seçiniz',
                 value: _selectedDepartmentId,
                 items: _departments.map((dept) {
                   return DropdownMenuItem(
@@ -384,7 +384,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Ä°lgi AlanlarÄ±',
+                  'İlgi Alanları',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -438,7 +438,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'HakkÄ±nda (Biyografi)',
+                    'Hakkında (Biyografi)',
                     style: TextStyle(
                       color: AppColors.lightHeading,
                       fontSize: 14,
@@ -455,7 +455,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
                       fontSize: 16,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Kendinden kÄ±saca bahset...',
+                      hintText: 'Kendinden kısaca bahset...',
                       hintStyle: const TextStyle(
                         color: AppColors.lightSubtle,
                         fontSize: 15,
@@ -484,7 +484,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
 
               // Use success color for the main button as per user's preference
               AppButton(
-                text: 'YolculuÄŸa BaÅŸla',
+                text: 'Yolculuğa Başla',
                 onPressed: _handleCompleteProfile,
                 isLoading: _isLoading,
               ),

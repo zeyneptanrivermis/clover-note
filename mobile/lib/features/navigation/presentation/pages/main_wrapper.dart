@@ -64,6 +64,12 @@ class _MainWrapperState extends State<MainWrapper> {
       _toggleHub();
       return;
     }
+    
+    // Alt sayfa açıksa, sekme değiştirildiğinde kapat
+    if (_subPage != null) {
+      closeSubPage();
+    }
+
     if (_isHubOpen) {
       _toggleHub(); // Close hub if switching tabs
     }
@@ -75,6 +81,7 @@ class _MainWrapperState extends State<MainWrapper> {
 
   void switchToTab(int index) {
     if (index >= 0 && index < _pages.length) {
+      if (_subPage != null) closeSubPage(); // Alt sayfayı kapat
       if (_isHubOpen) _toggleHub();
       if (_currentIndex == index && _isMenuVisible) return;
       setState(() {
@@ -117,38 +124,53 @@ class _MainWrapperState extends State<MainWrapper> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Stack(
-      children: [
-        Scaffold(
-          backgroundColor: isDark
-              ? AppColors.darkBackground
-              : AppColors.lightBackground,
-          body: NotificationListener<ScrollUpdateNotification>(
-            onNotification: (notification) {
-              final double? delta = notification.scrollDelta;
-              if (delta != null && delta.abs() > 2) {
-                if (delta > 0 && _isMenuVisible) {
-                  setState(() => _isMenuVisible = false);
-                } else if (delta < 0 && !_isMenuVisible) {
-                  setState(() => _isMenuVisible = true);
+    return PopScope(
+      canPop: _subPage == null && !_isHubOpen,
+      onPopInvoked: (didPop) {
+        if (didPop) return;
+        
+        if (_isHubOpen) {
+          _toggleHub();
+          return;
+        }
+        
+        if (_subPage != null) {
+          closeSubPage();
+          return;
+        }
+      },
+      child: Stack(
+        children: [
+          Scaffold(
+            backgroundColor: isDark
+                ? AppColors.darkBackground
+                : AppColors.lightBackground,
+            body: NotificationListener<ScrollUpdateNotification>(
+              onNotification: (notification) {
+                final double? delta = notification.scrollDelta;
+                if (delta != null && delta.abs() > 2) {
+                  if (delta > 0 && _isMenuVisible) {
+                    setState(() => _isMenuVisible = false);
+                  } else if (delta < 0 && !_isMenuVisible) {
+                    setState(() => _isMenuVisible = true);
+                  }
                 }
-              }
-              return false;
-            },
-            child: Stack(
-              children: [
-                IndexedStack(index: _currentIndex, children: _pages),
-                if (_subPage != null)
-                  Positioned.fill(
-                    child: Container(
-                      color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-                      child: _subPage!,
+                return false;
+              },
+              child: Stack(
+                children: [
+                  IndexedStack(index: _currentIndex, children: _pages),
+                  if (_subPage != null)
+                    Positioned.fill(
+                      child: Container(
+                        color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+                        child: _subPage!,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
 
         // App bar and content here
 
@@ -263,7 +285,8 @@ class _MainWrapperState extends State<MainWrapper> {
         if (_isHubOpen)
           Positioned.fill(child: CreateHubPage(onClose: _toggleHub)),
       ],
-    );
+    ),
+   );
   }
 }
 

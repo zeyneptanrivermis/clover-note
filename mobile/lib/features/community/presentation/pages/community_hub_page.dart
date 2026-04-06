@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
@@ -46,30 +46,35 @@ class _CommunityHubPageState extends State<CommunityHubPage>
   }
 
   Widget _buildTab(String text, int index, bool isDark) {
-    final isSelected = _tabController.index == index;
+    return AnimatedBuilder(
+      animation: _tabController,
+      builder: (context, _) {
+        final isSelected = _tabController.index == index;
 
-    return Tab(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark
-                  ? AppColors.darkPrimary.withOpacity(0.15)
-                  : AppColors.lightPrimary.withOpacity(0.1))
-              : AppColors.transparent,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: isSelected
-                ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                : (isDark ? AppColors.white.withOpacity(0.5) : Colors.grey),
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+        return Tab(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? (isDark
+                      ? AppColors.brandPrimary.withOpacity(0.15)
+                      : AppColors.brandPrimary.withOpacity(0.1))
+                  : AppColors.transparent,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Text(
+              text,
+              style: TextStyle(
+                color: isSelected
+                    ? (isDark ? AppColors.brandPrimary : AppColors.brandPrimary)
+                    : (isDark ? AppColors.white.withOpacity(0.5) : Colors.grey),
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -90,7 +95,7 @@ class _CommunityHubPageState extends State<CommunityHubPage>
               child: CommunityHeader(
                 name: widget.communityName.isEmpty ? 'Topluluk' : widget.communityName,
                 image: widget.communityImage ?? '',
-                description: 'Kuantum mekaniÄŸinin temellerini keÅŸfediyoruz.',
+                description: 'Kuantum mekaniğinin temellerini keşfediyoruz.',
                 onBack: () => Navigator.pop(context),
                 onMore: () {},
                 onJoinTap: () {},
@@ -106,7 +111,9 @@ class _CommunityHubPageState extends State<CommunityHubPage>
                 child: TabBar(
                   controller: _tabController,
                   isScrollable: true,
-                  indicatorColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                  overlayColor: WidgetStateProperty.all(AppColors.transparent),
+                  splashFactory: NoSplash.splashFactory,
+                  indicatorColor: isDark ? AppColors.brandPrimary : AppColors.brandPrimary,
                   indicatorWeight: 2,
                   dividerColor: AppColors.transparent,
                   tabAlignment: TabAlignment.start,
@@ -116,7 +123,7 @@ class _CommunityHubPageState extends State<CommunityHubPage>
                     _buildTab('Notlar', 0, isDark),
                     _buildTab('Soru-Cevap', 1, isDark),
                     _buildTab('Anketler', 2, isDark),
-                    _buildTab('HakkÄ±nda', 3, isDark),
+                    _buildTab('Hakkında', 3, isDark),
                   ],
                 ),
                 ),

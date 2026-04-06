@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 
 class RepositoriesTab extends StatefulWidget {
@@ -19,74 +19,75 @@ class _RepositoriesTabState extends State<RepositoriesTab>
   Widget build(BuildContext context) {
     super.build(context);
     final isDark = widget.isDark;
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Public Repositories',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: widget.isDark ? AppColors.white : AppColors.lightHeading,
-                ),
-              ),
-              ElevatedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.add_circle, size: 18),
-                label: const Text('Create Repository'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.white,
-                  foregroundColor: const Color(0xFF475569), // slate-600
-                  elevation: 2,
-                  shadowColor: AppColors.black.withOpacity(0.1),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: const BorderSide(color: AppColors.lightSurface),
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Public Repositories',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    color: widget.isDark ? AppColors.white : AppColors.lightHeading,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _buildRepoCard(
-            title: 'Algebraic Topology 2024',
-            description:
-                'Core research materials and lecture synthesis for Advanced Topology.',
-            notes: '42 Notes',
-            stars: '128',
-            contributorCount: 4,
-          ),
-          const SizedBox(height: 12),
-          _buildRepoCard(
-            title: 'Quantum Computation Notes',
-            description:
-                'Collaboration on quantum logic gates and circuit design.',
-            notes: '18 Notes',
-            stars: '56',
-            contributorCount: 1,
-          ),
-          const SizedBox(height: 12),
-          _buildRepoCard(
-            title: 'Graduate Math Seminar',
-            description:
-                'Shared resources from the Fall 2023 math seminar series.',
-            notes: '105 Notes',
-            stars: '312',
-            contributorCount: 12,
-          ),
-        ],
+                ElevatedButton.icon(
+                  onPressed: () {},
+                  icon: const Icon(Icons.add_circle, size: 18),
+                  label: const Text('Create Repository'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.white,
+                    foregroundColor: const Color(0xFF475569), // slate-600
+                    elevation: 2,
+                    shadowColor: AppColors.black.withOpacity(0.1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: const BorderSide(color: AppColors.lightSurface),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _buildRepoCard(
+              title: 'Algebraic Topology 2024',
+              description: 'Core research materials and lecture synthesis for Advanced Topology.',
+              notes: '42 Notes',
+              stars: '128',
+              contributorCount: 4,
+            ),
+            const SizedBox(height: 12),
+            _buildRepoCard(
+              title: 'Quantum Computation Notes',
+              description: 'Collaboration on quantum logic gates and circuit design.',
+              notes: '18 Notes',
+              stars: '56',
+              contributorCount: 1,
+            ),
+            const SizedBox(height: 12),
+            _buildRepoCard(
+              title: 'Graduate Math Seminar',
+              description: 'Shared resources from the Fall 2023 math seminar series.',
+              notes: '105 Notes',
+              stars: '312',
+              contributorCount: 12,
+            ),
+            const SizedBox(height: 120), // Bottom padding for nav bar
+          ],
+        ),
       ),
     );
   }

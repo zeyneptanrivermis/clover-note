@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/base/base.dart';
 import 'package:mobile/shared/ui/domain/note/note.dart';
@@ -7,7 +7,8 @@ import '../widgets/user_search_card.dart';
 import '../../data/user_search_repository.dart';
 import '../../data/follow_service.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
-import '../../../navigation/presentation/pages/main_wrapper.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
+import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import 'dart:async';
 
 class DiscoveryPage extends StatefulWidget {
@@ -51,28 +52,28 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
   }
 
   Future<void> _handleFollowTap(UserSearchResult user) async {
-    print('--- Takip Butonuna BasÄ±ldÄ±: ${user.userName} | Status: ${user.followStatus} ---');
+    print('--- Takip Butonuna Basıldı: ${user.userName} | Status: ${user.followStatus} ---');
     try {
       if (user.followStatus == FollowStatus.none) {
         await _followService.followUser(user.id);
-        print('Takip isteÄŸi gÃ¶nderildi.');
+        print('Takip isteği gönderildi.');
       } else if (user.followStatus == FollowStatus.following || user.followStatus == FollowStatus.pending) {
-        // Takip ediliyorsa veya istek beklemedeyse geri Ã§ek/takibi bÄ±rak
+        // Takip ediliyorsa veya istek beklemedeyse geri çek/takibi bırak
         await _followService.unfollowUser(user.id);
-        print('Takip/Ä°stek geri Ã§ekildi.');
+        print('Takip/İstek geri çekildi.');
       }
       
-      // GerÃ§ek durumu backend'den tekrar Ã§ekip gÃ¼ncelle
+      // Gerçek durumu backend'den tekrar çekip güncelle
       final updatedResults = await _repository.searchUsers(_searchController.text);
-      print('Arama sonuÃ§larÄ± yenilendi.');
+      print('Arama sonuçları yenilendi.');
       setState(() {
         _searchResults = updatedResults;
       });
     } catch (e) {
-      print('TAKÄ°P HATASI: $e');
+      print('TAKİP HATASI: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Ä°ÅŸlem baÅŸarÄ±sÄ±z: $e')),
+          SnackBar(content: Text('İşlem başarısız: $e')),
         );
       }
     }
@@ -90,16 +91,14 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
-        const SliverToBoxAdapter(
-          child: SizedBox(height: 64),
-        ), // Global header space
+        const SliverPageLayout(),
         // Search
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           sliver: SliverToBoxAdapter(
             child: SearchInput(
               controller: _searchController,
-              hintText: 'Dersleri, hocalarÄ± arayÄ±n...',
+              hintText: 'Dersleri, hocaları arayın...',
               onChanged: _onSearchChanged,
               onFilterTap: () {
                 showModalBottomSheet(
@@ -149,7 +148,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
         const SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: 24),
           sliver: SliverToBoxAdapter(
-            child: SectionHeader(title: 'ÃœNÄ°VERSÄ°TELER'),
+            child: SectionHeader(title: 'ÜNİVERSİTELER'),
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 12)),
@@ -171,10 +170,10 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
         const SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: 24),
           sliver: SliverToBoxAdapter(
-            child: SectionHeader(title: 'BÃ–LÃœMLER'),
+            child: SectionHeader(title: 'BÖLÜMLER'),
           ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+        SliverPageLayout(),
         SliverToBoxAdapter(
           child: SizedBox(
             height: 44,
@@ -231,7 +230,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                         ),
                         children: [
                           TextSpan(
-                            text: 'Åu anda en yÃ¼ksek puanlÄ± notlar gÃ¶steriliyor: ',
+                            text: 'Åu anda en yüksek puanlı notlar gösteriliyor: ',
                           ),
                           TextSpan(
                             text: 'Bilgisayar Bilimleri',
@@ -240,7 +239,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          TextSpan(text: ', Ã¼niversite: '),
+                          TextSpan(text: ', üniversite: '),
                           TextSpan(
                             text: 'Stanford.',
                             style: TextStyle(
@@ -271,15 +270,15 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
             ),
             delegate: SliverChildListDelegate([
               const DiscoveryNoteCard(
-                title: 'Algoritmalar - 4. Hafta: SÄ±ralama',
+                title: 'Algoritmalar - 4. Hafta: Sıralama',
                 author: 'Alex Chen',
                 rating: '4.9',
                 reviews: '128',
-                tag: 'DÄ°JÄ°TAL',
+                tag: 'DİJİTAL',
                 color: AppColors.lightPrimary,
               ),
               const DiscoveryNoteCard(
-                title: 'HÃ¼cre Biyolojisi: Mitoz',
+                title: 'Hücre Biyolojisi: Mitoz',
                 author: 'Sarah Y.',
                 rating: '4.7',
                 reviews: '84',
@@ -291,15 +290,15 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 author: 'Mike D.',
                 rating: '4.8',
                 reviews: '210',
-                tag: 'DÄ°JÄ°TAL',
+                tag: 'DİJİTAL',
                 color: AppColors.lightPrimary,
               ),
               const DiscoveryNoteCard(
-                title: 'Veri YapÄ±larÄ±: Karma (Hash)',
+                title: 'Veri Yapıları: Karma (Hash)',
                 author: 'Can Y.',
                 rating: '4.9',
                 reviews: '45',
-                tag: 'DÄ°JÄ°TAL',
+                tag: 'DİJİTAL',
                 color: AppColors.darkPrimary,
               ),
             ]),

@@ -3,6 +3,7 @@ import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../features/notes/presentation/pages/note_detail_page.dart';
 
 class CompactNoteCard extends StatelessWidget {
+  final String noteId;
   final String title;
   final String subtitle;
   final String likes;
@@ -11,6 +12,7 @@ class CompactNoteCard extends StatelessWidget {
 
   const CompactNoteCard({
     super.key,
+    required this.noteId,
     required this.title,
     required this.subtitle,
     required this.likes,
@@ -26,6 +28,7 @@ class CompactNoteCard extends StatelessWidget {
           context,
           MaterialPageRoute(
             builder: (context) => NoteDetailPage(
+              noteId: noteId,
               title: title,
               author: 'Ben', // Usually current user or mock
               date: '1 gün önce',

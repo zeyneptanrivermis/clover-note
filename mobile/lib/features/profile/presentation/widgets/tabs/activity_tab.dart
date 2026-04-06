@@ -93,7 +93,7 @@ class _ActivityTabState extends State<ActivityTab>
           ),
           const SizedBox(height: 16),
           Text(
-            'HenÃ¼z bir aktivite yok',
+            'Henüz bir aktivite yok',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -102,7 +102,7 @@ class _ActivityTabState extends State<ActivityTab>
           ),
           const SizedBox(height: 8),
           Text(
-            'Not paylaÅŸmaya veya topluluklara katÄ±lmaya baÅŸladÄ±ÄŸÄ±nda buralar ÅŸenlenecek.',
+            'Not paylaşmaya veya topluluklara katılmaya başladığında buralar şenlenecek.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,

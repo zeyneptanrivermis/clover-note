@@ -82,63 +82,68 @@ class _SavedTabState extends State<SavedTab>
       },
     ];
 
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Collections',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: -0.5,
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Collections',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -0.5,
+                  ),
                 ),
-              ),
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Icons.create_new_folder_outlined, color: AppColors.lightPrimary,
+                IconButton(
+                  onPressed: () {},
+                  icon: Icon(
+                    Icons.create_new_folder_outlined,
+                    color: AppColors.lightPrimary,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.75,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 20,
+              ],
             ),
-            itemCount: collections.length,
-            itemBuilder: (context, index) {
-              final col = collections[index];
-              return CollectionCard(
-                title: col['title'] as String,
-                noteCount: col['count'] as int,
-                previews: col['previews'] as List<String>,
-                isDark: isDark,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CollectionDetailPage(
-                        title: col['title'] as String,
-                        notes: (col['notes'] as List)
-                            .cast<Map<String, String>>(),
+            const SizedBox(height: 16),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.75,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 20,
+              ),
+              itemCount: collections.length,
+              itemBuilder: (context, index) {
+                final col = collections[index];
+                return CollectionCard(
+                  title: col['title'] as String,
+                  noteCount: col['count'] as int,
+                  previews: col['previews'] as List<String>,
+                  isDark: isDark,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CollectionDetailPage(
+                          title: col['title'] as String,
+                          notes: (col['notes'] as List).cast<Map<String, String>>(),
+                        ),
                       ),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-        ],
+                    );
+                  },
+                );
+              },
+            ),
+            const SizedBox(height: 120), // Bottom padding for nav bar
+          ],
+        ),
       ),
     );
   }

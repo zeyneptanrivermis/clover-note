@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../widgets/notification_item.dart';
 import '../controllers/notification_controller.dart';
@@ -41,18 +41,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
       backgroundColor: AppColors.lightBackground,
       body: Stack(
         children: [
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 80),
-                  _buildFilterChips(),
-                  const SizedBox(height: 24),
-                  Expanded(child: _buildContent()),
-                ],
-              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SliverPageLayout.box(context),
+                _buildFilterChips(),
+                const SizedBox(height: 24),
+                Expanded(child: _buildContent()),
+              ],
             ),
           ),
 
@@ -103,7 +101,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             Icon(Icons.error_outline, size: 48, color: AppColors.lightSubtle),
             const SizedBox(height: 16),
             Text(
-              'Bildirimler yÃ¼klenemedi',
+              'Bildirimler yüklenemedi',
               style: TextStyle(color: AppColors.lightSubtle, fontSize: 16),
             ),
             const SizedBox(height: 12),
@@ -132,7 +130,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             Icon(Icons.notifications_none_rounded, size: 64, color: AppColors.lightSubtle.withOpacity(0.5)),
             const SizedBox(height: 16),
             Text(
-              'HenÃ¼z bildirim yok',
+              'Henüz bildirim yok',
               style: TextStyle(
                 color: AppColors.lightSubtle,
                 fontSize: 16,
@@ -141,7 +139,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Yeni bildirimler burada gÃ¶rÃ¼necek',
+              'Yeni bildirimler burada görünecek',
               style: TextStyle(
                 color: AppColors.lightSubtle.withOpacity(0.7),
                 fontSize: 14,
@@ -157,13 +155,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
       physics: const BouncingScrollPhysics(),
       children: [
         if (unread.isNotEmpty) ...[
-          _buildSectionHeader('YENÄ°', onAction: () => _controller.markAllAsRead()),
+          _buildSectionHeader('YENİ', onAction: () => _controller.markAllAsRead()),
           const SizedBox(height: 16),
           ...unread.map((n) => _buildNotificationItem(n)),
         ],
         if (read.isNotEmpty) ...[
           const SizedBox(height: 24),
-          _buildSectionHeader('DAHA Ã–NCE'),
+          _buildSectionHeader('DAHA ÖNCE'),
           const SizedBox(height: 16),
           ...read.map((n) => _buildNotificationItem(n)),
         ],
@@ -195,7 +193,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         category = 'Takip';
         break;
       case 'like':
-        category = 'BeÄŸeni';
+        category = 'Beğeni';
         break;
       case 'invite':
         category = 'Davet';
@@ -225,7 +223,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   Widget _buildFilterChips() {
-    final filters = ['TÃ¼mÃ¼', 'Akademik', 'Sosyal', 'Davetler'];
+    final filters = ['Tümü', 'Akademik', 'Sosyal', 'Davetler'];
     return SizedBox(
       height: 40,
       child: ListView.separated(
@@ -288,7 +286,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           GestureDetector(
             onTap: onAction,
             child: const Text(
-              'TÃ¼mÃ¼nÃ¼ okundu iÅŸaretle',
+              'Tümünü okundu işaretle',
               style: TextStyle(
                 color: AppColors.lightPrimary,
                 fontWeight: FontWeight.w600,

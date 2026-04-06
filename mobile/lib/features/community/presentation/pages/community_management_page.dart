@@ -34,7 +34,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'TOPLULUK YÃ–NETÄ°MÄ°',
+          'TOPLULUK YÖNETİMİ',
           style: GoogleFonts.lexend(
             fontSize: 14,
             fontWeight: FontWeight.bold,
@@ -60,7 +60,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: CustomTabSwitcher(
-              tabs: const ['Ãœyeler', 'Ä°Ã§erik', 'Ayarlar'],
+              tabs: const ['Üyeler', 'İçerik', 'Ayarlar'],
               onTabChanged: (index) {
                 setState(() {
                   _currentTabIndex = index;
@@ -101,7 +101,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
               Expanded(
                 child: _buildActionButton(
                   icon: Icons.person_add_outlined,
-                  label: 'Ãœye Davet Et',
+                  label: 'Üye Davet Et',
                   color: AppColors.brandPrimary,
                   isDark: isDark,
                   onTap: () {},
@@ -111,7 +111,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
               Expanded(
                 child: _buildActionButton(
                   icon: Icons.gavel_outlined,
-                  label: 'YasaklÄ± Listesi',
+                  label: 'Yasaklı Listesi',
                   color: AppColors.errorPrimary,
                   isDark: isDark,
                   onTap: () {},
@@ -129,7 +129,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'ÃœYELER (1,240)',
+                'ÜYELER (1,240)',
                 style: GoogleFonts.lexend(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -154,8 +154,8 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
             itemCount: 10,
             itemBuilder: (context, index) {
               return _buildMemberTile(
-                name: index == 0 ? 'Dr. Sarah Chen' : 'Ã–ÄŸrenci $index',
-                role: index == 0 ? 'ModeratÃ¶r' : 'Ãœye',
+                name: index == 0 ? 'Dr. Sarah Chen' : 'Öğrenci $index',
+                role: index == 0 ? 'Moderatör' : 'Üye',
                 isDark: isDark,
                 showMenu:
                     index !=
@@ -175,17 +175,17 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
         _buildSectionHeader('ONAY BEKLEYENLER', isDark),
         const SizedBox(height: 12),
         _buildContentItem(
-          title: 'Yeni Not: Kuantum DolanÄ±klÄ±ÄŸÄ±',
+          title: 'Yeni Not: Kuantum Dolanıklığı',
           author: 'Alex Rivera',
           type: 'Not',
           isDark: isDark,
         ),
         const SizedBox(height: 32),
-        _buildSectionHeader('SON SABÄ°TLENENLER', isDark),
+        _buildSectionHeader('SON SABİTLENENLER', isDark),
         const SizedBox(height: 12),
         _buildContentItem(
-          title: 'SÄ±nav HazÄ±rlÄ±ÄŸÄ±: SchrÃ¶dinger Denklemi',
-          author: 'ModeratÃ¶r',
+          title: 'Sınav Hazırlığı: Schrödinger Denklemi',
+          author: 'Moderatör',
           type: 'Duyuru',
           isPinned: true,
           isDark: isDark,
@@ -198,24 +198,24 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       children: [
-        _buildSectionHeader('TOPLULUK GÃ–RÃœNÃœRLÃœÄÃœ', isDark),
+        _buildSectionHeader('TOPLULUK GÖRÜNÜRLÜÄÜ', isDark),
         _buildSettingToggle(
-          title: 'AÃ§Ä±k Topluluk',
-          subtitle: 'Herkes bulabilir ve katÄ±labilir',
+          title: 'Açık Topluluk',
+          subtitle: 'Herkes bulabilir ve katılabilir',
           value: true,
           isDark: isDark,
         ),
         const SizedBox(height: 24),
-        _buildSectionHeader('YETKÄ°LER', isDark),
+        _buildSectionHeader('YETKİLER', isDark),
         _buildSettingToggle(
-          title: 'Ãœyeler paylaÅŸÄ±m yapabilir',
-          subtitle: 'Normal Ã¼yelerin gÃ¶nderi oluÅŸturmasÄ±na izin ver',
+          title: 'Üyeler paylaşım yapabilir',
+          subtitle: 'Normal üyelerin gönderi oluşturmasına izin ver',
           value: true,
           isDark: isDark,
         ),
         _buildSettingToggle(
-          title: 'ModeratÃ¶r OnayÄ±',
-          subtitle: 'Yeni gÃ¶nderiler onay gerektirir',
+          title: 'Moderatör Onayı',
+          subtitle: 'Yeni gönderiler onay gerektirir',
           value: false,
           isDark: isDark,
         ),
@@ -313,7 +313,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
                   role,
                   style: GoogleFonts.lexend(
                     fontSize: 12,
-                    color: role == 'ModeratÃ¶r'
+                    color: role == 'Moderatör'
                         ? AppColors.brandPrimary
                         : (isDark ? AppColors.n400 : AppColors.n400),
                   ),
@@ -331,7 +331,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
               itemBuilder: (context) => <PopupMenuEntry<String>>[
                 const PopupMenuItem(
                   value: 'promote',
-                  child: Text('ModeratÃ¶rlÃ¼ÄŸe YÃ¼kselt'),
+                  child: Text('Moderatörlüğe Yükselt'),
                 ),
                 const PopupMenuItem(
                   value: 'ban',
@@ -422,7 +422,7 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            'tarafÄ±ndan $author',
+            'tarafından $author',
             style: GoogleFonts.lexend(
               fontSize: 12,
               color: isDark ? AppColors.white38 : AppColors.black38,

@@ -69,7 +69,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                       ),
                     ),
                     Text(
-                      '24 toplam etkileÅŸim',
+                      '24 toplam etkileşim',
                       style: GoogleFonts.lexend(
                         fontSize: 12,
                         color: isDark ? AppColors.white38 : AppColors.black38,
@@ -106,11 +106,11 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               separatorBuilder: (context, index) => const SizedBox(height: 28),
               itemBuilder: (context, index) {
                 return _buildCommentItem(
-                  author: index == 0 ? 'Dr. James Wilson' : 'Ã–ÄŸrenci ${index + 1}',
-                  meta: '${index + 1}s Ã¶nce',
+                  author: index == 0 ? 'Dr. James Wilson' : 'Öğrenci ${index + 1}',
+                  meta: '${index + 1}s önce',
                   content: index == 0 
-                      ? 'Bu notlar gerÃ§ekten hayat kurtarÄ±cÄ±. Ã–zellikle dalga fonksiyonlarÄ± kÄ±smÄ±ndaki gÃ¶rseller konuyu Ã§ok iyi pekiÅŸtirmiÅŸ.'
-                      : 'Harika bir paylaÅŸÄ±m olmuÅŸ, teÅŸekkÃ¼rler! ğŸš€',
+                      ? 'Bu notlar gerçekten hayat kurtarıcı. Özellikle dalga fonksiyonları kısmındaki görseller konuyu çok iyi pekiştirmiş.'
+                      : 'Harika bir paylaşım olmuş, teşekkürler! ğŸš€',
                   likes: '${12 - index}',
                   isDark: isDark,
                   hasReplies: index == 0,
@@ -175,7 +175,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                             fontWeight: FontWeight.w500,
                           ),
                           decoration: InputDecoration(
-                            hintText: 'DÃ¼ÅŸÃ¼ncelerini paylaÅŸ...',
+                            hintText: 'Düşüncelerini paylaş...',
                             hintStyle: GoogleFonts.lexend(
                               color: isDark ? AppColors.white24 : AppColors.black26,
                               fontWeight: FontWeight.w500,
@@ -278,7 +278,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            'MODERATÃ–R',
+                            'MODERATÖR',
                             style: GoogleFonts.lexend(
                               fontSize: 8,
                               fontWeight: FontWeight.w900,
@@ -333,7 +333,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                   const SizedBox(width: 20),
                   _interactionButton(
                     icon: Icons.reply_rounded,
-                    label: 'YanÄ±tla',
+                    label: 'Yanıtla',
                     isDark: isDark,
                   ),
                 ],
@@ -342,8 +342,8 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 const SizedBox(height: 20),
                 _buildReplyItem(
                   author: 'Merve Kayar',
-                  meta: '1s Ã¶nce',
-                  content: 'Kesinlikle katÄ±lÄ±yorum! Ã–zellikle Ã§ift yarÄ±k deneyi animasyonu harikaydÄ±.',
+                  meta: '1s önce',
+                  content: 'Kesinlikle katılıyorum! Özellikle çift yarık deneyi animasyonu harikaydı.',
                   isDark: isDark,
                 ),
               ],

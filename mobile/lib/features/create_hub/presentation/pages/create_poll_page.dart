@@ -11,8 +11,8 @@ class CreatePollPage extends StatefulWidget {
 
 class _CreatePollPageState extends State<CreatePollPage> {
   final List<TextEditingController> _optionControllers = [
-    TextEditingController(text: 'SeÃ§enek 1'),
-    TextEditingController(text: 'SeÃ§enek 2'),
+    TextEditingController(text: 'Seçenek 1'),
+    TextEditingController(text: 'Seçenek 2'),
   ];
 
   @override
@@ -56,7 +56,7 @@ class _CreatePollPageState extends State<CreatePollPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'SEÃ‡ENEKLER',
+                  'SEÇENEKLER',
                   style: TextStyle(
                     color: subtleColor.withOpacity(0.5),
                     fontSize: 12,
@@ -68,7 +68,7 @@ class _CreatePollPageState extends State<CreatePollPage> {
                   onPressed: _addOption,
                   icon: Icon(Icons.add, color: primaryAccent, size: 18),
                   label: Text(
-                    'SeÃ§enek Ekle',
+                    'Seçenek Ekle',
                     style: TextStyle(color: primaryAccent, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -80,7 +80,7 @@ class _CreatePollPageState extends State<CreatePollPage> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _buildTextField(
-                  hint: 'SeÃ§enek ${index + 1}',
+                  hint: 'Seçenek ${index + 1}',
                   controller: _optionControllers[index],
                   cardColor: cardColor,
                   headingColor: headingColor,
@@ -106,7 +106,7 @@ class _CreatePollPageState extends State<CreatePollPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Anketi BaÅŸlat',
+                      'Anketi Başlat',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

@@ -1,11 +1,11 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/shared/ui/domain/user/user.dart';
 
 class ProfileHeader extends StatelessWidget {
   final bool isDark;
   final String? firstName;
   final String? lastName;
+  final String? userName;
   final String? avatarUrl;
   final String? bio;
   final String? departmentName;
@@ -13,17 +13,19 @@ class ProfileHeader extends StatelessWidget {
   final VoidCallback? onSettingsTap;
   final int followerCount;
   final int followingCount;
-  final int noteCount;
   final bool isOwnProfile;
   final int followStatus; // 0: None, 1: Pending, 2: Following
   final bool isFollowLoading;
   final VoidCallback? onFollowTap;
+  final VoidCallback? onFollowersTap;
+  final VoidCallback? onFollowingTap;
 
   const ProfileHeader({
     super.key, 
     required this.isDark,
     this.firstName,
     this.lastName,
+    this.userName,
     this.avatarUrl,
     this.bio,
     this.departmentName,
@@ -31,22 +33,24 @@ class ProfileHeader extends StatelessWidget {
     this.onSettingsTap,
     this.followerCount = 0,
     this.followingCount = 0,
-    this.noteCount = 0,
     this.isOwnProfile = true,
     this.followStatus = 0,
     this.isFollowLoading = false,
     this.onFollowTap,
+    this.onFollowersTap,
+    this.onFollowingTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 12),
 
         // Profile Info Row (Avatar & Stats/Follow)
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [_buildAvatar(), _buildStatsAndFollow()],
@@ -55,22 +59,20 @@ class ProfileHeader extends StatelessWidget {
 
         const SizedBox(height: 16),
 
-        // Name, Bio, and Badges
+        // Name, Username, Department, Bio
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildNameAndVerified(),
-              const SizedBox(height: 2),
+              _buildName(),
+              _buildUserName(),
               _buildDepartment(),
-              const SizedBox(height: 12),
               _buildBio(),
-              const SizedBox(height: 16),
-              _buildBadgeChips(),
             ],
           ),
         ),
+        const SizedBox(height: 24),
       ],
     );
   }
@@ -134,11 +136,17 @@ class ProfileHeader extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                _buildStatItem(followerCount.toString(), 'Followers'),
-                const SizedBox(width: 16),
-                _buildStatItem(noteCount.toString(), 'Notes'),
-                const SizedBox(width: 16),
-                _buildStatItem(followingCount.toString(), 'Following'),
+                GestureDetector(
+                  onTap: onFollowersTap,
+                  behavior: HitTestBehavior.opaque,
+                  child: _buildStatItem(followerCount.toString(), 'Takipçi'),
+                ),
+                const SizedBox(width: 32),
+                GestureDetector(
+                  onTap: onFollowingTap,
+                  behavior: HitTestBehavior.opaque,
+                  child: _buildStatItem(followingCount.toString(), 'Takip'),
+                ),
               ],
             ),
           ),
@@ -151,23 +159,7 @@ class ProfileHeader extends StatelessWidget {
 
   Widget _buildFollowButton() {
     if (isOwnProfile) {
-      return ElevatedButton.icon(
-        onPressed: onSettingsTap,
-        icon: const Icon(Icons.edit, size: 16),
-        label: const Text(
-          'DÃ¼zenle',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-        ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.lightSurface,
-          foregroundColor: AppColors.lightHeading,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(30),
-          ),
-        ),
-      );
+      return const SizedBox(height: 40);
     }
 
     final bool isFollowing = followStatus == 2;
@@ -198,7 +190,7 @@ class ProfileHeader extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.lightSubtle),
               )
             : Text(
-                isFollowing ? 'Takiptesin' : (isPending ? 'Ä°stek GÃ¶nderildi' : 'Takip Et'),
+                isFollowing ? 'Takiptesin' : (isPending ? 'İstek Gönderildi' : 'Takip Et'),
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
               ),
       ),
@@ -230,84 +222,78 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildNameAndVerified() {
+  Widget _buildName() {
     final String fullName = (firstName != null && lastName != null && firstName!.isNotEmpty) 
         ? '$firstName $lastName' 
-        : (firstName ?? '');
+        : (firstName ?? 'İsim Soyisim');
 
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            fullName,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              color: isDark ? AppColors.n0 : AppColors.lightHeading,
-              letterSpacing: -0.8,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+    return Text(
+      fullName,
+      style: TextStyle(
+        fontSize: 26,
+        fontWeight: FontWeight.w900,
+        color: isDark ? AppColors.white : AppColors.lightHeading,
+        letterSpacing: -1.0,
+        height: 1.1,
+      ),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  Widget _buildUserName() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        userName != null ? '@$userName' : '',
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          color: AppColors.lightSubtle,
         ),
-        const SizedBox(width: 8),
-        Icon(Icons.verified, color: AppColors.darkSurface, size: 20),
-      ],
+      ),
     );
   }
 
   Widget _buildDepartment() {
-    return Text(
-      departmentName ?? '',
-      style: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w700,
-        color: AppColors.lightPrimary,
+    if (departmentName == null || departmentName!.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        children: [
+          Icon(
+            Icons.school_outlined,
+            size: 14,
+            color: AppColors.brandPrimary.withOpacity(0.7),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            departmentName!,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.lightSubtle,
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildBio() {
-    return Text(
-      bio ?? 'PhD Candidate focusing on Algebraic Topology. Sharing my weekly lecture notes and research summaries.',
-      style: TextStyle(
-        fontSize: 14.5,
-        color: isDark
-            ? AppColors.n0.withOpacity(0.7)
-            : AppColors.lightBody,
-        height: 1.5,
-        fontWeight: FontWeight.w500,
+    if (bio == null || bio!.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Text(
+        bio!,
+        style: TextStyle(
+          fontSize: 15,
+          color: isDark ? AppColors.white70 : AppColors.lightHeading.withOpacity(0.8),
+          height: 1.5,
+        ),
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }
-
-  Widget _buildBadgeChips() {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        BadgeChip(
-          label: 'TOP CONTRIBUTOR',
-          bgColor: AppColors.n100, 
-          textColor: AppColors.lightPrimary,
-          borderColor: AppColors.transparent,
-        ),
-        BadgeChip(
-          label: 'RESEARCHER',
-          bgColor: AppColors.n50, 
-          textColor: AppColors.lightSubtle, 
-          borderColor: AppColors.transparent,
-        ),
-      ],
-    );
-  }
 }
-
-
-
-
-
-
-
-
-

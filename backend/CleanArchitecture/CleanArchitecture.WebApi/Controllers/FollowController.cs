@@ -47,4 +47,10 @@ public class FollowController : ControllerBase
     {
         return Ok(await _followService.GetFollowStatusAsync(userId));
     }
+
+    [HttpDelete("follower/{followerId}")]
+    public async Task<IActionResult> RemoveFollower(Guid followerId)
+    {
+        return Ok(await _followService.RemoveFollowerAsync(followerId));
+    }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/base/base.dart';
 import 'package:mobile/shared/ui/domain/note/note.dart';
+import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../widgets/feed_post_card.dart';
 
@@ -18,10 +19,7 @@ class _FeedPageState extends State<FeedPage> {
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
-        const SliverToBoxAdapter(
-          child: SizedBox(height: 64),
-        ), // Global header space
-        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+        SliverPageLayout(),
 
         // Filters
         SliverToBoxAdapter(

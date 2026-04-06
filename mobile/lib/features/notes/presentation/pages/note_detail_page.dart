@@ -1,37 +1,43 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../../../comments/presentation/widgets/comments_bottom_sheet.dart';
+import '../../domain/entities/note_entity.dart';
+import '../providers/note_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class NoteDetailPage extends StatefulWidget {
-  final String title;
-  final String author;
-  final String date;
-  final String description;
-  final bool isLiked;
-  final bool isSaved;
-  final String likeCount;
-  final bool isHandwritten;
+class NoteDetailPage extends ConsumerStatefulWidget {
+  final String? noteId;
+  final NoteEntity? noteEntity;
+  
+  // Legacy support for other callers if needed, or we can just use entity
+  final String? title;
+  final String? author;
+  final String? date;
+  final String? description;
+  final String? likeCount;
+  final bool? isHandwritten;
 
   const NoteDetailPage({
     super.key,
-    required this.title,
-    required this.author,
-    required this.date,
-    required this.description,
-    this.isLiked = false,
-    this.isSaved = false,
-    this.likeCount = '248',
-    this.isHandwritten = false,
+    this.noteId,
+    this.noteEntity,
+    this.title,
+    this.author,
+    this.date,
+    this.description,
+    this.likeCount,
+    this.isHandwritten,
   });
 
   @override
-  State<NoteDetailPage> createState() => _NoteDetailPageState();
+  ConsumerState<NoteDetailPage> createState() => _NoteDetailPageState();
 }
 
-class _NoteDetailPageState extends State<NoteDetailPage> {
+class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
   late bool _isLiked;
   late bool _isSaved;
   int? _selectedMarker;
@@ -41,14 +47,43 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
   @override
   void initState() {
     super.initState();
-    _isLiked = widget.isLiked;
-    _isSaved = widget.isSaved;
+    _isLiked = false; // Mock for now
+    _isSaved = false; // Mock for now
+    
+    if (widget.noteEntity == null && widget.noteId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(noteProvider.notifier).fetchNoteById(widget.noteId!);
+      });
+    }
+  }
+
+  Future<void> _openNoteFile() async {
+    final note = widget.noteEntity ?? ref.read(noteProvider).selectedNote;
+    if (note == null) return;
+
+    final url = Uri.parse(note.fileUrl);
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final noteState = ref.watch(noteProvider);
+    final note = widget.noteEntity ?? noteState.selectedNote;
+
+    if (noteState.isLoading && note == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (note == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text('Not bilgisi yüklenemedi.')),
+      );
+    }
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
@@ -119,7 +154,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                               ),
                               RichText(
                                 text: TextSpan(
-                                  text: 'ÅŸurada: ',
+                                  text: 'şurada: ',
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: isDark
@@ -128,7 +163,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                                   ),
                                   children: [
                                     TextSpan(
-                                      text: 'Matematik TopluluÄŸu',
+                                      text: 'Matematik Topluluğu',
                                       style: TextStyle(
                                         color: isDark
                                             ? AppColors.darkPrimary
@@ -178,25 +213,20 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.title,
+                          note.title,
                           style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.5,
-                            color: isDark
-                                ? AppColors.darkHeading
-                                : AppColors.lightHeading,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? AppColors.white : AppColors.lightHeading,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 8),
                         Text(
-                          widget.description,
+                          note.description ?? '',
                           style: TextStyle(
                             fontSize: 14,
-                            height: 1.6,
-                            color: isDark
-                                ? AppColors.darkSubtle
-                                : AppColors.lightBody,
+                            height: 1.5,
+                            color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
                           ),
                         ),
                       ],
@@ -215,12 +245,12 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                         borderRadius: BorderRadius.circular(24),
                         image: DecorationImage(
                           image: NetworkImage(
-                            widget.isHandwritten
-                                ? 'https://lh3.googleusercontent.com/aida-public/AB6AXuCSoTmcFA4bJnKqmv8MzmN6LIj-Wczq1pTcNAl0gKfG8F27rCpQkkLfSnZBP8LfNVONIAHvDZrpZLGfmqKLDluEPSrr0M2lhRNN9YvU9wrIh7IBzm_DHBc1ml3c-hJwYgS-lRszBbsyqT6kLYQY7dHYdPEMhHoWfn2ZcLfd_aeSe-LpCTQI6muZkRLIDA1YFszJERBT9jHCfUAdkQkXyL-wqWjz3JA-Y-oslvqIxE3b3toTdVXotN-p7qNzHT13D6sYpjX8sxVtW-DX'
-                                : 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=1000&auto=format&fit=crop',
+                            note.fileUrl.contains('.pdf')
+                                ? 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=1000&auto=format&fit=crop'
+                                : note.fileUrl,
                           ),
                           fit: BoxFit.cover,
-                          opacity: widget.isHandwritten ? 0.9 : 0.6,
+                          opacity: 0.6,
                         ),
                         border: Border.all(
                           color: isDark
@@ -230,11 +260,6 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                       ),
                       child: Stack(
                         children: [
-                          if (widget.isHandwritten) ...[
-                            _buildMarker(1, 0.25, 0.25),
-                            _buildMarker(2, 0.5, 0.6),
-                            _buildMarker(3, 0.75, 0.7),
-                          ],
                           Align(
                             alignment: Alignment.bottomCenter,
                             child: Padding(
@@ -260,7 +285,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            'KalkulÃ¼s_IV_NotlarÄ±.pdf',
+                                            note.title,
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
@@ -276,16 +301,19 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                                           constraints: const BoxConstraints(),
                                         ),
                                         const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.all(8),
-                                          decoration: BoxDecoration(
-                                            color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: const Icon(
-                                            Icons.download,
-                                            color: AppColors.white,
-                                            size: 20,
+                                        GestureDetector(
+                                          onTap: _openNoteFile,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(8),
+                                            decoration: BoxDecoration(
+                                              color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: const Icon(
+                                              Icons.open_in_new,
+                                              color: AppColors.white,
+                                              size: 20,
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -307,7 +335,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                       children: [
                         _buildAction(
                           Icons.favorite,
-                          widget.likeCount,
+                          '${note.likeCount}',
                           Colors.redAccent,
                         ),
                         const SizedBox(width: 24),
@@ -322,7 +350,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                           },
                           child: _buildAction(
                             Icons.chat_bubble,
-                            '56',
+                            '${note.commentCount}',
                             isDark
                                 ? AppColors.darkPrimary
                                 : AppColors.lightPrimary,
@@ -471,7 +499,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                 ),
               ),
               Text(
-                'Hepsini GÃ¶r',
+                'Hepsini Gör',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -509,7 +537,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Matematik TopluluÄŸu',
+                      'Matematik Topluluğu',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -519,7 +547,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                       ),
                     ),
                     Text(
-                      '12.4b Ã–ÄŸrenci â€¢ 250 Ã‡evrimiÃ§i',
+                      '12.4b Öğrenci • 250 Çevrimiçi',
                       style: TextStyle(
                         fontSize: 12,
                         color: isDark
@@ -557,7 +585,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                 ),
               ),
               Text(
-                'SÄ±rala: En Yeni',
+                'Sırala: En Yeni',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -667,7 +695,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                           height: 1.5,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'DÃ¼ÅŸÃ¼ncelerini bir not bÄ±rak...',
+                          hintText: 'Düşüncelerini bir not bırak...',
                           hintStyle: TextStyle(
                             fontSize: 15,
                             color: isDark 
@@ -694,7 +722,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                             ),
                             child: const Text(
-                              'VazgeÃ§',
+                              'Vazgeç',
                               style: TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),
@@ -718,7 +746,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                               ),
                             ),
                             child: const Text(
-                              'PaylaÅŸ',
+                              'Paylaş',
                               style: TextStyle(fontWeight: FontWeight.w800),
                             ),
                           ),
@@ -734,9 +762,9 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             isDark: isDark,
             userName: 'Jordan Smith',
             content:
-                "PaylaÅŸtÄ±ÄŸÄ±n iÃ§in teÅŸekkÃ¼rler! Bunlar ders slaytlarÄ±ndan Ã§ok daha net.",
-            time: '15dk Ã¶nce',
-            markerRef: '4. SatÄ±r iÃ§in',
+                "Paylaştığın için teşekkürler! Bunlar ders slaytlarından çok daha net.",
+            time: '15dk önce',
+            markerRef: '4. Satır için',
           ),
           const SizedBox(height: 12),
           Padding(
@@ -745,19 +773,19 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
               isDark: isDark,
               userName: 'Alex Rivera',
               content:
-                  "YardÄ±mcÄ± olmasÄ±na sevindim! YarÄ±n 5. HaftayÄ± paylaÅŸacaÄŸÄ±m.",
-              time: '8dk Ã¶nce',
+                  "Yardımcı olmasına sevindim! Yarın 5. Haftayı paylaşacağım.",
+              time: '8dk önce',
               isOP: true,
             ),
           ),
           const SizedBox(height: 20),
           _buildCommentItem(
             isDark: isDark,
-            userName: 'Zeynep YÄ±lmaz',
+            userName: 'Zeynep Yılmaz',
             content:
-                "Bu kÄ±sÄ±mdaki tÃ¼rev alma adÄ±mÄ±nÄ± tam anlayamadÄ±m, tekrar bakar mÄ±sÄ±n?",
-            time: '20dk Ã¶nce',
-            markerRef: 'Grafik Ã¼zerine',
+                "Bu kısımdaki türev alma adımını tam anlayamadım, tekrar bakar mısın?",
+            time: '20dk önce',
+            markerRef: 'Grafik üzerine',
           ),
         ],
       ),
@@ -876,7 +904,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                       ),
                       const SizedBox(width: 16),
                       const Text(
-                        'YanÄ±tla',
+                        'Yanıtla',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,

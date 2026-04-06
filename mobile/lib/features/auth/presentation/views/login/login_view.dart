@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
@@ -36,7 +36,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      _showSnackBar('LÃ¼tfen e-posta ve ÅŸifrenizi girin.', isError: true);
+      _showSnackBar('Lütfen e-posta ve şifrenizi girin.', isError: true);
       return;
     }
 
@@ -86,7 +86,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'HoÅŸ Geldiniz',
+          'Hoş Geldiniz',
           style: GoogleFonts.outfit(
             fontSize: 32,
             fontWeight: FontWeight.bold,
@@ -95,7 +95,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Akademik notlarÄ±nÄ±za eriÅŸmek iÃ§in giriÅŸ yapÄ±n.',
+          'Akademik notlarınıza erişmek için giriş yapın.',
           style: theme.textTheme.bodyLarge?.copyWith(
             fontSize: 16,
             color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
@@ -115,12 +115,12 @@ class _LoginViewState extends ConsumerState<LoginView> {
         ),
         const SizedBox(height: 16),
 
-        _buildLabel('Åifre', theme, isDark),
+        _buildLabel('Şifre', theme, isDark),
         const SizedBox(height: 8),
         AppTextField(
-          label: 'Åifre',
+          label: 'Şifre',
           controller: _passwordController,
-          hintText: 'Åifrenizi girin',
+          hintText: 'Şifrenizi girin',
           prefixIcon: const Icon(Icons.lock_outline, size: 20),
           obscureText: !_isPasswordVisible,
           enabled: !authState.isLoading,
@@ -148,7 +148,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                 );
               },
               child: Text(
-                'Åifrenizi mi unuttunuz?',
+                'Şifrenizi mi unuttunuz?',
                 style: GoogleFonts.inter(
                   color: primaryColor,
                   fontWeight: FontWeight.w600,
@@ -161,7 +161,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
         const SizedBox(height: 32),
         AppButton(
-          text: 'GiriÅŸ Yap',
+          text: 'Giriş Yap',
           onPressed: _handleSignIn,
           isLoading: authState.isLoading,
         ),

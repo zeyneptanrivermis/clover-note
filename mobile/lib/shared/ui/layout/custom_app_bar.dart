@@ -1,4 +1,4 @@
-﻿import 'dart:ui';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mobile/core/theme/app_colors.dart';
@@ -10,6 +10,7 @@ import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 enum AppBarAction { calendar, notifications, none }
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  static const double barHeight = 68.0;
   final String title;
   final Widget? leading;
   final List<Widget>? actions;

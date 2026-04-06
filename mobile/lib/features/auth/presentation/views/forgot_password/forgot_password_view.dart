@@ -27,7 +27,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
   Future<void> _handleSendResetLink() async {
     final email = _emailController.text.trim();
     if (email.isEmpty) {
-      _showSnackBar('LÃ¼tfen e-posta adresinizi girin.', isError: true);
+      _showSnackBar('Lütfen e-posta adresinizi girin.', isError: true);
       return;
     }
 
@@ -128,7 +128,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'Åifre SÄ±fÄ±rlama',
+                      'Åifre Sıfırlama',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineLarge?.copyWith(
                         fontSize: 28,
@@ -138,7 +138,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'E-posta adresinizi girin, size ÅŸifre sÄ±fÄ±rlama baÄŸlantÄ±sÄ± gÃ¶nderelim.',
+                      'E-posta adresinizi girin, size şifre sıfırlama bağlantısı gönderelim.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontSize: 16,
@@ -159,7 +159,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
               ),
               const SizedBox(height: 32),
               AppButton(
-                text: 'SÄ±fÄ±rlama BaÄŸlantÄ±sÄ± GÃ¶nder',
+                text: 'Sıfırlama Bağlantısı Gönder',
                 onPressed: _handleSendResetLink,
                 isLoading: authState.isLoading,
               ),

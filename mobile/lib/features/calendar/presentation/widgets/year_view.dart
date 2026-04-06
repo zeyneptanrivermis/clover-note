@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../pages/wrapped_story_page.dart';
 
@@ -13,51 +13,14 @@ class YearView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const SizedBox(height: 24),
           // Heatmap Card
           _buildHeatmapCard(),
-          const SizedBox(height: 32),
-
-          // Yearly Summary
-          Text(
-            'YILLIK Ã–ZET',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.2,
-              color: AppColors.lightSubtle,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _buildSummaryCard(
-                  icon: Icons.description_rounded,
-                  value: '124',
-                  label: 'PaylaÅŸÄ±lan Notlar',
-                  iconColor: AppColors.lightPrimary,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildSummaryCard(
-                  icon: Icons.local_fire_department_rounded,
-                  value: '14g',
-                  label: 'En Uzun Seri',
-                  iconColor: Colors.red,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
 
           // Wrapped Banner
           _buildWrappedBanner(context),
-          const SizedBox(height: 32),
-
-          // Months Grid
-          _buildMonthsGrid(),
-          const SizedBox(height: 100), // Space for FAB
+          const SizedBox(height: 100), // Space for bottom
         ],
       ),
     );
@@ -240,13 +203,13 @@ class YearView extends StatelessWidget {
   Widget _buildMonthsGrid() {
     final months = [
       'Oca',
-      'Åub',
+      'Şub',
       'Mar',
       'Nis',
       'May',
       'Haz',
       'Tem',
-      'AÄŸu',
+      'Ağu',
       'Eyl',
       'Eki',
       'Kas',
@@ -287,8 +250,8 @@ class YearView extends StatelessWidget {
                 itemBuilder: (context, i) {
                   return Container(
                     decoration: BoxDecoration(
-                      color: (i + index) % 5 == 0
-                          ? AppColors.lightPrimary.withOpacity(0.4)
+                      color: isDark 
+                          ? AppColors.white.withOpacity(0.05) 
                           : AppColors.lightSurface,
                       borderRadius: BorderRadius.circular(2),
                     ),

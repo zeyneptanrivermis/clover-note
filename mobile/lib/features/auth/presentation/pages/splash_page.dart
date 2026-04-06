@@ -27,7 +27,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   }
 
   Future<void> _initializeApp() async {
-    // 1. GÃ¶rsel animasyon sÃ¼resi (1.5 saniye)
+    // 1. Görsel animasyon süresi (1.5 saniye)
     Timer(const Duration(milliseconds: 1500), () {
       if (mounted) {
         setState(() {
@@ -37,14 +37,14 @@ class _SplashPageState extends ConsumerState<SplashPage> {
       }
     });
 
-    // 2. Yetkilendirme kontrolÃ¼ (Token check) via Repository
+    // 2. Yetkilendirme kontrolü (Token check) via Repository
     final authRepo = ref.read(authRepositoryProvider);
     final result = await authRepo.hasValidToken();
     
     final bool isLoggedIn = result.fold((_) => false, (valid) => valid);
 
     if (isLoggedIn) {
-      // BaÅŸarÄ±lÄ± ise SignalR baÄŸlantÄ±sÄ±nÄ± baÅŸlat
+      // Başarılı ise SignalR bağlantısını başlat
       SignalRService.instance.connect();
     }
 
@@ -58,7 +58,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   }
 
   void _handleNavigation() {
-    // Hem animasyon bitmiÅŸ olmalÄ± hem de veri kontrolÃ¼ tamamlanmÄ±ÅŸ olmalÄ±
+    // Hem animasyon bitmiş olmalı hem de veri kontrolü tamamlanmış olmalı
     if (_isAnimationFinished && !_isChecking) {
       final targetRoute = _isAuthenticated ? AppRouter.home : AppRouter.auth;
       Navigator.pushReplacementNamed(context, targetRoute);

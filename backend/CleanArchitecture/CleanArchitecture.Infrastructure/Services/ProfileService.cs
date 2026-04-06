@@ -46,6 +46,7 @@ public class ProfileService : IProfileService
 
     public async Task<Response<object>> GetProfileAsync()
     {
+<<<<<<< Updated upstream:backend/CleanArchitecture/CleanArchitecture.Infrastructure/Services/ProfileService.cs
         var user = await GetCurrentUserAsync(tracking: false, includeProfile: true, includeInterests: true);
 
         if (user == null) return new Response<object>("User not found.");
@@ -69,6 +70,51 @@ public class ProfileService : IProfileService
             FollowerCount = followerCount,
             FollowingCount = followingCount
         });
+=======
+        try 
+        {
+            var user = await GetCurrentUserAsync(tracking: false, includeProfile: true, includeInterests: true);
+
+            if (user == null) 
+            {
+                Console.WriteLine($"[PROFILE_ERROR] User not found for IdentityId: {_authenticatedUser.UserId}");
+                return new Response<object>("User not found.");
+            }
+
+            var appUser = await _dbContext.Set<CleanArchitecture.Infrastructure.Models.ApplicationUser>().FirstOrDefaultAsync(u => u.Id == _authenticatedUser.UserId);
+            
+            var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
+            var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
+
+            var notesCount = await _dbContext.Notes.CountAsync(n => n.CreatorId == user.Id);
+            var likesCount = await _dbContext.NoteLikes.CountAsync(nl => nl.Note.CreatorId == user.Id);
+
+            // Mobil uygulama için hem küçük hem büyük harf varyasyonlarını tek bir standartta dönelim
+            return new Response<object>(new
+            {
+                Id = user.Id,
+                name = user.Name,
+                surname = user.Surname,
+                userName = appUser?.UserName,
+                bio = user.Profile?.Bio,
+                universityName = user.Profile?.University?.ToString(),
+                departmentName = user.Profile?.Department?.ToString(),
+                avatarUrl = user.Profile?.AvatarUrl,
+                isPrivate = user.Profile?.IsPrivate ?? false,
+                interests = user.UserInterests.Select(i => (int)i.Interest).ToList(),
+                followerCount = followerCount,
+                followingCount = followingCount,
+                notesCount = notesCount,
+                likesCount = likesCount
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[PROFILE_ERROR] Critical failure: {ex.Message}");
+            Console.WriteLine(ex.StackTrace);
+            return new Response<object>("An error occurred while loading profile.");
+        }
+>>>>>>> Stashed changes:backend/CleanArchitecture/CleanArchitecture.Infrastructure/Services/profile/ProfileService.cs
     }
 
     public async Task<Response<object>> GetProfileAsync(Guid userId)
@@ -103,8 +149,13 @@ public class ProfileService : IProfileService
             Department = user.Profile?.Department?.ToString(),
             user.Profile?.AvatarUrl,
             IsPrivate = user.Profile?.IsPrivate ?? false,
+<<<<<<< Updated upstream:backend/CleanArchitecture/CleanArchitecture.Infrastructure/Services/ProfileService.cs
             Interests = user.UserInterests.Select(i => i.Interest.ToString()).ToList(),
             FollowerCount = followerCount,
+=======
+            Interests = user.UserInterests.Select(i => (int)i.Interest).ToList(),
+            FollowersCount = followerCount,
+>>>>>>> Stashed changes:backend/CleanArchitecture/CleanArchitecture.Infrastructure/Services/profile/ProfileService.cs
             FollowingCount = followingCount,
             FollowStatus = (int)followStatus
         });

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../widgets/week_view.dart';
 import '../widgets/month_view.dart';
@@ -27,87 +27,86 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
         children: [
           Column(
             children: [
-              const SizedBox(height: 80), // Space for CustomAppBar
+              SliverPageLayout.box(context),
               // View Toggle
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.white.withOpacity(0.05)
-                    : AppColors.lightBorder.withOpacity(0.5),
-                borderRadius: BorderRadius.circular(16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.white.withOpacity(0.05)
+                        : AppColors.lightBorder.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildToggleButton(0, 'Hafta', isDark),
+                      _buildToggleButton(1, 'Ay', isDark),
+                      _buildToggleButton(2, 'Yıl', isDark),
+                    ],
+                  ),
+                ),
               ),
-              child: Row(
-                children: [
-                   _buildToggleButton(0, 'Hafta', isDark),
-                  _buildToggleButton(1, 'Ay', isDark),
-                  _buildToggleButton(2, 'YÄ±l', isDark),
-                ],
+              Expanded(
+                child: IndexedStack(
+                  index: _viewIndex,
+                  children: [
+                    WeekView(isDark: isDark),
+                    MonthView(isDark: isDark),
+                    YearView(isDark: isDark),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          // Floating App Bar
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: CustomAppBar(
+              selectedAction: AppBarAction.calendar,
+              leading: IconButton(
+                icon: Icon(
+                  Icons.arrow_back,
+                  color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                  size: 20,
+                ),
+                onPressed: () => Navigator.pop(context),
               ),
             ),
           ),
-
-          Expanded(
-            child: IndexedStack(
-              index: _viewIndex,
-              children: [
-                WeekView(isDark: isDark),
-                MonthView(isDark: isDark),
-                YearView(isDark: isDark),
-              ],
+          // Custom Bottom Nav Bar
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: CustomBottomNavBar(
+              currentIndex: -1,
+              isHubOpen: false,
+              onTap: (index) {
+                Navigator.popUntil(context, (route) => route.isFirst);
+                MainWrapper.globalKey.currentState?.switchToTab(index);
+              },
+              onAddTap: () {
+                Navigator.popUntil(context, (route) => route.isFirst);
+              },
             ),
           ),
         ],
       ),
-      // Floating App Bar
-      Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        child: CustomAppBar(
-          selectedAction: AppBarAction.calendar,
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-              size: 20,
-            ),
-            onPressed: () => Navigator.pop(context),
-          ),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 100),
+        child: FloatingActionButton(
+          onPressed: () {},
+          backgroundColor: AppColors.lightPrimary,
+          elevation: 10,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          child: const Icon(Icons.add, size: 28, color: AppColors.white),
         ),
       ),
-      // Custom Bottom Nav Bar
-      Positioned(
-        bottom: 0,
-        left: 0,
-        right: 0,
-        child: CustomBottomNavBar(
-          currentIndex: -1,
-          isHubOpen: false,
-          onTap: (index) {
-            Navigator.popUntil(context, (route) => route.isFirst);
-            MainWrapper.globalKey.currentState?.switchToTab(index);
-          },
-          onAddTap: () {
-            Navigator.popUntil(context, (route) => route.isFirst);
-          },
-        ),
-      ),
-    ],
-  ),
-  floatingActionButton: Padding(
-    padding: const EdgeInsets.only(bottom: 100),
-    child: FloatingActionButton(
-      onPressed: () {},
-      backgroundColor: AppColors.lightPrimary,
-      elevation: 10,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: const Icon(Icons.add, size: 28, color: AppColors.white),
-    ),
-  ),
-);
+    );
   }
 
   Widget _buildToggleButton(int index, String label, bool isDark) {

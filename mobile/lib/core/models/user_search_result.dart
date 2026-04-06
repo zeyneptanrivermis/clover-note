@@ -1,20 +1,6 @@
 import 'dart:convert';
-
-enum FollowStatus {
-  none(0),
-  pending(1),
-  following(2);
-
-  final int value;
-  const FollowStatus(this.value);
-
-  factory FollowStatus.fromInt(int value) {
-    return FollowStatus.values.firstWhere(
-      (e) => e.value == value,
-      orElse: () => FollowStatus.none,
-    );
-  }
-}
+import '../enums/follow_status.dart';
+export '../enums/follow_status.dart';
 
 class UserSearchResult {
   final String id;
@@ -32,12 +18,22 @@ class UserSearchResult {
   });
 
   factory UserSearchResult.fromJson(Map<String, dynamic> json) {
+    // Handle follow status from either bool (IsFollowing) or int (followStatus)
+    dynamic rawFollowStatus = json['followStatus'] ?? json['FollowStatus'] ?? json['isFollowing'] ?? json['IsFollowing'];
+    FollowStatus status = FollowStatus.none;
+    
+    if (rawFollowStatus is bool) {
+      status = rawFollowStatus ? FollowStatus.following : FollowStatus.none;
+    } else if (rawFollowStatus is int) {
+      status = FollowStatus.fromInt(rawFollowStatus);
+    }
+
     return UserSearchResult(
-      id: json['id'],
-      fullName: json['fullName'],
-      userName: json['userName'],
-      avatarUrl: json['avatarUrl'],
-      followStatus: FollowStatus.fromInt(json['followStatus']),
+      id: (json['id'] ?? json['Id'] ?? json['userId'] ?? json['UserId'])?.toString() ?? '',
+      fullName: (json['fullName'] ?? json['FullName'] ?? json['name'] ?? json['Name'])?.toString() ?? '',
+      userName: (json['userName'] ?? json['UserName'] ?? json['username'] ?? json['Username'])?.toString() ?? '',
+      avatarUrl: (json['avatarUrl'] ?? json['AvatarUrl'] ?? json['imageUrl'] ?? json['ImageUrl'])?.toString(),
+      followStatus: status,
     );
   }
 
