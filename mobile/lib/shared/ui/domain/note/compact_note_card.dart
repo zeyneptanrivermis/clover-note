@@ -9,6 +9,7 @@ class CompactNoteCard extends StatelessWidget {
   final String likes;
   final String downloads;
   final bool hasImage;
+  final String noteId;
 
   const CompactNoteCard({
     super.key,
@@ -18,6 +19,7 @@ class CompactNoteCard extends StatelessWidget {
     required this.likes,
     required this.downloads,
     this.hasImage = false,
+    required this.noteId,
   });
 
   @override

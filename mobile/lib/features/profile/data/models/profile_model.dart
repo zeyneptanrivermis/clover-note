@@ -1,6 +1,8 @@
 class ProfileModel {
+  final String? id;
   final String? name;
   final String? surname;
+  final String? username;
   final String? avatarUrl;
   final String? bio;
   final int? universite;
@@ -21,6 +23,7 @@ class ProfileModel {
   ProfileModel({
     this.name,
     this.surname,
+    this.username,
     this.avatarUrl,
     this.bio,
     this.universite,
@@ -33,14 +36,19 @@ class ProfileModel {
     this.followingCount,
     this.followStatus,
     this.isPrivate = false,
+<<<<<<< Updated upstream
     this.userName,
+=======
+>>>>>>> Stashed changes
     this.id,
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
     return ProfileModel(
+      id: json['id'] as String? ?? json['Id'] as String?,
       name: json['name'] as String? ?? json['firstName'] as String? ?? json['FirstName'] as String?,
       surname: json['surname'] as String? ?? json['lastName'] as String? ?? json['LastName'] as String?,
+      username: json['username'] as String? ?? json['userName'] as String? ?? json['UserName'] as String?,
       avatarUrl: (json['avatarUrl'] ?? json['imageUrl'] ?? json['profileImage'] ?? json['photoUrl'] ?? json['photo'] ?? json['AvatarUrl']) as String?,
       bio: (json['bio'] ?? json['Bio']) as String?,
       universite: _parseInt(json['universite'] ?? json['university'] ?? json['University']),
@@ -74,21 +82,14 @@ class ProfileModel {
 
   Map<String, dynamic> toJson() {
     return {
-      if (name != null) 'name': name,
-      if (surname != null) 'surname': surname,
-      if (avatarUrl != null) 'avatarUrl': avatarUrl,
-      if (bio != null) 'bio': bio,
-      if (universite != null) 'universite': universite,
-      if (departman != null) 'departman': departman,
+      'name': name,
+      'surname': surname,
+      'username': username,
+      'avatarUrl': avatarUrl,
+      'bio': bio,
+      'universite': universite,
+      'departman': departman,
       'isPrivate': isPrivate,
     };
   }
 }
-
-
-
-
-
-
-
-

@@ -10,6 +10,7 @@ abstract class AuthRepository {
   Future<Either<Failure, void>> confirmEmail(String userId, String code);
   Future<Either<Failure, String>> forgotPassword(String email);
   Future<Either<Failure, String>> resetPassword(String email, String password, String token);
+  Future<Either<Failure, void>> refreshToken();
 }
 
 

@@ -75,4 +75,21 @@ public class NotesController : ControllerBase
             return StatusCode(500, ex.Message);
         }
     }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        var result = await _noteService.DeleteNoteAsync(id);
+
+        if (!result.Succeeded)
+        {
+            // Community koruması mesajını 409 Conflict ile döndür
+            if (result.Message?.Contains("community") == true)
+                return Conflict(result);
+
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
 }

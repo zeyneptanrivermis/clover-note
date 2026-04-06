@@ -83,6 +83,30 @@ class FollowService {
       rethrow;
     }
   }
+
+  Future<List<dynamic>> getFollowers(String userId) async {
+    try {
+      final response = await _dio.get(ApiEndpoints.followers(userId));
+      final data = response.data;
+      if (data is Map && data['data'] != null) return data['data'] as List<dynamic>;
+      if (data is List) return data;
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<List<dynamic>> getFollowing(String userId) async {
+    try {
+      final response = await _dio.get(ApiEndpoints.following(userId));
+      final data = response.data;
+      if (data is Map && data['data'] != null) return data['data'] as List<dynamic>;
+      if (data is List) return data;
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
 }
 
 

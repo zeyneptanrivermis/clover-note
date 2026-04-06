@@ -30,7 +30,11 @@ class _MonthViewState extends State<MonthView> {
     final date = selectedDate ?? DateTime.now();
 
     final weekdays = [
+<<<<<<< Updated upstream
       "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"
+=======
+      "Pzt","Sal","Çar","Per","Cum","Cmt","Paz"
+>>>>>>> Stashed changes
     ];
 
     return "${weekdays[date.weekday - 1]} ${date.day}";
@@ -39,8 +43,13 @@ class _MonthViewState extends State<MonthView> {
   Widget _buildMonthHeader() {
 
     final months = [
+<<<<<<< Updated upstream
       "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
       "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+=======
+      "Ocak","Åubat","Mart","Nisan","Mayıs","Haziran",
+      "Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"
+>>>>>>> Stashed changes
     ];
 
     final monthName = months[focusedMonth.month - 1];
@@ -206,9 +215,6 @@ class _MonthViewState extends State<MonthView> {
 
           const SizedBox(height: 32),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
               Text(
                 "${_getSelectedDateLabel()} Etkinlikleri",
                 style: TextStyle(
@@ -219,9 +225,8 @@ class _MonthViewState extends State<MonthView> {
                       : AppColors.lightHeading,
                 ),
               ),
-            ],
-          ),
 
+<<<<<<< Updated upstream
           const SizedBox(height: 16),
 
 
@@ -233,6 +238,28 @@ class _MonthViewState extends State<MonthView> {
                 color: AppColors.lightSubtle,
                 fontSize: 14,
               ),
+=======
+          const SizedBox(height: 24),
+          
+          Center(
+            child: Column(
+              children: [
+                Icon(
+                  Icons.event_busy_rounded,
+                  size: 48,
+                  color: widget.isDark ? AppColors.white.withOpacity(0.2) : AppColors.lightSubtle.withOpacity(0.3),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Bu gün için kayıtlı bir etkinlik bulunmuyor.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: widget.isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+>>>>>>> Stashed changes
             ),
           ),
 
@@ -244,7 +271,11 @@ class _MonthViewState extends State<MonthView> {
 
   Widget _buildWeekdayLabels() {
 
+<<<<<<< Updated upstream
     final weekdays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+=======
+    final weekdays = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+>>>>>>> Stashed changes
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -372,6 +403,8 @@ class _MonthViewState extends State<MonthView> {
     );
   }
 }
+
+
 
 
 

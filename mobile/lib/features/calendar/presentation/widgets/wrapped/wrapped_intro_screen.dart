@@ -35,7 +35,7 @@ class WrappedIntroScreen extends StatelessWidget {
                 ),
               ),
               const Text(
-                'Senin\nAkademik\nYolculuÄŸun',
+                'Senin\nAkademik\nYolculuğun',
                 style: TextStyle(
                   fontSize: 40,
                   fontWeight: FontWeight.w800,
@@ -48,13 +48,13 @@ class WrappedIntroScreen extends StatelessWidget {
               // Stats Cards
               _buildStatCard(
                 title: 'TOPLAM ODAKLANMA',
-                value: '482 Saat\nÃ‡alÄ±ÅŸma',
+                value: '482 Saat\nÇalışma',
                 icon: Icons.access_time_rounded,
               ),
               const SizedBox(height: 16),
               _buildStatCard(
                 title: 'TOPLULUK KATKISI',
-                value: '124 Not PaylaÅŸtÄ±n',
+                value: '124 Not Paylaştın',
                 icon: Icons.note_add_rounded,
               ),
               
@@ -80,7 +80,7 @@ class WrappedIntroScreen extends StatelessWidget {
                     Icon(Icons.share_rounded, color: isDark ? const Color(0xFF4a6b4a) : const Color(0xFF4a6b4a), size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      'PaylaÅŸ',
+                      'Paylaş',
                       style: TextStyle(
                         color: isDark ? const Color(0xFF4a6b4a) : const Color(0xFF4a6b4a),
                         fontWeight: FontWeight.bold,
@@ -149,6 +149,7 @@ class WrappedIntroScreen extends StatelessWidget {
     );
   }
 }
+
 
 
 

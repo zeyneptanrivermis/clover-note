@@ -5,6 +5,7 @@ import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../../../comments/presentation/widgets/comments_bottom_sheet.dart';
+<<<<<<< Updated upstream
 import '../../domain/entities/note_entity.dart';
 import '../providers/note_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -31,6 +32,40 @@ class NoteDetailPage extends ConsumerStatefulWidget {
     this.description,
     this.likeCount,
     this.isHandwritten,
+=======
+import '../../data/repositories/note_repository_impl.dart';
+import '../../domain/repositories/note_repository.dart';
+import '../../data/models/note_list_item.dart';
+import 'package:intl/intl.dart';
+
+class NoteDetailPage extends StatefulWidget {
+  final String title;
+  final String author;
+  final String date;
+  final String description;
+  final bool isLiked;
+  final bool isSaved;
+  final String? likeCount;
+  final bool isHandwritten;
+  final String noteId;
+
+  final String? repositoryName;
+  final String? authorAvatarUrl;
+
+  const NoteDetailPage({
+    super.key,
+    required this.title,
+    required this.author,
+    required this.date,
+    required this.description,
+    this.repositoryName,
+    this.authorAvatarUrl,
+    this.isLiked = false,
+    this.isSaved = false,
+    this.likeCount = '0',
+    this.isHandwritten = false,
+    required this.noteId,
+>>>>>>> Stashed changes
   });
 
   @override
@@ -43,10 +78,20 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
   int? _selectedMarker;
   bool _isCommenting = false;
   final TextEditingController _commentController = TextEditingController();
+  final INoteRepository _noteRepository = NoteRepositoryImpl();
+  
+  String? _fetchedTitle;
+  String? _fetchedAuthor;
+  String? _fetchedDescription;
+  String? _fetchedDate;
+  String? _fetchedAuthorAvatar;
+  String? _fetchedRepoName;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
+<<<<<<< Updated upstream
     _isLiked = false; // Mock for now
     _isSaved = false; // Mock for now
     
@@ -64,6 +109,40 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
     final url = Uri.parse(note.fileUrl);
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
+=======
+    _isLiked = widget.isLiked;
+    _isSaved = widget.isSaved;
+
+    _fetchedTitle = widget.title;
+    _fetchedAuthor = widget.author;
+    _fetchedDescription = widget.description;
+    _fetchedDate = widget.date;
+    _fetchedAuthorAvatar = widget.authorAvatarUrl;
+    _fetchedRepoName = widget.repositoryName;
+
+    _loadNoteDetails();
+  }
+
+  Future<void> _loadNoteDetails() async {
+    try {
+      final note = await _noteRepository.getNoteById(widget.noteId);
+      if (note != null && mounted) {
+        setState(() {
+          _fetchedTitle = note.title;
+          _fetchedAuthor = note.creatorName;
+          _fetchedDescription = note.description;
+          _fetchedDate = DateFormat('dd MMM yyyy').format(note.createdAt);
+          _fetchedAuthorAvatar = note.creatorAvatarUrl;
+          _fetchedRepoName = note.universityName;
+          _isLiked = note.isLiked;
+          _isLoading = false;
+        });
+      } else {
+        if (mounted) setState(() => _isLoading = false);
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+>>>>>>> Stashed changes
     }
   }
 
@@ -131,10 +210,10 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                     padding: const EdgeInsets.all(16.0),
                     child: Row(
                       children: [
-                        const CircleAvatar(
+                        CircleAvatar(
                           radius: 20,
                           backgroundImage: NetworkImage(
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuBWIuxplhesC19wbj1z44tQLRPKW5NyVbmab_LhaVEAtzj73h20JX5LBHAKk27KsAXV1Uy89oYDbyJxg-xw1auYqVSEjbW9GW-CudfwN1V1aWOsBP3sP2vO9mfkJccRqUNNZv2jddFPhsyiMBarqT_wLmNZPEMFy5LjiPylaMeTtge1nsSokNPTtIdRTec_IOhuB9OjHCnIv_bit9_Qr5odb91juN_QBv9VqLxEkzrLuJEo3fjBiBYJPIdReo0Mllum0J67vCUuRGA5',
+                            _fetchedAuthorAvatar ?? 'https://i.pravatar.cc/150?u=$_fetchedAuthor',
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -143,7 +222,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Alex Rivera',
+                                _fetchedAuthor ?? '',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -163,7 +242,11 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                                   ),
                                   children: [
                                     TextSpan(
+<<<<<<< Updated upstream
                                       text: 'Matematik Topluluğu',
+=======
+                                      text: _fetchedRepoName ?? 'Genel Topluluk',
+>>>>>>> Stashed changes
                                       style: TextStyle(
                                         color: isDark
                                             ? AppColors.darkPrimary
@@ -213,7 +296,11 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
+<<<<<<< Updated upstream
                           note.title,
+=======
+                          _fetchedTitle ?? '',
+>>>>>>> Stashed changes
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -222,7 +309,11 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                         ),
                         const SizedBox(height: 8),
                         Text(
+<<<<<<< Updated upstream
                           note.description ?? '',
+=======
+                          _fetchedDescription ?? '',
+>>>>>>> Stashed changes
                           style: TextStyle(
                             fontSize: 14,
                             height: 1.5,
@@ -285,7 +376,11 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
+<<<<<<< Updated upstream
                                             note.title,
+=======
+                                            '${(_fetchedTitle ?? "Not").replaceAll(" ", "_")}.pdf',
+>>>>>>> Stashed changes
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
@@ -335,7 +430,11 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                       children: [
                         _buildAction(
                           Icons.favorite,
+<<<<<<< Updated upstream
                           '${note.likeCount}',
+=======
+                          widget.likeCount ?? '0',
+>>>>>>> Stashed changes
                           Colors.redAccent,
                         ),
                         const SizedBox(width: 24),
@@ -350,7 +449,11 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                           },
                           child: _buildAction(
                             Icons.chat_bubble,
+<<<<<<< Updated upstream
                             '${note.commentCount}',
+=======
+                            '0',
+>>>>>>> Stashed changes
                             isDark
                                 ? AppColors.darkPrimary
                                 : AppColors.lightPrimary,
@@ -524,7 +627,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                 ),
                 child: Center(
                   child: Icon(
-                    Icons.functions,
+                    Icons.groups_rounded,
                     color: isDark
                         ? AppColors.darkPrimary
                         : AppColors.lightPrimary,
@@ -537,7 +640,11 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
+<<<<<<< Updated upstream
                       'Matematik Topluluğu',
+=======
+                      _fetchedRepoName ?? 'Topluluk',
+>>>>>>> Stashed changes
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -547,7 +654,11 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                       ),
                     ),
                     Text(
+<<<<<<< Updated upstream
                       '12.4b Öğrenci • 250 Çevrimiçi',
+=======
+                      'Detaylar için tıklayın',
+>>>>>>> Stashed changes
                       style: TextStyle(
                         fontSize: 12,
                         color: isDark
@@ -595,6 +706,15 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Henüz yorum yapılmamış.',
+            style: TextStyle(
+              fontSize: 13,
+              color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+              fontStyle: FontStyle.italic,
+            ),
           ),
           const SizedBox(height: 20),
           
@@ -756,6 +876,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                   ),
                 ),
           ),
+<<<<<<< Updated upstream
           
           const SizedBox(height: 24),
           _buildCommentItem(
@@ -787,6 +908,8 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
             time: '20dk önce',
             markerRef: 'Grafik üzerine',
           ),
+=======
+>>>>>>> Stashed changes
         ],
       ),
     );

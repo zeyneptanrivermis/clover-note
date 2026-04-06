@@ -48,6 +48,7 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
                   ),
                 ),
               ),
+<<<<<<< Updated upstream
               Expanded(
                 child: IndexedStack(
                   index: _viewIndex,
@@ -74,6 +75,14 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
                   size: 20,
                 ),
                 onPressed: () => Navigator.pop(context),
+=======
+              child: Row(
+                children: [
+                   _buildToggleButton(0, 'Hafta', isDark),
+                  _buildToggleButton(1, 'Ay', isDark),
+                  _buildToggleButton(2, 'Yıl', isDark),
+                ],
+>>>>>>> Stashed changes
               ),
             ),
           ),
@@ -96,6 +105,7 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
           ),
         ],
       ),
+<<<<<<< Updated upstream
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 100),
         child: FloatingActionButton(
@@ -104,6 +114,15 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
           elevation: 10,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           child: const Icon(Icons.add, size: 28, color: AppColors.white),
+=======
+      // Floating App Bar
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: const CustomAppBar(
+          selectedAction: AppBarAction.calendar,
+>>>>>>> Stashed changes
         ),
       ),
     );
@@ -148,6 +167,7 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
     );
   }
 }
+
 
 
 

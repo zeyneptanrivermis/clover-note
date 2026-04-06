@@ -44,7 +44,7 @@ class WrappedCommunityScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text(
-                    'Favori\nTopluluÄŸun',
+                    'Favori\nTopluluğun',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 36,
@@ -106,7 +106,7 @@ class WrappedCommunityScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 32),
                         const Text(
-                          'Matematik TopluluÄŸu',
+                          'Matematik Topluluğu',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -115,7 +115,7 @@ class WrappedCommunityScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'AKADEMÄ°K DÄ°NAMÄ°KLER',
+                          'AKADEMİK DİNAMİKLER',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -143,12 +143,12 @@ class WrappedCommunityScreen extends StatelessWidget {
                               fontWeight: FontWeight.w500,
                             ),
                             children: [
-                              TextSpan(text: 'Burada en Ã§ok vakit geÃ§irdin ve '),
+                              TextSpan(text: 'Burada en çok vakit geçirdin ve '),
                               TextSpan(
-                                text: '45 tartÄ±ÅŸmaya',
+                                text: '45 tartışmaya',
                                 style: TextStyle(fontWeight: FontWeight.w800),
                               ),
-                              TextSpan(text: ' katÄ±ldÄ±n.'),
+                              TextSpan(text: ' katıldın.'),
                             ],
                           ),
                         ),
@@ -165,6 +165,7 @@ class WrappedCommunityScreen extends StatelessWidget {
     );
   }
 }
+
 
 
 

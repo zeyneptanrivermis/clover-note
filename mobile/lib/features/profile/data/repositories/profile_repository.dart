@@ -64,6 +64,27 @@ class ProfileRepository {
     throw ApiException(message: 'Avatar yükleme başarısız oldu.');
   }
 
+  Future<List<String>> getDefaultAvatars() async {
+    final response = await _dio.get(ApiEndpoints.defaultAvatars);
+    final data = response.data;
+    if (data is Map<String, dynamic> && data.containsKey('data')) {
+      return (data['data'] as List).cast<String>();
+    }
+    return (data as List).cast<String>();
+  }
+
+  Future<String> setDefaultAvatar(String avatarUrl) async {
+    final response = await _dio.post(
+      ApiEndpoints.setDefaultAvatar,
+      data: {'avatarUrl': avatarUrl},
+    );
+    final data = response.data as Map<String, dynamic>;
+    if (data['succeeded'] == true || data['Succeeded'] == true) {
+      return (data['data'] ?? data['Data'] ?? avatarUrl) as String;
+    }
+    throw ApiException(message: 'Avatar ayarlanırken hata oluştu.');
+  }
+
   Future<String> updateInterests(List<int> interests) async {
     final response = await _dio.put(
       ApiEndpoints.updateInterests,

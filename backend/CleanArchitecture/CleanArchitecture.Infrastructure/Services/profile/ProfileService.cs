@@ -48,6 +48,7 @@ public class ProfileService : IProfileService
     {
         try 
         {
+<<<<<<< Updated upstream
             var user = await GetCurrentUserAsync(tracking: false, includeProfile: true, includeInterests: true);
 
             if (user == null) 
@@ -89,6 +90,23 @@ public class ProfileService : IProfileService
             Console.WriteLine(ex.StackTrace);
             return new Response<object>("An error occurred while loading profile.");
         }
+=======
+            Id = user.Id,
+            FirstName = user.Name,
+            LastName = user.Surname,
+            UserName = appUser?.UserName,
+            user.Profile?.Bio,
+            University = user.Profile?.University?.ToString(),
+            Department = user.Profile?.Department?.ToString(),
+            user.Profile?.AvatarUrl,
+            IsPrivate = user.Profile?.IsPrivate ?? false,
+            Interests = user.UserInterests.Select(i => i.Interest.ToString()).Distinct().ToList(),
+            FollowersCount = followerCount,
+            FollowingCount = followingCount,
+            NotesCount = notesCount,
+            LikesCount = likesCount
+        });
+>>>>>>> Stashed changes
     }
 
     public async Task<Response<object>> GetProfileAsync(string userIdOrUsername)
@@ -166,6 +184,7 @@ public class ProfileService : IProfileService
         return new Response<object>(new
         {
             Id = user.Id,
+<<<<<<< Updated upstream
             name = user.Name,
             surname = user.Surname,
             userName = appUser?.UserName,
@@ -180,6 +199,22 @@ public class ProfileService : IProfileService
             notesCount = notesCount,
             likesCount = likesCount,
             followStatus = (int)followStatus
+=======
+            FirstName = user.Name,
+            LastName = user.Surname,
+            UserName = appUser?.UserName,
+            user.Profile?.Bio,
+            University = user.Profile?.University?.ToString(),
+            Department = user.Profile?.Department?.ToString(),
+            user.Profile?.AvatarUrl,
+            IsPrivate = user.Profile?.IsPrivate ?? false,
+            Interests = user.UserInterests.Select(i => i.Interest.ToString()).Distinct().ToList(),
+            FollowersCount = followerCount,
+            FollowingCount = followingCount,
+            NotesCount = notesCount,
+            LikesCount = likesCount,
+            FollowStatus = (int)followStatus
+>>>>>>> Stashed changes
         });
     }
 
@@ -217,7 +252,7 @@ public class ProfileService : IProfileService
         if (request.Interests != null)
         {
             _dbContext.UserInterests.RemoveRange(user.UserInterests);
-            foreach (var interest in request.Interests)
+            foreach (var interest in request.Interests.Distinct())
             {
                 _dbContext.UserInterests.Add(new Core.Entities.Profiles.UserInterest
                 {
@@ -264,7 +299,7 @@ public class ProfileService : IProfileService
         if (user == null) return new Response<string>("User not found.");
 
         _dbContext.UserInterests.RemoveRange(user.UserInterests);
-        foreach (var interest in request.Interests)
+        foreach (var interest in request.Interests.Distinct())
         {
             _dbContext.UserInterests.Add(new Core.Entities.Profiles.UserInterest
             {
@@ -283,8 +318,35 @@ public class ProfileService : IProfileService
 
         if (user == null) return new Response<List<int>>("User not found.");
 
-        var interests = user.UserInterests.Select(i => (int)i.Interest).ToList();
+        var interests = user.UserInterests.Select(i => (int)i.Interest).Distinct().ToList();
         return new Response<List<int>>(interests);
+    }
+
+    public async Task<Response<List<string>>> GetDefaultAvatarsAsync()
+    {
+        var urls = await _blobStorage.GetDefaultAvatarsAsync();
+        return new Response<List<string>>(urls);
+    }
+
+    public async Task<Response<string>> SetDefaultAvatarAsync(string avatarUrl)
+    {
+        var user = await GetCurrentUserAsync(tracking: true, includeProfile: true, includeInterests: false);
+
+        if (user == null) return new Response<string>("User not found.");
+
+        if (user.Profile == null)
+        {
+            user.Profile = new UserProfile
+            {
+                UserId = user.Id
+            };
+            _dbContext.Profiles.Add(user.Profile);
+        }
+
+        user.Profile.AvatarUrl = avatarUrl;
+        await _dbContext.SaveChangesAsync();
+
+        return new Response<string>(avatarUrl, "Profile avatar updated successfully.");
     }
 
     public async Task<Response<string>> DeleteUserAsync()
