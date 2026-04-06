@@ -12,6 +12,12 @@ export interface CreateNoteRequest {
   visibility: VisibilityType;
 }
 
+export interface UpdateNoteRequest {
+  title?: string;
+  file?: File;
+  visibility?: VisibilityType;
+}
+
 export interface NoteListItem {
   id: string;
   title: string;
@@ -21,6 +27,7 @@ export interface NoteListItem {
   repositoryId?: string;
   repositoryName?: string;
   createdAt: string;
+  tags?: string[];
 }
 
 export interface NoteListResponse {
@@ -33,6 +40,12 @@ export interface NoteCreateResponse {
   succeeded: boolean;
   message: string;
   data?: { id: string; title: string; fileUrl: string };
+}
+
+export interface NoteDetailResponse {
+  succeeded: boolean;
+  message: string;
+  data?: NoteListItem;
 }
 
 @Injectable({
@@ -56,6 +69,10 @@ export class NoteService {
     return this.http.get<NoteListResponse>(this.baseUrl, { headers: this.getHeaders() });
   }
 
+  getNoteById(id: string): Observable<NoteDetailResponse> {
+    return this.http.get<NoteDetailResponse>(`${this.baseUrl}/${id}/open`, { headers: this.getHeaders() });
+  }
+
   createNote(request: CreateNoteRequest): Observable<NoteCreateResponse> {
     const formData = new FormData();
     formData.append('Title', request.title);
@@ -66,6 +83,16 @@ export class NoteService {
     }
 
     return this.http.post<NoteCreateResponse>(this.baseUrl, formData, {
+      headers: this.getHeaders()
+    });
+  }
+
+  updateNote(id: string, request: UpdateNoteRequest): Observable<NoteCreateResponse> {
+    const formData = new FormData();
+    if (request.title) formData.append('Title', request.title);
+    if (request.visibility) formData.append('Visibility', request.visibility);
+    if (request.file) formData.append('File', request.file, request.file.name);
+    return this.http.put<NoteCreateResponse>(`${this.baseUrl}/${id}`, formData, {
       headers: this.getHeaders()
     });
   }

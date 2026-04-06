@@ -21,7 +21,10 @@ export class ProfileComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
   heatmapCells: { classes: string }[] = [];
-  
+
+  activeTab: 'overview' | 'activity' = 'overview';
+  activityLog: { type: string; title: string; timestamp: string }[] = [];
+
   // Modal State
   isModalOpen = false;
   editForm!: FormGroup;
@@ -35,6 +38,13 @@ export class ProfileComponent implements OnInit {
   availableInterests: EnumModel[] = [];
   selectedInterests: number[] = [];
   isPrivate: boolean = false;
+
+  showFollowersModal = false;
+  showFollowingModal = false;
+  followersList: any[] = [];
+  followingList: any[] = [];
+  isLoadingFollowers = false;
+  isLoadingFollowing = false;
 
   get avatarUrl(): string {
     if (this.profile?.avatarUrl && !this.profile.avatarUrl.includes('clovernote.blob.core.windows.net')) {
@@ -82,6 +92,7 @@ export class ProfileComponent implements OnInit {
     this.initForm();
     this.subscribeToProfile();
     this.loadEnums();
+    this.loadActivityLog();
 
     this.route.paramMap.subscribe(params => {
       this.targetUserId = params.get('id');
@@ -274,6 +285,29 @@ export class ProfileComponent implements OnInit {
     return this.selectedInterests.includes(interestId);
   }
 
+  get currentStreak(): number {
+    const history = this.profile?.contributionHistory;
+    if (!history?.length) return 0;
+    let streak = 0;
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].count > 0) streak++;
+      else break;
+    }
+    return streak;
+  }
+
+  get lastWeekBars(): { label: string; height: number }[] {
+    const dayLabels = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const history = this.profile?.contributionHistory || [];
+    const last7 = history.slice(-7);
+    if (!last7.length) return dayLabels.map(l => ({ label: l, height: 0 }));
+    const max = Math.max(...last7.map(d => d.count), 1);
+    return last7.map(d => ({
+      label: dayLabels[new Date(d.date).getDay()],
+      height: Math.round((d.count / max) * 100)
+    }));
+  }
+
   closeModal(): void {
     this.isModalOpen = false;
     this.successMessage = '';
@@ -331,6 +365,7 @@ export class ProfileComponent implements OnInit {
         if (res.succeeded) {
           this.isSaving = false;
           this.successMessage = 'Profile updated successfully!';
+          this.logActivity('profile_edit', 'Updated profile');
           this.loadProfile(); // Refresh profile data
           setTimeout(() => this.closeModal(), 1500);
         } else {
@@ -345,6 +380,24 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  loadActivityLog(): void {
+    try {
+      this.activityLog = JSON.parse(localStorage.getItem('clover_activity_log') || '[]');
+    } catch {
+      this.activityLog = [];
+    }
+  }
+
+  formatActivityDate(timestamp: string): string {
+    const d = new Date(timestamp);
+    const now = new Date();
+    const diff = Math.floor((now.getTime() - d.getTime()) / 1000);
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
   generateHeatmap(): void {
     if (this.profile?.contributionHistory?.length) {
       this.heatmapCells = this.profile.contributionHistory.map(day => {
@@ -356,6 +409,45 @@ export class ProfileComponent implements OnInit {
         return { classes: level };
       });
     }
+  }
+
+  openFollowersModal(): void {
+    const userId = this.targetUserId || this.profile?.id;
+    if (!userId) return;
+    this.showFollowersModal = true;
+    this.isLoadingFollowers = true;
+    this.followersList = [];
+    this.followService.getFollowers(userId).subscribe({
+      next: (res) => {
+        this.followersList = res.data || [];
+        this.isLoadingFollowers = false;
+      },
+      error: () => { this.isLoadingFollowers = false; }
+    });
+  }
+
+  openFollowingModal(): void {
+    const userId = this.targetUserId || this.profile?.id;
+    if (!userId) return;
+    this.showFollowingModal = true;
+    this.isLoadingFollowing = true;
+    this.followingList = [];
+    this.followService.getFollowing(userId).subscribe({
+      next: (res) => {
+        this.followingList = res.data || [];
+        this.isLoadingFollowing = false;
+      },
+      error: () => { this.isLoadingFollowing = false; }
+    });
+  }
+
+  private logActivity(type: string, title: string): void {
+    try {
+      const log = JSON.parse(localStorage.getItem('clover_activity_log') || '[]');
+      log.unshift({ type, title, timestamp: new Date().toISOString() });
+      localStorage.setItem('clover_activity_log', JSON.stringify(log.slice(0, 50)));
+      this.activityLog = log.slice(0, 50);
+    } catch {}
   }
 
 }
