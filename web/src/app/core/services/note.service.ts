@@ -96,4 +96,10 @@ export class NoteService {
       headers: this.getHeaders()
     });
   }
+
+  deleteNote(id: string): Observable<NoteCreateResponse> {
+    return this.http.delete<NoteCreateResponse>(`${this.baseUrl}/${id}`, {
+      headers: this.getHeaders()
+    });
+  }
 }

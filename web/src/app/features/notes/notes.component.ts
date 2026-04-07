@@ -38,6 +38,12 @@ export class NotesComponent implements OnInit {
   editErrorMessage = '';
   editSuccessMessage = '';
 
+  // Delete state
+  showDeleteModal = false;
+  deletingNote: NoteListItem | null = null;
+  isDeleting = false;
+  deleteError = '';
+
   constructor(private noteService: NoteService, private sanitizer: DomSanitizer) {}
 
   ngOnInit(): void {
@@ -223,6 +229,40 @@ export class NotesComponent implements OnInit {
 
   formatDate(dateStr: string): string {
     return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  openDeleteModal(event: Event, note: NoteListItem): void {
+    event.stopPropagation();
+    this.deletingNote = note;
+    this.deleteError = '';
+    this.showDeleteModal = true;
+  }
+
+  closeDeleteModal(): void {
+    this.showDeleteModal = false;
+    this.deletingNote = null;
+  }
+
+  confirmDelete(): void {
+    if (!this.deletingNote) return;
+    this.isDeleting = true;
+    this.deleteError = '';
+
+    this.noteService.deleteNote(this.deletingNote.id).subscribe({
+      next: (res) => {
+        this.isDeleting = false;
+        if (res.succeeded) {
+          this.closeDeleteModal();
+          this.loadNotes();
+        } else {
+          this.deleteError = res.message || 'Silinemedi.';
+        }
+      },
+      error: (err) => {
+        this.isDeleting = false;
+        this.deleteError = err.error?.message || 'Bir hata oluştu.';
+      }
+    });
   }
 
   private logActivity(type: string, title: string): void {

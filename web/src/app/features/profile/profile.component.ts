@@ -33,6 +33,10 @@ export class ProfileComponent implements OnInit {
   avatarPreviewUrl: string | null = null;
   hasAvatarError = false;
 
+  defaultAvatars: string[] = [];
+  showDefaultAvatarPicker = false;
+  selectedDefaultAvatar: string | null = null;
+
   universities: EnumModel[] = [];
   departments: EnumModel[] = [];
   availableInterests: EnumModel[] = [];
@@ -61,6 +65,18 @@ export class ProfileComponent implements OnInit {
   get initials(): string {
     if (!this.profile) return 'U';
     return ((this.profile.firstName?.[0] || '') + (this.profile.lastName?.[0] || '')).toUpperCase() || 'U';
+  }
+
+  get interestNames(): string[] {
+    if (!this.profile?.interests?.length) return [];
+    return this.profile.interests.map(interest => {
+      const id = typeof interest === 'number' ? interest : parseInt(interest as any, 10);
+      if (!isNaN(id)) {
+        const found = this.availableInterests.find(i => i.id === id);
+        return found ? found.name : String(interest);
+      }
+      return String(interest);
+    });
   }
 
   get universityName(): string | undefined {
@@ -120,11 +136,15 @@ export class ProfileComponent implements OnInit {
       next: (res) => this.availableInterests = res,
       error: (err) => console.error('Failed to load interests', err)
     });
+    this.profileService.getDefaultAvatars().subscribe({
+      next: (res) => { if (res.succeeded) this.defaultAvatars = res.data; },
+      error: () => {}
+    });
   }
 
   subscribeToProfile(): void {
     this.profileService.userProfile$.subscribe(p => {
-      if (p) {
+      if (p && this.isOwnProfile) {
         this.profile = p;
         this.generateHeatmap();
       }
@@ -238,17 +258,22 @@ export class ProfileComponent implements OnInit {
         department: foundDept ? foundDept.id : (this.profile.department ? parseInt(this.profile.department, 10) : null)
       });
       
-      this.avatarPreviewUrl = this.avatarUrl; // Seed the preview with the current avatar
+      this.avatarPreviewUrl = this.avatarUrl;
       this.selectedAvatarFile = null;
+      this.selectedDefaultAvatar = null;
       this.isPrivate = this.profile.isPrivate ?? false;
 
-      // Seed current interests (the profile returns string names, so we map string -> id)
+      // Seed current interests — handles both int IDs and string names
       this.selectedInterests = [];
       if (this.profile.interests) {
-        this.profile.interests.forEach(interestName => {
-          const foundInterest = this.availableInterests.find(i => i.name === interestName);
-          if (foundInterest) {
-            this.selectedInterests.push(foundInterest.id);
+        this.profile.interests.forEach(interest => {
+          const idNum = typeof interest === 'number' ? interest : parseInt(interest as any, 10);
+          if (!isNaN(idNum)) {
+            const found = this.availableInterests.find(i => i.id === idNum);
+            if (found) this.selectedInterests.push(found.id);
+          } else {
+            const found = this.availableInterests.find(i => i.name === interest);
+            if (found) this.selectedInterests.push(found.id);
           }
         });
       }
@@ -264,12 +289,20 @@ export class ProfileComponent implements OnInit {
     const file: File = event.target.files[0];
     if (file) {
       this.selectedAvatarFile = file;
+      this.selectedDefaultAvatar = null;
       const reader = new FileReader();
       reader.onload = (e: any) => {
         this.avatarPreviewUrl = e.target.result;
       };
       reader.readAsDataURL(file);
     }
+  }
+
+  pickDefaultAvatar(url: string): void {
+    this.selectedDefaultAvatar = url;
+    this.selectedAvatarFile = null;
+    this.avatarPreviewUrl = url;
+    this.hasAvatarError = false;
   }
 
   toggleInterest(interestId: number): void {
@@ -326,15 +359,19 @@ export class ProfileComponent implements OnInit {
 
     const formValues = this.editForm.getRawValue();
 
-    // 1. If an avatar was selected, try uploading it first
-    if (this.selectedAvatarFile) {
+    // 1. Default avatar seçildiyse önce onu uygula
+    if (this.selectedDefaultAvatar) {
+      this.profileService.setDefaultAvatar(this.selectedDefaultAvatar).subscribe({
+        next: (avatarRes) => {
+          if (avatarRes.succeeded && avatarRes.data) formValues.avatarUrl = avatarRes.data;
+          this.executeProfileUpdate(formValues);
+        },
+        error: () => { this.executeProfileUpdate(formValues); }
+      });
+    } else if (this.selectedAvatarFile) {
       this.profileService.uploadAvatar(this.selectedAvatarFile).subscribe({
         next: (avatarRes) => {
-          if (avatarRes.succeeded && avatarRes.data) {
-            // Wait, we can't trust the backend's dummy URL
-            // Overwrite the form's avatarUrl manually
-            formValues.avatarUrl = avatarRes.data;
-          }
+          if (avatarRes.succeeded && avatarRes.data) formValues.avatarUrl = avatarRes.data;
           this.executeProfileUpdate(formValues);
         },
         error: () => {
@@ -343,7 +380,6 @@ export class ProfileComponent implements OnInit {
         }
       });
     } else {
-      // No avatar to upload, go straight to update
       this.executeProfileUpdate(formValues);
     }
   }
