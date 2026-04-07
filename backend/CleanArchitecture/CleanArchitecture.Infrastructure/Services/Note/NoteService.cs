@@ -287,4 +287,38 @@ public class NoteService : INoteService
 
         return new Response<NoteListDto>(dto);
     }
+
+    public async Task<Response<object>> DeleteNoteAsync(Guid noteId)
+    {
+        var userId = _userContext.UserId;
+
+        // 🔹 1. Notu bul (soft delete filter bypass'ı gerekmez, silinmemiş olanı buluyoruz zaten)
+        var note = await _dbContext.Notes
+            .AsTracking()
+            .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
+
+        if (note == null)
+            return new Response<object>("Note not found");
+
+        // 🔐 Sadece sahibi silebilir
+        if (note.CreatorId != userId)
+            return new Response<object>("Unauthorized");
+
+        // 🔒 Community içinde paylaşılmış mı? (herhangi bir Post'a LinkedNoteId olarak bağlıysa)
+        var isLinkedToCommunity = await _dbContext.Posts
+            .AnyAsync(p => p.LinkedNoteId == noteId && p.DeletedAt == null);
+
+        if (isLinkedToCommunity)
+            return new Response<object>(
+                "Bu not bir community içinde paylaşılmış. " +
+                "Community silinmeden notu silemezsiniz.");
+
+        // ✅ Güvenli — soft delete uygula
+        note.DeletedAt = DateTime.UtcNow;
+
+        _dbContext.Notes.Update(note);
+        await _dbContext.SaveChangesAsync();
+
+        return new Response<object>(new { noteId, deleted = true });
+    }
 }

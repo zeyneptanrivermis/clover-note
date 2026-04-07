@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-
 import '../../../../../features/auth/data/models/enum_model.dart';
 
 class OverviewTab extends StatefulWidget {
@@ -10,7 +9,7 @@ class OverviewTab extends StatefulWidget {
   final List<EnumModel> allInterests;
 
   const OverviewTab({
-    super.key, 
+    super.key,
     required this.isDark,
     this.interests = const [],
     this.interestNames = const [],
@@ -29,7 +28,6 @@ class _OverviewTabState extends State<OverviewTab>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final isDark = widget.isDark;
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       physics: const BouncingScrollPhysics(),
@@ -40,95 +38,47 @@ class _OverviewTabState extends State<OverviewTab>
           const SizedBox(height: 16),
           _buildStreakCard(),
           const SizedBox(height: 24),
-          
+
           _buildSectionHeader('İLGİ ALANLARI'),
           const SizedBox(height: 12),
           if (widget.interests.isNotEmpty || widget.interestNames.isNotEmpty)
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                ...widget.interests.map((id) {
+            Builder(
+              builder: (context) {
+                final Set<String> uniqueInterests = {};
+                
+                // IDs to names
+                for (final id in widget.interests) {
                   final interest = widget.allInterests.firstWhere(
                     (e) => e.id == id,
-                    orElse: () => EnumModel(id: id, name: "Unknown ($id)"),
+                    orElse: () => EnumModel(id: id, name: 'Unknown ($id)'),
                   );
-                  return _buildInterestChip(interest.name);
-                }),
-                ...widget.interestNames.map((name) => _buildInterestChip(name)),
-              ],
+                  uniqueInterests.add(interest.name);
+                }
+                
+                // Add direct names
+                for (final name in widget.interestNames) {
+                  uniqueInterests.add(name);
+                }
+
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: uniqueInterests.map((name) => _buildInterestChip(name)).toList(),
+                );
+              },
             )
           else
             Text(
               'Henüz ilgi alanı eklenmemiş.',
               style: TextStyle(
                 fontSize: 13,
-                color: widget.isDark ? AppColors.white.withOpacity(0.3) : AppColors.lightSubtle,
+                color: widget.isDark
+                    ? AppColors.white.withOpacity(0.3)
+                    : AppColors.lightSubtle,
                 fontStyle: FontStyle.italic,
               ),
             ),
-          const SizedBox(height: 32),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildSectionHeader('BADGES & ACHIEVEMENTS'),
-              TextButton(
-                onPressed: () {},
-                child: const Text(
-                  'VIEW ALL',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.lightPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          GridView.count(
-            crossAxisCount: 4,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 12,
-            childAspectRatio: 0.8,
-            children: [
-              _buildBadgeItem('Popular Author', Icons.edit_note, Colors.purple),
-              _buildBadgeItem('100 Likes', Icons.favorite, Colors.orange),
-              _buildBadgeItem(
-                'Top Contributor',
-                Icons.hub,
-                AppColors.lightPrimary,
-              ),
-              _buildBadgeItem('First Note', Icons.menu_book, Colors.teal),
-            ],
-          ),
-          const SizedBox(height: 32),
-
-          _buildSectionHeader('FEATURED CONTENT'),
-          const SizedBox(height: 16),
-          _buildFeaturedCard(
-            title: 'Homology Groups in Data Science',
-            subtitle: 'Weekly Research Summary • Week 4',
-            stats: '420  •  56',
-            likes: '1.2k',
-            icon: Icons.description,
-            color: AppColors.lightGreen.withOpacity(0.1),
-            iconColor: AppColors.lightGreen,
-          ),
-          const SizedBox(height: 16),
-          _buildFeaturedCard(
-            title: 'Advanced Topology Cheat Sheet',
-            subtitle: 'Exam preparation material for PhD',
-            stats: '630  •  124',
-            likes: '890',
-            icon: Icons.menu_book,
-            color: Colors.green.shade50,
-            iconColor: Colors.green,
-            isGuide: true,
-          ),
           const SizedBox(height: 120), // Bottom padding for nav bar
         ],
       ),
@@ -141,7 +91,9 @@ class _OverviewTabState extends State<OverviewTab>
       style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w800,
-        color: widget.isDark ? AppColors.white.withOpacity(0.5) : AppColors.lightSubtle,
+        color: widget.isDark
+            ? AppColors.white.withOpacity(0.5)
+            : AppColors.lightSubtle,
         letterSpacing: 1.2,
       ),
     );
@@ -208,10 +160,7 @@ class _OverviewTabState extends State<OverviewTab>
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: Colors.orange.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(10),
@@ -231,13 +180,13 @@ class _OverviewTabState extends State<OverviewTab>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStreakDay('MON', 0.2),
-              _buildStreakDay('TUE', 0.4),
-              _buildStreakDay('WED', 0.6),
-              _buildStreakDay('THU', 0.3),
-              _buildStreakDay('FRI', 1.0, isToday: true),
-              _buildStreakDay('SAT', 0.15),
-              _buildStreakDay('SUN', 0.25),
+              _buildStreakDay('PZT', 0.2),
+              _buildStreakDay('SAL', 0.4),
+              _buildStreakDay('ÇAR', 0.6),
+              _buildStreakDay('PER', 0.3),
+              _buildStreakDay('CUM', 1.0, isToday: true),
+              _buildStreakDay('CMT', 0.15),
+              _buildStreakDay('PAZ', 0.25),
             ],
           ),
         ],
@@ -252,7 +201,9 @@ class _OverviewTabState extends State<OverviewTab>
           height: 64,
           width: 34,
           decoration: BoxDecoration(
-            color: widget.isDark ? AppColors.white.withOpacity(0.05) : const Color(0xFFF1F4F1),
+            color: widget.isDark
+                ? AppColors.white.withOpacity(0.05)
+                : const Color(0xFFF1F4F1),
             borderRadius: BorderRadius.circular(14),
           ),
           alignment: Alignment.bottomCenter,
@@ -502,12 +453,3 @@ class _OverviewTabState extends State<OverviewTab>
     );
   }
 }
-
-
-
-
-
-
-
-
-

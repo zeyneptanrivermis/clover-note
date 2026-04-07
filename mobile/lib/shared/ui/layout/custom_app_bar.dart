@@ -66,37 +66,61 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ],
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Logo (LEFT)
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.popUntil(context, (route) => route.isFirst);
-                        MainWrapper.globalKey.currentState?.switchToTab(0);
-                      },
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final logoHeight = 40.0; // Fixed height for impact
-
-                          return SvgPicture.asset(
-                            isDark
-                                ? 'assets/images/dark_mode.svg'
-                                : 'assets/images/light_mode.svg',
-                            height: logoHeight,
-                            fit: BoxFit.contain,
-                            placeholderBuilder: (context) => Text(
-                              title,
-                              style: const TextStyle(
-                                color: AppColors.lightPrimary,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                          );
+                    // Automated Back Button or Logo
+                    if (Navigator.of(context).canPop())
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          margin: const EdgeInsets.only(right: 8),
+                          decoration: BoxDecoration(
+                            color: isDark 
+                              ? AppColors.darkPrimary.withOpacity(0.1) 
+                              : AppColors.lightPrimary.withOpacity(0.05),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 16,
+                            color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                          ),
+                        ),
+                      )
+                    else if (leading != null)
+                      leading!
+                    else
+                      // Logo (LEFT)
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.popUntil(context, (route) => route.isFirst);
+                          MainWrapper.globalKey.currentState?.switchToTab(0);
                         },
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final logoHeight = 40.0; // Fixed height for impact
+
+                            return SvgPicture.asset(
+                              isDark
+                                  ? 'assets/images/dark_mode.svg'
+                                  : 'assets/images/light_mode.svg',
+                              height: logoHeight,
+                              fit: BoxFit.contain,
+                              placeholderBuilder: (context) => Text(
+                                title,
+                                style: const TextStyle(
+                                  color: AppColors.lightPrimary,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
-                    ),
+                    
+                    const Spacer(),
 
                     // Actions (RIGHT)
                     Row(

@@ -32,7 +32,7 @@ class WrappedSummaryScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     const Text(
-                      '2025 Ã–ZETÄ°N',
+                      '2025 ÖZETİN',
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w900,
@@ -50,14 +50,14 @@ class WrappedSummaryScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 40),
-                    _buildSummaryItem('SERÄ° GÃœNÃœ', '365'),
+                    _buildSummaryItem('SERİ GÃœNÃœ', '365'),
                     const SizedBox(height: 32),
                     _buildSummaryItem('TOPLAM NOT', '1,248'),
                     const SizedBox(height: 32),
                     Column(
                       children: [
                         Text(
-                          'EN AKTÄ°F TOPLULUK',
+                          'EN AKTİF TOPLULUK',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -67,7 +67,7 @@ class WrappedSummaryScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'TÄ±p FakÃ¼ltesi',
+                          'Tıp Fakültesi',
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
@@ -93,7 +93,7 @@ class WrappedSummaryScreen extends StatelessWidget {
               ),
               const SizedBox(height: 48),
               const Text(
-                'Bu baÅŸarÄ±yÄ± arkadaÅŸlarÄ±nla kutla!',
+                'Bu başarıyı arkadaşlarınla kutla!',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
@@ -161,6 +161,7 @@ class WrappedSummaryScreen extends StatelessWidget {
     );
   }
 }
+
 
 
 

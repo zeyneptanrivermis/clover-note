@@ -9,6 +9,7 @@ abstract class AuthRemoteDataSource {
   Future<void> confirmEmail(String userId, String code);
   Future<String> forgotPassword(String email);
   Future<String> resetPassword(String email, String password, String token);
+  Future<AuthModel> refreshToken(String refreshToken);
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -80,5 +81,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       },
     );
     return response.data is String ? response.data : 'Şifreniz başarıyla sıfırlandı.';
+  }
+
+  @override
+  Future<AuthModel> refreshToken(String refreshToken) async {
+    final response = await dio.post(
+      ApiEndpoints.refreshToken,
+      data: '"$refreshToken"',
+    );
+    return AuthModel.fromJson(response.data);
   }
 }

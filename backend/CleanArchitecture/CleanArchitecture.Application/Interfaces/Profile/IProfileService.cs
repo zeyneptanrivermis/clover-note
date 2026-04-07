@@ -17,4 +17,6 @@ public interface IProfileService
     Task<Response<string>> UpdateInterestsAsync(UpdateInterestsRequest request);
     Task<Response<string>> DeleteUserAsync();
     Task<Response<List<int>>> GetInterestsAsync();
+     Task<Response<List<string>>> GetDefaultAvatarsAsync();
+    Task<Response<string>> SetDefaultAvatarAsync(string avatarUrl);
 }

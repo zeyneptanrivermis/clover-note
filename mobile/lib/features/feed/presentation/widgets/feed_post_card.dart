@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/shared/ui/layout/layout.dart'; // For icons if needed, or just material
 import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../features/notes/presentation/pages/note_detail_page.dart';
@@ -36,7 +36,10 @@ class FeedPostCard extends StatelessWidget {
     this.tag,
     this.isHandwritten = false,
     this.tagColor,
+    required this.noteId,
   });
+
+  final String noteId;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +52,7 @@ class FeedPostCard extends StatelessWidget {
           context,
           MaterialPageRoute(
             builder: (context) => NoteDetailPage(
+              noteId: noteId,
               title: title,
               author: userName,
               date: timeAgo,

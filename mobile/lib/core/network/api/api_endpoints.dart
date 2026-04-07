@@ -25,6 +25,8 @@ class ApiEndpoints {
   static const String updateInterests = 'Profile/interests';
   static const String userInterests = 'Profile/interests';
   static const String deleteUser = 'Profile/delete-user';
+  static const String defaultAvatars = 'Profile/default-avatars';
+  static const String setDefaultAvatar = 'Profile/set-default-avatar';
   static const String universities = 'Enum/universities';
   static const String departments = 'Enum/departments';
   static const String interestsEnum = 'Enum/interests';
@@ -47,10 +49,12 @@ class ApiEndpoints {
   static const String searchUsers = 'Users/search';
 
   // Notes
+  static const String notes = 'Notes';
   static const String createNote = 'Notes';
   static const String getNotes = 'Notes';
   static String openNote(String id) => 'Notes/$id/open';
   static String updateNote(String id) => 'Notes/$id';
+  static String deleteNote(String id) => 'Notes/$id';
 }
 
 

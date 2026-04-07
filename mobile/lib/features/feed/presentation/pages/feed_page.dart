@@ -19,7 +19,7 @@ class _FeedPageState extends State<FeedPage> {
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
-        SliverPageLayout(),
+        const SliverPageLayout(),
 
         // Filters
         SliverToBoxAdapter(
@@ -54,6 +54,7 @@ class _FeedPageState extends State<FeedPage> {
                 bookmarks: '45',
                 hasPdf: true,
                 pdfPages: '15',
+                noteId: 'mock-note-1',
               ),
 
               // Mockup Item: Handwritten Note
@@ -71,6 +72,7 @@ class _FeedPageState extends State<FeedPage> {
                 isHandwritten: true,
                 hasPdf: true,
                 pdfPages: '8',
+                noteId: 'mock-note-2',
               ),
 
               // Mockup Item 2: Poll
@@ -86,6 +88,7 @@ class _FeedPageState extends State<FeedPage> {
                 timeAgo: '4 saat önce',
                 likes: '82',
                 bookmarks: '12',
+                noteId: 'mock-poll-1',
               ),
 
               // Mockup Item 3: Question
@@ -101,6 +104,7 @@ class _FeedPageState extends State<FeedPage> {
                 timeAgo: '6 saat önce',
                 likes: '214',
                 bookmarks: '8',
+                noteId: 'mock-question-1',
               ),
               const SizedBox(height: 120), // Bottom padding
             ]),

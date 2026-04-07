@@ -7,8 +7,8 @@ import '../widgets/user_search_card.dart';
 import '../../data/user_search_repository.dart';
 import '../../data/follow_service.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
+import '../../../navigation/presentation/pages/main_wrapper.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
-import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import 'dart:async';
 
 class DiscoveryPage extends StatefulWidget {
@@ -270,6 +270,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
             ),
             delegate: SliverChildListDelegate([
               const DiscoveryNoteCard(
+                noteId: 'discovery-1',
                 title: 'Algoritmalar - 4. Hafta: Sıralama',
                 author: 'Alex Chen',
                 rating: '4.9',
@@ -278,6 +279,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 color: AppColors.lightPrimary,
               ),
               const DiscoveryNoteCard(
+                noteId: 'discovery-2',
                 title: 'Hücre Biyolojisi: Mitoz',
                 author: 'Sarah Y.',
                 rating: '4.7',
@@ -286,6 +288,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 color: AppColors.darkPrimary,
               ),
               const DiscoveryNoteCard(
+                noteId: 'discovery-3',
                 title: 'Makroekonomi: Arz',
                 author: 'Mike D.',
                 rating: '4.8',
@@ -294,6 +297,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 color: AppColors.lightPrimary,
               ),
               const DiscoveryNoteCard(
+                noteId: 'discovery-4',
                 title: 'Veri Yapıları: Karma (Hash)',
                 author: 'Can Y.',
                 rating: '4.9',

@@ -40,6 +40,19 @@ class NotificationRepository {
     }
     return 0;
   }
+
+  Future<bool> registerDeviceToken(String token) async {
+    try {
+      final response = await _dio.post(
+        '${ApiEndpoints.notifications}/register',
+        data: {'token': token},
+      );
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      print('[NotificationRepository] Error registering device token: $e');
+      return false;
+    }
+  }
 }
 
 

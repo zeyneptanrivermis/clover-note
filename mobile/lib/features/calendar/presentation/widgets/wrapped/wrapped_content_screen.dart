@@ -44,7 +44,7 @@ class WrappedContentScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 60),
                   const Text(
-                    'YÄ±lÄ±n En PopÃ¼ler Notu',
+                    'Yılın En Popüler Notu',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 32,
@@ -75,7 +75,7 @@ class WrappedContentScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 24),
                         const Text(
-                          'KalkÃ¼lÃ¼s IV - Hafta 4',
+                          'Kalkülüs IV - Hafta 4',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 24,
@@ -96,7 +96,7 @@ class WrappedContentScreen extends StatelessWidget {
                                 child: Column(
                                   children: [
                                     Text(
-                                      'GÃ¶rÃ¼ntÃ¼lenme',
+                                      'Görüntülenme',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
@@ -154,7 +154,7 @@ class WrappedContentScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
                   const Text(
-                    'YÃ¼zlerce Ã¶ÄŸrenciye Ä±ÅŸÄ±k oldun!',
+                    'Yüzlerce öğrenciye ışık oldun!',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 20,
@@ -171,6 +171,7 @@ class WrappedContentScreen extends StatelessWidget {
     );
   }
 }
+
 
 
 

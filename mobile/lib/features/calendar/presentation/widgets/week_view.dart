@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 
 class WeekView extends StatelessWidget {
@@ -24,7 +24,7 @@ class WeekView extends StatelessWidget {
     final weekDates = _generateWeek(DateTime.now());
 
     final days = [
-      'Pzt','Sal','Ã‡ar','Per','Cum','Cmt','Paz'
+      'Pzt','Sal','Çar','Per','Cum','Cmt','Paz'
     ];
 
     return SingleChildScrollView(
@@ -80,12 +80,36 @@ class WeekView extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
+          
+          Center(
+            child: Column(
+              children: [
+                Icon(
+                  Icons.calendar_today_rounded,
+                  size: 40,
+                  color: isDark ? AppColors.white.withOpacity(0.2) : AppColors.lightSubtle.withOpacity(0.3),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Bu hafta için herhangi bir etkinlik bulunmuyor.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 100),
         ],
       ),
     );
   }
 }
+
 
 
 

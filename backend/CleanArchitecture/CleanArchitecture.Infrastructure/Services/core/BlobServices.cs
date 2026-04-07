@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
@@ -88,6 +90,25 @@ namespace CleanArchitecture.Infrastructure.Services
             });
 
             return blobClient.Uri.ToString();
+        }
+
+        public async Task<List<string>> GetDefaultAvatarsAsync()
+        {
+            var containerClient = _blobServiceClient.GetBlobContainerClient("avatars");
+            var urls = new List<string>();
+
+            await foreach (var blobItem in containerClient.GetBlobsAsync(BlobTraits.None, BlobStates.None, "defaults/", CancellationToken.None))
+            {
+                // Uzun süreli önbelleğe alınmış veya tasarlanmış bir yapıda, sadece resimleri alalım (.jpg, .png vb.)
+                if (blobItem.Name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || 
+                    blobItem.Name.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) || 
+                    blobItem.Name.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                {
+                    urls.Add(containerClient.GetBlobClient(blobItem.Name).Uri.ToString());
+                }
+            }
+
+            return urls;
         }
 
         public BlobContainerClient GetContainerClient(string containerName)

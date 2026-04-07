@@ -206,9 +206,6 @@ class _MonthViewState extends State<MonthView> {
 
           const SizedBox(height: 32),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
               Text(
                 "${_getSelectedDateLabel()} Etkinlikleri",
                 style: TextStyle(
@@ -219,20 +216,27 @@ class _MonthViewState extends State<MonthView> {
                       : AppColors.lightHeading,
                 ),
               ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
 
           const SizedBox(height: 24),
-          const Center(
-            child: Text(
-              'Bugün için planlanmış bir etkinlik bulunmuyor.',
-              style: TextStyle(
-                color: AppColors.lightSubtle,
-                fontSize: 14,
-              ),
+          
+          Center(
+            child: Column(
+              children: [
+                Icon(
+                  Icons.event_busy_rounded,
+                  size: 48,
+                  color: widget.isDark ? AppColors.white.withOpacity(0.2) : AppColors.lightSubtle.withOpacity(0.3),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Bu gün için kayıtlı bir etkinlik bulunmuyor.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: widget.isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ],
             ),
           ),
 
@@ -372,6 +376,8 @@ class _MonthViewState extends State<MonthView> {
     );
   }
 }
+
+
 
 
 

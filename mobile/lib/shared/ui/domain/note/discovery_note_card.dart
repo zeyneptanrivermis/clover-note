@@ -9,6 +9,7 @@ class DiscoveryNoteCard extends StatelessWidget {
   final String reviews;
   final String tag; // TYPED, HANDWRITTEN
   final Color? color;
+  final String noteId;
 
   const DiscoveryNoteCard({
     super.key,
@@ -18,6 +19,7 @@ class DiscoveryNoteCard extends StatelessWidget {
     required this.reviews,
     required this.tag,
     this.color,
+    required this.noteId,
   });
 
   @override
@@ -28,6 +30,7 @@ class DiscoveryNoteCard extends StatelessWidget {
           context,
           MaterialPageRoute(
             builder: (context) => NoteDetailPage(
+              noteId: noteId,
               title: title,
               author: author,
               date: '2 gün önce', // Mock date since card doesn't have it

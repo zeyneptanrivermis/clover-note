@@ -5,21 +5,28 @@ import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../../../comments/presentation/widgets/comments_bottom_sheet.dart';
+import '../../data/repositories/note_repository_impl.dart';
+import '../../domain/repositories/note_repository.dart';
 import '../../domain/entities/note_entity.dart';
 import '../providers/note_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:intl/intl.dart';
 
 class NoteDetailPage extends ConsumerStatefulWidget {
   final String? noteId;
   final NoteEntity? noteEntity;
   
-  // Legacy support for other callers if needed, or we can just use entity
+  // Metadata for initial display while loading
   final String? title;
   final String? author;
   final String? date;
   final String? description;
   final String? likeCount;
   final bool? isHandwritten;
+  final String? repositoryName;
+  final String? authorAvatarUrl;
+  final bool? isLiked;
+  final bool? isSaved;
 
   const NoteDetailPage({
     super.key,
@@ -31,6 +38,10 @@ class NoteDetailPage extends ConsumerStatefulWidget {
     this.description,
     this.likeCount,
     this.isHandwritten,
+    this.repositoryName,
+    this.authorAvatarUrl,
+    this.isLiked,
+    this.isSaved,
   });
 
   @override
@@ -43,13 +54,29 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
   int? _selectedMarker;
   bool _isCommenting = false;
   final TextEditingController _commentController = TextEditingController();
+  final INoteRepository _noteRepository = NoteRepositoryImpl();
+  
+  String? _fetchedTitle;
+  String? _fetchedAuthor;
+  String? _fetchedDescription;
+  String? _fetchedDate;
+  String? _fetchedAuthorAvatar;
+  String? _fetchedRepoName;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _isLiked = false; // Mock for now
-    _isSaved = false; // Mock for now
-    
+    _isLiked = widget.isLiked ?? false;
+    _isSaved = widget.isSaved ?? false;
+
+    _fetchedTitle = widget.title;
+    _fetchedAuthor = widget.author;
+    _fetchedDescription = widget.description;
+    _fetchedDate = widget.date;
+    _fetchedAuthorAvatar = widget.authorAvatarUrl;
+    _fetchedRepoName = widget.repositoryName;
+
     if (widget.noteEntity == null && widget.noteId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(noteProvider.notifier).fetchNoteById(widget.noteId!);
@@ -131,10 +158,10 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                     padding: const EdgeInsets.all(16.0),
                     child: Row(
                       children: [
-                        const CircleAvatar(
+                        CircleAvatar(
                           radius: 20,
                           backgroundImage: NetworkImage(
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuBWIuxplhesC19wbj1z44tQLRPKW5NyVbmab_LhaVEAtzj73h20JX5LBHAKk27KsAXV1Uy89oYDbyJxg-xw1auYqVSEjbW9GW-CudfwN1V1aWOsBP3sP2vO9mfkJccRqUNNZv2jddFPhsyiMBarqT_wLmNZPEMFy5LjiPylaMeTtge1nsSokNPTtIdRTec_IOhuB9OjHCnIv_bit9_Qr5odb91juN_QBv9VqLxEkzrLuJEo3fjBiBYJPIdReo0Mllum0J67vCUuRGA5',
+                            _fetchedAuthorAvatar ?? 'https://i.pravatar.cc/150?u=$_fetchedAuthor',
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -143,7 +170,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Alex Rivera',
+                                _fetchedAuthor ?? '',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -163,7 +190,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                                   ),
                                   children: [
                                     TextSpan(
-                                      text: 'Matematik Topluluğu',
+                                      text: _fetchedRepoName ?? 'Genel Topluluk',
                                       style: TextStyle(
                                         color: isDark
                                             ? AppColors.darkPrimary
@@ -213,7 +240,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          note.title,
+                          _fetchedTitle ?? note.title,
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -222,7 +249,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          note.description ?? '',
+                          _fetchedDescription ?? note.description ?? '',
                           style: TextStyle(
                             fontSize: 14,
                             height: 1.5,
@@ -285,7 +312,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            note.title,
+                                            '${(_fetchedTitle ?? note.title).replaceAll(" ", "_")}.pdf',
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
@@ -335,7 +362,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                       children: [
                         _buildAction(
                           Icons.favorite,
-                          '${note.likeCount}',
+                          _fetchedTitle != null ? widget.likeCount ?? '0' : '${note.likeCount}',
                           Colors.redAccent,
                         ),
                         const SizedBox(width: 24),
@@ -350,7 +377,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                           },
                           child: _buildAction(
                             Icons.chat_bubble,
-                            '${note.commentCount}',
+                            _fetchedTitle != null ? '0' : '${note.commentCount}',
                             isDark
                                 ? AppColors.darkPrimary
                                 : AppColors.lightPrimary,
@@ -524,7 +551,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                 ),
                 child: Center(
                   child: Icon(
-                    Icons.functions,
+                    Icons.groups_rounded,
                     color: isDark
                         ? AppColors.darkPrimary
                         : AppColors.lightPrimary,
@@ -537,7 +564,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Matematik Topluluğu',
+                      _fetchedRepoName ?? 'Topluluk',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -547,7 +574,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                       ),
                     ),
                     Text(
-                      '12.4b Öğrenci • 250 Çevrimiçi',
+                      _fetchedRepoName != null ? 'Detaylar için tıklayın' : '12.4b Öğrenci • 250 Çevrimiçi',
                       style: TextStyle(
                         fontSize: 12,
                         color: isDark
@@ -595,6 +622,15 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Henüz yorum yapılmamış.',
+            style: TextStyle(
+              fontSize: 13,
+              color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+              fontStyle: FontStyle.italic,
+            ),
           ),
           const SizedBox(height: 20),
           
@@ -755,37 +791,6 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                     ],
                   ),
                 ),
-          ),
-          
-          const SizedBox(height: 24),
-          _buildCommentItem(
-            isDark: isDark,
-            userName: 'Jordan Smith',
-            content:
-                "Paylaştığın için teşekkürler! Bunlar ders slaytlarından çok daha net.",
-            time: '15dk önce',
-            markerRef: '4. Satır için',
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.only(left: 40),
-            child: _buildCommentItem(
-              isDark: isDark,
-              userName: 'Alex Rivera',
-              content:
-                  "Yardımcı olmasına sevindim! Yarın 5. Haftayı paylaşacağım.",
-              time: '8dk önce',
-              isOP: true,
-            ),
-          ),
-          const SizedBox(height: 20),
-          _buildCommentItem(
-            isDark: isDark,
-            userName: 'Zeynep Yılmaz',
-            content:
-                "Bu kısımdaki türev alma adımını tam anlayamadım, tekrar bakar mısın?",
-            time: '20dk önce',
-            markerRef: 'Grafik üzerine',
           ),
         ],
       ),

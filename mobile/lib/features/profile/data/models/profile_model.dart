@@ -1,6 +1,8 @@
 class ProfileModel {
+  final String? id;
   final String? name;
   final String? surname;
+  final String? username;
   final String? avatarUrl;
   final String? bio;
   final int? universite;
@@ -13,14 +15,14 @@ class ProfileModel {
   final int? followingCount;
   final int? followStatus;
   final bool isPrivate;
-  final String? userName;
-  final String? id;
 
   String get fullName => '${name ?? ''} ${surname ?? ''}'.trim();
 
   ProfileModel({
+    this.id,
     this.name,
     this.surname,
+    this.username,
     this.avatarUrl,
     this.bio,
     this.universite,
@@ -33,21 +35,21 @@ class ProfileModel {
     this.followingCount,
     this.followStatus,
     this.isPrivate = false,
-    this.userName,
-    this.id,
   });
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
     return ProfileModel(
+      id: json['id'] as String? ?? json['Id'] as String? ?? json['userId'] as String? ?? json['UserId'] as String?,
       name: json['name'] as String? ?? json['firstName'] as String? ?? json['FirstName'] as String?,
       surname: json['surname'] as String? ?? json['lastName'] as String? ?? json['LastName'] as String?,
+      username: json['username'] as String? ?? json['userName'] as String? ?? json['UserName'] as String? ?? json['Username'] as String?,
       avatarUrl: (json['avatarUrl'] ?? json['imageUrl'] ?? json['profileImage'] ?? json['photoUrl'] ?? json['photo'] ?? json['AvatarUrl']) as String?,
       bio: (json['bio'] ?? json['Bio']) as String?,
       universite: _parseInt(json['universite'] ?? json['university'] ?? json['University']),
       departman: _parseInt(json['departman'] ?? json['department'] ?? json['Department']),
       departmentName: json['departmentName'] as String? ?? json['departmanName'] as String? ?? json['department'] as String? ?? json['Department'] as String?,
       universityName: json['universityName'] as String? ?? json['universiteName'] as String? ?? json['university'] as String? ?? json['University'] as String?,
-      interestNames: (json['interests'] ?? json['userInterests'] ?? json['interestIds'] ?? json['interestList'] ?? json['Interests']) is List ? (json['interests'] ?? json['userInterests'] ?? json['interestIds'] ?? json['interestList'] ?? json['Interests'] as List).whereType<String>().toList() : null,
+      interestNames: (json['interestNames'] ?? json['interests'] ?? json['userInterests'] ?? json['interestIds'] ?? json['interestList'] ?? json['Interests']) is List ? ((json['interestNames'] ?? json['interests'] ?? json['userInterests'] ?? json['interestIds'] ?? json['interestList'] ?? json['Interests']) as List).whereType<String>().toList() : null,
       interests: ((json['interests'] ?? json['userInterests'] ?? json['interestIds'] ?? json['interestList'] ?? json['Interests']) as List<dynamic>?)?.map((e) {
         if (e is int) return e;
         if (e is String) return int.tryParse(e) ?? -1;
@@ -60,8 +62,6 @@ class ProfileModel {
       followingCount: json['followingCount'] as int? ?? json['FollowingCount'] as int?,
       followStatus: json['followStatus'] as int? ?? json['FollowStatus'] as int?,
       isPrivate: json['isPrivate'] as bool? ?? json['IsPrivate'] as bool? ?? false,
-      userName: json['userName'] as String? ?? json['username'] as String? ?? json['UserName'] as String? ?? json['Username'] as String?,
-      id: json['id'] as String? ?? json['userId'] as String? ?? json['Id'] as String? ?? json['UserId'] as String?,
     );
   }
 
@@ -74,21 +74,14 @@ class ProfileModel {
 
   Map<String, dynamic> toJson() {
     return {
-      if (name != null) 'name': name,
-      if (surname != null) 'surname': surname,
-      if (avatarUrl != null) 'avatarUrl': avatarUrl,
-      if (bio != null) 'bio': bio,
-      if (universite != null) 'universite': universite,
-      if (departman != null) 'departman': departman,
+      'name': name,
+      'surname': surname,
+      'username': username,
+      'avatarUrl': avatarUrl,
+      'bio': bio,
+      'universite': universite,
+      'departman': departman,
       'isPrivate': isPrivate,
     };
   }
 }
-
-
-
-
-
-
-
-

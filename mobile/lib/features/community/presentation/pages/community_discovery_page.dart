@@ -17,7 +17,7 @@ class CommunityDiscoveryPage extends StatelessWidget {
       child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          SliverPageLayout(),
+          const SliverAppBarSpacer(), // MainWrapper header boşluğu
           _buildSearchSection(isDark),
           _buildYourCommunitiesSection(isDark),
           _buildDiscoverHeader(isDark),

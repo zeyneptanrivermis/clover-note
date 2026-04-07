@@ -13,12 +13,40 @@ class YearView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 24),
-          // Heatmap Card
-          _buildHeatmapCard(),
-          const SizedBox(height: 24),
+          // Yearly Summary
+          Text(
+            'YILLIK ÖZET',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+              color: AppColors.lightSubtle,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildSummaryCard(
+                  icon: Icons.description_rounded,
+                  value: '0',
+                  label: 'Paylaşılan Notlar',
+                  iconColor: AppColors.lightPrimary,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: _buildSummaryCard(
+                  icon: Icons.local_fire_department_rounded,
+                  value: '0g',
+                  label: 'En Uzun Seri',
+                  iconColor: Colors.red,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 32),
 
-          // Wrapped Banner
           _buildWrappedBanner(context),
           const SizedBox(height: 100), // Space for bottom
         ],
@@ -79,7 +107,7 @@ class YearView extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'GeÃ§en yÄ±lki akademik Ã¶zetini gÃ¶r!',
+                    'Geçen yılki akademik özetini gör!',
                     style: TextStyle(
                       color: AppColors.white.withOpacity(0.9),
                       fontSize: 13,
@@ -114,7 +142,7 @@ class YearView extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'AKADEMÄ°K AKTÄ°VÄ°TE',
+                'AKADEMİK AKTİVİTE',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -123,7 +151,7 @@ class YearView extends StatelessWidget {
                 ),
               ),
               Text(
-                'Toplam: 482 Ã‡alÄ±ÅŸma Saati',
+                'Toplam: 482 Çalışma Saati',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -154,9 +182,9 @@ class YearView extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  _buildLegendItem(AppColors.lightPrimary, 'YÃ¼ksek'),
+                  _buildLegendItem(AppColors.lightPrimary, 'Yüksek'),
                   const SizedBox(width: 8),
-                  _buildLegendItem(AppColors.lightBorder, 'DÃ¼ÅŸÃ¼k'),
+                  _buildLegendItem(AppColors.lightBorder, 'Düşük'),
                 ],
               ),
               const Text(
@@ -309,6 +337,7 @@ class YearView extends StatelessWidget {
     );
   }
 }
+
 
 
 

@@ -71,11 +71,12 @@ class _MainWrapperState extends State<MainWrapper> {
     }
 
     if (_isHubOpen) {
-      _toggleHub(); // Close hub if switching tabs
+      _toggleHub();
     }
     setState(() {
       _currentIndex = index;
-      _isMenuVisible = true; // Show menus when changing tabs
+      _subPage = null; // Sekme değiştirildiğinde sub-page'i (Ayarlar vb.) kapat
+      _isMenuVisible = true;
     });
   }
 
@@ -83,9 +84,10 @@ class _MainWrapperState extends State<MainWrapper> {
     if (index >= 0 && index < _pages.length) {
       if (_subPage != null) closeSubPage(); // Alt sayfayı kapat
       if (_isHubOpen) _toggleHub();
-      if (_currentIndex == index && _isMenuVisible) return;
+      if (_currentIndex == index && _isMenuVisible && _subPage == null) return;
       setState(() {
         _currentIndex = index;
+        _subPage = null; // Sekme değiştirildiğinde sub-page'i kapat
         _isMenuVisible = true;
       });
     }
@@ -240,12 +242,8 @@ class _MainWrapperState extends State<MainWrapper> {
                             size: 22,
                           ),
                           onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const SettingsPage(),
-                              ),
-                            );
+                            MainWrapper.globalKey.currentState
+                                ?.pushPage(const SettingsPage());
                           },
                         ),
                       ]

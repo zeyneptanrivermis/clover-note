@@ -99,6 +99,21 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, void>> refreshToken() async {
+    try {
+      final refreshToken = await storageService.getRefreshToken();
+      if (refreshToken != null) {
+        final authModel = await remoteDataSource.refreshToken(refreshToken);
+        await _saveTokens(authModel);
+        return const Right(null);
+      }
+      return Left(AuthFailure('Yenileme tokenı bulunamadı.'));
+    } catch (e) {
+      return Left(AuthFailure('Token yenileme başarısız: $e'));
+    }
+  }
+
   Future<void> _saveTokens(AuthModel model) async {
     await storageService.saveAccessToken(model.jwToken);
     await storageService.saveRefreshToken(model.refreshToken);

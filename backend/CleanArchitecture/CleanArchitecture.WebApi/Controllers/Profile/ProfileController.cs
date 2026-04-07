@@ -61,4 +61,16 @@ public class ProfileController : ControllerBase
     {
         return Ok(await _profileService.GetInterestsAsync());
     }
+
+    [HttpGet("default-avatars")]
+    public async Task<IActionResult> GetDefaultAvatars()
+    {
+        return Ok(await _profileService.GetDefaultAvatarsAsync());
+    }
+
+    [HttpPost("set-default-avatar")]
+    public async Task<IActionResult> SetDefaultAvatar(SetDefaultAvatarRequest request)
+    {
+        return Ok(await _profileService.SetDefaultAvatarAsync(request.AvatarUrl));
+    }
 }
