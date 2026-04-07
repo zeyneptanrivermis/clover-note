@@ -127,14 +127,11 @@ export class NotesComponent implements OnInit {
     this.isLoadingPreview = true;
 
     this.noteService.getNoteById(note.id).subscribe({
-      next: (res) => {
+      next: (data) => {
         this.isLoadingPreview = false;
-        if (res.succeeded && res.data) {
-          this.previewNote = res.data;
-        }
-        const url = this.previewNote?.fileUrl;
-        if (url) {
-          this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+        if (data?.fileUrl) {
+          this.previewNote = data;
+          this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(data.fileUrl);
         }
       },
       error: () => {

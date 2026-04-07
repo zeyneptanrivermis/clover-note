@@ -42,11 +42,8 @@ export interface NoteCreateResponse {
   data?: { id: string; title: string; fileUrl: string };
 }
 
-export interface NoteDetailResponse {
-  succeeded: boolean;
-  message: string;
-  data?: NoteListItem;
-}
+// GET /api/Notes/{id}/open returns NoteListDto directly (not wrapped in Response<>)
+export type NoteDetailResponse = NoteListItem;
 
 @Injectable({
   providedIn: 'root'
