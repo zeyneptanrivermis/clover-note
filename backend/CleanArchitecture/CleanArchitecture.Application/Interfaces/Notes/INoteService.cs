@@ -14,5 +14,6 @@ namespace CleanArchitecture.Core.Interfaces.Notes
         Task<Response<List<NoteListDto>>> GetMyNotesAsync();
         Task<Response<NoteListDto>> OpenNoteByIdAsync(Guid noteId);
         Task<Response<object>> DeleteNoteAsync(Guid noteId);
+        Task<(System.IO.Stream Stream, string ContentType, string FileName)?> StreamNoteFileAsync(Guid noteId);
     }
 }

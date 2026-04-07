@@ -111,6 +111,14 @@ namespace CleanArchitecture.Infrastructure.Services
             return urls;
         }
 
+        public async Task<(Stream Stream, string ContentType)> DownloadAsync(string containerName, string blobName)
+        {
+            var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
+            var blobClient = containerClient.GetBlobClient(blobName);
+            var response = await blobClient.DownloadAsync();
+            return (response.Value.Content, response.Value.ContentType);
+        }
+
         public BlobContainerClient GetContainerClient(string containerName)
         {
             return _blobServiceClient.GetBlobContainerClient(containerName);

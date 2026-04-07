@@ -102,4 +102,11 @@ export class NoteService {
       headers: this.getHeaders()
     });
   }
+
+  streamNote(id: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${id}/stream`, {
+      headers: this.getHeaders(),
+      responseType: 'blob'
+    });
+  }
 }
