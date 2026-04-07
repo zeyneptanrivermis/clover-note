@@ -261,15 +261,19 @@ public class NoteService : INoteService
             try
             {
                 var uri = new Uri(fileUrl);
-                // Extract blob name from URL (everything after /notes/)
-                var blobName = uri.AbsolutePath.Substring(uri.AbsolutePath.IndexOf("/notes/") + 7);
+                var notesIdx = uri.AbsolutePath.IndexOf("/notes/");
+                var blobName = notesIdx >= 0
+                    ? uri.AbsolutePath.Substring(notesIdx + 7)
+                    : uri.AbsolutePath.TrimStart('/');
+                Console.WriteLine($"[OpenNote] blobName={blobName}");
                 var sasUrl = await _noteStorage.GenerateSasUrlAsync("notes", blobName, System.TimeSpan.FromMinutes(15));
+                Console.WriteLine($"[OpenNote] sasUrl={(sasUrl ?? "NULL")}");
                 if (!string.IsNullOrEmpty(sasUrl))
                 {
                     fileUrl = sasUrl;
                 }
             }
-            catch { /* fallback to original url if parsing fails */ }
+            catch (Exception ex) { Console.WriteLine($"[OpenNote] SAS exception: {ex.Message}"); }
         }
 
         var dto = new NoteListDto
