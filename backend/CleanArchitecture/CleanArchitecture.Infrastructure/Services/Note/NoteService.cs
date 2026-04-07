@@ -322,19 +322,4 @@ public class NoteService : INoteService
         return new Response<object>(new { noteId, deleted = true });
     }
 
-    public async Task<(Stream Stream, string ContentType, string FileName)?> StreamNoteFileAsync(Guid noteId)
-    {
-        var userId = _userContext.UserId;
-        var note = await _dbContext.Notes.FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
-        if (note == null || note.CreatorId != userId) return null;
-
-        if (string.IsNullOrEmpty(note.FileUrl)) return null;
-
-        var uri = new Uri(note.FileUrl);
-        var blobName = uri.AbsolutePath.Substring(uri.AbsolutePath.IndexOf("/notes/") + 7);
-
-        var (stream, contentType) = await _noteStorage.DownloadAsync("notes", blobName);
-        var fileName = Path.GetFileName(blobName);
-        return (stream, contentType, fileName);
-    }
 }

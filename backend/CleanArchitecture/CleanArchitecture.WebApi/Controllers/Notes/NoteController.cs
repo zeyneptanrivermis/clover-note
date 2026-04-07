@@ -76,14 +76,6 @@ public class NotesController : ControllerBase
         }
     }
 
-    [HttpGet("{id}/stream")]
-    public async Task<IActionResult> StreamFile(Guid id)
-    {
-        var result = await _noteService.StreamNoteFileAsync(id);
-        if (result == null) return NotFound();
-        return File(result.Value.Stream, result.Value.ContentType ?? "application/octet-stream", result.Value.FileName);
-    }
-
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {

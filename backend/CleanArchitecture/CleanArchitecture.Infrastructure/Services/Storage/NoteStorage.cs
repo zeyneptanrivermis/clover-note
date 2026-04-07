@@ -45,9 +45,5 @@ namespace CleanArchitecture.Infrastructure.Services
             return await _blobStorage.GenerateSasUrlAsync(containerName, blobName, duration);
         }
 
-        public async Task<(System.IO.Stream Stream, string ContentType)> DownloadAsync(string containerName, string blobName)
-        {
-            return await _blobStorage.DownloadAsync(containerName, blobName);
-        }
     }
 }

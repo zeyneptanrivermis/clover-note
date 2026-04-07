@@ -26,7 +26,6 @@ export class NotesComponent implements OnInit {
   previewNote: NoteListItem | null = null;
   isLoadingPreview = false;
   safePreviewUrl: SafeResourceUrl | null = null;
-  private previewObjectUrl: string | null = null;
 
   // Edit modal state
   showEditModal = false;
@@ -126,17 +125,17 @@ export class NotesComponent implements OnInit {
     this.previewNote = note;
     this.safePreviewUrl = null;
     this.isLoadingPreview = true;
-    if (this.previewObjectUrl) {
-      URL.revokeObjectURL(this.previewObjectUrl);
-      this.previewObjectUrl = null;
-    }
 
-    this.noteService.streamNote(note.id).subscribe({
-      next: (blob) => {
+    this.noteService.getNoteById(note.id).subscribe({
+      next: (res) => {
         this.isLoadingPreview = false;
-        const objectUrl = URL.createObjectURL(blob);
-        this.previewObjectUrl = objectUrl;
-        this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl);
+        if (res.succeeded && res.data) {
+          this.previewNote = res.data;
+        }
+        const url = this.previewNote?.fileUrl;
+        if (url) {
+          this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+        }
       },
       error: () => {
         this.isLoadingPreview = false;
@@ -145,10 +144,6 @@ export class NotesComponent implements OnInit {
   }
 
   closePreview(): void {
-    if (this.previewObjectUrl) {
-      URL.revokeObjectURL(this.previewObjectUrl);
-      this.previewObjectUrl = null;
-    }
     this.previewNote = null;
     this.safePreviewUrl = null;
   }
