@@ -8,14 +8,10 @@ import 'package:mobile/core/network/network.dart';
 import '../../data/models/profile_model.dart';
 import '../../data/repositories/profile_repository.dart';
 import 'package:mobile/core/network/api/dio_client.dart';
-<<<<<<< Updated upstream
 import '../widgets/edit_profile/avatar_picker_field.dart';
 import '../widgets/edit_profile/interests_editor.dart';
 import '../widgets/edit_profile/profile_text_fields.dart';
-=======
-import '../../../../core/network/interceptors/error_interceptor.dart';
 import 'package:mobile/core/network/api/api_endpoints.dart';
->>>>>>> Stashed changes
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -44,11 +40,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   int? _selectedDepartmentId;
   final List<int> _selectedInterests = [];
 
-<<<<<<< Updated upstream
-=======
   bool _isPrivateProfile = false;
 
->>>>>>> Stashed changes
   @override
   void initState() {
     super.initState();
@@ -123,11 +116,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-<<<<<<< Updated upstream
           const SnackBar(content: Text('Profil başarıyla güncellendi.')),
-=======
-          const SnackBar(content: Text('Başarıyla güncellendi.')),
->>>>>>> Stashed changes
         );
         Navigator.pop(context, true);
       }
@@ -191,13 +180,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
             child: Column(
               children: [
                 _buildMainInfoCard(isDark),
-<<<<<<< Updated upstream
-                const SizedBox(height: 120), // Bottom padding for scroll
-=======
                 const SizedBox(height: 24),
                 _buildInterestsCard(isDark),
                 const SizedBox(height: 48),
->>>>>>> Stashed changes
               ],
             ),
           ),
@@ -269,30 +254,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
           const SizedBox(height: 24),
           ProfileTextField(label: 'AD SOYAD', controller: _nameController, isDark: isDark),
           const SizedBox(height: 20),
-<<<<<<< Updated upstream
-          ProfileTextArea(label: 'BİYO', controller: _bioController, isDark: isDark),
-          const SizedBox(height: 20),
-          InterestsEditor(
-            selectedInterests: _selectedInterests,
-            allInterests: _allInterests,
-            isDark: isDark,
-            onRemove: (id) => setState(() => _selectedInterests.remove(id)),
-            onAdd: (interests) => setState(() {}),
-            padding: EdgeInsets.zero,
-          ),
-          const SizedBox(height: 24),
-          ProfileDropdown<int>(
-            label: 'ÜNİVERSİTE',
-            value: _selectedUniversityId,
-            items: _universities.map((e) => DropdownMenuItem<int>(
-=======
           _buildTextArea('BİYO', _bioController, isDark),
           const SizedBox(height: 20),
           _buildDropdown<int>(
             'ÜNİVERSİTE',
             _selectedUniversityId,
             _universities.map((e) => DropdownMenuItem<int>(
->>>>>>> Stashed changes
               value: e.id,
               child: Text(e.name, overflow: TextOverflow.ellipsis),
             )).toList(),
@@ -300,17 +267,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
             isDark: isDark,
           ),
           const SizedBox(height: 20),
-<<<<<<< Updated upstream
-          ProfileDropdown<int>(
-            label: 'BÖLÜM',
-            value: _selectedDepartmentId,
-            items: _departments.map((e) => DropdownMenuItem<int>(
-=======
           _buildDropdown<int>(
             'BÖLÜM',
             _selectedDepartmentId,
             _departments.map((e) => DropdownMenuItem<int>(
->>>>>>> Stashed changes
               value: e.id,
               child: Text(e.name, overflow: TextOverflow.ellipsis),
             )).toList(),
@@ -322,8 +282,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-<<<<<<< Updated upstream
-=======
   Widget _buildAvatarPicker(bool isDark) {
     return Column(
       children: [
@@ -482,7 +440,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  Widget _buildDropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, Function(T?) onChanged, bool isDark) {
+  Widget _buildDropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, {required Function(T?) onChanged, required bool isDark}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -685,19 +643,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
->>>>>>> Stashed changes
   BoxDecoration _cardDecoration(bool isDark) {
     return BoxDecoration(
       color: isDark ? AppColors.darkSurface.withOpacity(0.8) : AppColors.white,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: isDark ? AppColors.lightBody : AppColors.lightSurface),
-<<<<<<< Updated upstream
       boxShadow: [
         BoxShadow(color: AppColors.black.withOpacity(0.01), blurRadius: 10, offset: const Offset(0, 4)),
       ],
-=======
-      boxShadow: [BoxShadow(color: AppColors.black.withOpacity(0.01), blurRadius: 10, offset: const Offset(0, 4))],
->>>>>>> Stashed changes
     );
   }
 }

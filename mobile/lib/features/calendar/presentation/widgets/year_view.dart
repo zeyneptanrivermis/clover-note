@@ -13,12 +13,6 @@ class YearView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-<<<<<<< Updated upstream
-          const SizedBox(height: 24),
-          // Heatmap Card
-          _buildHeatmapCard(),
-          const SizedBox(height: 24),
-=======
           // Yearly Summary
           Text(
             'YILLIK ÖZET',
@@ -52,14 +46,9 @@ class YearView extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 32),
->>>>>>> Stashed changes
 
           _buildWrappedBanner(context),
-<<<<<<< Updated upstream
           const SizedBox(height: 100), // Space for bottom
-=======
-          const SizedBox(height: 100), // Space for FAB
->>>>>>> Stashed changes
         ],
       ),
     );

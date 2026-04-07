@@ -48,7 +48,6 @@ public class ProfileService : IProfileService
     {
         try 
         {
-<<<<<<< Updated upstream
             var user = await GetCurrentUserAsync(tracking: false, includeProfile: true, includeInterests: true);
 
             if (user == null) 
@@ -90,23 +89,6 @@ public class ProfileService : IProfileService
             Console.WriteLine(ex.StackTrace);
             return new Response<object>("An error occurred while loading profile.");
         }
-=======
-            Id = user.Id,
-            FirstName = user.Name,
-            LastName = user.Surname,
-            UserName = appUser?.UserName,
-            user.Profile?.Bio,
-            University = user.Profile?.University?.ToString(),
-            Department = user.Profile?.Department?.ToString(),
-            user.Profile?.AvatarUrl,
-            IsPrivate = user.Profile?.IsPrivate ?? false,
-            Interests = user.UserInterests.Select(i => i.Interest.ToString()).Distinct().ToList(),
-            FollowersCount = followerCount,
-            FollowingCount = followingCount,
-            NotesCount = notesCount,
-            LikesCount = likesCount
-        });
->>>>>>> Stashed changes
     }
 
     public async Task<Response<object>> GetProfileAsync(string userIdOrUsername)
@@ -184,22 +166,6 @@ public class ProfileService : IProfileService
         return new Response<object>(new
         {
             Id = user.Id,
-<<<<<<< Updated upstream
-            name = user.Name,
-            surname = user.Surname,
-            userName = appUser?.UserName,
-            bio = user.Profile?.Bio,
-            universityName = user.Profile?.University?.ToString(),
-            departmentName = user.Profile?.Department?.ToString(),
-            avatarUrl = user.Profile?.AvatarUrl,
-            isPrivate = user.Profile?.IsPrivate ?? false,
-            interests = user.UserInterests.Select(i => (int)i.Interest).ToList(),
-            followerCount = followerCount,
-            followingCount = followingCount,
-            notesCount = notesCount,
-            likesCount = likesCount,
-            followStatus = (int)followStatus
-=======
             FirstName = user.Name,
             LastName = user.Surname,
             UserName = appUser?.UserName,
@@ -214,7 +180,6 @@ public class ProfileService : IProfileService
             NotesCount = notesCount,
             LikesCount = likesCount,
             FollowStatus = (int)followStatus
->>>>>>> Stashed changes
         });
     }
 

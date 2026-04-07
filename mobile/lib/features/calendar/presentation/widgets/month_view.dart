@@ -30,11 +30,7 @@ class _MonthViewState extends State<MonthView> {
     final date = selectedDate ?? DateTime.now();
 
     final weekdays = [
-<<<<<<< Updated upstream
       "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"
-=======
-      "Pzt","Sal","Çar","Per","Cum","Cmt","Paz"
->>>>>>> Stashed changes
     ];
 
     return "${weekdays[date.weekday - 1]} ${date.day}";
@@ -43,13 +39,8 @@ class _MonthViewState extends State<MonthView> {
   Widget _buildMonthHeader() {
 
     final months = [
-<<<<<<< Updated upstream
       "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
       "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
-=======
-      "Ocak","Åubat","Mart","Nisan","Mayıs","Haziran",
-      "Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"
->>>>>>> Stashed changes
     ];
 
     final monthName = months[focusedMonth.month - 1];
@@ -226,19 +217,6 @@ class _MonthViewState extends State<MonthView> {
                 ),
               ),
 
-<<<<<<< Updated upstream
-          const SizedBox(height: 16),
-
-
-          const SizedBox(height: 24),
-          const Center(
-            child: Text(
-              'Bugün için planlanmış bir etkinlik bulunmuyor.',
-              style: TextStyle(
-                color: AppColors.lightSubtle,
-                fontSize: 14,
-              ),
-=======
           const SizedBox(height: 24),
           
           Center(
@@ -259,7 +237,6 @@ class _MonthViewState extends State<MonthView> {
                   ),
                 ),
               ],
->>>>>>> Stashed changes
             ),
           ),
 
@@ -271,11 +248,7 @@ class _MonthViewState extends State<MonthView> {
 
   Widget _buildWeekdayLabels() {
 
-<<<<<<< Updated upstream
     final weekdays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-=======
-    final weekdays = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
->>>>>>> Stashed changes
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,

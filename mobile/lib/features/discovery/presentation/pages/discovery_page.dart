@@ -7,13 +7,8 @@ import '../widgets/user_search_card.dart';
 import '../../data/user_search_repository.dart';
 import '../../data/follow_service.dart';
 import '../../../profile/presentation/pages/profile_page.dart';
-<<<<<<< Updated upstream
-import 'package:mobile/shared/ui/layout/layout.dart';
-import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
-=======
 import '../../../navigation/presentation/pages/main_wrapper.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
->>>>>>> Stashed changes
 import 'dart:async';
 
 class DiscoveryPage extends StatefulWidget {
@@ -96,11 +91,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
-<<<<<<< Updated upstream
         const SliverPageLayout(),
-=======
-        const SliverAppBarSpacer(),
->>>>>>> Stashed changes
         // Search
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -279,10 +270,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
             ),
             delegate: SliverChildListDelegate([
               const DiscoveryNoteCard(
-<<<<<<< Updated upstream
-=======
                 noteId: 'discovery-1',
->>>>>>> Stashed changes
                 title: 'Algoritmalar - 4. Hafta: Sıralama',
                 author: 'Alex Chen',
                 rating: '4.9',
@@ -291,10 +279,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 color: AppColors.lightPrimary,
               ),
               const DiscoveryNoteCard(
-<<<<<<< Updated upstream
-=======
                 noteId: 'discovery-2',
->>>>>>> Stashed changes
                 title: 'Hücre Biyolojisi: Mitoz',
                 author: 'Sarah Y.',
                 rating: '4.7',
@@ -312,10 +297,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                 color: AppColors.lightPrimary,
               ),
               const DiscoveryNoteCard(
-<<<<<<< Updated upstream
-=======
                 noteId: 'discovery-4',
->>>>>>> Stashed changes
                 title: 'Veri Yapıları: Karma (Hash)',
                 author: 'Can Y.',
                 rating: '4.9',

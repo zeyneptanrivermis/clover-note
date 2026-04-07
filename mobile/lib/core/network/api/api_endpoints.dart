@@ -51,15 +51,10 @@ class ApiEndpoints {
   // Notes
   static const String notes = 'Notes';
   static const String createNote = 'Notes';
-<<<<<<< Updated upstream
   static const String getNotes = 'Notes';
   static String openNote(String id) => 'Notes/$id/open';
   static String updateNote(String id) => 'Notes/$id';
-=======
-  static String openNote(String id) => 'Notes/$id/open';
-  static String updateNote(String id) => 'Notes/$id';
   static String deleteNote(String id) => 'Notes/$id';
->>>>>>> Stashed changes
 }
 
 

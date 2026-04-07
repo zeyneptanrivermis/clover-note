@@ -34,17 +34,10 @@ public class UserSearchRepository : IUserSearchRepository
         var usersQuery = from u in _dbContext.AppUsers.Include(u => u.Profile)
                          join identity in _dbContext.Users on u.IdentityId equals identity.Id
                          let follow = _dbContext.Follows.FirstOrDefault(f => f.FollowerId == currentUserId && f.FollowingId == u.Id)
-<<<<<<< Updated upstream
                          where (EF.Functions.ILike(identity.UserName, "%" + searchTerm + "%")
                                || EF.Functions.ILike(u.Name, "%" + searchTerm + "%")
                                || EF.Functions.ILike(u.Surname, "%" + searchTerm + "%"))
                                && u.Id != currentUserId
-=======
-                         where u.Id != currentUserId && (EF.Functions.ToTsVector("turkish", u.Name + " " + u.Surname).Matches(EF.Functions.ToTsQuery("turkish", searchTerm + ":*"))
-                               || EF.Functions.ILike(identity.UserName, "%" + searchTerm + "%")
-                               || EF.Functions.ILike(u.Name, "%" + searchTerm + "%")
-                               || EF.Functions.ILike(u.Surname, "%" + searchTerm + "%"))
->>>>>>> Stashed changes
                          select new UserSearchResultDto
                          {
                              Id = u.Id,

@@ -19,12 +19,7 @@ class _FeedPageState extends State<FeedPage> {
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
-<<<<<<< Updated upstream
-        SliverPageLayout(),
-=======
-        const SliverAppBarSpacer(),
-        const SliverToBoxAdapter(child: SizedBox(height: 16)),
->>>>>>> Stashed changes
+        const SliverPageLayout(),
 
         // Filters
         SliverToBoxAdapter(

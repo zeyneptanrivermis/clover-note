@@ -38,11 +38,7 @@ class _OverviewTabState extends State<OverviewTab>
           const SizedBox(height: 16),
           _buildStreakCard(),
           const SizedBox(height: 24),
-<<<<<<< Updated upstream
-          
-=======
 
->>>>>>> Stashed changes
           _buildSectionHeader('İLGİ ALANLARI'),
           const SizedBox(height: 12),
           if (widget.interests.isNotEmpty || widget.interestNames.isNotEmpty)
@@ -83,69 +79,6 @@ class _OverviewTabState extends State<OverviewTab>
               ),
             ),
 
-<<<<<<< Updated upstream
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildSectionHeader('BADGES & ACHIEVEMENTS'),
-              TextButton(
-                onPressed: () {},
-                child: const Text(
-                  'VIEW ALL',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.lightPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          GridView.count(
-            crossAxisCount: 4,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 12,
-            childAspectRatio: 0.8,
-            children: [
-              _buildBadgeItem('Popular Author', Icons.edit_note, Colors.purple),
-              _buildBadgeItem('100 Likes', Icons.favorite, Colors.orange),
-              _buildBadgeItem(
-                'Top Contributor',
-                Icons.hub,
-                AppColors.lightPrimary,
-              ),
-              _buildBadgeItem('First Note', Icons.menu_book, Colors.teal),
-            ],
-          ),
-          const SizedBox(height: 32),
-
-          _buildSectionHeader('FEATURED CONTENT'),
-          const SizedBox(height: 16),
-          _buildFeaturedCard(
-            title: 'Homology Groups in Data Science',
-            subtitle: 'Weekly Research Summary • Week 4',
-            stats: '420  •  56',
-            likes: '1.2k',
-            icon: Icons.description,
-            color: AppColors.lightGreen.withOpacity(0.1),
-            iconColor: AppColors.lightGreen,
-          ),
-          const SizedBox(height: 16),
-          _buildFeaturedCard(
-            title: 'Advanced Topology Cheat Sheet',
-            subtitle: 'Exam preparation material for PhD',
-            stats: '630  •  124',
-            likes: '890',
-            icon: Icons.menu_book,
-            color: Colors.green.shade50,
-            iconColor: Colors.green,
-            isGuide: true,
-          ),
-=======
->>>>>>> Stashed changes
           const SizedBox(height: 120), // Bottom padding for nav bar
         ],
       ),
@@ -300,7 +233,6 @@ class _OverviewTabState extends State<OverviewTab>
     );
   }
 
-<<<<<<< Updated upstream
   Widget _buildBadgeItem(String label, IconData icon, Color color) {
     return Column(
       children: [
@@ -502,8 +434,6 @@ class _OverviewTabState extends State<OverviewTab>
     );
   }
 
-=======
->>>>>>> Stashed changes
   Widget _buildInterestChip(String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
