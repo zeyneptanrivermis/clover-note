@@ -15,6 +15,7 @@ export class ProfileComponent implements OnInit {
   profile: UserProfile | null = null;
   targetUserId: string | null = null;
   isOwnProfile = true;
+  private currentUserId: string | undefined;
   followStatus: string = 'None';
   isLoading = true;
   isSaving = false;
@@ -144,9 +145,12 @@ export class ProfileComponent implements OnInit {
 
   subscribeToProfile(): void {
     this.profileService.userProfile$.subscribe(p => {
-      if (p && this.isOwnProfile) {
-        this.profile = p;
-        this.generateHeatmap();
+      if (p) {
+        this.currentUserId = p.id;
+        if (this.isOwnProfile) {
+          this.profile = p;
+          this.generateHeatmap();
+        }
       }
     });
   }
@@ -177,8 +181,12 @@ export class ProfileComponent implements OnInit {
           // Explicitly trigger heatmap and map followStatus after loading public profile
           if (!this.isOwnProfile && res.data) {
             this.profile = res.data;
+            // If viewing own profile via public URL, treat as own profile
+            if (this.currentUserId && res.data.id && this.currentUserId === res.data.id) {
+              this.isOwnProfile = true;
+            }
             this.generateHeatmap();
-            
+
             // Map backend integer enum to frontend string
             const statusMap: Record<number, string> = {
               0: 'None',

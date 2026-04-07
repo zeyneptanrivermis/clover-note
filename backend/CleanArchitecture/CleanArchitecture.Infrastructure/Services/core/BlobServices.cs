@@ -123,8 +123,6 @@ namespace CleanArchitecture.Infrastructure.Services
                 var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
                 var blobClient = containerClient.GetBlobClient(blobName);
 
-                if (!await blobClient.ExistsAsync()) return null;
-
                 // Create a SAS token that's valid for the specified duration
                 BlobSasBuilder sasBuilder = new BlobSasBuilder()
                 {
