@@ -58,11 +58,17 @@
               class="group flex flex-col p-5 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-green-100 transition-all cursor-pointer relative"
               (click)="openPreview(note)">
 
-              <!-- Edit Button (hover) -->
-              <button (click)="openEditModal($event, note)"
-                class="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-green-600 hover:border-green-200 opacity-0 group-hover:opacity-100 transition-all shadow-sm z-10">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-              </button>
+              <!-- Action Buttons (hover) -->
+              <div class="absolute top-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-all z-10">
+                <button (click)="openEditModal($event, note)"
+                  class="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-green-600 hover:border-green-200 transition-all shadow-sm">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+                <button (click)="openDeleteModal($event, note)"
+                  class="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all shadow-sm">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
 
               <!-- Top Row Info -->
               <div class="flex items-start gap-3 mb-4 pr-6">
@@ -262,7 +268,7 @@
         </div>
       </div>
       <div class="flex items-center gap-2 flex-shrink-0 ml-4">
-        <a [href]="previewNote.fileUrl" target="_blank"
+        <a *ngIf="previewNote.fileUrl" [href]="previewNote.fileUrl" target="_blank"
           class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-sm">
           <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
           <span class="hidden sm:inline">Open File</span>
@@ -281,7 +287,7 @@
         <div class="w-10 h-10 border-4 border-slate-200 border-t-green-500 rounded-full animate-spin"></div>
       </div>
 
-      <img *ngIf="!isLoadingPreview && isImage(previewNote)" [src]="previewNote.fileUrl" [alt]="previewNote.title"
+      <img *ngIf="!isLoadingPreview && isImage(previewNote)" [src]="safePreviewUrl" [alt]="previewNote.title"
         class="max-w-full m-auto max-h-full object-contain rounded-lg shadow-sm border border-slate-200/60 bg-white" />
 
       <iframe *ngIf="!isLoadingPreview && isPdf(previewNote)" [src]="safePreviewUrl"
@@ -297,7 +303,7 @@
         </div>
         <h3 class="text-base font-bold text-slate-800 mb-1">Preview Unavailable</h3>
         <p class="text-slate-500 text-sm mb-6">This file format cannot be previewed directly in the browser. You can download it to view locally.</p>
-        <a [href]="previewNote.fileUrl" target="_blank"
+        <a *ngIf="previewNote.fileUrl" [href]="previewNote.fileUrl" target="_blank"
           class="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition-colors">
           <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
           Download Document
@@ -362,6 +368,38 @@
         class="flex-[2] px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-bold rounded-xl shadow-sm hover:shadow-md transition-all disabled:opacity-70 flex items-center justify-center gap-2 active:scale-95">
         <span *ngIf="isEditing" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
         {{ isEditing ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div *ngIf="showDeleteModal"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+  (click)="closeDeleteModal()">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6 space-y-4"
+    (click)="$event.stopPropagation()">
+    <div class="flex justify-center">
+      <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+      </div>
+    </div>
+    <div class="text-center">
+      <h3 class="text-base font-bold text-slate-900">Notu Sil</h3>
+      <p class="text-sm text-slate-500 mt-1">"{{ deletingNote?.title }}" silinecek. Bu işlem geri alınamaz.</p>
+    </div>
+    <p *ngIf="deleteError" class="text-sm text-red-500 text-center">{{ deleteError }}</p>
+    <div class="flex gap-3">
+      <button type="button" (click)="closeDeleteModal()"
+        class="flex-1 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
+        İptal
+      </button>
+      <button type="button" (click)="confirmDelete()" [disabled]="isDeleting"
+        class="flex-1 px-4 py-2.5 bg-red-500 text-white text-sm font-semibold rounded-xl hover:bg-red-600 transition-colors disabled:opacity-70 flex items-center justify-center gap-2">
+        <span *ngIf="isDeleting" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+        {{ isDeleting ? 'Siliniyor...' : 'Sil' }}
       </button>
     </div>
   </div>

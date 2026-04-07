@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProfileService } from '../../core/services/profile.service';
 import { AuthService } from '../auth/auth.service';
@@ -9,16 +9,59 @@ import { AuthService } from '../auth/auth.service';
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css'
 })
-export class SettingsComponent {
+export class SettingsComponent implements OnInit {
   showDeleteModal = false;
   isDeleting = false;
   deleteError = '';
+
+  defaultAvatars: string[] = [];
+  selectedAvatar: string | null = null;
+  isSettingAvatar = false;
+  avatarSuccessMessage = '';
+  avatarErrorMessage = '';
 
   constructor(
     private profileService: ProfileService,
     private authService: AuthService,
     private router: Router
   ) {}
+
+  ngOnInit(): void {
+    this.profileService.getDefaultAvatars().subscribe({
+      next: (res) => {
+        if (res.succeeded) this.defaultAvatars = res.data;
+      },
+      error: () => {}
+    });
+  }
+
+  selectAvatar(url: string): void {
+    this.selectedAvatar = url;
+    this.avatarSuccessMessage = '';
+    this.avatarErrorMessage = '';
+  }
+
+  applyAvatar(): void {
+    if (!this.selectedAvatar) return;
+    this.isSettingAvatar = true;
+    this.avatarSuccessMessage = '';
+    this.avatarErrorMessage = '';
+
+    this.profileService.setDefaultAvatar(this.selectedAvatar).subscribe({
+      next: (res) => {
+        this.isSettingAvatar = false;
+        if (res.succeeded) {
+          this.avatarSuccessMessage = 'Avatar güncellendi.';
+        } else {
+          this.avatarErrorMessage = res.message || 'Güncellenemedi.';
+        }
+      },
+      error: () => {
+        this.isSettingAvatar = false;
+        this.avatarErrorMessage = 'Bir hata oluştu.';
+      }
+    });
+  }
 
   openDeleteModal(): void {
     this.deleteError = '';

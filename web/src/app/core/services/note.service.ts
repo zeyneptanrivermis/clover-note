@@ -42,11 +42,8 @@ export interface NoteCreateResponse {
   data?: { id: string; title: string; fileUrl: string };
 }
 
-export interface NoteDetailResponse {
-  succeeded: boolean;
-  message: string;
-  data?: NoteListItem;
-}
+// GET /api/Notes/{id}/open returns NoteListDto directly (not wrapped in Response<>)
+export type NoteDetailResponse = NoteListItem;
 
 @Injectable({
   providedIn: 'root'
@@ -93,6 +90,12 @@ export class NoteService {
     if (request.visibility) formData.append('Visibility', request.visibility);
     if (request.file) formData.append('File', request.file, request.file.name);
     return this.http.put<NoteCreateResponse>(`${this.baseUrl}/${id}`, formData, {
+      headers: this.getHeaders()
+    });
+  }
+
+  deleteNote(id: string): Observable<NoteCreateResponse> {
+    return this.http.delete<NoteCreateResponse>(`${this.baseUrl}/${id}`, {
       headers: this.getHeaders()
     });
   }

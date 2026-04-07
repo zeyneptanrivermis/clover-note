@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { AuthService } from '../../features/auth/auth.service';
 
 export interface BadgeInfo {
@@ -109,12 +109,35 @@ export class ProfileService {
   }
 
   getMyProfile(): Observable<ProfileResponse<UserProfile>> {
-    console.log('[ProfileService] Fetching profile...');
-    return this.http.get<ProfileResponse<UserProfile>>(this.baseUrl, {
+    return this.http.get<ProfileResponse<any>>(this.baseUrl, {
       headers: this.getHeaders()
     }).pipe(
+      map(res => {
+        if (res.succeeded && res.data) {
+          const d = res.data;
+          const normalized: UserProfile = {
+            ...d,
+            firstName:      d.firstName      || d.name     || '',
+            lastName:       d.lastName       || d.surname  || '',
+            followersCount: d.followersCount ?? d.followerCount ?? 0,
+            followingCount: d.followingCount ?? 0,
+            notesCount:     d.notesCount     ?? 0,
+            likesCount:     d.likesCount     ?? 0,
+            university:     d.university     || d.universityName  || undefined,
+            department:     d.department     || d.departmentName  || undefined,
+            interests:      d.interests      || [],
+            badges:         d.badges         || [],
+            recentNotes:    d.recentNotes    || [],
+            upcomingEvents: d.upcomingEvents || [],
+            communities:    d.communities    || [],
+            totalContributions: d.totalContributions ?? 0,
+            contributionHistory: d.contributionHistory || [],
+          };
+          return { ...res, data: normalized };
+        }
+        return res as ProfileResponse<UserProfile>;
+      }),
       tap(res => {
-        console.log('[ProfileService] Profile fetched:', res);
         if (res.succeeded && res.data) {
           this.userProfileSubject.next(res.data);
         }
@@ -173,7 +196,45 @@ export class ProfileService {
   }
 
   getPublicProfile(userId: string): Observable<ProfileResponse<UserProfile>> {
-    return this.http.get<ProfileResponse<UserProfile>>(`${this.baseUrl}/${userId}`, {
+    return this.http.get<ProfileResponse<any>>(`${this.baseUrl}/${userId}`, {
+      headers: this.getHeaders()
+    }).pipe(
+      map(res => {
+        if (res.succeeded && res.data) {
+          const d = res.data;
+          const normalized: UserProfile = {
+            ...d,
+            firstName:      d.firstName      || d.name    || '',
+            lastName:       d.lastName       || d.surname || '',
+            followersCount: d.followersCount ?? d.followerCount ?? 0,
+            followingCount: d.followingCount ?? 0,
+            notesCount:     d.notesCount     ?? 0,
+            likesCount:     d.likesCount     ?? 0,
+            university:     d.university     || d.universityName  || undefined,
+            department:     d.department     || d.departmentName  || undefined,
+            interests:      d.interests      || [],
+            badges:         d.badges         || [],
+            recentNotes:    d.recentNotes    || [],
+            upcomingEvents: d.upcomingEvents || [],
+            communities:    d.communities    || [],
+            totalContributions: d.totalContributions ?? 0,
+            contributionHistory: d.contributionHistory || [],
+          };
+          return { ...res, data: normalized };
+        }
+        return res as ProfileResponse<UserProfile>;
+      })
+    );
+  }
+
+  getDefaultAvatars(): Observable<ProfileResponse<string[]>> {
+    return this.http.get<ProfileResponse<string[]>>(`${this.baseUrl}/default-avatars`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  setDefaultAvatar(avatarUrl: string): Observable<ProfileResponse<string>> {
+    return this.http.post<ProfileResponse<string>>(`${this.baseUrl}/set-default-avatar`, { avatarUrl }, {
       headers: this.getHeaders()
     });
   }

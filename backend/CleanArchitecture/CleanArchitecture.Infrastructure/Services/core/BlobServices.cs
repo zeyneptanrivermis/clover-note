@@ -118,12 +118,10 @@ namespace CleanArchitecture.Infrastructure.Services
 
         public async Task<string> GenerateSasUrlAsync(string containerName, string blobName, TimeSpan duration)
         {
+            var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
+            var blobClient = containerClient.GetBlobClient(blobName);
             try
             {
-                var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
-                var blobClient = containerClient.GetBlobClient(blobName);
-
-                if (!await blobClient.ExistsAsync()) return null;
 
                 // Create a SAS token that's valid for the specified duration
                 BlobSasBuilder sasBuilder = new BlobSasBuilder()
@@ -141,7 +139,7 @@ namespace CleanArchitecture.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"SAS URL generation error: {ex.Message}");
+                Console.WriteLine($"[SAS] CanGenerateSasUri={blobClient.CanGenerateSasUri} error={ex.GetType().Name}: {ex.Message}");
                 return null;
             }
         }

@@ -163,10 +163,10 @@
               </span>
             </div>
             <!-- Interests -->
-            <div *ngIf="profile?.interests?.length" class="mt-4">
+            <div *ngIf="interestNames.length" class="mt-4">
               <p class="text-xs text-slate-400 uppercase font-semibold mb-2 tracking-wide">Interests</p>
               <div class="flex flex-wrap gap-2">
-                <span *ngFor="let interest of profile?.interests"
+                <span *ngFor="let interest of interestNames"
                   class="px-3 py-1 bg-green-50 text-green-700 text-xs font-semibold rounded-full border border-green-100">
                   {{ interest }}
                 </span>
@@ -376,7 +376,7 @@
           </div>
           <div class="flex-1 min-w-0">
             <p class="text-sm font-bold text-slate-800 truncate">{{ user.fullName }}</p>
-            <p *ngIf="user.userName" class="text-xs text-slate-400 truncate">@{{ user.userName }}</p>
+            <p *ngIf="user.userName" class="text-xs text-slate-400 truncate">{{'@'}}{{ user.userName }}</p>
           </div>
         </a>
       </div>
@@ -418,7 +418,7 @@
           </div>
           <div class="flex-1 min-w-0">
             <p class="text-sm font-bold text-slate-800 truncate">{{ user.fullName }}</p>
-            <p *ngIf="user.userName" class="text-xs text-slate-400 truncate">@{{ user.userName }}</p>
+            <p *ngIf="user.userName" class="text-xs text-slate-400 truncate">{{'@'}}{{ user.userName }}</p>
           </div>
         </a>
       </div>
@@ -478,6 +478,20 @@
             <input type="file" #fileInput class="hidden" accept="image/*" (change)="onFileSelected($event)">
           </div>
           <p class="text-xs text-slate-500 font-medium">Change profile photo</p>
+        </div>
+
+        <!-- Default Avatar Grid -->
+        <div *ngIf="defaultAvatars.length > 0">
+          <p class="text-xs text-slate-400 font-medium mb-2 text-center">Or choose a default avatar</p>
+          <div class="grid grid-cols-6 gap-2">
+            <button *ngFor="let avatar of defaultAvatars" type="button"
+              (click)="pickDefaultAvatar(avatar)"
+              [class.ring-2]="selectedDefaultAvatar === avatar"
+              [class.ring-green-500]="selectedDefaultAvatar === avatar"
+              class="aspect-square rounded-xl overflow-hidden border border-slate-200 hover:border-green-300 transition-all focus:outline-none">
+              <img [src]="avatar" class="w-full h-full object-cover" alt="avatar" />
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
