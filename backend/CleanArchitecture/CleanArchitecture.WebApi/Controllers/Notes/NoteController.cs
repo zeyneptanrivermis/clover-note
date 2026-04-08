@@ -111,4 +111,15 @@ public class NotesController : ControllerBase
             return StatusCode(500, ex.Message);
         }
     }
+    [HttpPost("{id}/like")]
+    public async Task<IActionResult> ToggleLike(Guid id)
+    {
+        return Ok(await _noteService.ToggleLikeAsync(id));
+    }
+
+    [HttpPost("{id}/view")]
+    public async Task<IActionResult> RecordView(Guid id)
+    {
+        return Ok(await _noteService.RecordViewAsync(id));
+    }
 }

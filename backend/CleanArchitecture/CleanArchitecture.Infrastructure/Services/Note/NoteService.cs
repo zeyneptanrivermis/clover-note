@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.DTOs.Notes;
+using CleanArchitecture.Core.Entities.Interactions;
 using CleanArchitecture.Core.Entities.Notes;
 using CleanArchitecture.Core.Interfaces;
 using CleanArchitecture.Core.Interfaces.Notes;
@@ -115,7 +116,11 @@ public class NoteService : INoteService
                 Visibility = n.Visibility.ToString(),
                 RepositoryId = n.RepositoryId,
                 RepositoryName = n.Repository != null ? n.Repository.Name : null,
-                CreatedAt = n.Created
+                CreatedAt = n.Created,
+                // Performanslı subquery projection — tek SELECT içinde çözülür
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                IsLikedByMe = n.Likes.Any(l => l.UserId == userId)
             })
             .ToListAsync();
 
@@ -292,6 +297,16 @@ public class NoteService : INoteService
             catch (Exception ex) { Console.WriteLine($"[OpenNote] SAS exception: {ex.Message}"); }
         }
 
+        // 🔹 4. Performanlı istatistik çekimi (Subquery)
+        var stats = await _dbContext.Notes
+            .Where(n => n.Id == noteId)
+            .Select(n => new {
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                IsLikedByMe = n.Likes.Any(l => l.UserId == userId)
+            })
+            .FirstOrDefaultAsync();
+
         var dto = new NoteListDto
         {
             Id = note.Id,
@@ -302,7 +317,10 @@ public class NoteService : INoteService
             RepositoryId = note.RepositoryId,
             RepositoryName = note.Repository?.Name,
             CreatedAt = note.Created,
-            Tags = new List<string>()
+            Tags = new List<string>(),
+            LikeCount = stats?.LikeCount ?? 0,
+            ViewCount = stats?.ViewCount ?? 0,
+            IsLikedByMe = stats?.IsLikedByMe ?? false
         };
 
         return new Response<NoteListDto>(dto);
@@ -406,6 +424,66 @@ public class NoteService : INoteService
         await _dbContext.SaveChangesAsync();
 
         return new Response<object>(new { id = noteId }, "Note shared successfully");
+    }
+
+    public async Task<Response<object>> ToggleLikeAsync(Guid noteId)
+    {
+        var userId = _userContext.UserId;
+
+        // Note var mı kontrolü
+        var noteExists = await _dbContext.Notes.AnyAsync(n => n.Id == noteId && n.DeletedAt == null);
+        if (!noteExists) return new Response<object>("Note not found");
+
+        var existingLike = await _dbContext.NoteLikes
+            .FirstOrDefaultAsync(l => l.NoteId == noteId && l.UserId == userId);
+
+        bool isLiked;
+        if (existingLike != null)
+        {
+            _dbContext.NoteLikes.Remove(existingLike);
+            isLiked = false;
+        }
+        else
+        {
+            await _dbContext.NoteLikes.AddAsync(new NoteLike
+            {
+                NoteId = noteId,
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow
+            });
+            isLiked = true;
+        }
+
+        await _dbContext.SaveChangesAsync();
+
+        // Güncel count'u dön (performans için tekil count sorgusu)
+        var count = await _dbContext.NoteLikes.CountAsync(l => l.NoteId == noteId);
+
+        return new Response<object>(new { isLiked, count });
+    }
+
+    public async Task<Response<object>> RecordViewAsync(Guid noteId)
+    {
+        var userId = _userContext.UserId;
+        var today = DateTime.UtcNow.Date;
+
+        // Aynı kullanıcı bugün bu notu zaten gördüyse tekrar sayma (performans + spam koruması)
+        var alreadyViewedToday = await _dbContext.NoteViews
+            .AnyAsync(v => v.NoteId == noteId && v.UserId == userId && v.ViewedAt >= today);
+
+        if (!alreadyViewedToday)
+        {
+            await _dbContext.NoteViews.AddAsync(new NoteView
+            {
+                Id = Guid.NewGuid(),
+                NoteId = noteId,
+                UserId = userId,
+                ViewedAt = DateTime.UtcNow
+            });
+            await _dbContext.SaveChangesAsync();
+        }
+
+        return new Response<object>(true);
     }
 
 }
