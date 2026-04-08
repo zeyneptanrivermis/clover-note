@@ -12,7 +12,7 @@ public class NoteViewConfiguration : IEntityTypeConfiguration<NoteView>
 
         builder
             .HasOne(x => x.Note)
-            .WithMany()
+            .WithMany(n => n.Views)
             .HasForeignKey(x => x.NoteId);
 
         builder.HasIndex(x => x.NoteId);

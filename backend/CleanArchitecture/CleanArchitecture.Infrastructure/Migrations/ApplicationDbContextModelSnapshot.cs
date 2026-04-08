@@ -881,6 +881,47 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.ToTable("NoteEmbeddings", (string)null);
                 });
 
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Notes.NotePermission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("uuid_generate_v1mc()");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("InvitedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("InvitedUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("NoteId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvitedByUserId");
+
+                    b.HasIndex("InvitedUserId");
+
+                    b.HasIndex("NoteId", "InvitedUserId")
+                        .IsUnique();
+
+                    b.ToTable("NotePermissions", (string)null);
+                });
+
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Notes.NoteSummary", b =>
                 {
                     b.Property<Guid>("NoteId")
@@ -2123,7 +2164,7 @@ namespace CleanArchitecture.Infrastructure.Migrations
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Interactions.NoteLike", b =>
                 {
                     b.HasOne("CleanArchitecture.Core.Entities.Notes.Note", "Note")
-                        .WithMany()
+                        .WithMany("Likes")
                         .HasForeignKey("NoteId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2142,7 +2183,7 @@ namespace CleanArchitecture.Infrastructure.Migrations
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Interactions.NoteView", b =>
                 {
                     b.HasOne("CleanArchitecture.Core.Entities.Notes.Note", "Note")
-                        .WithMany()
+                        .WithMany("Views")
                         .HasForeignKey("NoteId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2185,6 +2226,33 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Version");
+                });
+
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Notes.NotePermission", b =>
+                {
+                    b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "InvitedBy")
+                        .WithMany()
+                        .HasForeignKey("InvitedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "InvitedUser")
+                        .WithMany()
+                        .HasForeignKey("InvitedUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CleanArchitecture.Core.Entities.Notes.Note", "Note")
+                        .WithMany("Permissions")
+                        .HasForeignKey("NoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InvitedBy");
+
+                    b.Navigation("InvitedUser");
+
+                    b.Navigation("Note");
                 });
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Notes.NoteSummary", b =>
@@ -2617,9 +2685,15 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Notes.Note", b =>
                 {
+                    b.Navigation("Likes");
+
+                    b.Navigation("Permissions");
+
                     b.Navigation("Tags");
 
                     b.Navigation("Versions");
+
+                    b.Navigation("Views");
                 });
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Notes.Tag", b =>

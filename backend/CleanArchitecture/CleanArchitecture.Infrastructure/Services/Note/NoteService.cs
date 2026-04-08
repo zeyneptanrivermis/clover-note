@@ -18,15 +18,18 @@ public class NoteService : INoteService
     private readonly ApplicationDbContext _dbContext;
     private readonly INoteStorage _noteStorage;
     private readonly IUserContext _userContext;
+    private readonly INotificationService _notificationService;
 
     public NoteService(
         ApplicationDbContext dbContext,
         INoteStorage noteStorage,
-        IUserContext userContext)
+        IUserContext userContext,
+        INotificationService notificationService)
     {
         _dbContext = dbContext;
         _noteStorage = noteStorage;
         _userContext = userContext;
+        _notificationService = notificationService;
     }
 
     public async Task<Response<object>> CreateNoteAsync(CreateNoteDto dto)
@@ -240,8 +243,21 @@ public class NoteService : INoteService
             return new Response<NoteListDto>("Note not found");
 
         // 🔐 Authorization
-        if (note.CreatorId != userId)
-            return new Response<NoteListDto>("Unauthorized");
+        if (note.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Private)
+        {
+            if (note.CreatorId != userId)
+                return new Response<NoteListDto>("Unauthorized");
+        }
+        else if (note.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Shared)
+        {
+            if (note.CreatorId != userId)
+            {
+                var hasAccess = await _dbContext.NotePermissions.AnyAsync(np => np.NoteId == noteId && np.InvitedUserId == userId);
+                if (!hasAccess)
+                    return new Response<NoteListDto>("Unauthorized");
+            }
+        }
+        // Public - everyone has access
 
         // 🔹 2. Azure file list
         var prefix = $"{note.CreatorId}/{note.Id}/";
@@ -324,6 +340,72 @@ public class NoteService : INoteService
         await _dbContext.SaveChangesAsync();
 
         return new Response<object>(new { noteId, deleted = true });
+    }
+
+    public async Task<Response<object>> ShareNoteAsync(Guid noteId, ShareNoteDto dto)
+    {
+        var userId = _userContext.UserId;
+
+        var note = await _dbContext.Notes
+            .Include(n => n.Permissions)
+            .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
+
+        if (note == null)
+            return new Response<object>("Note not found");
+
+        if (note.CreatorId != userId)
+            return new Response<object>("Unauthorized");
+
+        if (note.Visibility != CleanArchitecture.Core.Enums.VisibilityType.Shared)
+        {
+            return new Response<object>("Note must be \"Shared\" to invite people");
+        }
+
+        var currentPermissions = note.Permissions.ToList();
+        
+        // Remove permissions that are not in dto.UserIds anymore
+        var toRemove = currentPermissions.Where(p => !dto.UserIds.Contains(p.InvitedUserId)).ToList();
+        if (toRemove.Any())
+        {
+            _dbContext.NotePermissions.RemoveRange(toRemove);
+        }
+
+        // Add new permissions
+        var existingUserIds = currentPermissions.Select(p => p.InvitedUserId).ToList();
+        var toAdd = dto.UserIds.Where(id => !existingUserIds.Contains(id)).ToList();
+        
+        if (toAdd.Any())
+        {
+            var validUserIds = await _dbContext.AppUsers
+                .Where(u => toAdd.Contains(u.Id) && u.IsActive && u.DeletedAt == null)
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            foreach (var uid in validUserIds)
+            {
+                _dbContext.NotePermissions.Add(new NotePermission
+                {
+                    NoteId = noteId,
+                    InvitedUserId = uid,
+                    InvitedByUserId = userId
+                });
+
+                // Bildirim gönder
+                await _notificationService.CreateNotificationAsync(
+                    userId: uid,
+                    actorId: userId,
+                    type: "NoteShared",
+                    title: "Bir not sizinle paylaşıldı",
+                    message: $"{note.Title} isimli not sizinle paylaşıldı. Bir göz atın!",
+                    referenceType: "Note",
+                    referenceId: noteId
+                );
+            }
+        }
+
+        await _dbContext.SaveChangesAsync();
+
+        return new Response<object>(new { id = noteId }, "Note shared successfully");
     }
 
 }
