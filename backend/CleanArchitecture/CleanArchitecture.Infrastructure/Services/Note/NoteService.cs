@@ -430,9 +430,11 @@ public class NoteService : INoteService
     {
         var userId = _userContext.UserId;
 
-        // Note var mı kontrolü
-        var noteExists = await _dbContext.Notes.AnyAsync(n => n.Id == noteId && n.DeletedAt == null);
-        if (!noteExists) return new Response<object>("Note not found");
+        // Note çek (CreatorId ve Title lazım bildirim için)
+        var note = await _dbContext.Notes
+            .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
+
+        if (note == null) return new Response<object>("Note not found");
 
         var existingLike = await _dbContext.NoteLikes
             .FirstOrDefaultAsync(l => l.NoteId == noteId && l.UserId == userId);
@@ -452,11 +454,28 @@ public class NoteService : INoteService
                 CreatedAt = DateTime.UtcNow
             });
             isLiked = true;
+
+            // Bildirim gönder (Kendi notunu beğenmediyse)
+            if (note.CreatorId != userId)
+            {
+                var currentUser = await _dbContext.AppUsers.FindAsync(userId);
+                var actorName = currentUser != null ? $"{currentUser.Name} {currentUser.Surname}" : "Bir kullanıcı";
+
+                await _notificationService.CreateNotificationAsync(
+                    userId: note.CreatorId,
+                    actorId: userId,
+                    type: "NoteLiked",
+                    title: "Notun Beğenildi!",
+                    message: $"{actorName}, \"{note.Title}\" isimli notunu beğendi.",
+                    referenceType: "Note",
+                    referenceId: noteId
+                );
+            }
         }
 
         await _dbContext.SaveChangesAsync();
 
-        // Güncel count'u dön (performans için tekil count sorgusu)
+        // Güncel count'u dön
         var count = await _dbContext.NoteLikes.CountAsync(l => l.NoteId == noteId);
 
         return new Response<object>(new { isLiked, count });
