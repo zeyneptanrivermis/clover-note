@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ProfileService, UserProfile, EnumModel } from '../../core/services/profile.service';
 import { FollowService } from '../../core/services/follow.service';
+import { NoteService, NoteListItem } from '../../core/services/note.service';
 
 @Component({
   selector: 'app-profile',
@@ -51,6 +53,15 @@ export class ProfileComponent implements OnInit {
   isLoadingFollowers = false;
   isLoadingFollowing = false;
 
+  // Note preview
+  previewNote: NoteListItem | null = null;
+  isLoadingPreview = false;
+  safePreviewUrl: SafeResourceUrl | null = null;
+
+  // User notes (loaded from API)
+  userNotes: NoteListItem[] = [];
+  isLoadingNotes = false;
+
   get avatarUrl(): string {
     if (this.profile?.avatarUrl && !this.profile.avatarUrl.includes('clovernote.blob.core.windows.net')) {
       return this.profile.avatarUrl;
@@ -97,8 +108,10 @@ export class ProfileComponent implements OnInit {
   }
 
   constructor(
-    private profileService: ProfileService, 
+    private profileService: ProfileService,
     private followService: FollowService,
+    private noteService: NoteService,
+    private sanitizer: DomSanitizer,
     private route: ActivatedRoute,
     private router: Router,
     private fb: FormBuilder
@@ -117,9 +130,11 @@ export class ProfileComponent implements OnInit {
         this.isOwnProfile = false;
         this.loadProfile();
         this.loadFollowStatus();
+        this.loadUserNotes(this.targetUserId);
       } else {
         this.isOwnProfile = true;
         this.loadProfile();
+        this.loadMyNotes();
       }
     });
   }
@@ -483,6 +498,71 @@ export class ProfileComponent implements OnInit {
       },
       error: () => { this.isLoadingFollowing = false; }
     });
+  }
+
+  loadUserNotes(userId: string): void {
+    this.isLoadingNotes = true;
+    this.noteService.getNotesByUser(userId).subscribe({
+      next: (res) => {
+        this.userNotes = res.succeeded ? res.data : [];
+        this.isLoadingNotes = false;
+      },
+      error: () => { this.isLoadingNotes = false; }
+    });
+  }
+
+  loadMyNotes(): void {
+    this.isLoadingNotes = true;
+    this.noteService.getMyNotes().subscribe({
+      next: (res) => {
+        this.userNotes = res.succeeded ? res.data : [];
+        this.isLoadingNotes = false;
+      },
+      error: () => { this.isLoadingNotes = false; }
+    });
+  }
+
+  openNotePreview(noteId: string): void {
+    this.previewNote = null;
+    this.safePreviewUrl = null;
+    this.isLoadingPreview = true;
+    this.noteService.getNoteById(noteId).subscribe({
+      next: (data) => {
+        this.isLoadingPreview = false;
+        if (data?.fileUrl) {
+          this.previewNote = data;
+          this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(data.fileUrl);
+          this.noteService.recordView(noteId).subscribe();
+        }
+      },
+      error: () => { this.isLoadingPreview = false; }
+    });
+  }
+
+  closeNotePreview(): void {
+    this.previewNote = null;
+    this.safePreviewUrl = null;
+  }
+
+  toggleLike(note: NoteListItem): void {
+    this.noteService.toggleLike(note.id).subscribe({
+      next: () => {
+        note.isLikedByMe = !note.isLikedByMe;
+        note.likeCount += note.isLikedByMe ? 1 : -1;
+      }
+    });
+  }
+
+  isPdf(note: NoteListItem): boolean {
+    return note.fileType === 'application/pdf' || note.fileUrl?.toLowerCase().includes('.pdf');
+  }
+
+  isImage(note: NoteListItem): boolean {
+    return note.fileType?.startsWith('image/') || /\.(png|jpg|jpeg|gif|webp)/i.test(note.fileUrl);
+  }
+
+  formatNoteDate(dateStr: string): string {
+    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   private logActivity(type: string, title: string): void {
