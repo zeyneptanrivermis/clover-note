@@ -28,6 +28,18 @@ export interface NoteListItem {
   repositoryName?: string;
   createdAt: string;
   tags?: string[];
+  likeCount: number;
+  viewCount: number;
+  isLikedByMe: boolean;
+}
+
+export interface ShareNoteRequest {
+  userIds: string[];
+}
+
+export interface ToggleLikeResponse {
+  succeeded: boolean;
+  message: string;
 }
 
 export interface NoteListResponse {
@@ -96,6 +108,30 @@ export class NoteService {
 
   deleteNote(id: string): Observable<NoteCreateResponse> {
     return this.http.delete<NoteCreateResponse>(`${this.baseUrl}/${id}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  toggleLike(id: string): Observable<ToggleLikeResponse> {
+    return this.http.post<ToggleLikeResponse>(`${this.baseUrl}/${id}/like`, {}, {
+      headers: this.getHeaders()
+    });
+  }
+
+  recordView(id: string): Observable<ToggleLikeResponse> {
+    return this.http.post<ToggleLikeResponse>(`${this.baseUrl}/${id}/view`, {}, {
+      headers: this.getHeaders()
+    });
+  }
+
+  shareNote(id: string, userIds: string[]): Observable<NoteCreateResponse> {
+    return this.http.post<NoteCreateResponse>(`${this.baseUrl}/${id}/share`, { userIds }, {
+      headers: this.getHeaders()
+    });
+  }
+
+  getNotesByUser(userId: string): Observable<NoteListResponse> {
+    return this.http.get<NoteListResponse>(`${this.baseUrl}/user/${userId}`, {
       headers: this.getHeaders()
     });
   }

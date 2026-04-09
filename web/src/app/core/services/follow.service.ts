@@ -85,6 +85,24 @@ export class FollowService {
     });
   }
 
+  getPendingRequests(): Observable<ApiResponse<FollowUserDto[]>> {
+    return this.http.get<ApiResponse<FollowUserDto[]>>(`${this.baseUrl}/Follow/pending`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  acceptFollowRequest(userId: string): Observable<ApiResponse<any>> {
+    return this.http.put<ApiResponse<any>>(`${this.baseUrl}/Follow/${userId}/accept`, {}, {
+      headers: this.getHeaders()
+    });
+  }
+
+  rejectFollowRequest(userId: string): Observable<ApiResponse<any>> {
+    return this.http.delete<ApiResponse<any>>(`${this.baseUrl}/Follow/${userId}/reject`, {
+      headers: this.getHeaders()
+    });
+  }
+
   searchUsers(query: string, pageNumber = 1, pageSize = 10): Observable<PagedResponse<UserSearchResultDto>> {
     return this.http.get<PagedResponse<any>>(
       `${this.baseUrl}/Users/search?query=${encodeURIComponent(query)}&pageNumber=${pageNumber}&pageSize=${pageSize}`,

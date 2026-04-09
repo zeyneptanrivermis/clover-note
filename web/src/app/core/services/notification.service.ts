@@ -8,8 +8,12 @@ export interface NotificationDto {
   id: string;
   message: string;
   title?: string;
+  type?: string;
+  actorId?: string;
   actorName?: string;
   actorAvatarUrl?: string;
+  referenceId?: string;
+  referenceType?: string;
   isRead: boolean;
   createdAt: string;
 }
