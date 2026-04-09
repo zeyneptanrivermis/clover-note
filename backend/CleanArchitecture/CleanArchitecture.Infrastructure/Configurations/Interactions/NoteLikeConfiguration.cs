@@ -19,7 +19,7 @@ public class NoteLikeConfiguration : IEntityTypeConfiguration<NoteLike>
 
         builder
             .HasOne(x => x.Note)
-            .WithMany()
+            .WithMany(n => n.Likes)
             .HasForeignKey(x => x.NoteId);
     }
 }
