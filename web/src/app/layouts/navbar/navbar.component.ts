@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../features/auth/auth.service';
 import { ProfileService, UserProfile } from '../../core/services/profile.service';
 import { NotificationService, NotificationDto } from '../../core/services/notification.service';
+import { FollowService } from '../../core/services/follow.service';
 
 @Component({
   selector: 'app-navbar',
@@ -33,6 +34,7 @@ export class NavbarComponent implements OnInit {
     public authService: AuthService,
     private profileService: ProfileService,
     private notificationService: NotificationService,
+    private followService: FollowService,
     private router: Router
   ) {}
 
@@ -104,18 +106,64 @@ export class NavbarComponent implements OnInit {
     }
   }
 
+  acceptFollowRequest(notification: NotificationDto, event: Event): void {
+    event.stopPropagation();
+    if (!notification.actorId) return;
+    this.followService.acceptFollowRequest(notification.actorId).subscribe({
+      next: () => {
+        notification.type = 'follow_accepted';
+        this.notificationService.markAsRead(notification.id).subscribe();
+        notification.isRead = true;
+      }
+    });
+  }
+
+  rejectFollowRequest(notification: NotificationDto, event: Event): void {
+    event.stopPropagation();
+    if (!notification.actorId) return;
+    this.followService.rejectFollowRequest(notification.actorId).subscribe({
+      next: () => {
+        this.notifications = this.notifications.filter(n => n.id !== notification.id);
+        if (this.unreadCount > 0) this.unreadCount--;
+      }
+    });
+  }
+
   toggleNotifications(): void {
     this.showNotifications = !this.showNotifications;
     this.showProfileMenu = false;
-    if (this.showNotifications && this.notifications.length === 0) {
+    if (this.showNotifications) {
       this.isLoadingNotifications = true;
       this.notificationService.getNotifications().subscribe({
         next: (res: any) => {
-          if (res.succeeded) this.notifications = res.data.items || [];
+          if (res.succeeded) {
+            this.notifications = res.data?.items ?? res.data ?? [];
+          }
           this.isLoadingNotifications = false;
         },
         error: () => { this.isLoadingNotifications = false; }
       });
+    }
+  }
+
+  getNotificationIcon(type: string | undefined): string {
+    switch (type) {
+      case 'follow': case 'follow_request': return 'person';
+      case 'follow_accepted': return 'check';
+      case 'like': return 'heart';
+      case 'invite': return 'invite';
+      case 'note_shared': return 'note';
+      default: return 'bell';
+    }
+  }
+
+  getNotificationAccentClass(type: string | undefined): string {
+    switch (type) {
+      case 'follow': case 'follow_request': return 'bg-blue-50 text-blue-500';
+      case 'follow_accepted': return 'bg-green-50 text-green-500';
+      case 'like': return 'bg-red-50 text-red-500';
+      case 'invite': return 'bg-purple-50 text-purple-500';
+      default: return 'bg-slate-50 text-slate-400';
     }
   }
 

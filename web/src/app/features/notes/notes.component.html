@@ -60,6 +60,10 @@
 
               <!-- Action Buttons (hover) -->
               <div class="absolute top-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-all z-10">
+                <button (click)="openShareModal($event, note)"
+                  class="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-blue-500 hover:border-blue-200 transition-all shadow-sm">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                </button>
                 <button (click)="openEditModal($event, note)"
                   class="w-7 h-7 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-green-600 hover:border-green-200 transition-all shadow-sm">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -94,8 +98,24 @@
                   }">
                   {{ getVisibilityIcon(note.visibility) }} {{ note.visibility }}
                 </span>
-                <div class="text-xs text-slate-400 font-medium truncate">
-                  {{ formatDate(note.createdAt) }}
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <!-- Like button -->
+                  <button (click)="toggleLike($event, note)"
+                    class="flex items-center gap-1 text-xs font-semibold transition-colors"
+                    [ngClass]="note.isLikedByMe ? 'text-red-500' : 'text-slate-400 hover:text-red-400'">
+                    <svg class="w-3.5 h-3.5" [attr.fill]="note.isLikedByMe ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                    {{ note.likeCount || 0 }}
+                  </button>
+                  <!-- View count -->
+                  <span class="flex items-center gap-1 text-xs text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                    {{ note.viewCount || 0 }}
+                  </span>
                 </div>
               </div>
             </div>
@@ -368,6 +388,49 @@
         class="flex-[2] px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-bold rounded-xl shadow-sm hover:shadow-md transition-all disabled:opacity-70 flex items-center justify-center gap-2 active:scale-95">
         <span *ngIf="isEditing" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
         {{ isEditing ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Note Modal -->
+<div *ngIf="showShareModal"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+  (click)="closeShareModal()">
+  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden"
+    (click)="$event.stopPropagation()">
+    <div class="px-6 py-5 flex items-center justify-between border-b border-slate-50 bg-slate-50/50">
+      <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+        </svg>
+        Share Note
+      </h2>
+      <button (click)="closeShareModal()" class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="px-6 py-6 space-y-4">
+      <p class="text-sm text-slate-500">Share <span class="font-semibold text-slate-700">{{ sharingNote?.title }}</span> with specific users by entering their User IDs.</p>
+      <div *ngIf="shareError" class="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100">{{ shareError }}</div>
+      <div *ngIf="shareSuccess" class="p-3 bg-green-50 text-green-700 text-sm rounded-xl border border-green-100">{{ shareSuccess }}</div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">User IDs <span class="text-slate-400 font-normal">(comma-separated)</span></label>
+        <textarea [(ngModel)]="shareUserIdsInput" rows="3" placeholder="e.g. abc123, def456"
+          class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none placeholder:text-slate-400"></textarea>
+      </div>
+    </div>
+    <div class="px-6 py-4 border-t border-slate-50 bg-slate-50 flex gap-3">
+      <button type="button" (click)="closeShareModal()"
+        class="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-colors">
+        Cancel
+      </button>
+      <button type="button" (click)="submitShare()" [disabled]="isSharing"
+        class="flex-[2] px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-bold rounded-xl shadow-sm hover:shadow-md transition-all disabled:opacity-70 flex items-center justify-center gap-2 active:scale-95">
+        <span *ngIf="isSharing" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+        {{ isSharing ? 'Sharing...' : 'Share' }}
       </button>
     </div>
   </div>

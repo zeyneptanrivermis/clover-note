@@ -44,6 +44,14 @@ export class NotesComponent implements OnInit {
   isDeleting = false;
   deleteError = '';
 
+  // Share state
+  showShareModal = false;
+  sharingNote: NoteListItem | null = null;
+  shareUserIdsInput = '';
+  isSharing = false;
+  shareError = '';
+  shareSuccess = '';
+
   constructor(private noteService: NoteService, private sanitizer: DomSanitizer) {}
 
   ngOnInit(): void {
@@ -133,9 +141,60 @@ export class NotesComponent implements OnInit {
           this.previewNote = data;
           this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(data.fileUrl);
         }
+        this.noteService.recordView(note.id).subscribe();
       },
       error: () => {
         this.isLoadingPreview = false;
+      }
+    });
+  }
+
+  toggleLike(event: Event, note: NoteListItem): void {
+    event.stopPropagation();
+    this.noteService.toggleLike(note.id).subscribe({
+      next: () => {
+        note.isLikedByMe = !note.isLikedByMe;
+        note.likeCount += note.isLikedByMe ? 1 : -1;
+      }
+    });
+  }
+
+  openShareModal(event: Event, note: NoteListItem): void {
+    event.stopPropagation();
+    this.sharingNote = note;
+    this.shareUserIdsInput = '';
+    this.shareError = '';
+    this.shareSuccess = '';
+    this.showShareModal = true;
+  }
+
+  closeShareModal(): void {
+    this.showShareModal = false;
+    this.sharingNote = null;
+  }
+
+  submitShare(): void {
+    if (!this.sharingNote) return;
+    const userIds = this.shareUserIdsInput.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    if (userIds.length === 0) {
+      this.shareError = 'Enter at least one User ID.';
+      return;
+    }
+    this.isSharing = true;
+    this.shareError = '';
+    this.noteService.shareNote(this.sharingNote.id, userIds).subscribe({
+      next: (res) => {
+        this.isSharing = false;
+        if (res.succeeded) {
+          this.shareSuccess = 'Note shared!';
+          setTimeout(() => this.closeShareModal(), 1000);
+        } else {
+          this.shareError = res.message || 'Share failed.';
+        }
+      },
+      error: (err) => {
+        this.isSharing = false;
+        this.shareError = err.error?.message || 'An error occurred.';
       }
     });
   }
