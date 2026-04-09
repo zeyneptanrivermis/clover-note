@@ -41,7 +41,7 @@ public class NoteService : INoteService
         var fileUrl = await _noteStorage.UploadNoteAsync("notes", dto.File, blobName);
 
         // 🔹 2. Note oluştur
-        var note = new Note
+        var note = new CleanArchitecture.Core.Entities.Notes.Note
         {
             Id = Guid.NewGuid(),
             RepositoryId = dto.RepositoryId,
