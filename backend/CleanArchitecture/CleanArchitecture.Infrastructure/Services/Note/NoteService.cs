@@ -514,11 +514,17 @@ public class NoteService : INoteService
             .Select(np => np.NoteId)
             .ToListAsync();
 
+        var isFollowing = await _dbContext.Follows
+            .AnyAsync(f => f.FollowerId == currentUserId
+                        && f.FollowingId == targetUserId
+                        && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
+
         var query = _dbContext.Notes
             .Where(n => n.CreatorId == targetUserId && n.DeletedAt == null)
             .Where(n =>
                 n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Public ||
                 n.CreatorId == currentUserId ||
+                (n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.FollowersOnly && isFollowing) ||
                 (n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Shared && sharedNoteIds.Contains(n.Id)));
 
         var notes = await query

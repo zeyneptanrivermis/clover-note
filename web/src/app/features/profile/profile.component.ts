@@ -59,7 +59,7 @@ export class ProfileComponent implements OnInit {
   safePreviewUrl: SafeResourceUrl | null = null;
 
   // User notes (loaded from API)
-  userNotes: NoteListItem[] = [];
+  userNotes: any[] = [];
   isLoadingNotes = false;
 
   get avatarUrl(): string {
@@ -130,7 +130,7 @@ export class ProfileComponent implements OnInit {
         this.isOwnProfile = false;
         this.loadProfile();
         this.loadFollowStatus();
-        this.loadUserNotes(this.targetUserId);
+        // We will call loadUserNotes inside loadProfile once we have the actual GUID
       } else {
         this.isOwnProfile = true;
         this.loadProfile();
@@ -194,12 +194,25 @@ export class ProfileComponent implements OnInit {
           this.errorMessage = res.message;
         } else {
           // Explicitly trigger heatmap and map followStatus after loading public profile
-          if (!this.isOwnProfile && res.data) {
+          if (res.data) {
             this.profile = res.data;
-            // If viewing own profile via public URL, treat as own profile
-            if (this.currentUserId && res.data.id && this.currentUserId === res.data.id) {
-              this.isOwnProfile = true;
+            
+            // Seed notes from recentNotes if available to show something immediately
+            if (this.profile.recentNotes && this.profile.recentNotes.length > 0 && this.userNotes.length === 0) {
+              this.userNotes = [...this.profile.recentNotes];
             }
+
+            if (!this.isOwnProfile) {
+              // If viewing own profile via public URL, treat as own profile
+              if (this.currentUserId && res.data.id && this.currentUserId === res.data.id) {
+                this.isOwnProfile = true;
+                this.loadMyNotes();
+              } else if (res.data.id) {
+                // Now that we have the GUID from the public profile, load the notes
+                this.loadUserNotes(res.data.id);
+              }
+            }
+            
             this.generateHeatmap();
 
             // Map backend integer enum to frontend string
@@ -504,10 +517,22 @@ export class ProfileComponent implements OnInit {
     this.isLoadingNotes = true;
     this.noteService.getNotesByUser(userId).subscribe({
       next: (res) => {
-        this.userNotes = res.succeeded ? res.data : [];
         this.isLoadingNotes = false;
+        if (res.succeeded && res.data && res.data.length > 0) {
+          this.userNotes = res.data;
+        } else if (this.profile?.recentNotes?.length) {
+          // Fallback to recent notes from profile summary
+          this.userNotes = [...this.profile.recentNotes];
+        } else {
+          this.userNotes = [];
+        }
       },
-      error: () => { this.isLoadingNotes = false; }
+      error: () => { 
+        this.isLoadingNotes = false;
+        if (this.profile?.recentNotes?.length) {
+          this.userNotes = [...this.profile.recentNotes];
+        }
+      }
     });
   }
 
@@ -515,10 +540,22 @@ export class ProfileComponent implements OnInit {
     this.isLoadingNotes = true;
     this.noteService.getMyNotes().subscribe({
       next: (res) => {
-        this.userNotes = res.succeeded ? res.data : [];
         this.isLoadingNotes = false;
+        if (res.succeeded && res.data && res.data.length > 0) {
+          this.userNotes = res.data;
+        } else if (this.profile?.recentNotes?.length) {
+          // Fallback to recentNotes from profile summary if getMyNotes is empty/failed
+          this.userNotes = [...this.profile.recentNotes];
+        } else {
+          this.userNotes = [];
+        }
       },
-      error: () => { this.isLoadingNotes = false; }
+      error: () => { 
+        this.isLoadingNotes = false;
+        if (this.profile?.recentNotes?.length) {
+          this.userNotes = [...this.profile.recentNotes];
+        }
+      }
     });
   }
 
