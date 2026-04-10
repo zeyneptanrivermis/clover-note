@@ -61,7 +61,7 @@ public class ProfileService : IProfileService
             var followerCount = await _dbContext.Follows.CountAsync(f => f.FollowingId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
             var followingCount = await _dbContext.Follows.CountAsync(f => f.FollowerId == user.Id && f.Status == Core.Enums.FollowStatus.Following);
 
-            var notesCount = await _dbContext.Notes.CountAsync(n => n.CreatorId == user.Id);
+            var notesCount = await _dbContext.Notes.CountAsync(n => n.CreatorId == user.Id && n.DeletedAt == null);
             var likesCount = await _dbContext.NoteLikes.CountAsync(nl => nl.Note.CreatorId == user.Id);
 
             // Mobil uygulama için hem küçük hem büyük harf varyasyonlarını tek bir standartta dönelim

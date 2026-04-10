@@ -505,4 +505,47 @@ public class NoteService : INoteService
         return new Response<object>(true);
     }
 
+    public async Task<Response<List<NoteListDto>>> GetUserNotesAsync(Guid targetUserId)
+    {
+        var currentUserId = _userContext.UserId;
+
+        var sharedNoteIds = await _dbContext.NotePermissions
+            .Where(np => np.InvitedUserId == currentUserId)
+            .Select(np => np.NoteId)
+            .ToListAsync();
+
+        var isFollowing = await _dbContext.Follows
+            .AnyAsync(f => f.FollowerId == currentUserId
+                        && f.FollowingId == targetUserId
+                        && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
+
+        var query = _dbContext.Notes
+            .Where(n => n.CreatorId == targetUserId && n.DeletedAt == null)
+            .Where(n =>
+                n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Public ||
+                n.CreatorId == currentUserId ||
+                (n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.FollowersOnly && isFollowing) ||
+                (n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Shared && sharedNoteIds.Contains(n.Id)));
+
+        var notes = await query
+            .OrderByDescending(n => n.Created)
+            .Select(n => new NoteListDto
+            {
+                Id = n.Id,
+                Title = n.Title,
+                FileUrl = n.FileUrl,
+                FileType = n.FileType,
+                Visibility = n.Visibility.ToString(),
+                RepositoryId = n.RepositoryId,
+                RepositoryName = n.Repository != null ? n.Repository.Name : null,
+                CreatedAt = n.Created,
+                Tags = new List<string>(),
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                IsLikedByMe = n.Likes.Any(l => l.UserId == currentUserId)
+            })
+            .ToListAsync();
+
+        return new Response<List<NoteListDto>>(notes);
+    }
 }

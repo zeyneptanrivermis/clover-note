@@ -53,4 +53,22 @@ public class FollowController : ControllerBase
     {
         return Ok(await _followService.RemoveFollowerAsync(followerId));
     }
+
+    [HttpGet("pending")]
+    public async Task<IActionResult> GetPendingRequests()
+    {
+        return Ok(await _followService.GetPendingRequestsAsync());
+    }
+
+    [HttpPut("{userId}/accept")]
+    public async Task<IActionResult> AcceptFollowRequest(Guid userId)
+    {
+        return Ok(await _followService.AcceptFollowRequestAsync(userId));
+    }
+
+    [HttpDelete("{userId}/reject")]
+    public async Task<IActionResult> RejectFollowRequest(Guid userId)
+    {
+        return Ok(await _followService.RejectFollowRequestAsync(userId));
+    }
 }

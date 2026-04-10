@@ -231,6 +231,79 @@ public class FollowService : IFollowService
         return new Response<object>(statusDto, "Follower removed successfully.");
     }
 
+    public async Task<Response<List<object>>> GetPendingRequestsAsync()
+    {
+        var currentUser = await GetCurrentUserAsync();
+        if (currentUser == null)
+            return new Response<List<object>>("User not found.");
+
+        var pending = await (from f in _dbContext.Follows
+                             join identity in _dbContext.Users on f.Follower.IdentityId equals identity.Id
+                             where f.FollowingId == currentUser.Id && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Pending
+                             select new FollowUserDto
+                             {
+                                 UserId = f.FollowerId,
+                                 FullName = f.Follower.Name + " " + f.Follower.Surname,
+                                 UserName = identity.UserName,
+                                 AvatarUrl = f.Follower.Profile != null ? f.Follower.Profile.AvatarUrl : null
+                             }).ToListAsync();
+
+        return new Response<List<object>>(pending.Cast<object>().ToList());
+    }
+
+    public async Task<Response<object>> AcceptFollowRequestAsync(Guid requesterId)
+    {
+        var currentUser = await GetCurrentUserAsync();
+        if (currentUser == null)
+            return new Response<object>("User not found.");
+
+        var follow = await _dbContext.Follows
+            .AsTracking()
+            .FirstOrDefaultAsync(f => f.FollowerId == requesterId && f.FollowingId == currentUser.Id && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Pending);
+
+        if (follow == null)
+            return new Response<object>("Follow request not found.");
+
+        follow.Status = CleanArchitecture.Core.Enums.FollowStatus.Following;
+        await _dbContext.SaveChangesAsync();
+
+        // Kabul edildiğine dair bildirim gönder
+        var requester = await _dbContext.AppUsers.Include(u => u.Profile).FirstOrDefaultAsync(u => u.Id == requesterId);
+        if (requester != null)
+        {
+            await _notificationService.CreateNotificationAsync(
+                userId: requesterId,
+                actorId: currentUser.Id,
+                type: "follow_accepted",
+                title: $"{currentUser.Name} {currentUser.Surname} takip isteğini kabul etti",
+                message: null,
+                referenceType: "User",
+                referenceId: currentUser.Id
+            );
+        }
+
+        return new Response<object>(true, "Follow request accepted.");
+    }
+
+    public async Task<Response<object>> RejectFollowRequestAsync(Guid requesterId)
+    {
+        var currentUser = await GetCurrentUserAsync();
+        if (currentUser == null)
+            return new Response<object>("User not found.");
+
+        var follow = await _dbContext.Follows
+            .AsTracking()
+            .FirstOrDefaultAsync(f => f.FollowerId == requesterId && f.FollowingId == currentUser.Id && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Pending);
+
+        if (follow == null)
+            return new Response<object>("Follow request not found.");
+
+        _dbContext.Follows.Remove(follow);
+        await _dbContext.SaveChangesAsync();
+
+        return new Response<object>(true, "Follow request rejected.");
+    }
+
     public async Task<Response<object>> GetFollowStatusAsync(Guid targetUserId)
     {
         var currentUser = await GetCurrentUserAsync();
