@@ -171,6 +171,35 @@ namespace CleanArchitecture.Application.Services
 
             return true;
         }
+
+        // ✅ ADD NOTE TO REPOSITORY (CONTRIBUTOR + ADMIN + OWNER)
+        public async Task<bool> AddNoteToRepositoryAsync(Guid repositoryId, Guid noteId)
+        {
+            var userId = _userContext.UserId;
+
+            var member = await _dbContext.RepositoryMembers
+                .FirstOrDefaultAsync(m => m.RepositoryId == repositoryId && m.UserId == userId);
+
+            if (!HasWritePermission(member?.Role))
+                return false;
+
+            var note = await _dbContext.Notes
+                .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
+
+            if (note == null)
+                return false;
+
+            // Note zaten bu repository'de mi?
+            if (note.RepositoryId == repositoryId)
+                return false;
+
+            note.RepositoryId = repositoryId;
+
+            _dbContext.Notes.Update(note);
+            await _dbContext.SaveChangesAsync();
+
+            return true;
+        }
         
         // 🔒 HELPER: WRITE PERMISSION
         private bool HasWritePermission(RepositoryMemberRole? role)

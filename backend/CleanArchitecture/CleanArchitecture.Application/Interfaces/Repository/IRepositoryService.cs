@@ -17,5 +17,6 @@ namespace CleanArchitecture.Core.Interfaces.Service
         Task<bool> UpdateRepositoryAsync(Guid repositoryId, string name, string? description, VisibilityType visibility);
 
         Task<bool> DeleteRepositoryAsync(Guid repositoryId);
+        Task<bool> AddNoteToRepositoryAsync(Guid repositoryId, Guid noteId);
     }
 }

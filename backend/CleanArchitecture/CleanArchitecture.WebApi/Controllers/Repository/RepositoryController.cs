@@ -80,6 +80,17 @@ public class RepositoryController : ControllerBase
 
         return Ok(new { message = "Repository başarıyla silindi." });
     }
+    
+    [HttpPost("{repositoryId:guid}/notes/{noteId:guid}")]
+    public async Task<IActionResult> AddNote(Guid repositoryId, Guid noteId)
+    {
+        var result = await _repositoryService.AddNoteToRepositoryAsync(repositoryId, noteId);
+
+        if (!result)
+            return BadRequest("Not eklenemedi. Yetkiniz olmayabilir veya not zaten bu repoda olabilir.");
+
+        return Ok(new { message = "Not başarıyla eklendi." });
+    }
 }
 
 public record CreateRepositoryRequest(
