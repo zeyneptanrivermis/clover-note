@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using CleanArchitecture.Application.Interfaces;
+using CleanArchitecture.Core.DTOs.Repositories;
+using CleanArchitecture.Core.Entities.Repositories;
+using CleanArchitecture.Core.Enums;
+using CleanArchitecture.Core.Interfaces.Service;
+using CleanArchitecture.Infrastructure.Contexts;
+using Microsoft.EntityFrameworkCore;
+
+namespace CleanArchitecture.Application.Services
+{
+    public class RepositoryService : IRepositoryService
+    {
+        private readonly ApplicationDbContext _dbContext;
+        private readonly IUserContext _userContext;
+
+        public RepositoryService(
+            ApplicationDbContext dbContext,
+            IUserContext userContext)
+        {
+            _dbContext = dbContext;
+            _userContext = userContext;
+        }
+
+        // ✅ CREATE
+        public async Task<RepositoryListDto> CreateRepositoryAsync(
+            string name,
+            string? description,
+            VisibilityType visibility)
+        {
+            var userId = _userContext.UserId;
+
+            var repo = new Repository
+            {
+                Id = Guid.NewGuid(),
+                OwnerId = userId,
+                Name = name,
+                Description = description,
+                Visibility = visibility,
+            };
+
+            var member = new RepositoryMember
+            {
+                RepositoryId = repo.Id,
+                UserId = userId,
+                Role = RepositoryMemberRole.Owner,
+                JoinedAt = DateTime.UtcNow
+            };
+
+            repo.Members.Add(member);
+
+            _dbContext.Repositories.Add(repo);
+            await _dbContext.SaveChangesAsync();
+
+            return new RepositoryListDto
+            {
+                Id = repo.Id,
+                Name = repo.Name,
+                Description = repo.Description,
+                Visibility = repo.Visibility,
+                CreatedAt = repo.Created,
+                MemberCount = 1,
+                NoteCount = 0
+            };
+        }
+
+        // ✅ GET BY ID (AUTH CHECK)
+        public async Task<RepositoryListDto?> GetRepositoryByIdAsync(Guid repositoryId)
+        {
+            var userId = _userContext.UserId;
+
+            var repo = await _dbContext.Repositories
+                .FirstOrDefaultAsync(r => r.Id == repositoryId && r.DeletedAt == null);
+
+            if (repo == null)
+                return null;
+
+            if (repo.Visibility != VisibilityType.Public)
+            {
+                var isMember = await _dbContext.RepositoryMembers
+                    .AnyAsync(m => m.RepositoryId == repositoryId && m.UserId == userId);
+
+                if (!isMember)
+                    return null;
+            }
+
+            return await MapToDto(repo);
+        }
+
+        // ✅ GET USER REPOSITORIES
+        public async Task<IEnumerable<RepositoryListDto>> GetUserRepositoriesAsync()
+        {
+            var userId = _userContext.UserId;
+
+            var repos = await _dbContext.Repositories
+                .Where(r => r.OwnerId == userId)
+                .Select(r => new RepositoryListDto
+                {
+                    Id = r.Id,
+                    Name = r.Name,
+                    Description = r.Description,
+                    Visibility = r.Visibility,
+                    CreatedAt = r.Created,
+                    NoteCount = r.Notes.Count(n => n.DeletedAt == null),
+                    MemberCount = r.Members.Count()
+                })
+                .ToListAsync();
+
+            return repos;
+        }
+
+        // ✅ UPDATE (OWNER + ADMIN)
+        public async Task<bool> UpdateRepositoryAsync(
+            Guid repositoryId,
+            string name,
+            string? description,
+            VisibilityType visibility)
+        {
+            var userId = _userContext.UserId;
+
+            var repo = await _dbContext.Repositories
+                .FirstOrDefaultAsync(r => r.Id == repositoryId && r.DeletedAt == null);
+
+            if (repo == null)
+                return false;
+
+            var member = await _dbContext.RepositoryMembers
+                .FirstOrDefaultAsync(m => m.RepositoryId == repositoryId && m.UserId == userId);
+
+            if (member == null)
+                return false;
+
+            if (member.Role != RepositoryMemberRole.Owner &&
+                member.Role != RepositoryMemberRole.Admin)
+                return false;
+
+            repo.Name = name;
+            repo.Description = description;
+            repo.Visibility = visibility;
+
+            _dbContext.Repositories.Update(repo);
+            await _dbContext.SaveChangesAsync();
+
+            return true;
+        }
+
+        // ✅ DELETE (ONLY OWNER)
+        public async Task<bool> DeleteRepositoryAsync(Guid repositoryId)
+        {
+            var userId = _userContext.UserId;
+
+            var repo = await _dbContext.Repositories
+                .FirstOrDefaultAsync(r => r.Id == repositoryId && r.DeletedAt == null);
+
+            if (repo == null)
+                return false;
+
+            var member = await _dbContext.RepositoryMembers
+                .FirstOrDefaultAsync(m => m.RepositoryId == repositoryId && m.UserId == userId);
+
+            if (member?.Role != RepositoryMemberRole.Owner)
+                return false;
+
+            repo.DeletedAt = DateTime.UtcNow;
+
+            _dbContext.Repositories.Update(repo);
+            await _dbContext.SaveChangesAsync();
+
+            return true;
+        }
+
+        // ✅ ADD NOTE TO REPOSITORY (CONTRIBUTOR + ADMIN + OWNER)
+        public async Task<bool> AddNoteToRepositoryAsync(Guid repositoryId, Guid noteId)
+        {
+            var userId = _userContext.UserId;
+
+            var member = await _dbContext.RepositoryMembers
+                .FirstOrDefaultAsync(m => m.RepositoryId == repositoryId && m.UserId == userId);
+
+            if (!HasWritePermission(member?.Role))
+                return false;
+
+            var note = await _dbContext.Notes
+                .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
+
+            if (note == null)
+                return false;
+
+            // Note zaten bu repository'de mi?
+            if (note.RepositoryId == repositoryId)
+                return false;
+
+            note.RepositoryId = repositoryId;
+
+            _dbContext.Notes.Update(note);
+            await _dbContext.SaveChangesAsync();
+
+            return true;
+        }
+        
+        // 🔒 HELPER: WRITE PERMISSION
+        private bool HasWritePermission(RepositoryMemberRole? role)
+        {
+            return role == RepositoryMemberRole.Owner ||
+                   role == RepositoryMemberRole.Admin ||
+                   role == RepositoryMemberRole.Contributor;
+        }
+
+        private async Task<RepositoryListDto> MapToDto(Repository repo)
+        {
+            var noteCount = await _dbContext.Notes
+                .CountAsync(n => n.RepositoryId == repo.Id && n.DeletedAt == null);
+
+            var memberCount = await _dbContext.RepositoryMembers
+                .CountAsync(m => m.RepositoryId == repo.Id);
+
+            return new RepositoryListDto
+            {
+                Id = repo.Id,
+                Name = repo.Name,
+                Description = repo.Description,
+                Visibility = repo.Visibility,
+                CreatedAt = repo.Created,
+                NoteCount = noteCount,
+                MemberCount = memberCount
+            };
+        }
+    }
+}
