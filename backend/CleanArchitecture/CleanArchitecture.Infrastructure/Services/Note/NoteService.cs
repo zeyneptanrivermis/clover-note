@@ -12,6 +12,7 @@ using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.IO;
+using CleanArchitecture.Core.Enums;
 namespace CleanArchitecture.Infrastructure.Services;
 
 public class NoteService : INoteService
@@ -43,7 +44,19 @@ public class NoteService : INoteService
         var blobName = $"{userId}/{noteId}{extension}";
 
         var fileUrl = await _noteStorage.UploadNoteAsync("notes", dto.File, blobName);
+        // 🔹 Repository kontrolü
+        if (dto.RepositoryId.HasValue)
+        {
+            var member = await _dbContext.RepositoryMembers
+                .FirstOrDefaultAsync(m => m.RepositoryId == dto.RepositoryId.Value 
+                                    && m.UserId == userId);
 
+            if (member == null)
+                return new Response<object>("Bu repoya erişiminiz yok.");
+
+            if (member.Role.Equals(CommunityMemberRole.Member))
+                return new Response<object>("Not eklemek için yetkiniz yok. En az Contributor rolü gereklidir.");
+        }
         // 🔹 2. Note oluştur
         var note = new CleanArchitecture.Core.Entities.Notes.Note
         {
