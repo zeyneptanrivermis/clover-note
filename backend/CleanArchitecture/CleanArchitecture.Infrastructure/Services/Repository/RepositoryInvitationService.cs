@@ -8,6 +8,7 @@ using CleanArchitecture.Core.Entities.Repositories;
 using CleanArchitecture.Core.Enums;
 using CleanArchitecture.Core.Interfaces;
 using CleanArchitecture.Infrastructure.Contexts;
+using CleanArchitecture.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace CleanArchitecture.Application.Services;
@@ -15,13 +16,16 @@ namespace CleanArchitecture.Application.Services;
 public class RepositoryInvitationService : IRepositoryInvitationService
 {
     private readonly ApplicationDbContext _dbContext;
+    private readonly INotificationService _notificationService;
     private readonly IUserContext _userContext;
 
     public RepositoryInvitationService(
         ApplicationDbContext dbContext,
+        INotificationService notificationService,
         IUserContext userContext)
     {
         _dbContext = dbContext;
+        _notificationService = notificationService;
         _userContext = userContext;
     }
 
@@ -78,7 +82,23 @@ public class RepositoryInvitationService : IRepositoryInvitationService
 
         _dbContext.RepositoryInvitations.Add(invitation);
         await _dbContext.SaveChangesAsync();
+        // 🔔 Bildirim gönder
+        var inviter = await _dbContext.AppUsers
+            .FirstOrDefaultAsync(u => u.Id == invitedBy);
 
+        var inviterName = inviter != null
+            ? $"{inviter.Name} {inviter.Surname}"
+            : "Bir kullanıcı";
+
+        await _notificationService.CreateNotificationAsync(
+            userId: invitedUserId,
+            actorId: invitedBy,
+            type: "RepositoryInvitation",
+            title: "Repo daveti aldınız!",
+            message: $"{inviterName}, sizi \"{repository.Name}\" reposuna davet etti.",
+            referenceType: "Repository",
+            referenceId: repositoryId
+        );
         return true;
     }
 
