@@ -1,3 +1,4 @@
+import 'package:mobile/core/enums/visibility_type.dart';
 import '../../domain/entities/note_entity.dart';
 
 class NoteModel extends NoteEntity {
@@ -22,7 +23,9 @@ class NoteModel extends NoteEntity {
       title: json['title'] as String? ?? '',
       fileUrl: json['fileUrl'] as String? ?? '',
       fileType: json['fileType'] as String? ?? '',
-      visibility: json['visibility']?.toString() ?? '',
+      visibility: json['visibility'] is int 
+          ? VisibilityType.fromInt(json['visibility'] as int)
+          : VisibilityType.private, // Default to private if invalid
       description: json['description'] as String?,
       likeCount: json['likeCount'] as int? ?? 0,
       commentCount: json['commentCount'] as int? ?? 0,
@@ -40,7 +43,7 @@ class NoteModel extends NoteEntity {
     'title': title,
     'fileUrl': fileUrl,
     'fileType': fileType,
-    'visibility': visibility,
+    'visibility': visibility.value,
     'description': description,
     'likeCount': likeCount,
     'commentCount': commentCount,

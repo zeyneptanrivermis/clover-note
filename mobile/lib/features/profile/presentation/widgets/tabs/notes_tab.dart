@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/enums/visibility_type.dart';
 import 'package:mobile/features/notes/data/repositories/note_repository_impl.dart';
 import '../../../../notes/data/models/note_list_item.dart';
 import '../../../../notes/presentation/pages/note_detail_page.dart';
@@ -258,8 +259,8 @@ class _NoteCard extends StatelessWidget {
               Row(
                 children: [
                   _buildChip(
-                    note.visibility == 'Public' ? 'Herkese Açık' : 'Gizli',
-                    note.visibility == 'Public'
+                    note.visibility.toDisplayString(),
+                    note.visibility == VisibilityType.public
                         ? AppColors.successPrimary
                         : AppColors.lightSubtle,
                   ),

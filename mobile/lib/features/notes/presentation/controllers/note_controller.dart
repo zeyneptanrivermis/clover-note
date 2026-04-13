@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:mobile/core/enums/visibility_type.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/create_note_request.dart';
@@ -30,7 +31,7 @@ class NoteController {
     required String title,
     required File file,
     List<String>? tagIds,
-    required int visibility,
+    required VisibilityType visibility,
   }) async {
     final request = CreateNoteRequest(
       repositoryId: repositoryId,

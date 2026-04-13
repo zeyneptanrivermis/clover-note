@@ -1,11 +1,12 @@
 import 'dart:io';
+import 'package:mobile/core/enums/visibility_type.dart';
 
 class CreateNoteRequest {
   final String? repositoryId;
   final String title;
   final File file;
   final List<String>? tagIds;
-  final int visibility;
+  final VisibilityType visibility;
 
   CreateNoteRequest({
     this.repositoryId,
@@ -20,7 +21,7 @@ class CreateNoteRequest {
       if (repositoryId != null) 'RepositoryId': repositoryId,
       'Title': title,
       'TagIds': tagIds,
-      'Visibility': visibility,
+      'Visibility': visibility.value,
     };
   }
 }

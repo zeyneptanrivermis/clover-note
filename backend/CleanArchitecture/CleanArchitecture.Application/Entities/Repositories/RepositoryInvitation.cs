@@ -21,5 +21,6 @@ public class RepositoryInvitation : BaseEntity
 
     public Repository Repository { get; set; } = null!;
 
-    public User InvitedUser { get; set; } = null!;
+    public User? InvitedUser { get; set; }
+    public User? Inviter { get; set; }
 }

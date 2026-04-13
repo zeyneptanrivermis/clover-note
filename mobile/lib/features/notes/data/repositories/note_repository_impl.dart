@@ -60,6 +60,30 @@ class NoteRepositoryImpl implements INoteRepository {
     }
   }
 
+  Future<List<NoteListItem>> getNotesByRepository(String repositoryId) async {
+    try {
+      final response = await _dio.get(
+        ApiEndpoints.notes,
+        queryParameters: {'repositoryId': repositoryId},
+      );
+      final data = response.data;
+      List<dynamic> items;
+      if (data is Map<String, dynamic> && data['data'] != null) {
+        items = data['data'] as List<dynamic>;
+      } else if (data is List) {
+        items = data;
+      } else {
+        return [];
+      }
+      return items
+          .whereType<Map<String, dynamic>>()
+          .map((e) => NoteListItem.fromJson(e))
+          .toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
   Future<List<NoteListItem>> getMyNotes() async {
     try {
       final response = await _dio.get(ApiEndpoints.notes);

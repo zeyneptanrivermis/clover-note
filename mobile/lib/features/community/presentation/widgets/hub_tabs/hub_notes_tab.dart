@@ -4,6 +4,7 @@ import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/notes/domain/entities/note_entity.dart';
 import 'package:mobile/features/notes/presentation/providers/note_provider.dart';
 import 'package:mobile/features/notes/presentation/pages/note_detail_page.dart';
+import 'package:mobile/core/enums/visibility_type.dart';
 
 class HubNotesTab extends ConsumerStatefulWidget {
   final bool isDark;
@@ -235,7 +236,7 @@ class _HubNotesTabState extends ConsumerState<HubNotesTab> {
                     children: [
                       _buildStat(Icons.calendar_today, 
                           '${note.createdAt.day}.${note.createdAt.month}'),
-                      _buildStat(Icons.visibility_outlined, note.visibility),
+                      _buildStat(Icons.visibility_outlined, note.visibility.toDisplayString()),
                     ],
                   ),
                 ],

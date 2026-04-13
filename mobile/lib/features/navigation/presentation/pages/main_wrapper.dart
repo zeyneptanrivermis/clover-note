@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'dart:async';
+import 'package:mobile/core/services/signalr_service.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../feed/presentation/pages/feed_page.dart'; // Ana Sayfa
 import '../../../discovery/presentation/pages/discovery_page.dart'; // Keşfet
@@ -29,14 +31,59 @@ class _MainWrapperState extends State<MainWrapper> {
   bool _isHubOpen = false;
   bool _isMenuVisible = true;
   Widget? _subPage;
-  String? _avatarUrl;
-  final _storage = DioClient.instance.storage;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadAvatar();
-  }
+   String? _avatarUrl;
+   final _storage = DioClient.instance.storage;
+   StreamSubscription? _notificationSub;
+ 
+   @override
+   void initState() {
+     super.initState();
+     _loadAvatar();
+     _listenToNotifications();
+   }
+ 
+   void _listenToNotifications() {
+     _notificationSub = SignalRService.instance.onNotification.listen((data) {
+       if (!mounted) return;
+       final title = data['title'] ?? 'Yeni Bildirim';
+       final message = data['message'] ?? '';
+ 
+       ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+           duration: const Duration(seconds: 4),
+           backgroundColor: AppColors.brandPrimary,
+           behavior: SnackBarBehavior.floating,
+           margin: const EdgeInsets.only(bottom: 90, left: 16, right: 16),
+           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+           content: Column(
+             mainAxisSize: MainAxisSize.min,
+             crossAxisAlignment: CrossAxisAlignment.start,
+             children: [
+               Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white)),
+               if (message.isNotEmpty)
+                 Padding(
+                   padding: const EdgeInsets.only(top: 2),
+                   child: Text(message,
+                       maxLines: 2,
+                       overflow: TextOverflow.ellipsis,
+                       style: const TextStyle(fontSize: 11, color: Colors.white70)),
+                 ),
+             ],
+           ),
+           action: SnackBarAction(
+             label: 'Gör',
+             textColor: Colors.white,
+             onPressed: () {
+               Navigator.push(
+                 context,
+                 MaterialPageRoute(builder: (context) => const NotificationsPage()),
+               );
+             },
+           ),
+         ),
+       );
+     });
+   }
 
   Future<void> _loadAvatar() async {
     final avatar = await DioClient.instance.storage.read('user_avatar');
@@ -115,11 +162,17 @@ class _MainWrapperState extends State<MainWrapper> {
     });
   }
 
-  void closeSubPage() {
-    setState(() {
-      _subPage = null;
-    });
-  }
+   void closeSubPage() {
+     setState(() {
+       _subPage = null;
+     });
+   }
+ 
+   @override
+   void dispose() {
+     _notificationSub?.cancel();
+     super.dispose();
+   }
 
   @override
   Widget build(BuildContext context) {

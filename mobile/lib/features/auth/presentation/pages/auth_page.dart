@@ -7,8 +7,6 @@ import 'package:mobile/features/auth/presentation/views/login/login_view.dart';
 import 'package:mobile/features/auth/presentation/views/register/register_view.dart';
 import '../providers/auth_provider.dart';
 
-import 'dart:ui';
-
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key});
 
@@ -42,7 +40,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         slivers: [
           SliverToBoxAdapter(
             child: Container(
-              height: 160, 
+              height: 160,
               width: double.infinity,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -86,7 +84,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
 
           SliverToBoxAdapter(
             child: Transform.translate(
-              offset: const Offset(0, 20), 
+              offset: const Offset(0, 20),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Column(
@@ -116,44 +114,48 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             ),
                         ],
                       ),
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 400),
-                        child: _currentIndex == 1
-                            ? Padding(
-                                key: const ValueKey('Login'),
-                                padding: const EdgeInsets.all(28),
-                                child: LoginView(
-                                  onSignUp: () => _onToggle(0),
-                                ), 
-                              )
-                            : Padding(
-                                key: const ValueKey('Register'),
-                                padding: const EdgeInsets.all(28),
-                                child: RegisterView(
-                                  onLogin: () => _onToggle(1),
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                            child: _buildTabBar(isDark, primaryColor),
+                          ),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 350),
+                            transitionBuilder: (child, animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0.04, 0),
+                                    end: Offset.zero,
+                                  ).animate(CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeOut,
+                                  )),
+                                  child: child,
                                 ),
-                              ),
+                              );
+                            },
+                            child: _currentIndex == 1
+                                ? Padding(
+                                    key: const ValueKey('Login'),
+                                    padding: const EdgeInsets.all(24),
+                                    child: LoginView(
+                                      onSignUp: () => _onToggle(0),
+                                    ),
+                                  )
+                                : Padding(
+                                    key: const ValueKey('Register'),
+                                    padding: const EdgeInsets.all(24),
+                                    child: RegisterView(
+                                      onLogin: () => _onToggle(1),
+                                    ),
+                                  ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 40),
-
-                    if (_currentIndex == 1)
-                    _buildFooterSwitcher(
-                      "Hesabınız yok mu?",
-                      "Kayıt Ol",
-                      () => _onToggle(0),
-                      primaryColor,
-                      isDark,
-                    )
-                    else if (_currentIndex == 0)
-                    _buildFooterSwitcher(
-                      "Zaten bir hesabınız var mı?",
-                      "Giriş Yap",
-                      () => _onToggle(1),
-                      primaryColor,
-                      isDark,
-                    ),
-
                     const SizedBox(height: 80),
                   ],
                 ),
@@ -161,6 +163,61 @@ class _AuthPageState extends ConsumerState<AuthPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildTabBar(bool isDark, Color primaryColor) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.n800 : AppColors.n100,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          _buildTab('Giriş Yap', 1, isDark),
+          _buildTab('Kayıt Ol', 0, isDark),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTab(String label, int index, bool isDark) {
+    final isSelected = _currentIndex == index;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => _onToggle(index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? (isDark ? AppColors.n700 : AppColors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: AppColors.black.withOpacity(isDark ? 0.3 : 0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    )
+                  ]
+                : null,
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              color: isSelected
+                  ? (isDark ? AppColors.white : AppColors.n900)
+                  : (isDark ? AppColors.n500 : AppColors.n500),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -186,7 +243,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
           boxShadow: [
             BoxShadow(
               color: color,
-              blurRadius: 100, 
+              blurRadius: 100,
               spreadRadius: 20,
             ),
           ],
@@ -194,46 +251,4 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       ),
     );
   }
-
-  Widget _buildFooterSwitcher(
-    String text,
-    String action,
-    VoidCallback onTap,
-    Color primary,
-    bool isDark,
-  ) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          text,
-          style: GoogleFonts.inter(
-            color: isDark ? AppColors.darkBody : AppColors.lightBody,
-            fontSize: 15,
-          ),
-        ),
-        const SizedBox(width: 8),
-        GestureDetector(
-          onTap: onTap,
-          child: Text(
-            action,
-            style: GoogleFonts.inter(
-              color: primary,
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
-
-
-
-
-
-
-
-
-

@@ -46,7 +46,11 @@ class NotificationState {
       return notifications.where((n) => n.type == 'academic' || n.type == 'exam').toList();
     }
     if (selectedFilter == 'Davetler') {
-      return notifications.where((n) => n.type == 'invite').toList();
+      return notifications.where((n) =>
+        n.type == 'invite' ||
+        n.type == 'RepositoryInvitation' ||
+        n.type == 'NoteShared'
+      ).toList();
     }
     return notifications;
   }

@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../widgets/notification_item.dart';
 import '../controllers/notification_controller.dart';
 import '../../data/models/notification_model.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
+import '../../../repository/presentation/pages/invitation_detail_page.dart';
 
-class NotificationsPage extends StatefulWidget {
+class NotificationsPage extends ConsumerStatefulWidget {
   const NotificationsPage({super.key});
 
   @override
-  State<NotificationsPage> createState() => _NotificationsPageState();
+  ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
 }
 
-class _NotificationsPageState extends State<NotificationsPage> {
+class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   late final NotificationController _controller;
 
   @override
@@ -174,9 +176,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
     switch (n.type) {
       case 'follow':
       case 'like':
+      case 'NoteLiked':
         type = NotificationType.social;
         break;
       case 'invite':
+      case 'RepositoryInvitation':
+      case 'NoteShared':
         type = NotificationType.invite;
         break;
       case 'academic':
@@ -193,9 +198,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
         category = 'Takip';
         break;
       case 'like':
+      case 'NoteLiked':
         category = 'Beğeni';
         break;
       case 'invite':
+      case 'RepositoryInvitation':
+      case 'NoteShared':
         category = 'Davet';
         break;
       case 'academic':
@@ -203,7 +211,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         category = 'Akademik';
         break;
       default:
-        category = 'Sistem';
+        category = 'Bilgi';
     }
 
     return NotificationItem(
@@ -217,6 +225,15 @@ class _NotificationsPageState extends State<NotificationsPage> {
       onTap: () {
         if (!n.isRead) {
           _controller.markAsRead(n.id);
+        }
+        if (n.type == 'RepositoryInvitation' && n.referenceId.isNotEmpty) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) =>
+                  InvitationDetailPage(invitationId: n.referenceId),
+            ),
+          );
         }
       },
     );

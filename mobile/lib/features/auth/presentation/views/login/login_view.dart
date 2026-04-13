@@ -23,6 +23,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
+  bool _rememberMe = false;
 
   @override
   void dispose() {
@@ -42,10 +43,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
     ref.read(authProvider.notifier).clearError();
 
-    final success = await ref.read(authProvider.notifier).login(
-          email,
-          password,
-        );
+    final success = await ref.read(authProvider.notifier).login(email, password);
 
     if (!mounted) return;
 
@@ -67,10 +65,12 @@ class _LoginViewState extends ConsumerState<LoginView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? AppColors.errorPrimary : AppColors.successPrimary,
+        backgroundColor:
+            isError ? AppColors.errorPrimary : AppColors.successPrimary,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
@@ -88,40 +88,44 @@ class _LoginViewState extends ConsumerState<LoginView> {
         Text(
           'Hoş Geldiniz',
           style: GoogleFonts.outfit(
-            fontSize: 32,
+            fontSize: 26,
             fontWeight: FontWeight.bold,
-            color: isDark ? AppColors.white : AppColors.brandPrimary,
+            color: isDark ? AppColors.white : AppColors.n900,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         Text(
           'Akademik notlarınıza erişmek için giriş yapın.',
-          style: theme.textTheme.bodyLarge?.copyWith(
-            fontSize: 16,
+          style: GoogleFonts.inter(
+            fontSize: 13,
             color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
           ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
 
-        _buildLabel('E-posta', theme, isDark),
-        const SizedBox(height: 8),
         AppTextField(
           label: 'E-posta',
           controller: _emailController,
           hintText: 'isim@email.com',
-          prefixIcon: const Icon(Icons.email_outlined, size: 20),
+          prefixIcon: Icon(
+            Icons.email_outlined,
+            size: 20,
+            color: isDark ? AppColors.n500 : AppColors.n400,
+          ),
           keyboardType: TextInputType.emailAddress,
           enabled: !authState.isLoading,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
 
-        _buildLabel('Şifre', theme, isDark),
-        const SizedBox(height: 8),
         AppTextField(
           label: 'Şifre',
           controller: _passwordController,
           hintText: 'Şifrenizi girin',
-          prefixIcon: const Icon(Icons.lock_outline, size: 20),
+          prefixIcon: Icon(
+            Icons.lock_outline,
+            size: 20,
+            color: isDark ? AppColors.n500 : AppColors.n400,
+          ),
           obscureText: !_isPasswordVisible,
           enabled: !authState.isLoading,
           suffixIcon: IconButton(
@@ -134,12 +138,44 @@ class _LoginViewState extends ConsumerState<LoginView> {
                 setState(() => _isPasswordVisible = !_isPasswordVisible),
           ),
         ),
+        const SizedBox(height: 14),
 
-        Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: TextButton(
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            GestureDetector(
+              onTap: () => setState(() => _rememberMe = !_rememberMe),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: Checkbox(
+                      value: _rememberMe,
+                      onChanged: (v) =>
+                          setState(() => _rememberMe = v ?? false),
+                      activeColor: primaryColor,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4)),
+                      side: BorderSide(
+                          color: isDark ? AppColors.n600 : AppColors.n300,
+                          width: 1.5),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Beni hatırla',
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: isDark ? AppColors.darkBody : AppColors.lightBody,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            TextButton(
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -147,19 +183,24 @@ class _LoginViewState extends ConsumerState<LoginView> {
                   ),
                 );
               },
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               child: Text(
-                'Şifrenizi mi unuttunuz?',
+                'Şifremi unuttum',
                 style: GoogleFonts.inter(
                   color: primaryColor,
                   fontWeight: FontWeight.w600,
-                  fontSize: 14,
+                  fontSize: 13,
                 ),
               ),
             ),
-          ),
+          ],
         ),
 
-        const SizedBox(height: 32),
+        const SizedBox(height: 28),
         AppButton(
           text: 'Giriş Yap',
           onPressed: _handleSignIn,
@@ -168,17 +209,4 @@ class _LoginViewState extends ConsumerState<LoginView> {
       ],
     );
   }
-
-  Widget _buildLabel(String text, ThemeData theme, bool isDark) {
-    return Text(
-      text,
-      style: theme.textTheme.bodyLarge?.copyWith(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: isDark ? AppColors.darkBody : AppColors.lightBody,
-      ),
-    );
-  }
 }
-
-

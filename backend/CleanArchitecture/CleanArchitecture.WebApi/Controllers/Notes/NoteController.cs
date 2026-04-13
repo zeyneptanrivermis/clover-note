@@ -21,9 +21,9 @@ public class NotesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetMyNotes()
+    public async Task<IActionResult> GetMyNotes([FromQuery] Guid? repositoryId)
     {
-        return Ok(await _noteService.GetMyNotesAsync());
+        return Ok(await _noteService.GetMyNotesAsync(repositoryId));
     }
 
     [HttpPost]

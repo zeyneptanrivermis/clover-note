@@ -1,20 +1,63 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
+import 'package:mobile/core/enums/visibility_type.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
+import 'package:mobile/features/repository/domain/models/create_repository_request.dart';
+import 'package:mobile/features/repository/presentation/providers/repository_provider.dart';
 
-class CreateRepositoryPage extends StatefulWidget {
+class CreateRepositoryPage extends ConsumerStatefulWidget {
   const CreateRepositoryPage({super.key});
 
   @override
-  State<CreateRepositoryPage> createState() => _CreateRepositoryPageState();
+  ConsumerState<CreateRepositoryPage> createState() =>
+      _CreateRepositoryPageState();
 }
 
-class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
+class _CreateRepositoryPageState extends ConsumerState<CreateRepositoryPage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  String _visibility = 'Açık'; // Public
-  bool _allowContributors = true;
+  
+  VisibilityType _visibility = VisibilityType.public;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Depo adı boş olamaz.')),
+      );
+      return;
+    }
+
+    final result = await ref.read(repositoryProvider.notifier).createRepository(
+          CreateRepositoryRequest(
+            name: name,
+            description: _descriptionController.text.trim().isEmpty
+                ? null
+                : _descriptionController.text.trim(),
+            visibility: _visibility,
+          ),
+        );
+
+    if (!mounted) return;
+
+    if (result != null) {
+      Navigator.pop(context);
+    } else {
+      final error = ref.read(repositoryProvider).actionError;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error ?? 'Depo oluşturulamadı.')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +65,11 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
     final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
     final cardColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final headingColor = isDark ? AppColors.darkHeading : AppColors.lightHeading;
-    final primaryAccent = Colors.teal; // Using Teal for Repository-related UI
+    final primaryAccent = Colors.teal;
     final subtleColor = isDark ? AppColors.darkSubtle : AppColors.lightSubtle;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+
+    final isLoading = ref.watch(repositoryProvider).isLoading;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -60,10 +105,7 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
                   const SizedBox(height: 8),
                   Text(
                     'Belgelerinizi ve çalışma materyallerinizi düzenleyin',
-                    style: TextStyle(
-                      color: subtleColor,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: subtleColor, fontSize: 14),
                   ),
                 ],
               ),
@@ -101,114 +143,42 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
               ),
               child: Row(
                 children: [
-                  _buildVisibilityOption('Açık', primaryAccent),
-                  _buildVisibilityOption('Gizli', primaryAccent),
-                  _buildVisibilityOption('Topluluk', primaryAccent),
+                  _buildVisibilityOption(VisibilityType.public.toDisplayString(), VisibilityType.public, primaryAccent, headingColor, isDark),
+                  _buildVisibilityOption(VisibilityType.private.toDisplayString(), VisibilityType.private, primaryAccent, headingColor, isDark),
+                  _buildVisibilityOption(VisibilityType.followersOnly.toDisplayString(), VisibilityType.followersOnly, primaryAccent, headingColor, isDark),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
-
-            _buildLabel('Etiketler', subtleColor),
-            Container(
-              padding: const EdgeInsets.all(16),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: headingColor.withOpacity(0.05)),
-              ),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                   _buildTag('kalkülüs', primaryAccent),
-                   _buildTag('notlar', primaryAccent),
-                   ActionChip(
-                     label: Text('+', style: TextStyle(color: primaryAccent)),
-                     onPressed: () {},
-                     backgroundColor: primaryAccent.withOpacity(0.1),
-                     side: BorderSide.none,
-                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Allow Contributors Toggle
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: headingColor.withOpacity(0.05)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: headingColor.withOpacity(0.05),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(Icons.group_add_rounded, color: primaryAccent, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Katılımcılara İzin Ver',
-                          style: TextStyle(
-                            color: headingColor,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          'KİTLE KAYNAKLI NOTLAR',
-                          style: TextStyle(
-                            color: subtleColor.withOpacity(0.5),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    value: _allowContributors,
-                    activeColor: primaryAccent,
-                    onChanged: (val) => setState(() => _allowContributors = val),
-                  ),
-                ],
-              ),
-            ),
-
             const SizedBox(height: 40),
 
-            // Submit Button
             SizedBox(
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+                onPressed: isLoading ? null : _submit,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryAccent,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(25)),
                   elevation: 0,
                 ),
-                child: Text(
-                  'Depo Oluştur',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.black : AppColors.white,
-                  ),
-                ),
+                child: isLoading
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        'Depo Oluştur',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? AppColors.black : AppColors.white,
+                        ),
+                      ),
               ),
             ),
             const SizedBox(height: 40),
@@ -262,12 +232,17 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
     );
   }
 
-  Widget _buildVisibilityOption(String label, Color primaryAccent) {
-    final isSelected = _visibility == label;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  Widget _buildVisibilityOption(
+    String label,
+    VisibilityType value,
+    Color primaryAccent,
+    Color headingColor,
+    bool isDark,
+  ) {
+    final isSelected = _visibility == value;
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => _visibility = label),
+        onTap: () => setState(() => _visibility = value),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
@@ -278,7 +253,9 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
             child: Text(
               label,
               style: TextStyle(
-                color: isSelected ? (isDark ? AppColors.black : AppColors.white) : Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.4),
+                color: isSelected
+                    ? (isDark ? AppColors.black : AppColors.white)
+                    : headingColor.withOpacity(0.4),
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
               ),
@@ -288,23 +265,4 @@ class _CreateRepositoryPageState extends State<CreateRepositoryPage> {
       ),
     );
   }
-
-  Widget _buildTag(String text, Color primaryAccent) {
-    return Chip(
-      label: Text('#$text', style: TextStyle(color: primaryAccent, fontSize: 12, fontWeight: FontWeight.bold)),
-      backgroundColor: primaryAccent.withOpacity(0.1),
-      side: BorderSide.none,
-      deleteIcon: Icon(Icons.close, color: primaryAccent, size: 14),
-      onDeleted: () {},
-    );
-  }
 }
-
-
-
-
-
-
-
-
-

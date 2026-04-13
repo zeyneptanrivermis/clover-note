@@ -8,6 +8,7 @@ using CleanArchitecture.Core.Interfaces;
 using CleanArchitecture.Core.Wrappers;
 using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
+using CleanArchitecture.Core.Entities.Auth;
 
 namespace CleanArchitecture.Infrastructure.Services;
 
@@ -16,15 +17,18 @@ public class NotificationService : INotificationService
     private readonly ApplicationDbContext _dbContext;
     private readonly IAuthenticatedUserService _authenticatedUser;
     private readonly IRealTimeNotifier _realTimeNotifier;
+    private readonly IPushNotificationService _pushNotificationService;
 
     public NotificationService(
         ApplicationDbContext dbContext,
         IAuthenticatedUserService authenticatedUser,
-        IRealTimeNotifier realTimeNotifier)
+        IRealTimeNotifier realTimeNotifier,
+        IPushNotificationService pushNotificationService)
     {
         _dbContext = dbContext;
         _authenticatedUser = authenticatedUser;
         _realTimeNotifier = realTimeNotifier;
+        _pushNotificationService = pushNotificationService;
     }
 
     public async Task<Response<object>> CreateNotificationAsync(
@@ -59,27 +63,26 @@ public class NotificationService : INotificationService
         var targetUser = await _dbContext.AppUsers
             .FirstOrDefaultAsync(u => u.Id == userId);
 
-        var dto = new NotificationDto
-        {
-            Id = notification.Id,
-            Type = notification.Type,
-            Title = notification.Title,
-            Message = notification.Message,
-            ActorId = actorId,
-            ActorName = actor != null ? $"{actor.Name} {actor.Surname}" : "Bilinmeyen",
-            ActorAvatarUrl = actor?.Profile?.AvatarUrl,
-            ReferenceType = notification.ReferenceType,
-            ReferenceId = notification.ReferenceId,
-            IsRead = false,
-            CreatedAt = notification.Created,
-            TimeAgo = "Az önce"
-        };
+        var dto = MapToDto(notification, actor);
 
         // SignalR ile gerçek zamanlı bildirim gönder (IdentityId üzerinden)
         if (targetUser != null)
         {
             var groupId = targetUser.IdentityId;
             await _realTimeNotifier.SendToUserAsync(groupId, "ReceiveNotification", dto);
+
+            // Push Notification gönder
+            await _pushNotificationService.SendPushNotificationAsync(
+                userId: targetUser.IdentityId,
+                title: title,
+                message: message ?? "",
+                data: new
+                {
+                    type = type,
+                    referenceType = referenceType,
+                    referenceId = referenceId.ToString()
+                }
+            );
 
             // Okunmamış sayıyı güncelle
             var unreadCount = await _dbContext.Notifications
@@ -88,6 +91,26 @@ public class NotificationService : INotificationService
         }
 
         return new Response<object>(dto, "Notification created.");
+    }
+
+    private NotificationDto MapToDto(Notification n, User? actor = null)
+    {
+        var activeActor = actor ?? n.Actor;
+        return new NotificationDto
+        {
+            Id = n.Id,
+            Type = n.Type,
+            Title = n.Title,
+            Message = n.Message,
+            ActorId = n.ActorId,
+            ActorName = activeActor != null ? $"{activeActor.Name} {activeActor.Surname}" : "Bilinmeyen",
+            ActorAvatarUrl = activeActor?.Profile?.AvatarUrl,
+            ReferenceType = n.ReferenceType,
+            ReferenceId = n.ReferenceId,
+            IsRead = n.IsRead,
+            CreatedAt = n.Created,
+            TimeAgo = CalculateTimeAgo(n.Created)
+        };
     }
 
     public async Task<Response<object>> GetNotificationsAsync(int page, int pageSize)
@@ -102,6 +125,8 @@ public class NotificationService : INotificationService
             return new Response<object>("User not found.");
 
         var query = _dbContext.Notifications
+            .Include(n => n.Actor)
+                .ThenInclude(u => u.Profile)
             .Where(n => n.UserId == currentUser.Id)
             .OrderByDescending(n => n.Created);
 
@@ -110,32 +135,13 @@ public class NotificationService : INotificationService
         var notifications = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(n => new NotificationDto
-            {
-                Id = n.Id,
-                Type = n.Type,
-                Title = n.Title,
-                Message = n.Message,
-                ActorId = n.ActorId,
-                ActorName = n.Actor.Name + " " + n.Actor.Surname,
-                ActorAvatarUrl = n.Actor.Profile != null ? n.Actor.Profile.AvatarUrl : null,
-                ReferenceType = n.ReferenceType,
-                ReferenceId = n.ReferenceId,
-                IsRead = n.IsRead,
-                CreatedAt = n.Created,
-                TimeAgo = ""
-            })
             .ToListAsync();
 
-        // TimeAgo hesapla
-        foreach (var n in notifications)
-        {
-            n.TimeAgo = CalculateTimeAgo(n.CreatedAt);
-        }
+        var dtos = notifications.Select(n => MapToDto(n)).ToList();
 
         return new Response<object>(new
         {
-            Items = notifications,
+            Items = dtos,
             TotalCount = totalCount,
             Page = page,
             PageSize = pageSize

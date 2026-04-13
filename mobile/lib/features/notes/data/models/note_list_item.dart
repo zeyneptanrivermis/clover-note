@@ -1,10 +1,12 @@
+import 'package:mobile/core/enums/visibility_type.dart';
+
 class NoteListItem {
   final String id;
   final String title;
   final String? description;
   final String fileUrl;
   final String fileType;
-  final String visibility;
+  final VisibilityType visibility;
   final String? repositoryName;
   final String? universityName;
   final String? creatorName;
@@ -36,7 +38,9 @@ class NoteListItem {
       description: json['description'] as String?,
       fileUrl: json['fileUrl'] ?? '',
       fileType: json['fileType'] ?? '',
-      visibility: json['visibility'] ?? 'Private',
+      visibility: json['visibility'] is int 
+          ? VisibilityType.fromInt(json['visibility'] as int)
+          : VisibilityType.private,
       repositoryName: json['repositoryName'] as String?,
       universityName: json['universityName'] as String? ?? json['repositoryName'] as String?,
       creatorName: json['creatorName'] as String? ?? json['authorName'] as String?,

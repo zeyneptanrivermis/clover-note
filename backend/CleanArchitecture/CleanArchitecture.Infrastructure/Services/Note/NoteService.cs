@@ -95,12 +95,19 @@ public class NoteService : INoteService
         return new Response<object>(result);
     }
 
-    public async Task<Response<List<NoteListDto>>> GetMyNotesAsync()
+    public async Task<Response<List<NoteListDto>>> GetMyNotesAsync(Guid? repositoryId = null)
     {
         var userId = _userContext.UserId;
 
-        var notes = await _dbContext.Notes
-            .Where(n => n.CreatorId == userId && n.DeletedAt == null)
+        var query = _dbContext.Notes
+            .Where(n => n.CreatorId == userId && n.DeletedAt == null);
+
+        if (repositoryId.HasValue)
+        {
+            query = query.Where(n => n.RepositoryId == repositoryId.Value);
+        }
+
+        var notes = await query
             .Include(n => n.Repository)
             .OrderByDescending(n => n.Created)
             .Select(n => new NoteListDto
