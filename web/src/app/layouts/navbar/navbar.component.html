@@ -172,6 +172,19 @@
                     </button>
                   </div>
 
+                  <!-- Repository Invitation actions -->
+                  <div *ngIf="notification.type === 'invite' && !notification.isRead"
+                    class="flex gap-2 mt-2.5">
+                    <button (click)="acceptInvite(notification, $event)"
+                      class="flex-1 py-1.5 text-xs font-bold bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+                      Join Repo
+                    </button>
+                    <button (click)="rejectInvite(notification, $event)"
+                      class="flex-1 py-1.5 text-xs font-bold bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition-colors">
+                      Ignore
+                    </button>
+                  </div>
+
                   <p class="text-[11px] text-slate-400 mt-1.5 font-medium">
                     {{ timeAgo(notification.createdAt) }}
                   </p>
