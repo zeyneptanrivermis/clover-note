@@ -265,4 +265,38 @@ public class RepositoryInvitationService : IRepositoryInvitationService
                 })
                 .ToListAsync();
         }
-}
+
+        public async Task<IEnumerable<RepositoryInvitationDto>> GetSentInvitationsAsync(Guid userId)
+        {
+            return await _dbContext.RepositoryInvitations
+                .Where(i => i.InvitedBy == userId && i.Status == InvitationStatus.Pending)
+                .Select(i => new RepositoryInvitationDto
+                {
+                    Id = i.Id,
+                    RepositoryId = i.RepositoryId,
+                    RepositoryName = i.Repository.Name,
+                    InvitedUserId = i.InvitedUserId,
+                    InvitedUserName = i.InvitedUser.Name + " " + i.InvitedUser.Surname,
+                    InvitedBy = i.InvitedBy,
+                    InvitedByName = i.Inviter.Name + " " + i.Inviter.Surname,
+                    Role = i.Role,
+                    Status = i.Status,
+                    ExpiresAt = i.ExpiresAt
+                })
+                .ToListAsync();
+        }
+
+        public async Task<bool> RevokeInvitationAsync(Guid invitationId, Guid userId)
+        {
+            var invitation = await _dbContext.RepositoryInvitations
+                .FirstOrDefaultAsync(i => i.Id == invitationId && i.InvitedBy == userId);
+
+            if (invitation == null || invitation.Status != InvitationStatus.Pending)
+                return false;
+
+            _dbContext.RepositoryInvitations.Remove(invitation);
+            await _dbContext.SaveChangesAsync();
+
+            return true;
+        }
+    }

@@ -1,18 +1,35 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from './features/auth/auth.guard';
+import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
+import { BlankLayoutComponent } from './layouts/blank-layout/blank-layout.component';
 
 const routes: Routes = [
-    { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
-    { path: 'auth', loadChildren: () => import('./features/auth/auth.module').then(m => m.AuthModule) },
-    { path: 'feed', loadChildren: () => import('./features/feed/feed.module').then(m => m.FeedModule), canActivate: [AuthGuard] },
-    { path: 'community', loadChildren: () => import('./features/community/community.module').then(m => m.CommunityModule), canActivate: [AuthGuard] },
-    { path: 'notes', loadChildren: () => import('./features/notes/notes.module').then(m => m.NotesModule), canActivate: [AuthGuard] },
-    { path: 'repository', loadChildren: () => import('./features/repository/repository.module').then(m => m.RepositoryModule), canActivate: [AuthGuard] },
-    { path: 'settings', loadChildren: () => import('./features/settings/settings.module').then(m => m.SettingsModule), canActivate: [AuthGuard] },
-    { path: 'profile', loadChildren: () => import('./features/profile/profile.module').then(m => m.ProfileModule), canActivate: [AuthGuard] },
-    { path: 'discovery', loadChildren: () => import('./features/discovery/discovery.module').then(m => m.DiscoveryModule), canActivate: [AuthGuard] },
-    { path: 'create-hub', loadChildren: () => import('./features/create-hub/create-hub.module').then(m => m.CreateHubModule), canActivate: [AuthGuard] },
+    { path: '', redirectTo: 'feed', pathMatch: 'full' },
+    
+    // Auth routes with BlankLayout (No Sidebar)
+    {
+      path: 'auth',
+      component: BlankLayoutComponent,
+      loadChildren: () => import('./features/auth/auth.module').then(m => m.AuthModule)
+    },
+
+    // Main App routes with MainLayout (Sidebar + Navbar)
+    {
+      path: '',
+      component: MainLayoutComponent,
+      canActivate: [AuthGuard],
+      children: [
+        { path: 'feed', loadChildren: () => import('./features/feed/feed.module').then(m => m.FeedModule) },
+        { path: 'community', loadChildren: () => import('./features/community/community.module').then(m => m.CommunityModule) },
+        { path: 'notes', loadChildren: () => import('./features/notes/notes.module').then(m => m.NotesModule) },
+        { path: 'repository', loadChildren: () => import('./features/repository/repository.module').then(m => m.RepositoryModule) },
+        { path: 'settings', loadChildren: () => import('./features/settings/settings.module').then(m => m.SettingsModule) },
+        { path: 'profile', loadChildren: () => import('./features/profile/profile.module').then(m => m.ProfileModule) },
+        { path: 'discovery', loadChildren: () => import('./features/discovery/discovery.module').then(m => m.DiscoveryModule) },
+        { path: 'create-hub', loadChildren: () => import('./features/create-hub/create-hub.module').then(m => m.CreateHubModule) },
+      ]
+    }
 ];
 
 @NgModule({

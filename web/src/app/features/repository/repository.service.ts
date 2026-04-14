@@ -6,7 +6,9 @@ import { AuthService } from '../../features/auth/auth.service';
 export class RepositoryService {
 
   private get baseUrl(): string {
-    return `https://localhost:9001/api/repositories`;
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    return `${protocol}//localhost:${port}/api/repositories`;
   }
 
   constructor(
@@ -70,6 +72,94 @@ export class RepositoryService {
     return this.http.post(
       `${this.baseUrl}/${repoId}/notes/${noteId}`,
       {},
+      this.getHeaders()
+    );
+  }
+
+  // =========================
+  // 🔹 REPOSITORY INVITATIONS
+  // =========================
+
+  private get invitationUrl(): string {
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    return `${protocol}//localhost:${port}/api/invitations`;
+  }
+
+  getMyInvitations() {
+    return this.http.get<any[]>(
+      `${this.invitationUrl}/my`,
+      this.getHeaders()
+    );
+  }
+
+  getSentInvitations() {
+    return this.http.get<any[]>(
+      `${this.invitationUrl}/sent`,
+      this.getHeaders()
+    );
+  }
+
+  revokeInvitation(id: string) {
+    return this.http.delete(
+      `${this.invitationUrl}/${id}`,
+      this.getHeaders()
+    );
+  }
+
+  createInvitation(data: any) {
+    return this.http.post(
+      this.invitationUrl,
+      data,
+      this.getHeaders()
+    );
+  }
+
+  acceptInvitation(invitationId: string) {
+    return this.http.put(
+      `${this.invitationUrl}/${invitationId}/accept`,
+      {},
+      this.getHeaders()
+    );
+  }
+
+  rejectInvitation(invitationId: string) {
+    return this.http.put(
+      `${this.invitationUrl}/${invitationId}/reject`,
+      {},
+      this.getHeaders()
+    );
+  }
+
+  // =========================
+  // 🔹 REPOSITORY MEMBERS
+  // =========================
+
+  getRepositoryMembers(repoId: string) {
+    return this.http.get<any[]>(
+      `${this.baseUrl}/${repoId}/members`,
+      this.getHeaders()
+    );
+  }
+
+  updateMemberRole(repoId: string, userId: string, data: any) {
+    return this.http.put(
+      `${this.baseUrl}/${repoId}/members/${userId}/role`,
+      data,
+      this.getHeaders()
+    );
+  }
+
+  removeMember(repoId: string, userId: string) {
+    return this.http.delete(
+      `${this.baseUrl}/${repoId}/members/${userId}`,
+      this.getHeaders()
+    );
+  }
+
+  leaveRepository(repoId: string) {
+    return this.http.delete(
+      `${this.baseUrl}/${repoId}/members/leave`,
       this.getHeaders()
     );
   }

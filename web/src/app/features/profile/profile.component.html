@@ -1,7 +1,4 @@
-<div class="flex flex-1 w-full max-w-[100vw]">
-  <app-sidebar></app-sidebar>
-
-  <main class="flex-1 overflow-y-auto w-full min-w-0">
+<div class="flex-1 w-full min-w-0">
 
     <!-- Hero Banner -->
     <div class="relative">
@@ -178,69 +175,146 @@
 
           <!-- Notes -->
           <section class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 p-5">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2">
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Notes</p>
-                <span *ngIf="userNotes.length > 0"
-                  class="text-[10px] font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded-md">
-                  {{ userNotes.length }}
-                </span>
-              </div>
-              <a *ngIf="userNotes.length > 5" routerLink="/notes"
-                class="text-[10px] font-bold text-green-600 hover:text-green-700 uppercase tracking-wider transition-colors">
-                View All
-              </a>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl mb-4 self-start">
+              <button (click)="activeTab = 'overview'" 
+                [class.bg-white]="activeTab === 'overview'" 
+                [class.shadow-sm]="activeTab === 'overview'"
+                class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
+                [class.text-slate-900]="activeTab === 'overview'"
+                [class.text-slate-500]="activeTab !== 'overview'">Overview</button>
+              <button (click)="activeTab = 'repositories'" 
+                [class.bg-white]="activeTab === 'repositories'" 
+                [class.shadow-sm]="activeTab === 'repositories'"
+                class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
+                [class.text-slate-900]="activeTab === 'repositories'"
+                [class.text-slate-500]="activeTab !== 'repositories'">Repositories</button>
+              <button (click)="activeTab = 'notes'" 
+                [class.bg-white]="activeTab === 'notes'" 
+                [class.shadow-sm]="activeTab === 'notes'"
+                class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
+                [class.text-slate-900]="activeTab === 'notes'"
+                [class.text-slate-500]="activeTab !== 'notes'">Notes</button>
             </div>
 
-            <!-- Loading -->
-            <div *ngIf="isLoadingNotes" class="space-y-1.5">
-              <div *ngFor="let i of [1,2,3]" class="flex items-center gap-3 px-2 py-2 animate-pulse">
-                <div class="w-7 h-7 bg-slate-200 rounded-lg flex-shrink-0"></div>
-                <div class="flex-1 space-y-1.5">
-                  <div class="h-3 bg-slate-200 rounded-lg w-1/2"></div>
-                  <div class="h-2 bg-slate-100 rounded-lg w-1/4"></div>
-                </div>
+            <div *ngIf="activeTab === 'overview'">
+              <!-- Featured/Recent Notes Summary -->
+              <div class="flex items-center justify-between mb-4">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">At a Glance</p>
+                <button (click)="activeTab = 'notes'" class="text-[10px] font-bold text-indigo-600 hover:underline uppercase tracking-wide">View All Notes</button>
               </div>
-            </div>
-
-            <!-- Empty -->
-            <div *ngIf="!isLoadingNotes && userNotes.length === 0" class="py-6 flex flex-col items-center text-center">
-              <div class="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center mb-2.5 border border-slate-100">
-                <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <p class="text-sm font-semibold text-slate-500">No notes yet</p>
-            </div>
-
-            <!-- List (max 5) -->
-            <div *ngIf="!isLoadingNotes && userNotes.length > 0" class="space-y-0.5">
-              <div *ngFor="let note of userNotes.slice(0, 5)"
-                (click)="openNotePreview(note.id)"
-                class="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer group">
-                <div class="w-8 h-8 bg-slate-50 group-hover:bg-green-50 rounded-lg flex items-center justify-center flex-shrink-0 text-slate-400 group-hover:text-green-500 transition-colors border border-slate-100">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              
+              <div *ngIf="userNotes.length > 0" class="space-y-3">
+                <div *ngFor="let note of userNotes.slice(0, 3)" (click)="openNotePreview(note.id)" 
+                  class="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-2xl transition-all cursor-pointer border border-transparent hover:border-slate-100 group">
+                  <div class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <h4 class="text-sm font-bold text-slate-900 truncate">{{ note.title }}</h4>
+                    <p class="text-[10px] text-slate-400 font-medium">{{ formatNoteDate(note.createdAt) }} • {{ note.universityName || 'Public' }}</p>
+                  </div>
+                  <svg class="w-4 h-4 text-slate-300 group-hover:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                   </svg>
                 </div>
-                <div class="flex-1 min-w-0">
-                  <p class="text-sm font-bold text-slate-700 group-hover:text-green-700 truncate transition-colors">{{ note.title }}</p>
-                  <div class="flex items-center gap-2 mt-0.5">
-                    <span class="text-[10px] text-slate-400">{{ formatNoteDate(note.createdAt) }}</span>
-                    <span class="flex items-center gap-0.5 text-[10px] text-slate-400">
-                      <svg class="w-2.5 h-2.5" [attr.fill]="note.isLikedByMe ? '#ef4444' : 'none'" [attr.stroke]="note.isLikedByMe ? '#ef4444' : 'currentColor'" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                      </svg>
-                      {{ note.likeCount || 0 }}
-                    </span>
+              </div>
+
+              <!-- Profile summary stats if no notes info -->
+              <div *ngIf="userNotes.length === 0" class="py-10 text-center">
+                <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-slate-100">
+                  <svg class="w-6 h-6 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <p class="text-sm font-medium text-slate-500">Welcome to {{ isOwnProfile ? 'your' : fullName + "'s" }} profile.</p>
+                <p class="text-xs text-slate-400 mt-1">Check out the Repositories tab to see active projects.</p>
+              </div>
+            </div>
+            
+            <!-- Repositories Tab Content -->
+            <div *ngIf="activeTab === 'repositories'" class="space-y-4">
+               <div *ngIf="isLoadingRepos" class="space-y-3">
+                 <div *ngFor="let i of [1,2]" class="h-20 bg-slate-50 rounded-2xl animate-pulse"></div>
+               </div>
+
+               <div *ngIf="!isLoadingRepos && userRepos.length === 0" class="py-12 flex flex-col items-center justify-center text-center">
+                 <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4 border border-slate-100 italic">
+                   <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                 </div>
+                 <p class="text-sm font-bold text-slate-900">No repositories found</p>
+               </div>
+
+               <div *ngIf="!isLoadingRepos && userRepos.length > 0" class="grid gap-3">
+                 <div *ngFor="let repo of userRepos" [routerLink]="['/repository', repo.id]" class="group p-4 bg-white border border-slate-100 rounded-2xl hover:border-indigo-100 hover:shadow-xl transition-all cursor-pointer flex items-center justify-between">
+                   <div class="flex items-center gap-4">
+                     <div class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                     </div>
+                     <div>
+                       <h4 class="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{{ repo.name }}</h4>
+                       <p class="text-xs text-slate-400 line-clamp-1">{{ repo.description || 'No description' }}</p>
+                     </div>
+                   </div>
+                   <span class="px-2 py-0.5 bg-slate-50 text-slate-400 text-[9px] font-bold rounded-md uppercase tracking-wide">
+                     {{ repo.visibility === 1 ? 'Public' : 'Private' }}
+                   </span>
+                 </div>
+               </div>
+            </div>
+
+            <!-- Notes Tab Content (Full List) -->
+            <div *ngIf="activeTab === 'notes'">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Full Portfolio</p>
+                  <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">{{ userNotes.length }}</span>
+                </div>
+              </div>
+
+              <div *ngIf="isLoadingNotes" class="space-y-1.5">
+                <div *ngFor="let i of [1,2,3,4]" class="flex items-center gap-3 px-2 py-3 animate-pulse">
+                  <div class="w-8 h-8 bg-slate-200 rounded-lg flex-shrink-0"></div>
+                  <div class="flex-1 space-y-1.5">
+                    <div class="h-3 bg-slate-200 rounded-lg w-1/2"></div>
+                    <div class="h-2 bg-slate-100 rounded-lg w-1/4"></div>
                   </div>
                 </div>
-                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md border flex-shrink-0"
-                  [ngClass]="{
-                    'bg-slate-50 text-slate-400 border-slate-100': note.visibility === 'Public',
-                    'bg-blue-50/50 text-blue-500 border-blue-100': note.visibility === 'Shared',
-                    'bg-amber-50/50 text-amber-500 border-amber-100': note.visibility === 'Private'
-                  }">{{ note.visibility }}</span>
+              </div>
+
+              <div *ngIf="!isLoadingNotes && userNotes.length === 0" class="py-12 flex flex-col items-center text-center">
+                <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4 border border-slate-100">
+                  <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <p class="text-sm font-bold text-slate-900">No notes to show</p>
+                <p class="text-xs text-slate-400 mt-1">Upload notes to see them here.</p>
+              </div>
+
+              <div *ngIf="!isLoadingNotes && userNotes.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div *ngFor="let note of userNotes" (click)="openNotePreview(note.id)"
+                  class="p-4 bg-white border border-slate-100 rounded-2xl hover:border-indigo-100 hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group">
+                  <div class="flex items-start justify-between mb-3">
+                    <div class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="flex items-center gap-0.5 text-[9px] font-bold text-slate-400">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                        {{ note.likeCount || 0 }}
+                      </span>
+                    </div>
+                  </div>
+                  <h4 class="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-2 min-h-[2.5rem]">{{ note.title }}</h4>
+                  <div class="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
+                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{{ formatNoteDate(note.createdAt) }}</span>
+                    <span class="px-2 py-0.5 bg-slate-50 text-slate-500 text-[8px] font-black rounded-md uppercase tracking-tight">{{ note.fileType?.split('/')[1]?.toUpperCase() || 'FILE' }}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
@@ -442,7 +516,6 @@
         </div>
       </div>
     </div>
-  </main>
 </div>
 
 <!-- Note Preview Modal -->

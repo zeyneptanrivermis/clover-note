@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ProfileService, UserProfile, EnumModel } from '../../core/services/profile.service';
 import { FollowService } from '../../core/services/follow.service';
+import { RepositoryService } from '../repository/repository.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
 
 @Component({
@@ -25,8 +26,11 @@ export class ProfileComponent implements OnInit {
   successMessage = '';
   heatmapCells: { classes: string }[] = [];
 
-  activeTab: 'overview' | 'activity' = 'overview';
+  activeTab: 'overview' | 'repositories' | 'notes' = 'overview';
   activityLog: { type: string; title: string; timestamp: string }[] = [];
+  
+  userRepos: any[] = [];
+  isLoadingRepos = false;
 
   // Modal State
   isModalOpen = false;
@@ -110,6 +114,7 @@ export class ProfileComponent implements OnInit {
   constructor(
     private profileService: ProfileService,
     private followService: FollowService,
+    private repoService: RepositoryService,
     private noteService: NoteService,
     private sanitizer: DomSanitizer,
     private route: ActivatedRoute,
@@ -135,6 +140,7 @@ export class ProfileComponent implements OnInit {
         this.isOwnProfile = true;
         this.loadProfile();
         this.loadMyNotes();
+        this.loadMyRepos();
       }
     });
   }
@@ -559,21 +565,19 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  openNotePreview(noteId: string): void {
-    this.previewNote = null;
-    this.safePreviewUrl = null;
-    this.isLoadingPreview = true;
-    this.noteService.getNoteById(noteId).subscribe({
-      next: (data) => {
-        this.isLoadingPreview = false;
-        if (data?.fileUrl) {
-          this.previewNote = data;
-          this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(data.fileUrl);
-          this.noteService.recordView(noteId).subscribe();
-        }
+  loadMyRepos(): void {
+    this.isLoadingRepos = true;
+    this.repoService.getMyRepositories().subscribe({
+      next: (res: any) => {
+        this.userRepos = Array.isArray(res) ? res : (res.data || []);
+        this.isLoadingRepos = false;
       },
-      error: () => { this.isLoadingPreview = false; }
+      error: () => this.isLoadingRepos = false
     });
+  }
+
+  openNotePreview(noteId: string): void {
+    this.router.navigate(['/notes', noteId]);
   }
 
   closeNotePreview(): void {

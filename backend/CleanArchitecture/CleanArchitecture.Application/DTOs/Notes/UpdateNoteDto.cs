@@ -14,5 +14,6 @@ namespace CleanArchitecture.Core.DTOs.Notes
         public List<Guid>? TagIds { get; set; }
 
         public VisibilityType? Visibility { get; set; }
+        public Guid? RepositoryId { get; set; }
     }
 }
