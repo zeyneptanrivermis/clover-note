@@ -92,11 +92,36 @@ public class RepositoryInvitationService : IRepositoryInvitationService
             return new Response<bool>("Kullanıcı sistemde kayıtlı ancak uygulama profili eksik.");
         }
 
-        var invitedUserId = invitedUser.Id;
+        return await CreateInvitationInternalAsync(repository, invitedBy, invitedUser.Id, role);
+    }
 
+    public async Task<bool> InviteUserAsync(Guid repositoryId, Guid invitedUserId, Guid invitedBy, RepositoryMemberRole role)
+    {
+        var repository = await _dbContext.Repositories
+            .FirstOrDefaultAsync(r => r.Id == repositoryId && r.DeletedAt == null);
+
+        if (repository == null) return false;
+
+        // Requester check
+        var requester = await _dbContext.RepositoryMembers
+            .FirstOrDefaultAsync(m => m.RepositoryId == repositoryId && m.UserId == invitedBy);
+
+        if (requester == null || (requester.Role != RepositoryMemberRole.Owner && requester.Role != RepositoryMemberRole.Admin))
+            return false;
+
+        var result = await CreateInvitationInternalAsync(repository, invitedBy, invitedUserId, role);
+        return result.Succeeded;
+    }
+
+    private async Task<Response<bool>> CreateInvitationInternalAsync(
+        Repository repository,
+        Guid invitedBy,
+        Guid invitedUserId,
+        RepositoryMemberRole role)
+    {
         // Davet edilen kullanıcı zaten üye mi?
         var isAlreadyMember = await _dbContext.RepositoryMembers
-            .AnyAsync(m => m.RepositoryId == repositoryId && m.UserId == invitedUserId);
+            .AnyAsync(m => m.RepositoryId == repository.Id && m.UserId == invitedUserId);
 
         if (isAlreadyMember)
         {
@@ -105,21 +130,21 @@ public class RepositoryInvitationService : IRepositoryInvitationService
         }
 
         var existingInvitation = await _dbContext.RepositoryInvitations
-            .AnyAsync(i => i.RepositoryId == repositoryId
+            .AnyAsync(i => i.RepositoryId == repository.Id
                         && i.InvitedUserId == invitedUserId
                         && i.Status == InvitationStatus.Pending
                         && i.ExpiresAt > DateTime.UtcNow);
 
         if (existingInvitation)
         {
-            Console.WriteLine($"[INVITE_DEBUG] Duplicate pending invitation found for user {invitedUserId} in repo {repositoryId}");
+            Console.WriteLine($"[INVITE_DEBUG] Duplicate pending invitation found for user {invitedUserId} in repo {repository.Id}");
             return new Response<bool>("Bu kullanıcı için zaten bekleyen bir davet mevcut.");
         }
 
         var invitation = new RepositoryInvitation
         {
             Id = Guid.NewGuid(),
-            RepositoryId = repositoryId,
+            RepositoryId = repository.Id,
             InvitedUserId = invitedUserId,
             InvitedBy = invitedBy,
             Role = role,
@@ -152,12 +177,12 @@ public class RepositoryInvitationService : IRepositoryInvitationService
         }
         catch (Exception ex)
         {
-            // Bildirim gönderilemese bile davet kaydedildiği için true dönüyoruz ama logluyoruz
             Console.WriteLine($"[INVITE_DEBUG] Notification failed: {ex.Message}");
         }
 
         return new Response<bool>(true, "Davet başarıyla gönderildi.");
     }
+
 
     public async Task<bool> AcceptInvitationAsync(Guid invitationId, Guid userId)
     {
