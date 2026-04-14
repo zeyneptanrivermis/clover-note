@@ -4,21 +4,19 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { NavbarComponent } from './layouts/navbar/navbar.component';
 import { LoggingInterceptor } from './features/auth/logging.interceptor';
 import { AuthInterceptor } from './features/auth/auth.interceptor';
 import { FormsModule } from '@angular/forms';
-import { FooterComponent } from './layouts/footer/footer.component';
 import { LayoutsModule } from './layouts/layouts.module';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
   declarations: [
-    AppComponent,
-    FooterComponent,
-    NavbarComponent
+    AppComponent
   ],
   imports: [
     BrowserModule,
+    BrowserAnimationsModule,
     LayoutsModule,
     HttpClientModule,
     AppRoutingModule,
