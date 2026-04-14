@@ -145,4 +145,21 @@ export class AuthService {
     if (error.status === 0) return 'Sunucuya ulaşılamıyor.';
     return 'Bir hata oluştu.';
   }
+
+  getUserId(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      const payload = JSON.parse(jsonPayload);
+      // Modern tokens usually use 'sub' or a custom claim like 'uid' for ID
+      return payload.uid || payload.sub || payload.id || null;
+    } catch (e) {
+      return null;
+    }
+  }
 }

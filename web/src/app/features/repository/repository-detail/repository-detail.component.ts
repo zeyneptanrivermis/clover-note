@@ -1,171 +1,310 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RepositoryService } from '../repository.service';
-import { NoteService, NoteListItem } from '../../../core/services/note.service';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { NoteService } from '../../../core/services/note.service';
+import { FollowService, UserSearchResultDto } from '../../../core/services/follow.service';
+import { AuthService } from '../../auth/auth.service';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Component({
   selector: 'app-repository-detail',
-  standalone: false,
-  templateUrl: './repository-detail.component.html'
+  templateUrl: './repository-detail.component.html',
+  standalone: false
 })
-export class RepositoryDetailComponent implements OnInit {
-
-  repo: any;
+export class RepositoryDetailComponent implements OnInit, OnDestroy {
+  repositoryId: string = '';
+  repo: any = null;
   notes: any[] = [];
+  members: any[] = [];
+  currentUserId: string = '';
+  isLoading = true;
   isLoadingNotes = false;
+  isLoadingMembers = false;
 
-  previewNote: NoteListItem | null = null;
-  isLoadingPreview = false;
-  safePreviewUrl: SafeResourceUrl | null = null;
-
+  // Modals
   showUpdateModal = false;
-  isUpdatingRepo = false;
-  updateData = { name: '', description: '', visibility: 'Public' };
+  updateData = { name: '', description: '', visibility: 1 };
+  isUpdating = false;
 
-  showDeleteRepoModal = false;
+  showLeaveRepoModal = false;
+  isLeaving = false;
+
   isDeletingRepo = false;
+  showDeleteRepoModal = false;
+  showAttachNoteModal = false;
+  availableNotes: any[] = [];
+  isAttaching = false;
   deleteRepoError = '';
+
+  showInviteModal = false;
+  isSendingInvite = false;
+  inviteSearchQuery = '';
+  inviteSearchResults: UserSearchResultDto[] = [];
+  isSearchingUsers = false;
+  selectedRoleForInvite = 1; // Default to Member
+  inviteMessage = '';
+  private inviteSearchSubject = new Subject<string>();
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private repoService: RepositoryService,
     private noteService: NoteService,
-    private sanitizer: DomSanitizer
-  ) {}
+    private followService: FollowService,
+    private authService: AuthService
+  ) {
+    this.currentUserId = this.authService.getUserId() || '';
+  }
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
-      const id = params.get('id');
-      if (id) {
-        this.loadRepo(id);
-        this.loadNotes(id);
+    this.route.params.subscribe(params => {
+      this.repositoryId = params['id'];
+      if (this.repositoryId) {
+        this.loadDetails();
+      }
+    });
+
+    this.inviteSearchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(query => {
+      if (query.length >= 2) {
+        this.searchUsersForInvite(query);
+      } else {
+        this.inviteSearchResults = [];
       }
     });
   }
 
-  loadRepo(id: string) {
-    this.repoService.getRepository(id).subscribe(res => {
-      this.repo = res;
-    });
+  ngOnDestroy(): void {
+    this.inviteSearchSubject.complete();
   }
 
-  loadNotes(id: string) {
-    this.isLoadingNotes = true;
-    this.noteService.getNotesByRepository(id).subscribe({
+  loadDetails() {
+    this.isLoading = true;
+    this.repoService.getRepository(this.repositoryId).subscribe({
       next: (res) => {
-        if (res.succeeded && res.data) {
-          this.notes = res.data;
-        }
-        this.isLoadingNotes = false;
+        this.repo = res;
+        this.updateData = {
+          name: res.name,
+          description: res.description,
+          visibility: res.visibility
+        };
+        this.isLoading = false;
+        this.loadNotes(res.id);
+        this.loadMembers(res.id);
       },
       error: () => {
-        this.isLoadingNotes = false;
+        this.isLoading = false;
+        this.router.navigate(['/repository']);
       }
     });
   }
 
-  openPreview(note: NoteListItem): void {
-    this.previewNote = note;
-    this.safePreviewUrl = null;
-    this.isLoadingPreview = true;
-
-    this.noteService.getNoteById(note.id).subscribe({
-      next: (data) => {
-        this.isLoadingPreview = false;
-        if (data?.fileUrl) {
-          this.previewNote = data;
-          this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(data.fileUrl);
-        }
-        this.noteService.recordView(note.id).subscribe();
+  loadNotes(repoId: string) {
+    this.isLoadingNotes = true;
+    this.noteService.getNotesByRepository(repoId).subscribe({
+      next: (res) => {
+        this.notes = res.data || [];
+        this.isLoadingNotes = false;
       },
-      error: () => {
-        this.isLoadingPreview = false;
-      }
+      error: () => this.isLoadingNotes = false
     });
   }
 
-  closePreview(): void {
-    this.previewNote = null;
-    this.safePreviewUrl = null;
+  loadMembers(repoId: string) {
+    this.isLoadingMembers = true;
+    this.repoService.getRepositoryMembers(repoId).subscribe({
+      next: (res) => {
+        this.members = res;
+        this.isLoadingMembers = false;
+      },
+      error: () => this.isLoadingMembers = false
+    });
   }
 
-  isPdf(note: NoteListItem): boolean {
-    return note.fileType === 'application/pdf' || note.fileUrl?.toLowerCase().includes('.pdf');
+  // Permissions helper
+  canManageRepo(): boolean {
+    if (!this.members || !this.currentUserId) return false;
+    const member = this.members.find(m => m.userId === this.currentUserId);
+    return member && (member.role === 4 || member.role === 3); // Owner or Admin
   }
 
-  isImage(note: NoteListItem): boolean {
-    return note.fileType?.startsWith('image/') || /\.(png|jpg|jpeg|gif|webp)/i.test(note.fileUrl);
+  isOwner(): boolean {
+    if (!this.members || !this.currentUserId) return false;
+    const member = this.members.find(m => m.userId === this.currentUserId);
+    return member && member.role === 4;
   }
 
-  formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  }
-
-  openUpdateModal(): void {
-    const v = this.repo.visibility;
-    const visibilityStr = v === 0 ? 'FollowersOnly' : v === 2 ? 'Private' : 'Public';
-    this.updateData = {
-      name: this.repo.name,
-      description: this.repo.description,
-      visibility: visibilityStr
-    };
+  // Repository Actions
+  openUpdateModal() {
     this.showUpdateModal = true;
   }
 
-  closeUpdateModal(): void {
+  closeUpdateModal() {
     this.showUpdateModal = false;
   }
 
-  submitUpdateRepo(): void {
-    if (!this.updateData.name.trim()) return;
-    
-    this.isUpdatingRepo = true;
-    const visStr = this.updateData.visibility;
-    const visEnum = visStr === 'FollowersOnly' ? 0 : visStr === 'Private' ? 2 : 1;
-
-    const payload = {
-      name: this.updateData.name,
-      description: this.updateData.description,
-      visibility: visEnum
-    };
-
-    this.repoService.updateRepository(this.repo.id, payload).subscribe({
+  submitUpdate() {
+    this.isUpdating = true;
+    this.repoService.updateRepository(this.repositoryId, this.updateData).subscribe({
       next: () => {
-        this.isUpdatingRepo = false;
-        this.closeUpdateModal();
-        this.loadRepo(this.repo.id);
+        this.isUpdating = false;
+        this.showUpdateModal = false;
+        this.loadDetails();
       },
-      error: () => {
-        this.isUpdatingRepo = false;
-      }
+      error: () => this.isUpdating = false
     });
   }
 
-  openDeleteRepoModal(): void {
-    this.deleteRepoError = '';
-    this.showDeleteRepoModal = true;
-  }
-
-  closeDeleteRepoModal(): void {
-    this.showDeleteRepoModal = false;
-  }
-
-  confirmDeleteRepo(): void {
+  confirmDelete() {
     this.isDeletingRepo = true;
-    this.deleteRepoError = '';
-
-    this.repoService.deleteRepository(this.repo.id).subscribe({
+    this.repoService.deleteRepository(this.repositoryId).subscribe({
       next: () => {
         this.isDeletingRepo = false;
-        this.closeDeleteRepoModal();
         this.router.navigate(['/repository']);
       },
-      error: (err) => {
+      error: () => {
         this.isDeletingRepo = false;
-        this.deleteRepoError = err.error?.message || 'Depo silinemedi.';
+        this.deleteRepoError = 'Failed to delete repository.';
       }
     });
+  }
+
+  updateMemberRole(userId: string, newRole: number) {
+    if (!this.repo) return;
+    this.repoService.updateMemberRole(this.repo.id, userId, { role: newRole }).subscribe({
+      next: () => {
+        this.loadMembers(this.repo.id);
+      }
+    });
+  }
+
+  removeMember(userId: string) {
+    if (!this.repo || !confirm('Are you sure you want to remove this member?')) return;
+    this.repoService.removeMember(this.repo.id, userId).subscribe({
+      next: () => {
+        this.loadMembers(this.repo.id);
+      }
+    });
+  }
+
+  leaveRepo() {
+    if (!this.repo || !confirm('Are you sure you want to leave this repository?')) return;
+    this.repoService.leaveRepository(this.repo.id).subscribe({
+      next: () => {
+        this.router.navigate(['/repository']);
+      }
+    });
+  }
+
+  getRoleName(role: number): string {
+    switch (role) {
+      case 1: return 'Member';
+      case 2: return 'Contributor';
+      case 3: return 'Admin';
+      case 4: return 'Owner';
+      default: return 'Participant';
+    }
+  }
+
+  getMemberAvatar(member: any): string {
+    if (member.avatarUrl && !member.avatarUrl.includes('clovernote.blob.core.windows.net')) {
+      return member.avatarUrl;
+    }
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(member.fullName || member.userName)}&background=10B981&color=fff&size=40`;
+  }
+
+  openInviteModal() {
+    this.showInviteModal = true;
+    this.inviteSearchQuery = '';
+    this.inviteSearchResults = [];
+    this.inviteMessage = '';
+  }
+
+  closeInviteModal() {
+    this.showInviteModal = false;
+  }
+
+  onInviteSearchChange() {
+    this.inviteSearchSubject.next(this.inviteSearchQuery);
+  }
+
+  searchUsersForInvite(query: string) {
+    this.isSearchingUsers = true;
+    this.followService.searchUsers(query).subscribe({
+      next: (res) => {
+        const memberIds = new Set(this.members.map(m => m.userId));
+        this.inviteSearchResults = (res.data || []).filter(u => !memberIds.has(u.id) && u.id !== this.currentUserId);
+        this.isSearchingUsers = false;
+      },
+      error: () => {
+        this.isSearchingUsers = false;
+      }
+    });
+  }
+
+  sendInvite(user: UserSearchResultDto) {
+    if (!this.repo) return;
+    this.isSendingInvite = true;
+    const payload = {
+      repositoryId: this.repo.id,
+      invitedUserName: user.userName,
+      role: Number(this.selectedRoleForInvite)
+    };
+
+    this.repoService.createInvitation(payload).subscribe({
+      next: () => {
+        this.isSendingInvite = false;
+        this.inviteMessage = `Invitation sent to ${user.fullName || user.userName}`;
+        this.inviteSearchResults = this.inviteSearchResults.filter(u => u.id !== user.id);
+        setTimeout(() => this.inviteMessage = '', 3000);
+      },
+      error: (err) => {
+        this.isSendingInvite = false;
+        alert(err.error?.message || 'Failed to send invitation');
+      }
+    });
+  }
+
+  // =========================
+  // 🔹 NOTE ATTACHMENT
+  // =========================
+
+  openAttachNoteModal() {
+    this.showAttachNoteModal = true;
+    this.loadAvailableNotes();
+  }
+
+  loadAvailableNotes() {
+    this.noteService.getMyNotes().subscribe({
+      next: (res) => {
+        const currentNoteIds = this.notes.map(n => n.id);
+        const allNotes = res.data || [];
+        this.availableNotes = allNotes.filter((n: any) => !currentNoteIds.includes(n.id));
+      }
+    });
+  }
+
+  attachNote(noteId: string) {
+    this.isAttaching = true;
+    this.repoService.addNoteToRepository(this.repositoryId, noteId).subscribe({
+      next: () => {
+        this.isAttaching = false;
+        this.showAttachNoteModal = false;
+        this.loadNotes(this.repositoryId);
+      },
+      error: () => {
+        this.isAttaching = false;
+      }
+    });
+  }
+
+  goToNewNote() {
+    this.router.navigate(['/notes'], { queryParams: { repositoryId: this.repositoryId } });
+  }
+
+  formatDate(dateStr: any): string {
+    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 }

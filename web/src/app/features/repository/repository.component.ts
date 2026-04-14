@@ -17,6 +17,7 @@ export class RepositoryComponent implements OnInit {
     description: '',
     visibility: 1
   };
+  errorMessage = '';
 
   constructor(private repoService: RepositoryService, private router: Router) {}
 
@@ -25,13 +26,28 @@ export class RepositoryComponent implements OnInit {
   }
 
   loadRepos() {
-    this.repoService.getMyRepositories().subscribe(res => {
-      this.repos = res;
+    this.repoService.getMyRepositories().subscribe({
+      next: (res: any) => {
+        // Handle both Response<T> and raw array
+        if (Array.isArray(res)) {
+          this.repos = res;
+        } else if (res && res.data && Array.isArray(res.data)) {
+          this.repos = res.data;
+        } else if (res && res.succeeded && Array.isArray(res.data)) {
+           this.repos = res.data;
+        } else {
+          this.repos = [];
+        }
+      },
+      error: () => {
+        this.repos = [];
+      }
     });
   }
 
   createRepo() {
     this.showCreateModal = true;
+    this.errorMessage = '';
     this.newRepo = {
       name: '',
       description: '',
@@ -46,16 +62,26 @@ export class RepositoryComponent implements OnInit {
   submitCreateRepo() {
     if (!this.newRepo.name || !this.newRepo.name.trim()) return;
     this.isSubmitting = true;
+    this.errorMessage = '';
     
     this.repoService.createRepository(this.newRepo).subscribe({
       next: (res: any) => {
         this.isSubmitting = false;
         this.showCreateModal = false;
-        this.loadRepos();
+        
+        // Navigate to the new repository detail page
+        // The API returns the created repository object directly (or in .data)
+        const repoId = res?.id || res?.data?.id;
+        if (repoId) {
+          this.router.navigate(['/repository', repoId]);
+        } else {
+          this.loadRepos();
+        }
       },
       error: (err) => {
         console.error(err);
         this.isSubmitting = false;
+        this.errorMessage = err.error?.message || 'An error occurred while creating the repository. Please try again.';
       }
     });
   }

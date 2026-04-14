@@ -1,7 +1,4 @@
-<div class="flex w-full min-h-[calc(100vh-61px)]">
-  <app-sidebar></app-sidebar>
-
-  <main class="flex-1 flex flex-col overflow-y-auto bg-slate-50/40">
+<div class="flex-1 flex flex-col bg-slate-50/40">
 
     <!-- TOP BAR -->
     <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
@@ -83,7 +80,6 @@
       </div>
 
     </div>
-  </main>
 </div>
 
 <!-- CREATE REPOSITORY MODAL -->
@@ -134,6 +130,10 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </div>
         </div>
+      </div>
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="mb-4 p-3 bg-red-50 border border-red-100 rounded-xl">
+        <p class="text-xs font-bold text-red-600 text-center">{{ errorMessage }}</p>
       </div>
     </div>
 
