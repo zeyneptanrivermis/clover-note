@@ -1,9 +1,11 @@
+import 'package:mobile/core/enums/visibility_type.dart';
+
 class NoteEntity {
   final String id;
   final String title;
   final String fileUrl;
   final String fileType;
-  final String visibility;
+  final VisibilityType visibility;
   final String? description;
   final int likeCount;
   final int commentCount;

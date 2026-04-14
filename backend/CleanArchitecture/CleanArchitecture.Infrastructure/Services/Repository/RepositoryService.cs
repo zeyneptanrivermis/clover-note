@@ -95,17 +95,17 @@ namespace CleanArchitecture.Application.Services
         {
             var userId = _userContext.UserId;
 
-            var repos = await _dbContext.Repositories
-                .Where(r => r.OwnerId == userId)
-                .Select(r => new RepositoryListDto
+            var repos = await _dbContext.RepositoryMembers
+                .Where(m => m.UserId == userId && m.Repository.DeletedAt == null)
+                .Select(m => new RepositoryListDto
                 {
-                    Id = r.Id,
-                    Name = r.Name,
-                    Description = r.Description,
-                    Visibility = r.Visibility,
-                    CreatedAt = r.Created,
-                    NoteCount = r.Notes.Count(n => n.DeletedAt == null),
-                    MemberCount = r.Members.Count()
+                    Id = m.Repository.Id,
+                    Name = m.Repository.Name,
+                    Description = m.Repository.Description,
+                    Visibility = m.Repository.Visibility,
+                    CreatedAt = m.Repository.Created,
+                    NoteCount = m.Repository.Notes.Count(n => n.DeletedAt == null),
+                    MemberCount = m.Repository.Members.Count()
                 })
                 .ToListAsync();
 

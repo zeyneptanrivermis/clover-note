@@ -37,6 +37,8 @@ public class RepositoryMemberService : IRepositoryMemberService
 
         return await _dbContext.RepositoryMembers
             .Include(m => m.User)
+                .ThenInclude(u => u.Profile)
+            .Include(m => m.Repository)
             .Where(m => m.RepositoryId == repositoryId)
             .ToListAsync();
     }

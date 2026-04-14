@@ -1,7 +1,9 @@
 // RepositoryMemberController.cs
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using CleanArchitecture.Application.Interfaces;
+using CleanArchitecture.Core.DTOs.Repositories;
 using CleanArchitecture.Core.Enums;
 using CleanArchitecture.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -30,7 +32,21 @@ public class RepositoryMemberController : ControllerBase
     public async Task<IActionResult> GetMembers(Guid repositoryId)
     {
         var members = await _memberService.GetRepositoryMembersAsync(repositoryId);
-        return Ok(members);
+        
+        var dtos = members.Select(m => new RepositoryMemberDto
+        {
+            UserId = m.UserId,
+            UserName = m.User.Name, // UserName AppUser'da yok, Name'i kullanıyoruz.
+            FullName = $"{m.User.Name} {m.User.Surname}",
+            Email = "", // Email AppUser'da yok, gerekirse Identity'den çekilmeli.
+            AvatarUrl = m.User.Profile?.AvatarUrl,
+            RepositoryId = m.RepositoryId,
+            RepositoryName = m.Repository.Name,
+            Role = m.Role,
+            JoinedAt = m.JoinedAt
+        });
+
+        return Ok(dtos);
     }
 
     // PUT api/repositories/{repositoryId}/members/{userId}/role

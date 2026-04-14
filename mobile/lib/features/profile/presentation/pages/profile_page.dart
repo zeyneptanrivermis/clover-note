@@ -28,6 +28,7 @@ import 'dart:async';
 
 import 'package:mobile/core/enums/follow_status.dart';
 import 'follow_list_page.dart';
+import 'package:mobile/core/models/user_search_result.dart';
 
 class ProfilePage extends StatefulWidget {
   final String? userId;
@@ -683,13 +684,12 @@ class _FollowListPageState extends State<_FollowListPage> {
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, i) {
                     final item = _list[i];
-                    if (item is! Map<String, dynamic>) return const SizedBox();
+                    if (item is! UserSearchResult) return const SizedBox();
                     
-                    final String userId = (item['userId'] ?? item['id'] ?? '').toString();
-                    final name = item['fullName'] ?? item['name'] ?? item['username'] ?? '';
-                    final username = item['username'] ?? '';
-                    final avatar = item['avatarUrl'] ?? item['avatar'] ?? '';
-                    final bool following = item['isFollowing'] ?? false;
+                    final userId = item.id;
+                    final name = item.fullName;
+                    final username = item.userName;
+                    final avatar = item.avatarUrl ?? '';
 
                     return Container(
                       decoration: BoxDecoration(

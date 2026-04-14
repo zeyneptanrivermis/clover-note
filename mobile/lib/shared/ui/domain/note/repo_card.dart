@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import '../../../../features/repository/presentation/pages/repository_management_page.dart';
 
 class RepoCard extends StatelessWidget {
   final String title;
@@ -8,8 +7,10 @@ class RepoCard extends StatelessWidget {
   final bool isShared;
   final bool isArchived;
   final int noteCount;
-  final List<String> collaborators; // URLs or Initials
+  final List<String> collaborators;
   final Color? folderColor;
+  final String? repositoryId;
+  final VoidCallback? onManage;
 
   const RepoCard({
     super.key,
@@ -20,12 +21,14 @@ class RepoCard extends StatelessWidget {
     required this.noteCount,
     this.collaborators = const [],
     this.folderColor,
+    this.repositoryId,
+    this.onManage,
   });
 
   @override
   Widget build(BuildContext context) {
     Color iconColor = folderColor ?? AppColors.lightPrimary;
-    if (isShared) iconColor = AppColors.successPrimary; // Greenish
+    if (isShared) iconColor = AppColors.successPrimary;
     if (isArchived) iconColor = AppColors.lightBody;
 
     String subtitle = 'Gizli Depo';
@@ -33,7 +36,7 @@ class RepoCard extends StatelessWidget {
 
     if (isShared) {
       subtitle = 'Paylaşılan Depo';
-      statusIcon = Icons.public; // Or globe
+      statusIcon = Icons.public;
     } else if (isArchived) {
       subtitle = 'Arşivlendi';
       statusIcon = Icons.archive;
@@ -52,7 +55,6 @@ class RepoCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Folder Icon
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -62,8 +64,6 @@ class RepoCard extends StatelessWidget {
                 child: Icon(Icons.folder, color: iconColor, size: 28),
               ),
               const SizedBox(width: 16),
-
-              // Title & Status
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,38 +93,21 @@ class RepoCard extends StatelessWidget {
                   ],
                 ),
               ),
-
-              // More Menu
               PopupMenuButton<String>(
-                icon: Icon(Icons.more_vert, color: AppColors.lightBody),
-                itemBuilder: (context) => <PopupMenuEntry<String>>[
-                  const PopupMenuItem(
-                    value: 'manage',
-                    child: Text('Depoyu Yönet'),
-                  ),
-                  const PopupMenuItem(value: 'share', child: Text('Paylaş')),
+                icon: const Icon(Icons.more_vert, color: AppColors.lightBody),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: 'manage', child: Text('Depoya Git')),
                 ],
                 onSelected: (value) {
-                  if (value == 'manage') {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            RepositoryManagementPage(repoName: title),
-                      ),
-                    );
-                  }
+                  if (value == 'manage') onManage?.call();
                 },
               ),
             ],
           ),
           const SizedBox(height: 16),
-
-          // Footer: Collaborators & Count
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Collaborators Stack
               Row(
                 children: [
                   for (int i = 0; i < collaborators.length && i < 3; i++)
@@ -136,50 +119,37 @@ class RepoCard extends StatelessWidget {
                         child: CircleAvatar(
                           radius: 10,
                           backgroundColor: AppColors.lightPrimary,
-                          backgroundImage: NetworkImage(
-                            collaborators[i],
-                          ), // Placeholder
+                          backgroundImage: NetworkImage(collaborators[i]),
                         ),
                       ),
                     ),
                   if (collaborators.length > 3)
                     Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
+                      padding: const EdgeInsets.only(left: 8),
                       child: Text(
                         '+${collaborators.length - 3}',
                         style: const TextStyle(
-                          color: AppColors.lightBody,
-                          fontSize: 12,
-                        ),
+                            color: AppColors.lightBody, fontSize: 12),
                       ),
                     ),
                 ],
               ),
-
-              // Note Count Chip
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.darkBackground,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.description,
-                      size: 12,
-                      color: AppColors.lightBody,
-                    ),
+                    const Icon(Icons.description,
+                        size: 12, color: AppColors.lightBody),
                     const SizedBox(width: 4),
                     Text(
                       '$noteCount Not',
                       style: const TextStyle(
-                        color: AppColors.lightBody,
-                        fontSize: 11,
-                      ),
+                          color: AppColors.lightBody, fontSize: 11),
                     ),
                   ],
                 ),
@@ -191,13 +161,3 @@ class RepoCard extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-
-
-
-

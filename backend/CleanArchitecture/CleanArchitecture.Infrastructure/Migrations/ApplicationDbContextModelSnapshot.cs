@@ -1532,6 +1532,8 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InvitedBy");
+
                     b.HasIndex("InvitedUserId");
 
                     b.HasIndex("RepositoryId");
@@ -2496,6 +2498,12 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Repositories.RepositoryInvitation", b =>
                 {
+                    b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "Inviter")
+                        .WithMany()
+                        .HasForeignKey("InvitedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "InvitedUser")
                         .WithMany()
                         .HasForeignKey("InvitedUserId")
@@ -2509,6 +2517,8 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("InvitedUser");
+
+                    b.Navigation("Inviter");
 
                     b.Navigation("Repository");
                 });

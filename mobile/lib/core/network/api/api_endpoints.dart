@@ -55,6 +55,26 @@ class ApiEndpoints {
   static String openNote(String id) => 'Notes/$id/open';
   static String updateNote(String id) => 'Notes/$id';
   static String deleteNote(String id) => 'Notes/$id';
+
+  // Repositories
+  static const String repositories = 'repositories';
+  static String repositoryById(String id) => 'repositories/$id';
+  static String attachNoteToRepository(String repoId, String noteId) =>
+      'repositories/$repoId/notes/$noteId';
+  static String repositoryMembers(String repoId) =>
+      'repositories/$repoId/members';
+  static String updateMemberRole(String repoId, String userId) =>
+      'repositories/$repoId/members/$userId/role';
+  static String removeMember(String repoId, String userId) =>
+      'repositories/$repoId/members/$userId';
+  static String leaveRepository(String repoId) =>
+      'repositories/$repoId/members/leave';
+
+  // Repository Invitations
+  static const String myInvitations = 'invitations/my';
+  static const String createInvitation = 'invitations';
+  static String acceptInvitation(String id) => 'invitations/$id/accept';
+  static String rejectInvitation(String id) => 'invitations/$id/reject';
 }
 
 

@@ -1,10 +1,11 @@
 import 'dart:io';
+import 'package:mobile/core/enums/visibility_type.dart';
 
 class UpdateNoteRequest {
   final String? title;
   final File? file;
   final List<String>? tagIds;
-  final int? visibility;
+  final VisibilityType? visibility;
 
   UpdateNoteRequest({
     this.title,
@@ -17,7 +18,7 @@ class UpdateNoteRequest {
     return {
       if (title != null) 'Title': title,
       if (tagIds != null) 'TagIds': tagIds,
-      if (visibility != null) 'Visibility': visibility,
+      if (visibility != null) 'Visibility': visibility!.value,
     };
   }
 }

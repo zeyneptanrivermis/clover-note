@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
+import 'package:mobile/core/enums/visibility_type.dart';
 import 'select_repository_page.dart';
 
 import 'dart:io';
@@ -20,7 +21,7 @@ class AddNotePage extends ConsumerStatefulWidget {
 class _AddNotePageState extends ConsumerState<AddNotePage> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _tagController = TextEditingController();
-  String _visibility = 'Açık';
+  VisibilityType _visibility = VisibilityType.public;
   
   late final NoteController _controller;
   File? _selectedFile;
@@ -57,7 +58,7 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
       title: _titleController.text,
       file: _selectedFile!,
       tagIds: [], // Current implementation uses List<Guid> as string for now
-      visibility: _visibility == 'Açık' ? 1 : (_visibility == 'Gizli' ? 2 : 3),
+      visibility: _visibility,
     );
 
     setState(() => _isUploading = false);
@@ -298,8 +299,7 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
             const SizedBox(height: 32),
 
             // Visibility Section
-            _buildLabel('Görünürlük', subtleColor),
-            DropdownButtonFormField<String>(
+            DropdownButtonFormField<VisibilityType>(
               value: _visibility,
               dropdownColor: cardColor,
               decoration: InputDecoration(
@@ -307,10 +307,10 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
                 fillColor: cardColor,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
               ),
-              items: ['Açık', 'Gizli', 'Paylaşılan'].map((String value) {
-                return DropdownMenuItem<String>(
+              items: [VisibilityType.public, VisibilityType.private, VisibilityType.followersOnly].map((VisibilityType value) {
+                return DropdownMenuItem<VisibilityType>(
                   value: value,
-                  child: Text(value, style: TextStyle(color: headingColor)),
+                  child: Text(value.toDisplayString(), style: TextStyle(color: headingColor)),
                 );
               }).toList(),
               onChanged: (val) => setState(() => _visibility = val!),

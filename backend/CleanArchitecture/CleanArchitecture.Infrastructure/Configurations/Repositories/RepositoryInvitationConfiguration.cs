@@ -21,5 +21,11 @@ public class RepositoryInvitationConfiguration : IEntityTypeConfiguration<Reposi
             .WithMany()
             .HasForeignKey(x => x.InvitedUserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder
+            .HasOne(x => x.Inviter)
+            .WithMany()
+            .HasForeignKey(x => x.InvitedBy)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

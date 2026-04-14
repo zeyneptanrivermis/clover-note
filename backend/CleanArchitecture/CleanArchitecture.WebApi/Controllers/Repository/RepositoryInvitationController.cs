@@ -42,14 +42,14 @@ public class RepositoryInvitationController : ControllerBase
 
         var result = await _invitationService.InviteUserAsync(
             request.RepositoryId,
-            request.InvitedUserId,
+            request.InvitedUserName,
             invitedBy,
             request.Role);
 
-        if (!result)
-            return BadRequest("Davet gönderilemedi. Kullanıcı zaten üye olabilir veya bekleyen bir davet mevcut olabilir.");
+        if (!result.Succeeded)
+            return BadRequest(result.Message);
 
-        return Ok(new { message = "Davet başarıyla gönderildi." });
+        return Ok(new { message = result.Message });
     }
 
     // PUT api/invitations/{invitationId}/accept
@@ -81,5 +81,5 @@ public class RepositoryInvitationController : ControllerBase
 
 public record InviteUserRequest(
     Guid RepositoryId,
-    Guid InvitedUserId,
+    string InvitedUserName,
     RepositoryMemberRole Role);
