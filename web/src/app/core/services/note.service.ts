@@ -78,6 +78,10 @@ export class NoteService {
     return this.http.get<NoteListResponse>(this.baseUrl, { headers: this.getHeaders() });
   }
 
+  getNotesByRepository(repositoryId: string): Observable<NoteListResponse> {
+    return this.http.get<NoteListResponse>(`${this.baseUrl}?repositoryId=${repositoryId}`, { headers: this.getHeaders() });
+  }
+
   getNoteById(id: string): Observable<NoteDetailResponse> {
     return this.http.get<NoteDetailResponse>(`${this.baseUrl}/${id}/open`, { headers: this.getHeaders() });
   }
