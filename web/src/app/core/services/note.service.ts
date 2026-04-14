@@ -26,6 +26,7 @@ export interface NoteListItem {
   visibility: string;
   repositoryId?: string;
   repositoryName?: string;
+  creatorId: string;
   createdAt: string;
   tags?: string[];
   likeCount: number;
