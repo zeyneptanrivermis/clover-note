@@ -136,6 +136,7 @@ public class NoteService : INoteService
                 Visibility = n.Visibility.ToString(),
                 RepositoryId = n.RepositoryId,
                 RepositoryName = n.Repository != null ? n.Repository.Name : null,
+                CreatorId = n.CreatorId,
                 CreatedAt = n.Created,
                 // Performanslı subquery projection — tek SELECT içinde çözülür
                 LikeCount = n.Likes.Count,
@@ -175,6 +176,12 @@ public class NoteService : INoteService
         if (dto.Visibility.HasValue && note.Visibility != dto.Visibility.Value)
         {
             note.Visibility = dto.Visibility.Value;
+            isUpdated = true;
+        }
+
+        if (dto.RepositoryId.HasValue && note.RepositoryId != dto.RepositoryId.Value)
+        {
+            note.RepositoryId = dto.RepositoryId.Value;
             isUpdated = true;
         }
 
@@ -336,6 +343,7 @@ public class NoteService : INoteService
             Visibility = note.Visibility.ToString(),
             RepositoryId = note.RepositoryId,
             RepositoryName = note.Repository?.Name,
+            CreatorId = note.CreatorId,
             CreatedAt = note.Created,
             Tags = new List<string>(),
             LikeCount = stats?.LikeCount ?? 0,
@@ -558,6 +566,7 @@ public class NoteService : INoteService
                 Visibility = n.Visibility.ToString(),
                 RepositoryId = n.RepositoryId,
                 RepositoryName = n.Repository != null ? n.Repository.Name : null,
+                CreatorId = n.CreatorId,
                 CreatedAt = n.Created,
                 Tags = new List<string>(),
                 LikeCount = n.Likes.Count,

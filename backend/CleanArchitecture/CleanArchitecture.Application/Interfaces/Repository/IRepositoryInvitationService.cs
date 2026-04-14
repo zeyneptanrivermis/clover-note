@@ -18,5 +18,7 @@ namespace CleanArchitecture.Core.Interfaces
         Task<bool> RejectInvitationAsync(Guid invitationId, Guid userId);
 
         Task<IEnumerable<RepositoryInvitationDto>> GetUserInvitationsAsync(Guid userId);
+        Task<IEnumerable<RepositoryInvitationDto>> GetSentInvitationsAsync(Guid userId);
+        Task<bool> RevokeInvitationAsync(Guid invitationId, Guid userId);
     }
 }

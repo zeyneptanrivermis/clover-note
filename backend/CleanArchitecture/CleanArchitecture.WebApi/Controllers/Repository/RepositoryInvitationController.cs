@@ -77,6 +77,28 @@ public class RepositoryInvitationController : ControllerBase
 
         return Ok(new { message = "Davet reddedildi." });
     }
+
+    // GET api/invitations/sent
+    [HttpGet("sent")]
+    public async Task<IActionResult> GetSentInvitations()
+    {
+        var userId = _userContext.UserId;
+        var invitations = await _invitationService.GetSentInvitationsAsync(userId);
+        return Ok(invitations);
+    }
+
+    // DELETE api/invitations/{invitationId}
+    [HttpDelete("{invitationId:guid}")]
+    public async Task<IActionResult> RevokeInvitation(Guid invitationId)
+    {
+        var userId = _userContext.UserId;
+        var result = await _invitationService.RevokeInvitationAsync(invitationId, userId);
+
+        if (!result)
+            return BadRequest("Davet geri çekilemedi. Davet aktif olmayabilir veya yetkiniz yok.");
+
+        return Ok(new { message = "Davet başarıyla geri çekildi." });
+    }
 }
 
 public record InviteUserRequest(
