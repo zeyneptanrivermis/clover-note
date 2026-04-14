@@ -11,6 +11,7 @@ namespace CleanArchitecture.Core.Interfaces
     public interface IRepositoryInvitationService
     {
         Task<Response<bool>> InviteUserAsync(Guid repositoryId, string invitedUserName, Guid invitedBy, RepositoryMemberRole role);
+        Task<bool> InviteUserAsync(Guid repositoryId, Guid invitedUserId, Guid invitedBy, RepositoryMemberRole role);
 
         Task<bool> AcceptInvitationAsync(Guid invitationId, Guid userId);
 

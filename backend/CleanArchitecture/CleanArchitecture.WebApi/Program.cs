@@ -17,6 +17,8 @@ using Serilog;
 using System;
 using CleanArchitecture.Core.Interfaces.Notes;
 using CleanArchitecture.Application.Interfaces;
+using CleanArchitecture.Core.Interfaces.Service;
+using CleanArchitecture.Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -58,7 +60,9 @@ builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
 builder.Services.AddScoped<INoteService, NoteService>();
 builder.Services.AddScoped<INoteStorage, NoteStorage>();
 builder.Services.AddScoped<IUserContext, UserContext>();
-
+builder.Services.AddScoped<IRepositoryService, RepositoryService>();
+builder.Services.AddScoped<IRepositoryMemberService, RepositoryMemberService>();
+builder.Services.AddScoped<IRepositoryInvitationService, RepositoryInvitationService>();
 //Build the application
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())

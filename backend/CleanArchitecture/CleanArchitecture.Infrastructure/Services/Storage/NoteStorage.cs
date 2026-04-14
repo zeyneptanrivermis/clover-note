@@ -44,5 +44,6 @@ namespace CleanArchitecture.Infrastructure.Services
         {
             return await _blobStorage.GenerateSasUrlAsync(containerName, blobName, duration);
         }
+
     }
 }

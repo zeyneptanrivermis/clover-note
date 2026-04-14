@@ -68,6 +68,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     // NOTES
     public DbSet<Note> Notes => Set<Note>();
+    public DbSet<NotePermission> NotePermissions => Set<NotePermission>();
     public DbSet<NoteVersion> NoteVersions => Set<NoteVersion>();
     public DbSet<NoteEmbedding> NoteEmbeddings => Set<NoteEmbedding>();
     public DbSet<NoteSummary> NoteSummaries => Set<NoteSummary>();

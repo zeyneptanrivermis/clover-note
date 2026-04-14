@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProfileService, UserProfile } from '../../core/services/profile.service';
 import { AuthService } from '../../features/auth/auth.service';
+import { NotificationService } from '../../core/services/notification.service';
+import { FollowService } from '../../core/services/follow.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -11,17 +13,24 @@ import { AuthService } from '../../features/auth/auth.service';
 })
 export class SidebarComponent implements OnInit {
   profile: UserProfile | null = null;
+  unreadCount = 0;
+  pendingCount = 0;
 
   constructor(
     private profileService: ProfileService,
     private authService: AuthService,
+    private notificationService: NotificationService,
+    private followService: FollowService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
     if (this.authService.isLoggedIn()) {
-      this.profileService.userProfile$.subscribe(p => {
-        this.profile = p;
+      this.profileService.userProfile$.subscribe(p => { this.profile = p; });
+      this.notificationService.unreadCount$.subscribe(c => { this.unreadCount = c; });
+      this.notificationService.getUnreadCount().subscribe();
+      this.followService.getPendingRequests().subscribe({
+        next: (res) => { this.pendingCount = res.data?.length ?? 0; }
       });
     }
   }

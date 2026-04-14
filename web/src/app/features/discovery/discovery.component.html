@@ -1,98 +1,96 @@
 <div class="flex w-full min-h-[calc(100vh-61px)]">
   <app-sidebar></app-sidebar>
 
-  <main class="flex-1 overflow-y-auto bg-slate-50">
-    <div class="max-w-7xl mx-auto px-6 xl:px-12 py-8">
+  <main class="flex-1 flex flex-col overflow-y-auto bg-slate-50/40">
 
-      <!-- Page Header -->
-      <div class="mb-8">
-        <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Discover People</h1>
-        <p class="text-slate-500 mt-1.5">Find students to follow and grow your academic network</p>
+    <!-- Sticky top bar -->
+    <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
+      <div class="max-w-5xl mx-auto px-6 h-[52px] flex items-center">
+        <h1 class="text-sm font-bold text-slate-900">Discover People</h1>
       </div>
+    </div>
 
-      <!-- Two-column layout -->
-      <div class="flex gap-6 items-start">
+    <div class="max-w-5xl mx-auto px-6 py-5 flex gap-6 items-start w-full">
 
-        <!-- LEFT: Search + Results -->
-        <div class="flex-1 min-w-0">
+      <!-- LEFT: Search + Results -->
+      <div class="flex-1 min-w-0">
 
-          <!-- Search box -->
-          <div class="relative mb-5">
-            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        <!-- Search box -->
+        <div class="relative mb-4">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onQueryChange()"
+            placeholder="Search by name or username..."
+            class="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-sm
+                   focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-400 transition-all
+                   placeholder:text-slate-400 shadow-[0_1px_4px_rgba(0,0,0,0.04)]" />
+          <div *ngIf="isLoading" class="absolute inset-y-0 right-0 pr-3.5 flex items-center">
+            <div class="w-3.5 h-3.5 border-2 border-green-500 border-t-transparent rounded-full animate-spin"></div>
+          </div>
+          <button *ngIf="searchQuery && !isLoading" (click)="searchQuery = ''; results = []; hasSearched = false"
+            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-300 hover:text-slate-500 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Error -->
+        <div *ngIf="errorMessage" class="mb-3 px-4 py-2.5 bg-red-50 text-red-600 text-xs font-medium rounded-xl border border-red-100">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Initial state -->
+        <div *ngIf="!hasSearched && !isLoading"
+          class="bg-white rounded-xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] overflow-hidden">
+          <div class="py-14 px-8 text-center">
+            <div class="w-12 h-12 bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+              <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </div>
-            <input
-              type="text"
-              [(ngModel)]="searchQuery"
-              (ngModelChange)="onQueryChange()"
-              placeholder="Search by name or username..."
-              class="w-full pl-12 pr-12 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm shadow-sm
-                     focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-400 transition-all
-                     placeholder:text-slate-400" />
-            <div *ngIf="isLoading" class="absolute inset-y-0 right-0 pr-4 flex items-center">
-              <div class="w-4 h-4 border-2 border-green-500 border-t-transparent rounded-full animate-spin"></div>
-            </div>
-            <div *ngIf="searchQuery && !isLoading" class="absolute inset-y-0 right-0 pr-4 flex items-center">
-              <button (click)="searchQuery = ''; results = []; hasSearched = false"
-                class="text-slate-300 hover:text-slate-500 transition-colors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
+            <p class="text-sm font-semibold text-slate-700">Find people you know</p>
+            <p class="text-xs text-slate-400 mt-1.5 max-w-[220px] mx-auto leading-relaxed">Search by name or username to find classmates and follow their notes.</p>
           </div>
+        </div>
 
-          <!-- Error -->
-          <div *ngIf="errorMessage" class="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100">
-            {{ errorMessage }}
+        <!-- No results -->
+        <div *ngIf="hasSearched && !isLoading && results.length === 0"
+          class="bg-white rounded-xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] py-12 text-center">
+          <div class="w-10 h-10 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3">
+            <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
           </div>
+          <p class="text-sm font-semibold text-slate-600">No one found for "<span class="text-green-600">{{ searchQuery }}</span>"</p>
+          <p class="text-xs text-slate-400 mt-1">Try a different name or username.</p>
+        </div>
 
-          <!-- Before any search: placeholder state -->
-          <div *ngIf="!hasSearched && !isLoading" class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-            <div class="py-16 px-6 text-center">
-              <div class="w-20 h-20 bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-sm">
-                <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <p class="text-slate-700 font-semibold text-base">Find your academic community</p>
-              <p class="text-slate-400 text-sm mt-1.5 max-w-xs mx-auto">Search for students by name or username and start building your network</p>
-            </div>
-          </div>
-
-          <!-- No results -->
-          <div *ngIf="hasSearched && !isLoading && results.length === 0"
-            class="bg-white rounded-2xl border border-slate-100 shadow-sm py-14 text-center">
-            <div class="w-14 h-14 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg class="w-7 h-7 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-            <p class="text-slate-600 font-medium">No results for "<span class="text-green-600">{{ searchQuery }}</span>"</p>
-            <p class="text-slate-400 text-sm mt-1">Try a different name or username</p>
-          </div>
-
-          <!-- Results list -->
-          <div *ngIf="results.length > 0" class="space-y-3">
-            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
-              {{ results.length }} result{{ results.length !== 1 ? 's' : '' }} found
-            </p>
-            <div *ngFor="let user of results"
+        <!-- Results -->
+        <div *ngIf="results.length > 0">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">
+            {{ results.length }} result{{ results.length !== 1 ? 's' : '' }}
+          </p>
+          <div class="bg-white rounded-xl border border-slate-100/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] overflow-hidden">
+            <div *ngFor="let user of results; let last = last"
               (click)="goToProfile(user)"
-              class="group flex items-center gap-4 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm
-                     hover:shadow-md hover:border-green-100 transition-all cursor-pointer">
+              class="group flex items-center gap-3.5 px-4 py-3 cursor-pointer transition-colors hover:bg-slate-50/80"
+              [class.border-b]="!last"
+              [class.border-slate-100]="!last">
 
               <!-- Avatar -->
               <div class="relative flex-shrink-0">
                 <img [src]="getAvatarUrl(user)" [alt]="user.fullName"
-                  class="w-13 h-13 rounded-2xl object-cover w-[52px] h-[52px] ring-2 ring-slate-50 group-hover:ring-green-100 transition-all" />
+                  class="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-100 group-hover:ring-green-100 transition-all" />
                 <div *ngIf="user.followStatus === 'Following'"
-                  class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                  class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
                   <svg class="w-2 h-2 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
                   </svg>
@@ -101,95 +99,86 @@
 
               <!-- Info -->
               <div class="flex-1 min-w-0">
-                <p class="font-semibold text-slate-900 text-sm truncate">{{ user.fullName }}</p>
-                <p class="text-xs text-slate-400 truncate mt-0.5">{{ user.userName ? '@' + user.userName : '' }}</p>
+                <p class="text-sm font-semibold text-slate-800 truncate group-hover:text-slate-900">{{ user.fullName }}</p>
+                <p class="text-[11px] text-slate-400 truncate mt-0.5">{{ user.userName ? '@' + user.userName : '' }}</p>
               </div>
 
-              <!-- Follow Button -->
+              <!-- Follow button -->
               <button
                 (click)="toggleFollow($event, user)"
                 [disabled]="user.followStatus === 'Pending'"
                 [ngClass]="getFollowClasses(user)"
-                class="px-4 py-1.5 text-xs font-semibold rounded-full transition-all flex-shrink-0 active:scale-95">
+                class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all flex-shrink-0 active:scale-95">
                 {{ getFollowLabel(user) }}
               </button>
 
-              <!-- Arrow -->
-              <div class="text-slate-200 group-hover:text-green-300 transition-colors flex-shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- RIGHT: Sidebar panel -->
-        <div class="w-72 flex-shrink-0 space-y-4">
-
-          <!-- Tips card -->
-          <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <div class="flex items-center gap-2 mb-4">
-              <div class="w-7 h-7 bg-green-50 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <p class="text-sm font-semibold text-slate-800">How it works</p>
-            </div>
-            <ul class="space-y-3 text-xs text-slate-500">
-              <li class="flex items-start gap-2.5">
-                <div class="w-5 h-5 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px] font-bold">1</div>
-                <span>Search for students by their name or username</span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <div class="w-5 h-5 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px] font-bold">2</div>
-                <span>Click on a result to view their public profile</span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <div class="w-5 h-5 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px] font-bold">3</div>
-                <span>Hit <strong class="text-slate-700">Follow</strong> to stay connected and see their notes</span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Follow status legend -->
-          <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Follow Status</p>
-            <div class="space-y-2">
-              <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-gradient-to-r from-green-500 to-emerald-500 text-white">Follow</span>
-                <span class="text-xs text-slate-500">Not following yet</span>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-50 text-amber-600 border border-amber-200">Requested</span>
-                <span class="text-xs text-slate-500">Waiting for approval</span>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200">Unfollow</span>
-                <span class="text-xs text-slate-500">Currently following</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Privacy note -->
-          <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-5 text-white">
-            <div class="flex items-center gap-2 mb-3">
-              <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              <!-- Chevron -->
+              <svg class="w-3.5 h-3.5 text-slate-200 group-hover:text-slate-400 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
-              <p class="text-sm font-semibold">Private Profiles</p>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Some profiles are private. You need to send a follow request — they'll see your notes once approved.
-            </p>
-          </div>
 
+            </div>
+          </div>
         </div>
+
+      </div>
+
+      <!-- RIGHT: Sidebar -->
+      <div class="w-60 flex-shrink-0 space-y-3 hidden lg:block">
+
+        <!-- How it works -->
+        <div class="bg-white rounded-2xl border border-slate-100/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] p-4">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3.5">How it works</p>
+          <ol class="space-y-2.5">
+            <li class="flex items-start gap-2.5">
+              <span class="w-4 h-4 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[9px] font-black">1</span>
+              <p class="text-xs text-slate-500 leading-relaxed">Search by name or username</p>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-4 h-4 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[9px] font-black">2</span>
+              <p class="text-xs text-slate-500 leading-relaxed">Click a result to view their profile</p>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-4 h-4 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[9px] font-black">3</span>
+              <p class="text-xs text-slate-500 leading-relaxed">Follow to see their notes in your feed</p>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Follow status -->
+        <div class="bg-white rounded-2xl border border-slate-100/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] p-4">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3.5">Follow Status</p>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-gradient-to-r from-green-500 to-emerald-500 text-white">Follow</span>
+              <span class="text-[11px] text-slate-400">Not yet following</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-amber-50 text-amber-600 border border-amber-200">Requested</span>
+              <span class="text-[11px] text-slate-400">Pending approval</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-slate-100 text-slate-500 border border-slate-200">Unfollow</span>
+              <span class="text-[11px] text-slate-400">Currently following</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Private profiles note -->
+        <div class="bg-slate-900 rounded-2xl p-4 text-white">
+          <div class="flex items-center gap-2 mb-2">
+            <svg class="w-3.5 h-3.5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <p class="text-xs font-bold">Private accounts</p>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Some profiles are private. Send a follow request — they'll approve you to see their notes.
+          </p>
+        </div>
+
       </div>
     </div>
+
   </main>
 </div>

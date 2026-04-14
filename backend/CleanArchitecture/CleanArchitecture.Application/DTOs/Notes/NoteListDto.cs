@@ -14,4 +14,9 @@ public class NoteListDto
     public string? RepositoryName { get; set; }
     public DateTime CreatedAt { get; set; }
     public List<string> Tags { get; set; } = new();
+
+    // Interaction stats
+    public int LikeCount { get; set; }
+    public int ViewCount { get; set; }
+    public bool IsLikedByMe { get; set; }
 }

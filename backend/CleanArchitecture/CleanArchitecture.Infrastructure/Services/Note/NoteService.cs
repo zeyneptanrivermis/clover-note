@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.DTOs.Notes;
+using CleanArchitecture.Core.Entities.Interactions;
 using CleanArchitecture.Core.Entities.Notes;
 using CleanArchitecture.Core.Interfaces;
 using CleanArchitecture.Core.Interfaces.Notes;
@@ -11,6 +12,7 @@ using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.IO;
+using CleanArchitecture.Core.Enums;
 namespace CleanArchitecture.Infrastructure.Services;
 
 public class NoteService : INoteService
@@ -18,15 +20,18 @@ public class NoteService : INoteService
     private readonly ApplicationDbContext _dbContext;
     private readonly INoteStorage _noteStorage;
     private readonly IUserContext _userContext;
+    private readonly INotificationService _notificationService;
 
     public NoteService(
         ApplicationDbContext dbContext,
         INoteStorage noteStorage,
-        IUserContext userContext)
+        IUserContext userContext,
+        INotificationService notificationService)
     {
         _dbContext = dbContext;
         _noteStorage = noteStorage;
         _userContext = userContext;
+        _notificationService = notificationService;
     }
 
     public async Task<Response<object>> CreateNoteAsync(CreateNoteDto dto)
@@ -39,7 +44,19 @@ public class NoteService : INoteService
         var blobName = $"{userId}/{noteId}{extension}";
 
         var fileUrl = await _noteStorage.UploadNoteAsync("notes", dto.File, blobName);
+        // 🔹 Repository kontrolü
+        if (dto.RepositoryId.HasValue)
+        {
+            var member = await _dbContext.RepositoryMembers
+                .FirstOrDefaultAsync(m => m.RepositoryId == dto.RepositoryId.Value 
+                                    && m.UserId == userId);
 
+            if (member == null)
+                return new Response<object>("Bu repoya erişiminiz yok.");
+
+            if (member.Role.Equals(CommunityMemberRole.Member))
+                return new Response<object>("Not eklemek için yetkiniz yok. En az Contributor rolü gereklidir.");
+        }
         // 🔹 2. Note oluştur
         var note = new CleanArchitecture.Core.Entities.Notes.Note
         {
@@ -119,7 +136,11 @@ public class NoteService : INoteService
                 Visibility = n.Visibility.ToString(),
                 RepositoryId = n.RepositoryId,
                 RepositoryName = n.Repository != null ? n.Repository.Name : null,
-                CreatedAt = n.Created
+                CreatedAt = n.Created,
+                // Performanslı subquery projection — tek SELECT içinde çözülür
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                IsLikedByMe = n.Likes.Any(l => l.UserId == userId)
             })
             .ToListAsync();
 
@@ -247,8 +268,21 @@ public class NoteService : INoteService
             return new Response<NoteListDto>("Note not found");
 
         // 🔐 Authorization
-        if (note.CreatorId != userId)
-            return new Response<NoteListDto>("Unauthorized");
+        if (note.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Private)
+        {
+            if (note.CreatorId != userId)
+                return new Response<NoteListDto>("Unauthorized");
+        }
+        else if (note.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Shared)
+        {
+            if (note.CreatorId != userId)
+            {
+                var hasAccess = await _dbContext.NotePermissions.AnyAsync(np => np.NoteId == noteId && np.InvitedUserId == userId);
+                if (!hasAccess)
+                    return new Response<NoteListDto>("Unauthorized");
+            }
+        }
+        // Public - everyone has access
 
         // 🔹 2. Azure file list
         var prefix = $"{note.CreatorId}/{note.Id}/";
@@ -268,16 +302,30 @@ public class NoteService : INoteService
             try
             {
                 var uri = new Uri(fileUrl);
-                // Extract blob name from URL (everything after /notes/)
-                var blobName = uri.AbsolutePath.Substring(uri.AbsolutePath.IndexOf("/notes/") + 7);
+                var notesIdx = uri.AbsolutePath.IndexOf("/notes/");
+                var blobName = notesIdx >= 0
+                    ? uri.AbsolutePath.Substring(notesIdx + 7)
+                    : uri.AbsolutePath.TrimStart('/');
+                Console.WriteLine($"[OpenNote] blobName={blobName}");
                 var sasUrl = await _noteStorage.GenerateSasUrlAsync("notes", blobName, System.TimeSpan.FromMinutes(15));
+                Console.WriteLine($"[OpenNote] sasUrl={(sasUrl ?? "NULL")}");
                 if (!string.IsNullOrEmpty(sasUrl))
                 {
                     fileUrl = sasUrl;
                 }
             }
-            catch { /* fallback to original url if parsing fails */ }
+            catch (Exception ex) { Console.WriteLine($"[OpenNote] SAS exception: {ex.Message}"); }
         }
+
+        // 🔹 4. Performanlı istatistik çekimi (Subquery)
+        var stats = await _dbContext.Notes
+            .Where(n => n.Id == noteId)
+            .Select(n => new {
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                IsLikedByMe = n.Likes.Any(l => l.UserId == userId)
+            })
+            .FirstOrDefaultAsync();
 
         var dto = new NoteListDto
         {
@@ -289,7 +337,10 @@ public class NoteService : INoteService
             RepositoryId = note.RepositoryId,
             RepositoryName = note.Repository?.Name,
             CreatedAt = note.Created,
-            Tags = new List<string>()
+            Tags = new List<string>(),
+            LikeCount = stats?.LikeCount ?? 0,
+            ViewCount = stats?.ViewCount ?? 0,
+            IsLikedByMe = stats?.IsLikedByMe ?? false
         };
 
         return new Response<NoteListDto>(dto);
@@ -327,5 +378,194 @@ public class NoteService : INoteService
         await _dbContext.SaveChangesAsync();
 
         return new Response<object>(new { noteId, deleted = true });
+    }
+
+    public async Task<Response<object>> ShareNoteAsync(Guid noteId, ShareNoteDto dto)
+    {
+        var userId = _userContext.UserId;
+
+        var note = await _dbContext.Notes
+            .Include(n => n.Permissions)
+            .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
+
+        if (note == null)
+            return new Response<object>("Note not found");
+
+        if (note.CreatorId != userId)
+            return new Response<object>("Unauthorized");
+
+        if (note.Visibility != CleanArchitecture.Core.Enums.VisibilityType.Shared)
+        {
+            return new Response<object>("Note must be \"Shared\" to invite people");
+        }
+
+        var currentPermissions = note.Permissions.ToList();
+        
+        // Remove permissions that are not in dto.UserIds anymore
+        var toRemove = currentPermissions.Where(p => !dto.UserIds.Contains(p.InvitedUserId)).ToList();
+        if (toRemove.Any())
+        {
+            _dbContext.NotePermissions.RemoveRange(toRemove);
+        }
+
+        // Add new permissions
+        var existingUserIds = currentPermissions.Select(p => p.InvitedUserId).ToList();
+        var toAdd = dto.UserIds.Where(id => !existingUserIds.Contains(id)).ToList();
+        
+        if (toAdd.Any())
+        {
+            var validUserIds = await _dbContext.AppUsers
+                .Where(u => toAdd.Contains(u.Id) && u.IsActive && u.DeletedAt == null)
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            foreach (var uid in validUserIds)
+            {
+                _dbContext.NotePermissions.Add(new NotePermission
+                {
+                    NoteId = noteId,
+                    InvitedUserId = uid,
+                    InvitedByUserId = userId
+                });
+
+                // Bildirim gönder
+                await _notificationService.CreateNotificationAsync(
+                    userId: uid,
+                    actorId: userId,
+                    type: "NoteShared",
+                    title: "Bir not sizinle paylaşıldı",
+                    message: $"{note.Title} isimli not sizinle paylaşıldı. Bir göz atın!",
+                    referenceType: "Note",
+                    referenceId: noteId
+                );
+            }
+        }
+
+        await _dbContext.SaveChangesAsync();
+
+        return new Response<object>(new { id = noteId }, "Note shared successfully");
+    }
+
+    public async Task<Response<object>> ToggleLikeAsync(Guid noteId)
+    {
+        var userId = _userContext.UserId;
+
+        // Note çek (CreatorId ve Title lazım bildirim için)
+        var note = await _dbContext.Notes
+            .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
+
+        if (note == null) return new Response<object>("Note not found");
+
+        var existingLike = await _dbContext.NoteLikes
+            .FirstOrDefaultAsync(l => l.NoteId == noteId && l.UserId == userId);
+
+        bool isLiked;
+        if (existingLike != null)
+        {
+            _dbContext.NoteLikes.Remove(existingLike);
+            isLiked = false;
+        }
+        else
+        {
+            await _dbContext.NoteLikes.AddAsync(new NoteLike
+            {
+                NoteId = noteId,
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow
+            });
+            isLiked = true;
+
+            // Bildirim gönder (Kendi notunu beğenmediyse)
+            if (note.CreatorId != userId)
+            {
+                var currentUser = await _dbContext.AppUsers.FindAsync(userId);
+                var actorName = currentUser != null ? $"{currentUser.Name} {currentUser.Surname}" : "Bir kullanıcı";
+
+                await _notificationService.CreateNotificationAsync(
+                    userId: note.CreatorId,
+                    actorId: userId,
+                    type: "NoteLiked",
+                    title: "Notun Beğenildi!",
+                    message: $"{actorName}, \"{note.Title}\" isimli notunu beğendi.",
+                    referenceType: "Note",
+                    referenceId: noteId
+                );
+            }
+        }
+
+        await _dbContext.SaveChangesAsync();
+
+        // Güncel count'u dön
+        var count = await _dbContext.NoteLikes.CountAsync(l => l.NoteId == noteId);
+
+        return new Response<object>(new { isLiked, count });
+    }
+
+    public async Task<Response<object>> RecordViewAsync(Guid noteId)
+    {
+        var userId = _userContext.UserId;
+        var today = DateTime.UtcNow.Date;
+
+        // Aynı kullanıcı bugün bu notu zaten gördüyse tekrar sayma (performans + spam koruması)
+        var alreadyViewedToday = await _dbContext.NoteViews
+            .AnyAsync(v => v.NoteId == noteId && v.UserId == userId && v.ViewedAt >= today);
+
+        if (!alreadyViewedToday)
+        {
+            await _dbContext.NoteViews.AddAsync(new NoteView
+            {
+                Id = Guid.NewGuid(),
+                NoteId = noteId,
+                UserId = userId,
+                ViewedAt = DateTime.UtcNow
+            });
+            await _dbContext.SaveChangesAsync();
+        }
+
+        return new Response<object>(true);
+    }
+
+    public async Task<Response<List<NoteListDto>>> GetUserNotesAsync(Guid targetUserId)
+    {
+        var currentUserId = _userContext.UserId;
+
+        var sharedNoteIds = await _dbContext.NotePermissions
+            .Where(np => np.InvitedUserId == currentUserId)
+            .Select(np => np.NoteId)
+            .ToListAsync();
+
+        var isFollowing = await _dbContext.Follows
+            .AnyAsync(f => f.FollowerId == currentUserId
+                        && f.FollowingId == targetUserId
+                        && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
+
+        var query = _dbContext.Notes
+            .Where(n => n.CreatorId == targetUserId && n.DeletedAt == null)
+            .Where(n =>
+                n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Public ||
+                n.CreatorId == currentUserId ||
+                (n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.FollowersOnly && isFollowing) ||
+                (n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Shared && sharedNoteIds.Contains(n.Id)));
+
+        var notes = await query
+            .OrderByDescending(n => n.Created)
+            .Select(n => new NoteListDto
+            {
+                Id = n.Id,
+                Title = n.Title,
+                FileUrl = n.FileUrl,
+                FileType = n.FileType,
+                Visibility = n.Visibility.ToString(),
+                RepositoryId = n.RepositoryId,
+                RepositoryName = n.Repository != null ? n.Repository.Name : null,
+                CreatedAt = n.Created,
+                Tags = new List<string>(),
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                IsLikedByMe = n.Likes.Any(l => l.UserId == currentUserId)
+            })
+            .ToListAsync();
+
+        return new Response<List<NoteListDto>>(notes);
     }
 }

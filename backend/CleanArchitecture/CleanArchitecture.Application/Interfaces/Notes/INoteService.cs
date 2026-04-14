@@ -14,5 +14,9 @@ namespace CleanArchitecture.Core.Interfaces.Notes
         Task<Response<List<NoteListDto>>> GetMyNotesAsync(Guid? repositoryId = null);
         Task<Response<NoteListDto>> OpenNoteByIdAsync(Guid noteId);
         Task<Response<object>> DeleteNoteAsync(Guid noteId);
+        Task<Response<object>> ShareNoteAsync(Guid noteId, ShareNoteDto dto);
+        Task<Response<object>> ToggleLikeAsync(Guid noteId);
+        Task<Response<object>> RecordViewAsync(Guid noteId);
+        Task<Response<List<NoteListDto>>> GetUserNotesAsync(Guid targetUserId);
     }
 }

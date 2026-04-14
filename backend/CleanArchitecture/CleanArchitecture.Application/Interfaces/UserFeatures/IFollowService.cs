@@ -13,4 +13,7 @@ public interface IFollowService
     Task<Response<List<object>>> GetFollowingAsync(Guid userId);
     Task<Response<object>> GetFollowStatusAsync(Guid targetUserId);
     Task<Response<object>> RemoveFollowerAsync(Guid followerId);
+    Task<Response<List<object>>> GetPendingRequestsAsync();
+    Task<Response<object>> AcceptFollowRequestAsync(Guid requesterId);
+    Task<Response<object>> RejectFollowRequestAsync(Guid requesterId);
 }
