@@ -185,6 +185,12 @@ public class NoteService : INoteService
             isUpdated = true;
         }
 
+        if (dto.RepositoryId.HasValue && note.RepositoryId != dto.RepositoryId.Value)
+        {
+            note.RepositoryId = dto.RepositoryId.Value;
+            isUpdated = true;
+        }
+
         // 🔹 3. Tag güncelleme
         if (dto.TagIds != null)
         {

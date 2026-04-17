@@ -6,13 +6,16 @@ import { MainLayoutComponent } from './main-layout/main-layout.component';
 import { BlankLayoutComponent } from './blank-layout/blank-layout.component';
 import { FooterComponent } from './footer/footer.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
+import { NavbarComponent } from './navbar/navbar.component';
 
 
 @NgModule({
   declarations: [
     MainLayoutComponent,
     BlankLayoutComponent,
-    SidebarComponent
+    SidebarComponent,
+    NavbarComponent,
+    FooterComponent
   ],
   imports: [
     CommonModule,
@@ -20,7 +23,11 @@ import { SidebarComponent } from './sidebar/sidebar.component';
     RouterModule
   ],
   exports: [
-    SidebarComponent
+    SidebarComponent,
+    NavbarComponent,
+    FooterComponent,
+    MainLayoutComponent,
+    BlankLayoutComponent
   ]
 })
 export class LayoutsModule { }

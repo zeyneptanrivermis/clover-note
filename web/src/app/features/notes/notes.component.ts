@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { NoteService, NoteListItem, VisibilityType } from '../../core/services/note.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-notes',
@@ -51,10 +52,23 @@ export class NotesComponent implements OnInit {
   isSharing = false;
   shareError = '';
   shareSuccess = '';
+  
+  queryRepoId: string | null = null;
 
-  constructor(private noteService: NoteService, private sanitizer: DomSanitizer) {}
+  constructor(
+    private noteService: NoteService, 
+    private sanitizer: DomSanitizer,
+    private route: ActivatedRoute,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      this.queryRepoId = params['repositoryId'];
+      if (this.queryRepoId) {
+        this.openCreateModal();
+      }
+    });
     this.loadNotes();
   }
 
@@ -107,7 +121,8 @@ export class NotesComponent implements OnInit {
     this.noteService.createNote({
       title: this.title,
       file: this.selectedFile,
-      visibility: this.visibility
+      visibility: this.visibility,
+      repositoryId: this.queryRepoId || undefined
     }).subscribe({
       next: (res) => {
         this.isSaving = false;
@@ -130,23 +145,7 @@ export class NotesComponent implements OnInit {
   }
 
   openPreview(note: NoteListItem): void {
-    this.previewNote = note;
-    this.safePreviewUrl = null;
-    this.isLoadingPreview = true;
-
-    this.noteService.getNoteById(note.id).subscribe({
-      next: (data) => {
-        this.isLoadingPreview = false;
-        if (data?.fileUrl) {
-          this.previewNote = data;
-          this.safePreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(data.fileUrl);
-        }
-        this.noteService.recordView(note.id).subscribe();
-      },
-      error: () => {
-        this.isLoadingPreview = false;
-      }
-    });
+    this.router.navigate(['/notes', note.id]);
   }
 
   toggleLike(event: Event, note: NoteListItem): void {

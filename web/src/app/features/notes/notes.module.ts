@@ -4,12 +4,14 @@ import { FormsModule } from '@angular/forms';
 
 import { NotesRoutingModule } from './notes-routing.module';
 import { NotesComponent } from './notes.component';
+import { NoteDetailComponent } from './note-detail/note-detail.component';
 import { LayoutsModule } from '../../layouts/layouts.module';
 
 
 @NgModule({
   declarations: [
-    NotesComponent
+    NotesComponent,
+    NoteDetailComponent
   ],
   imports: [
     CommonModule,

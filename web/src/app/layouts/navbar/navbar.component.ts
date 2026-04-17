@@ -4,6 +4,7 @@ import { AuthService } from '../../features/auth/auth.service';
 import { ProfileService, UserProfile } from '../../core/services/profile.service';
 import { NotificationService, NotificationDto } from '../../core/services/notification.service';
 import { FollowService } from '../../core/services/follow.service';
+import { RepositoryService } from '../../features/repository/repository.service';
 
 @Component({
   selector: 'app-navbar',
@@ -35,6 +36,7 @@ export class NavbarComponent implements OnInit {
     private profileService: ProfileService,
     private notificationService: NotificationService,
     private followService: FollowService,
+    private repositoryService: RepositoryService,
     private router: Router
   ) {}
 
@@ -122,6 +124,32 @@ export class NavbarComponent implements OnInit {
     event.stopPropagation();
     if (!notification.actorId) return;
     this.followService.rejectFollowRequest(notification.actorId).subscribe({
+      next: () => {
+        this.notifications = this.notifications.filter(n => n.id !== notification.id);
+        if (this.unreadCount > 0) this.unreadCount--;
+      }
+    });
+  }
+
+  acceptInvite(notification: NotificationDto, event: Event): void {
+    event.stopPropagation();
+    if (!notification.referenceId) return;
+    this.repositoryService.acceptInvitation(notification.referenceId).subscribe({
+      next: () => {
+        notification.isRead = true;
+        this.notificationService.markAsRead(notification.id).subscribe();
+        if (this.unreadCount > 0) this.unreadCount--;
+        if (notification.actorId) {
+          this.router.navigate(['/repository', notification.actorId]);
+        }
+      }
+    });
+  }
+
+  rejectInvite(notification: NotificationDto, event: Event): void {
+    event.stopPropagation();
+    if (!notification.referenceId) return;
+    this.repositoryService.rejectInvitation(notification.referenceId).subscribe({
       next: () => {
         this.notifications = this.notifications.filter(n => n.id !== notification.id);
         if (this.unreadCount > 0) this.unreadCount--;

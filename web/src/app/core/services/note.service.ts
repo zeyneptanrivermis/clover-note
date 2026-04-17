@@ -26,6 +26,7 @@ export interface NoteListItem {
   visibility: string;
   repositoryId?: string;
   repositoryName?: string;
+  creatorId: string;
   createdAt: string;
   tags?: string[];
   likeCount: number;
@@ -76,6 +77,10 @@ export class NoteService {
 
   getMyNotes(): Observable<NoteListResponse> {
     return this.http.get<NoteListResponse>(this.baseUrl, { headers: this.getHeaders() });
+  }
+
+  getNotesByRepository(repositoryId: string): Observable<NoteListResponse> {
+    return this.http.get<NoteListResponse>(`${this.baseUrl}?repositoryId=${repositoryId}`, { headers: this.getHeaders() });
   }
 
   getNoteById(id: string): Observable<NoteDetailResponse> {

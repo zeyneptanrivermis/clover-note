@@ -1,0 +1,148 @@
+<div class="p-6">
+  
+  <div *ngIf="isLoading" class="flex items-center justify-center min-h-[60vh]">
+    <div class="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <div *ngIf="!isLoading && note" class="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-4 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    
+    <!-- Left Column: Content (Preview) -->
+    <div class="xl:col-span-3 space-y-6">
+      
+      <!-- Back Button & Note Header -->
+      <div class="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm relative overflow-hidden">
+        <div class="flex items-center gap-4 mb-6 relative z-10">
+          <button [routerLink]="['/notes']" class="p-2 hover:bg-slate-50 rounded-full transition-colors text-slate-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 bg-indigo-50 text-indigo-600 text-[10px] font-bold rounded-full uppercase tracking-wider">{{ note.visibility }}</span>
+              <span *ngIf="note.repositoryName" class="text-slate-300">•</span>
+              <span *ngIf="note.repositoryName" class="text-indigo-600 text-[11px] font-bold">{{ note.repositoryName }}</span>
+            </div>
+            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">{{ note.title }}</h1>
+          </div>
+        </div>
+
+        <!-- Interactions Bar -->
+        <div class="flex items-center gap-6 pt-4 border-t border-slate-50 relative z-10">
+          <button (click)="toggleLike()" class="flex items-center gap-2 group">
+            <div class="p-3 rounded-2xl transition-all" [class.bg-rose-50]="note.isLikedByMe" [class.bg-slate-50]="!note.isLikedByMe">
+              <svg class="w-5 h-5 transition-all" [class.text-rose-500]="note.isLikedByMe" [class.fill-current]="note.isLikedByMe" [class.text-slate-400]="!note.isLikedByMe" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </div>
+            <span class="font-bold text-slate-900">{{ note.likeCount }}</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <div class="p-3 bg-slate-50 rounded-2xl">
+              <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </div>
+            <span class="font-bold text-slate-900">{{ note.viewCount }}</span>
+          </div>
+
+          <a [href]="note.fileUrl" target="_blank" class="ml-auto px-6 py-3 bg-slate-900 text-white font-bold rounded-2xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-100">
+            Download File
+          </a>
+        </div>
+
+        <!-- Decor -->
+        <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-50/30 rounded-full blur-3xl"></div>
+      </div>
+
+      <!-- Preview Content -->
+      <div class="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden min-h-[600px] flex flex-col">
+        <div *ngIf="isPdf()" class="flex-1">
+          <iframe [src]="safeUrl" class="w-full h-[800px] border-none"></iframe>
+        </div>
+        <div *ngIf="isImage()" class="p-8 flex items-center justify-center bg-slate-50 min-h-[400px]">
+          <img [src]="note.fileUrl" class="max-w-full rounded-2xl shadow-2xl" alt="Note Content">
+        </div>
+        <div *ngIf="!isPdf() && !isImage()" class="flex-1 flex flex-col items-center justify-center p-20 text-center space-y-4">
+          <div class="p-6 bg-slate-50 rounded-full">
+            <svg class="w-12 h-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900">Preview not available</h3>
+          <p class="text-slate-500 max-w-xs">This file type cannot be previewed directly. Please download it to view the content.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Information & Comments -->
+    <div class="space-y-6">
+      
+      <!-- Note Info Card -->
+      <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm space-y-6">
+        <h3 class="text-lg font-bold text-slate-900">Information</h3>
+        <div class="space-y-4">
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-slate-400">Published</span>
+            <span class="text-slate-700 font-medium">{{ formatDate(note.createdAt) }}</span>
+          </div>
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-slate-400">File Type</span>
+            <span class="text-slate-700 font-medium uppercase">{{ note.fileType.split('/')[1] || 'Unknown' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comments Feed -->
+      <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm flex flex-col min-h-[500px]">
+        <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+          Comments
+          <span class="px-2 py-0.5 bg-slate-50 text-slate-400 text-[10px] font-bold rounded-full">{{ comments.length }}</span>
+        </h3>
+
+        <!-- Comment Input -->
+        <div class="mb-8 space-y-3">
+          <div class="relative">
+            <textarea 
+              [(ngModel)]="newCommentContent" 
+              placeholder="What do you think?" 
+              rows="3"
+              class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-600 text-slate-900 font-medium placeholder:text-slate-300 resize-none"></textarea>
+          </div>
+          <button 
+            (click)="submitComment()" 
+            [disabled]="isSubmittingComment || !newCommentContent.trim()"
+            class="w-full py-4 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-100 disabled:opacity-50">
+            {{ isSubmittingComment ? 'Posting...' : 'Post Comment' }}
+          </button>
+        </div>
+
+        <div class="flex-1 space-y-6 overflow-y-auto max-h-[400px] pr-2 custom-scrollbar">
+          <div *ngIf="isLoadingComments && comments.length === 0" class="flex flex-col items-center py-10 opacity-50">
+            <div class="w-8 h-8 border-2 border-slate-300 border-t-transparent rounded-full animate-spin"></div>
+          </div>
+
+          <div *ngIf="!isLoadingComments && comments.length === 0" class="text-center py-10">
+            <p class="text-slate-300 text-sm font-medium">Be the first to comment!</p>
+          </div>
+
+          <div *ngFor="let comment of comments" class="group animate-in fade-in slide-in-from-right-2 duration-300">
+            <div class="flex gap-3">
+              <img [src]="getUserAvatar(comment)" class="w-8 h-8 rounded-xl shadow-sm" alt="Avatar">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="font-bold text-slate-900 text-sm truncate">{{ comment.userName }}</span>
+                  <span class="text-[9px] font-bold text-slate-300 whitespace-nowrap uppercase">{{ formatDate(comment.created) }}</span>
+                </div>
+                <p class="text-slate-600 text-sm leading-relaxed">{{ comment.content }}</p>
+                <div class="flex items-center gap-3 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                   <button class="text-[10px] font-bold text-indigo-500 hover:underline">Reply</button>
+                   <button *ngIf="currentUserId && note && (comment.userId === currentUserId || note.creatorId === currentUserId)" (click)="deleteComment(comment.id)" class="text-[10px] font-bold text-rose-400 hover:text-rose-600 transition-colors">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
