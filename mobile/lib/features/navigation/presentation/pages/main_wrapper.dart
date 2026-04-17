@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'dart:async';
 import 'package:mobile/core/services/signalr_service.dart';
+import 'package:mobile/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
+import 'package:mobile/shared/ui/widgets/top_notification.dart';
 import '../../../feed/presentation/pages/feed_page.dart'; // Ana Sayfa
 import '../../../discovery/presentation/pages/discovery_page.dart'; // Keşfet
 import '../../../profile/presentation/pages/profile_page.dart'; // Profil
@@ -16,17 +19,17 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile/core/network/api/api_endpoints.dart';
 import 'package:mobile/core/network/network.dart';
 
-class MainWrapper extends StatefulWidget {
+class MainWrapper extends ConsumerStatefulWidget {
   MainWrapper({Key? key}) : super(key: key ?? globalKey);
 
   static final GlobalKey<_MainWrapperState> globalKey =
       GlobalKey<_MainWrapperState>();
 
   @override
-  State<MainWrapper> createState() => _MainWrapperState();
+  ConsumerState<MainWrapper> createState() => _MainWrapperState();
 }
 
-class _MainWrapperState extends State<MainWrapper> {
+class _MainWrapperState extends ConsumerState<MainWrapper> {
   int _currentIndex = 0;
   bool _isHubOpen = false;
   bool _isMenuVisible = true;
@@ -40,6 +43,7 @@ class _MainWrapperState extends State<MainWrapper> {
      super.initState();
      _loadAvatar();
      _listenToNotifications();
+     Future.microtask(() => ref.read(notificationControllerProvider.notifier).loadNotifications());
    }
  
    void _listenToNotifications() {
@@ -48,39 +52,16 @@ class _MainWrapperState extends State<MainWrapper> {
        final title = data['title'] ?? 'Yeni Bildirim';
        final message = data['message'] ?? '';
  
-       ScaffoldMessenger.of(context).showSnackBar(
-         SnackBar(
-           duration: const Duration(seconds: 4),
-           backgroundColor: AppColors.brandPrimary,
-           behavior: SnackBarBehavior.floating,
-           margin: const EdgeInsets.only(bottom: 90, left: 16, right: 16),
-           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-           content: Column(
-             mainAxisSize: MainAxisSize.min,
-             crossAxisAlignment: CrossAxisAlignment.start,
-             children: [
-               Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white)),
-               if (message.isNotEmpty)
-                 Padding(
-                   padding: const EdgeInsets.only(top: 2),
-                   child: Text(message,
-                       maxLines: 2,
-                       overflow: TextOverflow.ellipsis,
-                       style: const TextStyle(fontSize: 11, color: Colors.white70)),
-                 ),
-             ],
-           ),
-           action: SnackBarAction(
-             label: 'Gör',
-             textColor: Colors.white,
-             onPressed: () {
-               Navigator.push(
-                 context,
-                 MaterialPageRoute(builder: (context) => const NotificationsPage()),
-               );
-             },
-           ),
-         ),
+       TopNotification.show(
+         context: context,
+         title: title,
+         message: message,
+         onTap: () {
+           Navigator.push(
+             context,
+             MaterialPageRoute(builder: (context) => const NotificationsPage()),
+           );
+         },
        );
      });
    }
@@ -178,6 +159,7 @@ class _MainWrapperState extends State<MainWrapper> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final unreadCount = ref.watch(notificationControllerProvider).state.unreadCount;
 
     return PopScope(
       canPop: _subPage == null && !_isHubOpen,
@@ -268,15 +250,8 @@ class _MainWrapperState extends State<MainWrapper> {
                           },
                         ),
                         const SizedBox(width: 8),
-                        IconButton(
-                          icon: Icon(
-                            Icons.notifications_outlined,
-                            color: isDark
-                                ? AppColors.darkPrimary
-                                : AppColors.lightPrimary,
-                            size: 22,
-                          ),
-                          onPressed: () {
+                        GestureDetector(
+                          onTap: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -284,6 +259,44 @@ class _MainWrapperState extends State<MainWrapper> {
                               ),
                             );
                           },
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Icon(
+                                  Icons.notifications_outlined,
+                                  color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                                  size: 22,
+                                ),
+                                if (unreadCount > 0)
+                                  Positioned(
+                                    top: -5,
+                                    right: -6,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                      decoration: BoxDecoration(
+                                        color: Colors.red,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      constraints: const BoxConstraints(minWidth: 16, minHeight: 14),
+                                      child: Text(
+                                        unreadCount > 99
+                                            ? '99+'
+                                            : '+${unreadCount}',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 8,
+                                          fontWeight: FontWeight.bold,
+                                          height: 1.2,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         IconButton(

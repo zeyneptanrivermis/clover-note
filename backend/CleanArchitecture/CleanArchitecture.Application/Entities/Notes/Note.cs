@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CleanArchitecture.Core.Entities.Auth;
+using CleanArchitecture.Core.Entities.Comments;
 using CleanArchitecture.Core.Entities.Common;
 using CleanArchitecture.Core.Entities.Interactions;
 using CleanArchitecture.Core.Entities.Repositories;
@@ -15,6 +16,8 @@ public class Note : AuditableEntity, ISoftDeletable
     public Guid CreatorId { get; set; }
 
     public string Title { get; set; } = null!;
+
+    public string? Description { get; set; }
 
     public string FileUrl { get; set; } = null!;
 
@@ -45,4 +48,7 @@ public class Note : AuditableEntity, ISoftDeletable
 
     public ICollection<NoteView> Views { get; set; }
         = new List<NoteView>();
+
+    public ICollection<Comment> Comments { get; set; }
+        = new List<Comment>();
 }

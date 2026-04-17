@@ -427,6 +427,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Property<Guid>("NoteId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("NoteId1")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("ParentCommentId")
                         .HasColumnType("uuid");
 
@@ -436,6 +439,8 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("NoteId");
+
+                    b.HasIndex("NoteId1");
 
                     b.HasIndex("ParentCommentId");
 
@@ -820,6 +825,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
 
                     b.Property<string>("FileType")
                         .IsRequired()
@@ -2033,6 +2041,10 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("CleanArchitecture.Core.Entities.Notes.Note", null)
+                        .WithMany("Comments")
+                        .HasForeignKey("NoteId1");
+
                     b.HasOne("CleanArchitecture.Core.Entities.Comments.Comment", null)
                         .WithMany()
                         .HasForeignKey("ParentCommentId")
@@ -2695,6 +2707,8 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Notes.Note", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("Likes");
 
                     b.Navigation("Permissions");

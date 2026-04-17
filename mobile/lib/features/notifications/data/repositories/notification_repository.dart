@@ -41,6 +41,26 @@ class NotificationRepository {
     return 0;
   }
 
+  Future<bool> acceptFollowRequest(String userId) async {
+    try {
+      final response = await _dio.put(ApiEndpoints.acceptFollowRequest(userId));
+      final json = response.data as Map<String, dynamic>?;
+      return json?['succeeded'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> rejectFollowRequest(String userId) async {
+    try {
+      final response = await _dio.delete(ApiEndpoints.rejectFollowRequest(userId));
+      final json = response.data as Map<String, dynamic>?;
+      return json?['succeeded'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> registerDeviceToken(String token) async {
     try {
       final response = await _dio.post(

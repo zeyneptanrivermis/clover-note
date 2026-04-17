@@ -6,10 +6,15 @@ import 'package:mobile/features/repository/domain/entities/repository_entity.dar
 import 'package:mobile/features/repository/presentation/providers/repository_provider.dart';
 import 'package:mobile/features/repository/presentation/pages/repository_detail_page.dart';
 
+import 'package:mobile/features/repository/data/repositories/repository_repository_impl.dart';
+import 'package:mobile/features/repository/data/datasources/repository_remote_data_source.dart';
+import 'package:mobile/core/network/api/dio_client.dart';
+
 class RepositoriesTab extends ConsumerStatefulWidget {
   final bool isDark;
+  final String? userId;
 
-  const RepositoriesTab({super.key, required this.isDark});
+  const RepositoriesTab({super.key, required this.isDark, this.userId});
 
   @override
   ConsumerState<RepositoriesTab> createState() => _RepositoriesTabState();
@@ -20,19 +25,52 @@ class _RepositoriesTabState extends ConsumerState<RepositoriesTab>
   @override
   bool get wantKeepAlive => true;
 
+  bool _isLoadingOther = false;
+  String? _otherError;
+  List<RepositoryEntity> _otherRepos = [];
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(repositoryProvider.notifier).fetchRepositories();
+      if (widget.userId == null) {
+        ref.read(repositoryProvider.notifier).fetchRepositories();
+      } else {
+        _fetchOtherUserRepos();
+      }
     });
+  }
+
+  Future<void> _fetchOtherUserRepos() async {
+    setState(() {
+      _isLoadingOther = true;
+      _otherError = null;
+    });
+    
+    final repoImpl = RepositoryRepositoryImpl(
+      remoteDataSource: RepositoryRemoteDataSourceImpl(dio: DioClient.instance.dio),
+    );
+    final result = await repoImpl.getUserRepositories(widget.userId!);
+    
+    if (mounted) {
+      setState(() {
+        _isLoadingOther = false;
+        result.fold(
+          (l) => _otherError = l.message,
+          (r) => _otherRepos = r,
+        );
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final repoState = ref.watch(repositoryProvider);
-    final repos = repoState.repositories;
+    final isOther = widget.userId != null;
+    final isLoading = isOther ? _isLoadingOther : repoState.isLoading;
+    final error = isOther ? _otherError : repoState.repositoriesError;
+    final repos = isOther ? _otherRepos : repoState.repositories;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -63,17 +101,17 @@ class _RepositoriesTabState extends ConsumerState<RepositoriesTab>
               ],
             ),
             const SizedBox(height: 16),
-            if (repoState.isLoading)
+            if (isLoading)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 40),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else if (repoState.repositoriesError != null)
+            else if (error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 40),
                 child: Center(
                   child: Text(
-                    repoState.repositoriesError!,
+                    error,
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: AppColors.lightSubtle),
                   ),
@@ -123,7 +161,10 @@ class _RepositoriesTabState extends ConsumerState<RepositoriesTab>
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => RepositoryDetailPage(repository: repo),
+          builder: (_) => RepositoryDetailPage(
+            repository: repo,
+            isOwnProfile: widget.userId == null,
+          ),
         ),
       ),
       child: Container(

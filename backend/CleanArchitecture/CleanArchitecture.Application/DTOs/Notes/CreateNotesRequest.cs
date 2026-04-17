@@ -14,6 +14,8 @@ namespace CleanArchitecture.Core.DTOs.Notes
 
         public string Title { get; set; } = null!;
 
+        public string? Description { get; set; }
+
         public IFormFile File { get; set; } = null!;
 
         public List<Guid>? TagIds { get; set; }

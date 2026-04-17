@@ -26,13 +26,11 @@ builder.Services.AddCors(options =>
     options.AddPolicy("CorsPolicy", policy =>
     {
         policy
-            .WithOrigins(
-                "http://localhost:4200",
-                "https://localhost:5000",
-                "http://localhost:3000",
-                "http://10.0.2.2",
-                "https://10.0.2.2"
-            )
+            .SetIsOriginAllowed(origin =>
+            {
+                var host = new Uri(origin).Host;
+                return host == "localhost" || host == "127.0.0.1" || host == "10.0.2.2";
+            })
             .AllowAnyMethod()
             .AllowAnyHeader()
             .AllowCredentials();

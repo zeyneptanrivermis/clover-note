@@ -94,6 +94,26 @@ namespace CleanArchitecture.Infrastructure.Services
 
         public async Task<List<string>> GetDefaultAvatarsAsync()
         {
+            try {
+                var properties = await _blobServiceClient.GetPropertiesAsync();
+                var cors = properties.Value.Cors;
+                bool hasCors = false;
+                foreach (var rule in cors) {
+                    if (rule.AllowedOrigins != null && rule.AllowedOrigins.Contains("*")) hasCors = true;
+                }
+                if (!hasCors) {
+                    cors.Clear();
+                    cors.Add(new BlobCorsRule {
+                        AllowedMethods = "GET,POST,PUT,OPTIONS,DELETE,HEAD",
+                        AllowedOrigins = "*",
+                        AllowedHeaders = "*",
+                        ExposedHeaders = "*",
+                        MaxAgeInSeconds = 3600
+                    });
+                    await _blobServiceClient.SetPropertiesAsync(properties.Value);
+                }
+            } catch (Exception ex) { Console.WriteLine("CORS failed: " + ex.Message); }
+
             var containerClient = _blobServiceClient.GetBlobContainerClient("avatars");
             var urls = new List<string>();
 

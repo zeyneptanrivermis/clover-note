@@ -12,11 +12,16 @@ public class NoteListDto
     public string Visibility { get; set; } = null!;
     public Guid? RepositoryId { get; set; }
     public string? RepositoryName { get; set; }
+    public Guid CreatorId { get; set; }
+    public string? CreatorName { get; set; }
+    public string? CreatorAvatarUrl { get; set; }
+    public string? Description { get; set; }
     public DateTime CreatedAt { get; set; }
     public List<string> Tags { get; set; } = new();
 
     // Interaction stats
     public int LikeCount { get; set; }
     public int ViewCount { get; set; }
+    public int CommentCount { get; set; }
     public bool IsLikedByMe { get; set; }
 }

@@ -16,10 +16,12 @@ import 'package:mobile/features/repository/domain/models/update_repository_reque
 import 'package:mobile/features/repository/presentation/providers/repository_provider.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:mobile/shared/ui/layout/custom_app_bar.dart';
+import 'package:mobile/core/network/api/dio_client.dart';
 
 class RepositoryDetailPage extends ConsumerStatefulWidget {
   final RepositoryEntity repository;
-  const RepositoryDetailPage({super.key, required this.repository});
+  final bool isOwnProfile;
+  const RepositoryDetailPage({super.key, required this.repository, this.isOwnProfile = true});
 
   @override
   ConsumerState<RepositoryDetailPage> createState() =>
@@ -37,24 +39,51 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
   late TextEditingController _nameCtrl;
   late TextEditingController _descCtrl;
   late VisibilityType _selectedVisibility;
+  String? _currentUserId;
+  bool _isInitLoaded = false;
 
   @override
   void initState() {
     super.initState();
     _repo = widget.repository;
-    _tabController = TabController(length: 3, vsync: this);
     _nameCtrl = TextEditingController(text: _repo.name);
     _descCtrl = TextEditingController(text: _repo.description ?? '');
     _selectedVisibility = _repo.visibility;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadNotes();
-      ref.read(repositoryProvider.notifier).fetchMembers(_repo.id);
-    });
+    _initData();
+  }
+
+  Future<void> _initData() async {
+    final uid = await DioClient.instance.storage.read('user_id');
+    if (!mounted) return;
+    
+    _currentUserId = uid;
+    _loadNotes();
+    
+    await ref.read(repositoryProvider.notifier).fetchMembers(_repo.id);
+    
+    if (mounted) {
+      setState(() {
+        _isInitLoaded = true;
+        _tabController = TabController(length: _hasWriteAccess() ? 3 : 2, vsync: this);
+      });
+    }
+  }
+
+  bool _hasWriteAccess() {
+    if (_currentUserId == null) return false;
+    if (_repo.ownerId == _currentUserId) return true;
+    final rState = ref.read(repositoryProvider);
+    try {
+      final m = rState.members.firstWhere((x) => x.userId == _currentUserId);
+      return m.role == 0 || m.role == 1 || m.role == 2;
+    } catch (_) {
+      return false; // not found
+    }
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
+    if (_isInitLoaded) _tabController.dispose();
     _nameCtrl.dispose();
     _descCtrl.dispose();
     super.dispose();
@@ -267,9 +296,18 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
 
   @override
   Widget build(BuildContext context) {
+    if (!_isInitLoaded) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? AppColors.darkBackground : AppColors.n50;
     final repoState = ref.watch(repositoryProvider);
+    
+    // We should re-check tab length if members change, but Flutter TabController 
+    // requires a new instance if length changes. For simplicity, we assume _hasWriteAccess 
+    // is stable enough from _repo.ownerId, plus after initial load.
+    final bool canEdit = _hasWriteAccess();
 
     return Scaffold(
       backgroundColor: bg,
@@ -291,7 +329,7 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
         children: [
           SliverPageLayout.box(context),
           _RepoHeader(repo: _repo, isDark: isDark),
-          _PremiumTabBar(controller: _tabController, isDark: isDark),
+          _PremiumTabBar(controller: _tabController, isDark: isDark, canEdit: canEdit),
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -304,18 +342,20 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
                     members: repoState.members,
                     isLoading: repoState.isLoading,
                     isDark: isDark,
+                    canEdit: canEdit,
                     onInvite: () => _showInviteSheet(isDark),
                     onAction: _handleMemberAction),
-                _SettingsTab(
-                    nameCtrl: _nameCtrl,
-                    descCtrl: _descCtrl,
-                    visibility: _selectedVisibility,
-                    isDark: isDark,
-                    isLoading: repoState.isLoading,
-                    onVisibilityChanged: (v) =>
-                        setState(() => _selectedVisibility = v),
-                    onSave: _saveSettings,
-                    onDelete: _deleteRepo),
+                if (canEdit)
+                  _SettingsTab(
+                      nameCtrl: _nameCtrl,
+                      descCtrl: _descCtrl,
+                      visibility: _selectedVisibility,
+                      isDark: isDark,
+                      isLoading: repoState.isLoading,
+                      onVisibilityChanged: (v) =>
+                          setState(() => _selectedVisibility = v),
+                      onSave: _saveSettings,
+                      onDelete: _deleteRepo),
               ],
             ),
           ),
@@ -521,7 +561,8 @@ class _RepoHeader extends StatelessWidget {
 class _PremiumTabBar extends StatelessWidget {
   final TabController controller;
   final bool isDark;
-  const _PremiumTabBar({required this.controller, required this.isDark});
+  final bool canEdit;
+  const _PremiumTabBar({required this.controller, required this.isDark, required this.canEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -554,10 +595,10 @@ class _PremiumTabBar extends StatelessWidget {
               GoogleFonts.lexend(fontSize: 13, fontWeight: FontWeight.bold),
           unselectedLabelStyle:
               GoogleFonts.lexend(fontSize: 13, fontWeight: FontWeight.w500),
-          tabs: const [
-            Tab(text: 'Notlar'),
-            Tab(text: 'Üyeler'),
-            Tab(text: 'Ayarlar'),
+          tabs: [
+            const Tab(text: 'Notlar'),
+            const Tab(text: 'Üyeler'),
+            if (canEdit) const Tab(text: 'Ayarlar'),
           ],
         ),
       ),
@@ -722,6 +763,7 @@ class _MembersTab extends StatelessWidget {
   final List<MemberEntity> members;
   final bool isLoading;
   final bool isDark;
+  final bool canEdit;
   final VoidCallback onInvite;
   final Future<void> Function(String, MemberEntity) onAction;
 
@@ -729,6 +771,7 @@ class _MembersTab extends StatelessWidget {
     required this.members,
     required this.isLoading,
     required this.isDark,
+    required this.canEdit,
     required this.onInvite,
     required this.onAction,
   });
@@ -749,33 +792,34 @@ class _MembersTab extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         color: isDark ? AppColors.n500 : AppColors.n400)),
                 const Spacer(),
-                GestureDetector(
-                  onTap: onInvite,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      gradient: AppColors.primaryGradient,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                            color: AppColors.brandPrimary.withOpacity(0.3),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4))
-                      ],
+                if (canEdit)
+                  GestureDetector(
+                    onTap: onInvite,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        gradient: AppColors.primaryGradient,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                              color: AppColors.brandPrimary.withOpacity(0.3),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4))
+                        ],
+                      ),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.person_add_outlined,
+                            size: 14, color: AppColors.white),
+                        const SizedBox(width: 6),
+                        Text('Davet Et',
+                            style: GoogleFonts.lexend(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.white)),
+                      ]),
                     ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.person_add_outlined,
-                          size: 14, color: AppColors.white),
-                      const SizedBox(width: 6),
-                      Text('Davet Et',
-                          style: GoogleFonts.lexend(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white)),
-                    ]),
                   ),
-                ),
               ],
             ),
           ),
@@ -816,6 +860,7 @@ class _MembersTab extends StatelessWidget {
                 (ctx, i) => _MemberTile(
                     member: members[i],
                     isDark: isDark,
+                    canEdit: canEdit,
                     onAction: onAction),
                 childCount: members.length,
               ),
@@ -829,9 +874,10 @@ class _MembersTab extends StatelessWidget {
 class _MemberTile extends StatelessWidget {
   final MemberEntity member;
   final bool isDark;
+  final bool canEdit;
   final Future<void> Function(String, MemberEntity) onAction;
   const _MemberTile(
-      {required this.member, required this.isDark, required this.onAction});
+      {required this.member, required this.isDark, required this.canEdit, required this.onAction});
 
   Color get _roleColor => member.isOwner
       ? AppColors.brandPrimary
@@ -893,7 +939,7 @@ class _MemberTile extends StatelessWidget {
             ),
           ]),
         ),
-        if (!member.isOwner)
+        if (canEdit && !member.isOwner)
           PopupMenuButton<String>(
             icon: Icon(Icons.more_vert,
                 size: 18,

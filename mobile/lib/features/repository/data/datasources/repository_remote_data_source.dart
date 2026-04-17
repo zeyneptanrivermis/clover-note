@@ -9,6 +9,7 @@ import '../models/invitation_model.dart';
 
 abstract class RepositoryRemoteDataSource {
   Future<List<RepositoryModel>> getRepositories();
+  Future<List<RepositoryModel>> getUserRepositories(String userId);
   Future<RepositoryModel> getRepository(String repositoryId);
   Future<RepositoryModel> createRepository(CreateRepositoryRequest request);
   Future<bool> updateRepository(String repositoryId, UpdateRepositoryRequest request);
@@ -42,6 +43,17 @@ class RepositoryRemoteDataSourceImpl implements RepositoryRemoteDataSource {
   @override
   Future<List<RepositoryModel>> getRepositories() async {
     final response = await _dio.get(ApiEndpoints.repositories);
+    final raw = _unwrap(response);
+    final list = raw is List ? raw : [];
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map((e) => RepositoryModel.fromJson(e))
+        .toList();
+  }
+
+  @override
+  Future<List<RepositoryModel>> getUserRepositories(String userId) async {
+    final response = await _dio.get(ApiEndpoints.userRepositories(userId));
     final raw = _unwrap(response);
     final list = raw is List ? raw : [];
     return list

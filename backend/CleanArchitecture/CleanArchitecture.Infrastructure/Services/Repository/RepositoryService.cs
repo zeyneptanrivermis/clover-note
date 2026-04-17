@@ -112,6 +112,32 @@ namespace CleanArchitecture.Application.Services
             return repos;
         }
 
+        // ✅ GET OTHER USER REPOSITORIES (PUBLIC OR SHARED)
+        public async Task<IEnumerable<RepositoryListDto>> GetOtherUserRepositoriesAsync(Guid userId)
+        {
+            var currentUserId = _userContext.UserId;
+
+            var repos = await _dbContext.RepositoryMembers
+                .Where(m => m.UserId == userId && m.Repository.DeletedAt == null)
+                .Select(m => m.Repository)
+                .Distinct()
+                .Where(r => r.Visibility == VisibilityType.Public || 
+                            r.Members.Any(mm => mm.UserId == currentUserId))
+                .Select(r => new RepositoryListDto
+                {
+                    Id = r.Id,
+                    Name = r.Name,
+                    Description = r.Description,
+                    Visibility = r.Visibility,
+                    CreatedAt = r.Created,
+                    NoteCount = r.Notes.Count(n => n.DeletedAt == null),
+                    MemberCount = r.Members.Count()
+                })
+                .ToListAsync();
+
+            return repos;
+        }
+
         // ✅ UPDATE (OWNER + ADMIN)
         public async Task<bool> UpdateRepositoryAsync(
             Guid repositoryId,

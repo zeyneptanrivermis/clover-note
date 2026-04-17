@@ -35,6 +35,16 @@ class RepositoryRepositoryImpl implements IRepositoryRepository {
   }
 
   @override
+  Future<Either<Failure, List<RepositoryEntity>>> getUserRepositories(String userId) async {
+    try {
+      final models = await _remoteDataSource.getUserRepositories(userId);
+      return Right(models.map((m) => m.toEntity()).toList());
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, RepositoryEntity>> getRepository(String repositoryId) async {
     try {
       final model = await _remoteDataSource.getRepository(repositoryId);

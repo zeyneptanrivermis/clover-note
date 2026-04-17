@@ -40,7 +40,7 @@ class NotificationState {
   List<NotificationModel> get filteredNotifications {
     if (selectedFilter == 'Tümü') return notifications;
     if (selectedFilter == 'Sosyal') {
-      return notifications.where((n) => n.type == 'follow' || n.type == 'like').toList();
+      return notifications.where((n) => n.type == 'follow' || n.type == 'follow_request' || n.type == 'like').toList();
     }
     if (selectedFilter == 'Akademik') {
       return notifications.where((n) => n.type == 'academic' || n.type == 'exam').toList();
@@ -148,6 +148,24 @@ class NotificationController extends ChangeNotifier {
     } catch (e) {
       debugPrint('Error marking notification as read: $e');
     }
+  }
+
+  Future<bool> acceptFollowRequest(String actorId, String notificationId) async {
+    final ok = await _repository.acceptFollowRequest(actorId);
+    if (ok) await markAsRead(notificationId);
+    return ok;
+  }
+
+  Future<bool> rejectFollowRequest(String actorId, String notificationId) async {
+    final ok = await _repository.rejectFollowRequest(actorId);
+    if (ok) {
+      await markAsRead(notificationId);
+      _state = _state.copyWith(
+        notifications: _state.notifications.where((n) => n.id != notificationId).toList(),
+      );
+      notifyListeners();
+    }
+    return ok;
   }
 
   Future<void> markAllAsRead() async {

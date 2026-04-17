@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../widgets/notification_item.dart';
-import '../controllers/notification_controller.dart';
+import '../controllers/notification_controller.dart' show NotificationLoadStatus;
+import '../providers/notification_provider.dart';
 import '../../data/models/notification_model.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
@@ -16,25 +17,12 @@ class NotificationsPage extends ConsumerStatefulWidget {
 }
 
 class _NotificationsPageState extends ConsumerState<NotificationsPage> {
-  late final NotificationController _controller;
-
   @override
   void initState() {
     super.initState();
-    _controller = NotificationController();
-    _controller.addListener(_onStateChanged);
-    _controller.loadNotifications();
-  }
-
-  void _onStateChanged() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  void dispose() {
-    _controller.removeListener(_onStateChanged);
-    _controller.dispose();
-    super.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(notificationControllerProvider).loadNotifications();
+    });
   }
 
   @override
@@ -87,7 +75,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   }
 
   Widget _buildContent() {
-    final state = _controller.state;
+    final state = ref.watch(notificationControllerProvider).state;
 
     if (state.status == NotificationLoadStatus.loading) {
       return const Center(
@@ -108,7 +96,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             ),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed: () => _controller.loadNotifications(),
+              onPressed: () => ref.read(notificationControllerProvider).loadNotifications(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.lightPrimary,
                 foregroundColor: AppColors.white,
@@ -157,7 +145,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       physics: const BouncingScrollPhysics(),
       children: [
         if (unread.isNotEmpty) ...[
-          _buildSectionHeader('YENİ', onAction: () => _controller.markAllAsRead()),
+          _buildSectionHeader('YENİ', onAction: () => ref.read(notificationControllerProvider).markAllAsRead()),
           const SizedBox(height: 16),
           ...unread.map((n) => _buildNotificationItem(n)),
         ],
@@ -171,10 +159,36 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     );
   }
 
+  Widget _buildFollowRequestActions(NotificationModel n) {
+    return _FollowRequestActions(
+      onAccept: () async {
+        final ok = await ref
+            .read(notificationControllerProvider)
+            .acceptFollowRequest(n.actorId, n.id);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(ok ? 'Takip isteği kabul edildi.' : 'İşlem başarısız.')),
+          );
+        }
+      },
+      onReject: () async {
+        final ok = await ref
+            .read(notificationControllerProvider)
+            .rejectFollowRequest(n.actorId, n.id);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(ok ? 'Takip isteği reddedildi.' : 'İşlem başarısız.')),
+          );
+        }
+      },
+    );
+  }
+
   Widget _buildNotificationItem(NotificationModel n) {
     NotificationType type;
     switch (n.type) {
       case 'follow':
+      case 'follow_request':
       case 'like':
       case 'NoteLiked':
         type = NotificationType.social;
@@ -195,6 +209,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     String category;
     switch (n.type) {
       case 'follow':
+      case 'follow_request':
         category = 'Takip';
         break;
       case 'like':
@@ -222,9 +237,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       subtitle: n.message ?? '',
       timeAgo: n.timeAgo,
       isUnread: !n.isRead,
+      trailingAction: n.type == 'follow_request'
+          ? _buildFollowRequestActions(n)
+          : null,
       onTap: () {
         if (!n.isRead) {
-          _controller.markAsRead(n.id);
+          ref.read(notificationControllerProvider).markAsRead(n.id);
         }
         if (n.type == 'RepositoryInvitation' && n.referenceId.isNotEmpty) {
           Navigator.push(
@@ -233,7 +251,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
               builder: (_) =>
                   InvitationDetailPage(invitationId: n.referenceId),
             ),
-          );
+          ).then((_) {
+            if (mounted) {
+              ref.read(notificationControllerProvider).loadNotifications();
+            }
+          });
         }
       },
     );
@@ -248,9 +270,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         itemCount: filters.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final isSelected = _controller.state.selectedFilter == filters[index];
+          final isSelected = ref.watch(notificationControllerProvider).state.selectedFilter == filters[index];
           return GestureDetector(
-            onTap: () => _controller.setFilter(filters[index]),
+            onTap: () => ref.read(notificationControllerProvider).setFilter(filters[index]),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               decoration: BoxDecoration(
@@ -316,7 +338,63 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   }
 }
 
+class _FollowRequestActions extends StatefulWidget {
+  final VoidCallback onAccept;
+  final VoidCallback onReject;
+  const _FollowRequestActions({required this.onAccept, required this.onReject});
 
+  @override
+  State<_FollowRequestActions> createState() => _FollowRequestActionsState();
+}
+
+class _FollowRequestActionsState extends State<_FollowRequestActions> {
+  bool _loading = false;
+
+  Future<void> _handle(VoidCallback action) async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    action();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const SizedBox(
+        height: 36,
+        child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.lightPrimary))),
+      );
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: AppColors.lightPrimary),
+              foregroundColor: AppColors.lightPrimary,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () => _handle(widget.onReject),
+            child: const Text('Reddet', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.lightPrimary,
+              foregroundColor: AppColors.white,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () => _handle(widget.onAccept),
+            child: const Text('Kabul Et', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 
 

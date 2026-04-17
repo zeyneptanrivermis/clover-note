@@ -1,10 +1,10 @@
-import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:mobile/core/enums/visibility_type.dart';
 
 class CreateNoteRequest {
   final String? repositoryId;
   final String title;
-  final File file;
+  final PlatformFile file;
   final List<String>? tagIds;
   final VisibilityType visibility;
 

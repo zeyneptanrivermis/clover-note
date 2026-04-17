@@ -1,7 +1,7 @@
-import 'dart:io';
 import 'package:mobile/core/enums/visibility_type.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../domain/models/create_note_request.dart';
 import '../../domain/entities/note_entity.dart';
 import '../../domain/models/update_note_request.dart';
@@ -14,14 +14,15 @@ class NoteController {
 
   NoteController(this._ref);
 
-  Future<File?> pickNoteFile() async {
+  Future<PlatformFile?> pickNoteFile() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'doc', 'docx', 'txt', 'png', 'jpg'],
+      withData: kIsWeb,
     );
 
     if (result != null) {
-      return File(result.files.single.path!);
+      return result.files.single;
     }
     return null;
   }
@@ -29,7 +30,7 @@ class NoteController {
   Future<bool> createNote({
     String? repositoryId,
     required String title,
-    required File file,
+    required PlatformFile file,
     List<String>? tagIds,
     required VisibilityType visibility,
   }) async {

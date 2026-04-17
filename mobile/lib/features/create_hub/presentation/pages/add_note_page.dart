@@ -6,8 +6,10 @@ import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart'
 import 'package:mobile/core/enums/visibility_type.dart';
 import 'select_repository_page.dart';
 
-import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:mobile/features/notes/presentation/controllers/note_controller.dart';
+import 'package:mobile/features/repository/presentation/providers/repository_provider.dart';
+import 'package:mobile/shared/ui/widgets/top_notification.dart';
 
 class AddNotePage extends ConsumerStatefulWidget {
   final String? selectedRepositoryName;
@@ -24,7 +26,8 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
   VisibilityType _visibility = VisibilityType.public;
   
   late final NoteController _controller;
-  File? _selectedFile;
+  String? _selectedRepositoryId;
+  PlatformFile? _selectedFile;
   bool _isUploading = false;
   List<String> _tags = ['fizik', 'elektromanyetizma'];
 
@@ -32,6 +35,8 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
   void initState() {
     super.initState();
     _controller = NoteController(ref);
+    _selectedRepositoryId = widget.selectedRepositoryId;
+    Future.microtask(() => ref.read(repositoryProvider.notifier).fetchRepositories());
   }
 
   Future<void> _pickFile() async {
@@ -44,9 +49,22 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
   }
 
   Future<void> _publishNote() async {
-    if (_selectedFile == null || _titleController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lütfen başlık ve dosya seçiniz')),
+    if (_titleController.text.trim().isEmpty) {
+      TopNotification.show(
+        context: context,
+        title: 'Başlık Eksik',
+        message: 'Lütfen notunuz için bir başlık giriniz.',
+        onTap: () {},
+      );
+      return;
+    }
+
+    if (_selectedFile == null) {
+      TopNotification.show(
+        context: context,
+        title: 'Dosya Eksik',
+        message: 'Lütfen yüklenecek bir dosya seçiniz.',
+        onTap: () {},
       );
       return;
     }
@@ -54,7 +72,7 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
     setState(() => _isUploading = true);
 
     final success = await _controller.createNote(
-      repositoryId: widget.selectedRepositoryId,
+      repositoryId: _selectedRepositoryId,
       title: _titleController.text,
       file: _selectedFile!,
       tagIds: [], // Current implementation uses List<Guid> as string for now
@@ -64,13 +82,19 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
     setState(() => _isUploading = false);
 
     if (success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Not başarıyla yayınlandı')),
+      TopNotification.show(
+        context: context,
+        title: 'Başarılı',
+        message: 'Not başarıyla yayınlandı',
+        onTap: () {},
       );
       Navigator.popUntil(context, (route) => route.isFirst);
     } else if (mounted) {
-       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Not yayınlanırken bir hata oluştu')),
+       TopNotification.show(
+        context: context,
+        title: 'Hata',
+        message: 'Not yayınlanırken bir hata oluştu',
+        onTap: () {},
       );
     }
   }
@@ -129,54 +153,51 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
             ),
             const SizedBox(height: 32),
 
-            // Repository Context Card
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.teal.withOpacity(0.2)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.teal.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.folder_rounded, color: Colors.teal, size: 20),
+            _buildLabel('Hedef Depo', subtleColor),
+            Consumer(
+              builder: (context, ref, child) {
+                final repoState = ref.watch(repositoryProvider);
+                if (repoState.isLoading && repoState.repositories.isEmpty) {
+                  return Container(
+                    height: 56,
+                    decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(20)),
+                    child: const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))),
+                  );
+                }
+                
+                final items = [
+                  DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('Depodan Bağımsız Paylaş', style: TextStyle(color: headingColor, fontWeight: FontWeight.bold)),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'YÜKLENEN DEPO',
-                          style: TextStyle(
-                            color: subtleColor.withOpacity(0.5),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        Text(
-                          widget.selectedRepositoryName ?? 'Depo seçilmedi',
-                          style: TextStyle(
-                            color: headingColor,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
+                  ...repoState.repositories.map((repo) {
+                    return DropdownMenuItem<String?>(
+                      value: repo.id,
+                      child: Text(repo.name, style: TextStyle(color: headingColor)),
+                    );
+                  }),
+                ];
+
+                final isValid = items.any((item) => item.value == _selectedRepositoryId);
+                if (!isValid) _selectedRepositoryId = null;
+
+                return DropdownButtonFormField<String?>(
+                  value: _selectedRepositoryId,
+                  dropdownColor: cardColor,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: cardColor,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Değiştir', style: TextStyle(color: Colors.teal, fontWeight: FontWeight.bold)),
-                  ),
-                ],
-              ),
+                  icon: Icon(Icons.folder_open_rounded, color: subtleColor),
+                  items: items,
+                  onChanged: (val) {
+                    FocusScope.of(context).unfocus();
+                    setState(() => _selectedRepositoryId = val);
+                  },
+                );
+              },
             ),
             const SizedBox(height: 24),
 
@@ -223,7 +244,7 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      _selectedFile!.path.split('/').last,
+                                      _selectedFile!.name,
                                       style: TextStyle(color: headingColor, fontSize: 13, fontWeight: FontWeight.bold),
                                       overflow: TextOverflow.ellipsis,
                                     ),
