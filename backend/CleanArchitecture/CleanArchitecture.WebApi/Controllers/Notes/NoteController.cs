@@ -128,4 +128,10 @@ public class NotesController : ControllerBase
     {
         return Ok(await _noteService.RecordViewAsync(id));
     }
+
+    [HttpGet("liked")]
+    public async Task<IActionResult> GetLikedNotes()
+    {
+        return Ok(await _noteService.GetLikedNotesAsync());
+    }
 }

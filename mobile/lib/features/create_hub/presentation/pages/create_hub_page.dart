@@ -112,7 +112,7 @@ class CreateHubPage extends StatelessWidget {
                   subtitle: 'Dosya yükle veya not yaz',
                   iconColor: Colors.teal.shade400,
                   iconBg: Colors.teal.shade400.withOpacity(0.1),
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SelectRepositoryPage())),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AddNotePage())),
                 ),
                 const SizedBox(height: 40),
               ],

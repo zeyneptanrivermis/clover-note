@@ -80,17 +80,22 @@ class PasswordStrengthMeter extends StatelessWidget {
                 }),
               ),
             ),
-            if (text.isNotEmpty) ...[
-              const SizedBox(width: 12),
-              Text(
-                text,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
+            if (text.isNotEmpty)
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 12.0),
+                  child: Text(
+                    text,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
                 ),
               ),
-            ],
           ],
         ),
       ],

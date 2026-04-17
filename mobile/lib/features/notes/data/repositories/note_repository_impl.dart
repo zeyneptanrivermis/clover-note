@@ -9,6 +9,7 @@ import '../../domain/models/update_note_request.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../datasources/note_remote_data_source.dart';
 import '../models/note_list_item.dart';
+import '../models/comment_model.dart';
 
 class NoteRepositoryImpl implements INoteRepository {
   final NoteRemoteDataSource? _remoteDataSource;
@@ -108,6 +109,30 @@ class NoteRepositoryImpl implements INoteRepository {
     }
   }
 
+  Future<List<NoteListItem>> getUserNotes(String userId) async {
+    try {
+      final response = await _dio.get('Notes/user/$userId');
+      final data = response.data;
+
+      List<dynamic> items;
+      if (data is Map<String, dynamic> && data['data'] != null) {
+        items = data['data'] as List<dynamic>;
+      } else if (data is List) {
+        items = data;
+      } else {
+        return [];
+      }
+
+      return items
+          .whereType<Map<String, dynamic>>()
+          .map((e) => NoteListItem.fromJson(e))
+          .toList();
+    } catch (e) {
+      print('[NoteRepository] Error fetching user notes: $e');
+      return [];
+    }
+  }
+
   Future<bool> deleteNote(String noteId) async {
     try {
       final response = await _dio.delete(ApiEndpoints.deleteNote(noteId));
@@ -123,13 +148,100 @@ class NoteRepositoryImpl implements INoteRepository {
       final response = await _dio.get(ApiEndpoints.openNote(noteId));
       final data = response.data;
 
-      if (data is Map<String, dynamic> && data['data'] != null) {
-        return NoteListItem.fromJson(data['data'] as Map<String, dynamic>);
+      if (data is Map<String, dynamic>) {
+        if (data.containsKey('data') && data['data'] != null) {
+          return NoteListItem.fromJson(data['data'] as Map<String, dynamic>);
+        }
+        return NoteListItem.fromJson(data);
       }
       return null;
     } catch (e) {
       print('[NoteRepository] Error fetching note detail: $e');
       return null;
+    }
+  }
+
+  Future<List<CommentModel>> getComments(String noteId) async {
+    try {
+      final response = await _dio.get(ApiEndpoints.getComments(noteId));
+      final data = response.data;
+      List<dynamic> items;
+      if (data is List) {
+        items = data;
+      } else if (data is Map && data['data'] != null) {
+        items = data['data'] as List<dynamic>;
+      } else {
+        return [];
+      }
+      return items
+          .whereType<Map<String, dynamic>>()
+          .map((e) => CommentModel.fromJson(e))
+          .toList();
+    } catch (e) {
+      print('[NoteRepository] Error fetching comments: $e');
+      return [];
+    }
+  }
+
+  Future<CommentModel?> addComment(String noteId, String content, {String? parentCommentId}) async {
+    try {
+      final response = await _dio.post(
+        ApiEndpoints.addComment(noteId),
+        data: {
+          'content': content,
+          if (parentCommentId != null) 'parentCommentId': parentCommentId,
+        },
+      );
+      if (response.statusCode == 200 && response.data != null) {
+        return CommentModel.fromJson(response.data as Map<String, dynamic>);
+      }
+      return null;
+    } catch (e) {
+      print('[NoteRepository] Error adding comment: $e');
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> toggleLike(String noteId) async {
+    try {
+      final response = await _dio.post(ApiEndpoints.likeNote(noteId));
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data;
+        if (data is Map<String, dynamic> && data.containsKey('data')) {
+          return data['data'] as Map<String, dynamic>?;
+        }
+        return data as Map<String, dynamic>?;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<void> recordView(String noteId) async {
+    try {
+      await _dio.post(ApiEndpoints.viewNote(noteId));
+    } catch (_) {}
+  }
+
+  Future<List<NoteListItem>> getLikedNotes() async {
+    try {
+      final response = await _dio.get(ApiEndpoints.likedNotes);
+      final data = response.data;
+      List<dynamic> items;
+      if (data is Map<String, dynamic> && data['data'] != null) {
+        items = data['data'] as List<dynamic>;
+      } else if (data is List) {
+        items = data;
+      } else {
+        return [];
+      }
+      return items
+          .whereType<Map<String, dynamic>>()
+          .map((e) => NoteListItem.fromJson(e))
+          .toList();
+    } catch (e) {
+      return [];
     }
   }
 }

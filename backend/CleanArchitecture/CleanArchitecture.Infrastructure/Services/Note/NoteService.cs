@@ -64,6 +64,7 @@ public class NoteService : INoteService
             RepositoryId = dto.RepositoryId,
             CreatorId = userId,
             Title = dto.Title,
+            Description = dto.Description,
             FileUrl = fileUrl,
             FileType = dto.File.ContentType,
             Visibility = dto.Visibility
@@ -126,21 +127,26 @@ public class NoteService : INoteService
 
         var notes = await query
             .Include(n => n.Repository)
+            .Include(n => n.Creator)
+                .ThenInclude(u => u.Profile)
             .OrderByDescending(n => n.Created)
             .Select(n => new NoteListDto
             {
                 Id = n.Id,
                 Title = n.Title,
+                Description = n.Description,
                 FileUrl = n.FileUrl,
                 FileType = n.FileType,
                 Visibility = n.Visibility.ToString(),
                 RepositoryId = n.RepositoryId,
                 RepositoryName = n.Repository != null ? n.Repository.Name : null,
                 CreatorId = n.CreatorId,
+                CreatorName = $"{n.Creator.Name} {n.Creator.Surname}".Trim(),
+                CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
                 CreatedAt = n.Created,
-                // Performanslı subquery projection — tek SELECT içinde çözülür
                 LikeCount = n.Likes.Count,
                 ViewCount = n.Views.Count,
+                CommentCount = n.Comments.Count(c => c.DeletedAt == null),
                 IsLikedByMe = n.Likes.Any(l => l.UserId == userId)
             })
             .ToListAsync();
@@ -269,6 +275,8 @@ public class NoteService : INoteService
         // 🔹 1. Note çek
         var note = await _dbContext.Notes
             .Include(n => n.Repository)
+            .Include(n => n.Creator)
+                .ThenInclude(u => u.Profile)
             .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
 
         if (note == null)
@@ -330,6 +338,7 @@ public class NoteService : INoteService
             .Select(n => new {
                 LikeCount = n.Likes.Count,
                 ViewCount = n.Views.Count,
+                CommentCount = n.Comments.Count(c => c.DeletedAt == null),
                 IsLikedByMe = n.Likes.Any(l => l.UserId == userId)
             })
             .FirstOrDefaultAsync();
@@ -338,16 +347,20 @@ public class NoteService : INoteService
         {
             Id = note.Id,
             Title = note.Title,
+            Description = note.Description,
             FileUrl = fileUrl,
             FileType = note.FileType,
             Visibility = note.Visibility.ToString(),
             RepositoryId = note.RepositoryId,
             RepositoryName = note.Repository?.Name,
             CreatorId = note.CreatorId,
+            CreatorName = $"{note.Creator.Name} {note.Creator.Surname}".Trim(),
+            CreatorAvatarUrl = note.Creator.Profile?.AvatarUrl,
             CreatedAt = note.Created,
             Tags = new List<string>(),
             LikeCount = stats?.LikeCount ?? 0,
             ViewCount = stats?.ViewCount ?? 0,
+            CommentCount = stats?.CommentCount ?? 0,
             IsLikedByMe = stats?.IsLikedByMe ?? false
         };
 
@@ -556,22 +569,69 @@ public class NoteService : INoteService
                 (n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Shared && sharedNoteIds.Contains(n.Id)));
 
         var notes = await query
+            .Include(n => n.Repository)
+            .Include(n => n.Creator)
+                .ThenInclude(u => u.Profile)
             .OrderByDescending(n => n.Created)
             .Select(n => new NoteListDto
             {
                 Id = n.Id,
                 Title = n.Title,
+                Description = n.Description,
                 FileUrl = n.FileUrl,
                 FileType = n.FileType,
                 Visibility = n.Visibility.ToString(),
                 RepositoryId = n.RepositoryId,
                 RepositoryName = n.Repository != null ? n.Repository.Name : null,
                 CreatorId = n.CreatorId,
+                CreatorName = $"{n.Creator.Name} {n.Creator.Surname}".Trim(),
+                CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
                 CreatedAt = n.Created,
                 Tags = new List<string>(),
                 LikeCount = n.Likes.Count,
                 ViewCount = n.Views.Count,
+                CommentCount = n.Comments.Count(c => c.DeletedAt == null),
                 IsLikedByMe = n.Likes.Any(l => l.UserId == currentUserId)
+            })
+            .ToListAsync();
+
+        return new Response<List<NoteListDto>>(notes);
+    }
+
+    public async Task<Response<List<NoteListDto>>> GetLikedNotesAsync()
+    {
+        var userId = _userContext.UserId;
+
+        var likedNoteIds = await _dbContext.NoteLikes
+            .Where(l => l.UserId == userId)
+            .Select(l => l.NoteId)
+            .ToListAsync();
+
+        var notes = await _dbContext.Notes
+            .Where(n => likedNoteIds.Contains(n.Id) && n.DeletedAt == null)
+            .Include(n => n.Repository)
+            .Include(n => n.Creator)
+                .ThenInclude(u => u.Profile)
+            .OrderByDescending(n => n.Created)
+            .Select(n => new NoteListDto
+            {
+                Id = n.Id,
+                Title = n.Title,
+                Description = n.Description,
+                FileUrl = n.FileUrl,
+                FileType = n.FileType,
+                Visibility = n.Visibility.ToString(),
+                RepositoryId = n.RepositoryId,
+                RepositoryName = n.Repository != null ? n.Repository.Name : null,
+                CreatorId = n.CreatorId,
+                CreatorName = $"{n.Creator.Name} {n.Creator.Surname}".Trim(),
+                CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
+                CreatedAt = n.Created,
+                Tags = new List<string>(),
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                CommentCount = n.Comments.Count(c => c.DeletedAt == null),
+                IsLikedByMe = true
             })
             .ToListAsync();
 

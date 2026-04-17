@@ -8,8 +8,9 @@ import '../../../../notes/presentation/pages/note_detail_page.dart';
 class NotesTab extends StatefulWidget {
   final bool isDark;
   final String? authorName;
+  final String? userId;
 
-  const NotesTab({super.key, required this.isDark, this.authorName});
+  const NotesTab({super.key, required this.isDark, this.authorName, this.userId});
 
   @override
   State<NotesTab> createState() => _NotesTabState();
@@ -37,7 +38,9 @@ class _NotesTabState extends State<NotesTab>
       _error = null;
     });
     try {
-      final notes = await _noteRepository.getMyNotes();
+      final notes = widget.userId != null 
+          ? await _noteRepository.getUserNotes(widget.userId!)
+          : await _noteRepository.getMyNotes();
       if (mounted) {
         setState(() {
           _notes = notes;

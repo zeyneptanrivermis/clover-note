@@ -1,15 +1,17 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../features/notifications/presentation/pages/notifications_page.dart';
+import '../../../../features/notifications/presentation/providers/notification_provider.dart';
 import '../../../../features/calendar/presentation/pages/academic_calendar_page.dart';
 import '../../../../features/profile/presentation/pages/profile_page.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 
 enum AppBarAction { calendar, notifications, none }
 
-class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
   static const double barHeight = 68.0;
   final String title;
   final Widget? leading;
@@ -27,9 +29,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final unreadCount = ref.watch(notificationControllerProvider).state.unreadCount;
 
     return SafeArea(
       child: Material(
@@ -163,6 +166,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                               );
                             },
                             isDark: isDark,
+                            unreadCount: unreadCount,
                           ),
                         ],
                         const SizedBox(width: 16),
@@ -223,6 +227,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     required VoidCallback onPressed,
     required bool isDark,
     bool isSelected = false,
+    int unreadCount = 0,
   }) {
     return GestureDetector(
       onTap: onPressed,
@@ -248,12 +253,38 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ]
               : null,
         ),
-        child: Icon(
-          icon,
-          color: isDark
-              ? AppColors.darkPrimary
-              : AppColors.lightPrimary,
-          size: size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Icon(
+              icon,
+              color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+              size: size,
+            ),
+            if (unreadCount > 0)
+              Positioned(
+                top: -5,
+                right: -6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  constraints: const BoxConstraints(minWidth: 16, minHeight: 14),
+                  child: Text(
+                    unreadCount > 99 ? '99+' : '+$unreadCount',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 8,
+                      fontWeight: FontWeight.bold,
+                      height: 1.2,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

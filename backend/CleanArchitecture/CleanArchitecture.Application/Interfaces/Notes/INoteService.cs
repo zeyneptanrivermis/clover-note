@@ -18,5 +18,6 @@ namespace CleanArchitecture.Core.Interfaces.Notes
         Task<Response<object>> ToggleLikeAsync(Guid noteId);
         Task<Response<object>> RecordViewAsync(Guid noteId);
         Task<Response<List<NoteListDto>>> GetUserNotesAsync(Guid targetUserId);
+        Task<Response<List<NoteListDto>>> GetLikedNotesAsync();
     }
 }

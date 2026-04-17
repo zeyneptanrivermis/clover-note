@@ -67,9 +67,9 @@ class _ProfilePageState extends State<ProfilePage>
   String? _currentProfileUserId;
   String? _userName;
 
-  // Kendi profilinde 7 tab, başkasının profilinde 1 tab
+  // Kendi profilinde 7 tab, başkasının profilinde 3 tab
   bool _isMe = false;
-  int get _tabCount => _isMe || widget.userId == null ? 7 : 1;
+  int get _tabCount => _isMe || widget.userId == null ? 7 : 3;
 
   @override
   void initState() {
@@ -114,7 +114,7 @@ class _ProfilePageState extends State<ProfilePage>
 
       final formattedAvatarUrl = ApiEndpoints.getImageUrl(data.avatarUrl);
 
-      if (data.avatarUrl != null) {
+      if (data.avatarUrl != null && widget.userId == null) {
         await DioClient.instance.storage.write('user_avatar', formattedAvatarUrl);
         MainWrapper.globalKey.currentState?.refreshAvatar();
       }
@@ -531,6 +531,9 @@ class _ProfilePageState extends State<ProfilePage>
                             _buildTab('Depolar', 4),
                             _buildTab('Topluluklar', 5),
                             _buildTab('Aktivite', 6),
+                          ] else ...[
+                            _buildTab('Notlar', 1),
+                            _buildTab('Depolar', 2),
                           ],
                         ],
                       ),
@@ -560,6 +563,16 @@ class _ProfilePageState extends State<ProfilePage>
                         RepositoriesTab(isDark: isDark),
                         CommunitiesTab(isDark: isDark),
                         ActivityTab(isDark: isDark),
+                      ] else ...[
+                        NotesTab(
+                          isDark: isDark,
+                          authorName: '${_firstName ?? ""} ${_lastName ?? ""}'.trim(),
+                          userId: widget.userId,
+                        ),
+                        RepositoriesTab(
+                          isDark: isDark,
+                          userId: widget.userId,
+                        ),
                       ],
                     ],
                   ),

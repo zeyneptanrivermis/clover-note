@@ -18,15 +18,16 @@ class NoteRemoteDataSourceImpl implements NoteRemoteDataSource {
 
   @override
   Future<bool> createNote(CreateNoteRequest request) async {
-    final formData = FormData.fromMap({
-      'RepositoryId': request.repositoryId,
+    final Map<String, dynamic> map = {
+      if (request.repositoryId != null) 'RepositoryId': request.repositoryId,
       'Title': request.title,
-      'Visibility': request.visibility,
-      'File': await MultipartFile.fromFile(
-        request.file.path,
-        filename: request.file.path.split('/').last,
-      ),
-    });
+      'Visibility': request.visibility.value,
+      'File': request.file.bytes != null 
+          ? MultipartFile.fromBytes(request.file.bytes!, filename: request.file.name)
+          : await MultipartFile.fromFile(request.file.path!, filename: request.file.name),
+    };
+
+    final formData = FormData.fromMap(map);
 
     if (request.tagIds != null && request.tagIds!.isNotEmpty) {
       for (var tagId in request.tagIds!) {
@@ -75,10 +76,9 @@ class NoteRemoteDataSourceImpl implements NoteRemoteDataSource {
     final Map<String, dynamic> dataMap = request.toJson();
     
     if (request.file != null) {
-      dataMap['File'] = await MultipartFile.fromFile(
-        request.file!.path,
-        filename: request.file!.path.split('/').last,
-      );
+      dataMap['File'] = request.file!.bytes != null 
+          ? MultipartFile.fromBytes(request.file!.bytes!, filename: request.file!.name)
+          : await MultipartFile.fromFile(request.file!.path!, filename: request.file!.name);
     }
 
     final formData = FormData.fromMap(dataMap);

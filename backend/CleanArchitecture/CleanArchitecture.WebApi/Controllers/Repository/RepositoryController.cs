@@ -28,6 +28,14 @@ public class RepositoryController : ControllerBase
         return Ok(repos);
     }
 
+    // GET api/repositories/user/{userId}
+    [HttpGet("user/{userId:guid}")]
+    public async Task<IActionResult> GetUserRepositories(Guid userId)
+    {
+        var repos = await _repositoryService.GetOtherUserRepositoriesAsync(userId);
+        return Ok(repos);
+    }
+
     // GET api/repositories/{repositoryId}
     [HttpGet("{repositoryId:guid}")]
     public async Task<IActionResult> GetById(Guid repositoryId)

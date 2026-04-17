@@ -1,6 +1,14 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 class ApiEndpoints {
-  static const String serverUrl = 'http://10.0.2.2:5000';
-  static const String baseUrl = '$serverUrl/api/';
+  static String get serverUrl {
+    if (kIsWeb) {
+      return 'http://127.0.0.1:5000';
+    }
+    return 'http://10.0.2.2:5000';
+  }
+
+  static String get baseUrl => '$serverUrl/api/';
 
   static String getImageUrl(String? path) {
     if (path == null || path.isEmpty) return '';
@@ -38,6 +46,9 @@ class ApiEndpoints {
   static String following(String userId) => 'Follow/$userId/following';
   static String followStatus(String userId) => 'Follow/$userId/status';
   static String removeFollower(String userId) => 'Follow/follower/$userId';
+  static String acceptFollowRequest(String userId) => 'Follow/$userId/accept';
+  static String rejectFollowRequest(String userId) => 'Follow/$userId/reject';
+  static const String pendingFollowRequests = 'Follow/pending';
 
   // Notifications
   static const String notifications = 'Notification';
@@ -55,10 +66,17 @@ class ApiEndpoints {
   static String openNote(String id) => 'Notes/$id/open';
   static String updateNote(String id) => 'Notes/$id';
   static String deleteNote(String id) => 'Notes/$id';
+  static String getComments(String noteId) => 'notes/$noteId/comments';
+  static String addComment(String noteId) => 'notes/$noteId/comments';
+  static String deleteComment(String noteId, String commentId) => 'notes/$noteId/comments/$commentId';
+  static String likeNote(String id) => 'Notes/$id/like';
+  static String viewNote(String id) => 'Notes/$id/view';
+  static const String likedNotes = 'Notes/liked';
 
   // Repositories
   static const String repositories = 'repositories';
   static String repositoryById(String id) => 'repositories/$id';
+  static String userRepositories(String userId) => 'repositories/user/$userId';
   static String attachNoteToRepository(String repoId, String noteId) =>
       'repositories/$repoId/notes/$noteId';
   static String repositoryMembers(String repoId) =>
