@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CleanArchitecture.Core.DTOs.Payment;
 
 namespace CleanArchitecture.Core.DTOs.Notes;
 
@@ -24,4 +25,15 @@ public class NoteListDto
     public int ViewCount { get; set; }
     public int CommentCount { get; set; }
     public bool IsLikedByMe { get; set; }
+
+    // ── Ücretli Erişim ────────────────────────────────────────────────
+
+    /// <summary>Bu not ücretli mi? True ise içerik kilitli olabilir.</summary>
+    public bool IsPaid { get; set; }
+
+    /// <summary>Mevcut kullanıcının bu nota erişimi var mı? (sahip, satın almış veya izin verilmiş)</summary>
+    public bool HasAccess { get; set; }
+
+    /// <summary>Fiyat bilgisi; IsPaid == true ise dolu olur.</summary>
+    public ResourcePricingDto? Pricing { get; set; }
 }

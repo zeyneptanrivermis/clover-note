@@ -1,9 +1,11 @@
 using CleanArchitecture.Core.Interfaces;
+using CleanArchitecture.Core.Interfaces.Payment;
 using CleanArchitecture.Core.Wrappers;
 using CleanArchitecture.Core.Settings;
 using CleanArchitecture.Infrastructure.Contexts;
 using CleanArchitecture.Infrastructure.Models;
 using CleanArchitecture.Infrastructure.Services;
+using CleanArchitecture.Infrastructure.Services.Payment;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -44,6 +46,11 @@ namespace CleanArchitecture.Infrastructure
             services.AddScoped<INotificationService, NotificationService>();
             services.AddTransient<IPushNotificationService, PushNotificationService>();
             services.AddTransient<IUserService, UserService>(); // Yeni eklendi
+
+            // ── Payment ──────────────────────────────────────────────────
+            services.Configure<StripeSettings>(configuration.GetSection("Stripe"));
+            services.AddScoped<IStripePaymentService, StripePaymentService>();
+            services.AddScoped<IPaidAccessService, PaidAccessService>();
             #endregion
             services.Configure<JWTSettings>(configuration.GetSection("JWTSettings"));
             services.Configure<NotificationHubSettings>(configuration.GetSection("NotificationHub"));
