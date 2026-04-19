@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { NoteService, NoteListItem } from '../../../core/services/note.service';
+import { PaymentService, ResourcePricing, RESOURCE_TYPE } from '../../../core/services/payment.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../../auth/auth.service';
 
@@ -15,7 +16,19 @@ export class NoteDetailComponent implements OnInit {
   note: NoteListItem | null = null;
   isLoading = true;
   safeUrl: SafeResourceUrl | null = null;
-  
+
+  // Paywall
+  isStartingCheckout = false;
+
+  // Set Pricing (for owner)
+  showOwnerPricingModal = false;
+  ownerPricingForm = { stripePriceId: '', stripeProductId: '', amountTry: '', currency: 'try' };
+  isLoadingOwnerPricing = false;
+  isSavingOwnerPricing = false;
+  ownerPricingError = '';
+  ownerPricingSuccess = '';
+  currentOwnerPricing: ResourcePricing | null = null;
+
   // Comments
   comments: any[] = [];
   isLoadingComments = false;
@@ -27,6 +40,7 @@ export class NoteDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private noteService: NoteService,
+    private paymentService: PaymentService,
     private sanitizer: DomSanitizer,
     private http: HttpClient,
     private authService: AuthService
@@ -58,6 +72,109 @@ export class NoteDetailComponent implements OnInit {
         this.isLoading = false;
         this.router.navigate(['/notes']);
       }
+    });
+  }
+
+  get isOwner(): boolean {
+    return !!this.currentUserId && !!this.note && this.note.creatorId === this.currentUserId;
+  }
+
+  startCheckout(): void {
+    if (!this.note) return;
+    this.isStartingCheckout = true;
+    const successUrl = `${window.location.origin}/notes/purchases?success=true`;
+    const cancelUrl = window.location.href;
+
+    this.paymentService.createCheckoutSession(RESOURCE_TYPE.Note, this.note.id, successUrl, cancelUrl).subscribe({
+      next: (res) => {
+        this.isStartingCheckout = false;
+        if (res.succeeded && res.data?.checkoutUrl) {
+          window.location.href = res.data.checkoutUrl;
+        }
+      },
+      error: () => { this.isStartingCheckout = false; }
+    });
+  }
+
+  openOwnerPricingModal(): void {
+    if (!this.note) return;
+    this.ownerPricingError = '';
+    this.ownerPricingSuccess = '';
+    this.ownerPricingForm = { stripePriceId: '', stripeProductId: '', amountTry: '', currency: 'try' };
+    this.currentOwnerPricing = null;
+    this.isLoadingOwnerPricing = true;
+    this.showOwnerPricingModal = true;
+
+    this.paymentService.getPricing(RESOURCE_TYPE.Note, this.note.id).subscribe({
+      next: (res) => {
+        this.isLoadingOwnerPricing = false;
+        if (res.succeeded && res.data) {
+          this.currentOwnerPricing = res.data;
+          this.ownerPricingForm.stripePriceId = res.data.stripePriceId;
+          this.ownerPricingForm.stripeProductId = res.data.stripeProductId;
+          this.ownerPricingForm.amountTry = (res.data.unitAmount / 100).toFixed(2);
+          this.ownerPricingForm.currency = res.data.currency;
+        }
+      },
+      error: () => { this.isLoadingOwnerPricing = false; }
+    });
+  }
+
+  closeOwnerPricingModal(): void {
+    this.showOwnerPricingModal = false;
+  }
+
+  saveOwnerPricing(): void {
+    if (!this.note) return;
+    const amount = parseFloat(this.ownerPricingForm.amountTry);
+    if (!this.ownerPricingForm.stripePriceId || !this.ownerPricingForm.stripeProductId || isNaN(amount) || amount <= 0) {
+      this.ownerPricingError = 'Tüm alanları doldurun.';
+      return;
+    }
+    this.isSavingOwnerPricing = true;
+    this.ownerPricingError = '';
+
+    this.paymentService.setPricing({
+      resourceType: RESOURCE_TYPE.Note,
+      resourceId: this.note.id,
+      stripePriceId: this.ownerPricingForm.stripePriceId,
+      stripeProductId: this.ownerPricingForm.stripeProductId,
+      unitAmount: Math.round(amount * 100),
+      currency: this.ownerPricingForm.currency
+    }).subscribe({
+      next: (res) => {
+        this.isSavingOwnerPricing = false;
+        if (res.succeeded) {
+          this.ownerPricingSuccess = 'Fiyatlandırma kaydedildi!';
+          this.currentOwnerPricing = res.data;
+          this.note!.isPaid = true;
+          setTimeout(() => this.closeOwnerPricingModal(), 1200);
+        } else {
+          this.ownerPricingError = res.message || 'Kaydedilemedi.';
+        }
+      },
+      error: (err) => {
+        this.isSavingOwnerPricing = false;
+        this.ownerPricingError = err.error?.message || 'Bir hata oluştu.';
+      }
+    });
+  }
+
+  deactivateOwnerPricing(): void {
+    if (!this.note) return;
+    if (!confirm('Fiyatlandırmayı kaldırmak istiyor musunuz?')) return;
+    this.isSavingOwnerPricing = true;
+    this.paymentService.deactivatePricing(RESOURCE_TYPE.Note, this.note.id).subscribe({
+      next: (res) => {
+        this.isSavingOwnerPricing = false;
+        if (res.succeeded) {
+          this.ownerPricingSuccess = 'Fiyatlandırma kaldırıldı.';
+          this.currentOwnerPricing = null;
+          this.note!.isPaid = false;
+          setTimeout(() => this.closeOwnerPricingModal(), 1200);
+        }
+      },
+      error: () => { this.isSavingOwnerPricing = false; }
     });
   }
 
