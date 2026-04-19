@@ -18,8 +18,6 @@ export interface ResourcePricing {
 export interface SetPricingRequest {
   resourceType: number;
   resourceId: string;
-  stripePriceId: string;
-  stripeProductId: string;
   unitAmount: number;
   currency: string;
 }

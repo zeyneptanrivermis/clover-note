@@ -59,7 +59,7 @@ export class NotesComponent implements OnInit {
   pricingNote: NoteListItem | null = null;
   currentPricing: ResourcePricing | null = null;
   isLoadingPricing = false;
-  pricingForm = { stripePriceId: '', stripeProductId: '', amountTry: '', currency: 'try' };
+  pricingForm = { amountTry: '', currency: 'try' };
   isSavingPricing = false;
   pricingError = '';
   pricingSuccess = '';
@@ -333,7 +333,7 @@ export class NotesComponent implements OnInit {
     event.stopPropagation();
     this.pricingNote = note;
     this.currentPricing = null;
-    this.pricingForm = { stripePriceId: '', stripeProductId: '', amountTry: '', currency: 'try' };
+    this.pricingForm = { amountTry: '', currency: 'try' };
     this.pricingError = '';
     this.pricingSuccess = '';
     this.isLoadingPricing = true;
@@ -344,8 +344,6 @@ export class NotesComponent implements OnInit {
         this.isLoadingPricing = false;
         if (res.succeeded && res.data) {
           this.currentPricing = res.data;
-          this.pricingForm.stripePriceId = res.data.stripePriceId;
-          this.pricingForm.stripeProductId = res.data.stripeProductId;
           this.pricingForm.amountTry = (res.data.unitAmount / 100).toFixed(2);
           this.pricingForm.currency = res.data.currency;
         }
@@ -363,8 +361,8 @@ export class NotesComponent implements OnInit {
   savePricing(): void {
     if (!this.pricingNote) return;
     const amount = parseFloat(this.pricingForm.amountTry);
-    if (!this.pricingForm.stripePriceId || !this.pricingForm.stripeProductId || isNaN(amount) || amount <= 0) {
-      this.pricingError = 'Tüm alanları doldurun. Tutar 0\'dan büyük olmalıdır.';
+    if (isNaN(amount) || amount <= 0) {
+      this.pricingError = 'Geçerli bir tutar girin.';
       return;
     }
 
@@ -374,8 +372,6 @@ export class NotesComponent implements OnInit {
     this.paymentService.setPricing({
       resourceType: RESOURCE_TYPE.Note,
       resourceId: this.pricingNote.id,
-      stripePriceId: this.pricingForm.stripePriceId,
-      stripeProductId: this.pricingForm.stripeProductId,
       unitAmount: Math.round(amount * 100),
       currency: this.pricingForm.currency
     }).subscribe({

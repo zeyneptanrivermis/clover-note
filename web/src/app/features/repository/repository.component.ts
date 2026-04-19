@@ -43,7 +43,7 @@ export class RepositoryComponent implements OnInit {
   pricingRepo: any = null;
   currentPricing: ResourcePricing | null = null;
   isLoadingPricing = false;
-  pricingForm = { stripePriceId: '', stripeProductId: '', amountTry: '', currency: 'try' };
+  pricingForm = { amountTry: '', currency: 'try' };
   isSavingPricing = false;
   pricingError = '';
   pricingSuccess = '';
@@ -185,7 +185,7 @@ export class RepositoryComponent implements OnInit {
     event.stopPropagation();
     this.pricingRepo = repo;
     this.currentPricing = null;
-    this.pricingForm = { stripePriceId: '', stripeProductId: '', amountTry: '', currency: 'try' };
+    this.pricingForm = { amountTry: '', currency: 'try' };
     this.pricingError = '';
     this.pricingSuccess = '';
     this.isLoadingPricing = true;
@@ -196,8 +196,6 @@ export class RepositoryComponent implements OnInit {
         this.isLoadingPricing = false;
         if (res.succeeded && res.data) {
           this.currentPricing = res.data;
-          this.pricingForm.stripePriceId = res.data.stripePriceId;
-          this.pricingForm.stripeProductId = res.data.stripeProductId;
           this.pricingForm.amountTry = (res.data.unitAmount / 100).toFixed(2);
           this.pricingForm.currency = res.data.currency;
         }
@@ -215,8 +213,8 @@ export class RepositoryComponent implements OnInit {
   savePricing(): void {
     if (!this.pricingRepo) return;
     const amount = parseFloat(this.pricingForm.amountTry);
-    if (!this.pricingForm.stripePriceId || !this.pricingForm.stripeProductId || isNaN(amount) || amount <= 0) {
-      this.pricingError = 'Tüm alanları doldurun.';
+    if (isNaN(amount) || amount <= 0) {
+      this.pricingError = 'Geçerli bir tutar girin.';
       return;
     }
     this.isSavingPricing = true;
@@ -225,8 +223,6 @@ export class RepositoryComponent implements OnInit {
     this.paymentService.setPricing({
       resourceType: RESOURCE_TYPE.Repository,
       resourceId: this.pricingRepo.id,
-      stripePriceId: this.pricingForm.stripePriceId,
-      stripeProductId: this.pricingForm.stripeProductId,
       unitAmount: Math.round(amount * 100),
       currency: this.pricingForm.currency
     }).subscribe({

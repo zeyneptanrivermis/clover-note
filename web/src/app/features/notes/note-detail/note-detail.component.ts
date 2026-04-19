@@ -22,7 +22,7 @@ export class NoteDetailComponent implements OnInit {
 
   // Set Pricing (for owner)
   showOwnerPricingModal = false;
-  ownerPricingForm = { stripePriceId: '', stripeProductId: '', amountTry: '', currency: 'try' };
+  ownerPricingForm = { amountTry: '', currency: 'try' };
   isLoadingOwnerPricing = false;
   isSavingOwnerPricing = false;
   ownerPricingError = '';
@@ -100,7 +100,7 @@ export class NoteDetailComponent implements OnInit {
     if (!this.note) return;
     this.ownerPricingError = '';
     this.ownerPricingSuccess = '';
-    this.ownerPricingForm = { stripePriceId: '', stripeProductId: '', amountTry: '', currency: 'try' };
+    this.ownerPricingForm = { amountTry: '', currency: 'try' };
     this.currentOwnerPricing = null;
     this.isLoadingOwnerPricing = true;
     this.showOwnerPricingModal = true;
@@ -110,8 +110,6 @@ export class NoteDetailComponent implements OnInit {
         this.isLoadingOwnerPricing = false;
         if (res.succeeded && res.data) {
           this.currentOwnerPricing = res.data;
-          this.ownerPricingForm.stripePriceId = res.data.stripePriceId;
-          this.ownerPricingForm.stripeProductId = res.data.stripeProductId;
           this.ownerPricingForm.amountTry = (res.data.unitAmount / 100).toFixed(2);
           this.ownerPricingForm.currency = res.data.currency;
         }
@@ -127,8 +125,8 @@ export class NoteDetailComponent implements OnInit {
   saveOwnerPricing(): void {
     if (!this.note) return;
     const amount = parseFloat(this.ownerPricingForm.amountTry);
-    if (!this.ownerPricingForm.stripePriceId || !this.ownerPricingForm.stripeProductId || isNaN(amount) || amount <= 0) {
-      this.ownerPricingError = 'Tüm alanları doldurun.';
+    if (isNaN(amount) || amount <= 0) {
+      this.ownerPricingError = 'Geçerli bir tutar girin.';
       return;
     }
     this.isSavingOwnerPricing = true;
@@ -137,8 +135,6 @@ export class NoteDetailComponent implements OnInit {
     this.paymentService.setPricing({
       resourceType: RESOURCE_TYPE.Note,
       resourceId: this.note.id,
-      stripePriceId: this.ownerPricingForm.stripePriceId,
-      stripeProductId: this.ownerPricingForm.stripeProductId,
       unitAmount: Math.round(amount * 100),
       currency: this.ownerPricingForm.currency
     }).subscribe({
