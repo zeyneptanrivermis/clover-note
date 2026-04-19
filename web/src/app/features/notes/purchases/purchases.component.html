@@ -1,0 +1,106 @@
+<div class="flex-1 flex flex-col bg-slate-50/40">
+
+  <!-- Top bar -->
+  <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
+    <div class="max-w-3xl mx-auto px-6 h-[52px] flex items-center gap-3">
+      <button [routerLink]="['/notes']" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+      </button>
+      <h1 class="text-sm font-bold text-slate-900">Satın Aldıklarım</h1>
+      <span *ngIf="!isLoading && items.length > 0" class="text-xs text-slate-400">{{ items.length }} kaynak</span>
+    </div>
+  </div>
+
+  <div class="max-w-3xl mx-auto px-6 py-5 w-full">
+
+    <!-- Success banner -->
+    <div *ngIf="successMessage"
+      class="mb-5 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3">
+      <div class="w-8 h-8 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+        <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+      </div>
+      <p class="text-sm font-semibold text-green-800">{{ successMessage }}</p>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="space-y-2">
+      <div *ngFor="let i of [1,2,3]"
+        class="bg-white rounded-xl border border-slate-100 p-4 flex items-center gap-4 animate-pulse">
+        <div class="w-10 h-10 bg-slate-100 rounded-xl flex-shrink-0"></div>
+        <div class="flex-1 space-y-2">
+          <div class="h-3.5 bg-slate-100 rounded w-2/5"></div>
+          <div class="h-2.5 bg-slate-100/70 rounded w-1/4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!isLoading && items.length === 0"
+      class="flex flex-col items-center text-center py-16">
+      <div class="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center mb-4 border border-amber-100">
+        <svg class="w-7 h-7 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+        </svg>
+      </div>
+      <p class="text-sm font-semibold text-slate-700">Henüz satın alım yok</p>
+      <p class="text-xs text-slate-400 mt-1 max-w-[220px] leading-relaxed">Ücretli notları veya depoları satın aldığınızda burada görünecek.</p>
+      <button [routerLink]="['/notes']"
+        class="mt-5 px-5 py-2 bg-slate-900 text-white text-xs font-bold rounded-lg hover:bg-slate-800 transition-colors">
+        Notları Keşfet
+      </button>
+    </div>
+
+    <!-- Purchases list -->
+    <div *ngIf="!isLoading && items.length > 0"
+      class="bg-white rounded-xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] overflow-hidden">
+      <div *ngFor="let item of items; let last = last"
+        class="flex items-center gap-4 px-4 py-3.5 cursor-pointer hover:bg-slate-50/80 transition-colors"
+        [class.border-b]="!last" [class.border-slate-100]="!last"
+        (click)="openResource(item)">
+
+        <!-- Icon -->
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+          [ngClass]="item.resourceType === RESOURCE_TYPE.Note ? 'bg-amber-50 text-amber-500' : 'bg-purple-50 text-purple-500'">
+          <svg *ngIf="item.resourceType === RESOURCE_TYPE.Note" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <svg *ngIf="item.resourceType === RESOURCE_TYPE.Repository" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+
+        <!-- Info -->
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-slate-800 truncate">
+            {{ item.resourceTitle || (TYPE_LABELS[item.resourceType] + ' — ' + item.resourceId.slice(0, 8) + '...') }}
+          </p>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="text-[11px] text-slate-400">{{ formatDate(item.grantedAt) }}</span>
+            <span class="text-slate-200">·</span>
+            <span class="text-[11px] font-semibold"
+              [ngClass]="{
+                'text-green-500': item.status === 0,
+                'text-blue-500': item.status === 1,
+                'text-red-400': item.status === 2
+              }">
+              {{ STATUS_LABELS[item.status] }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Amount -->
+        <span *ngIf="item.amountPaid" class="text-sm font-bold text-slate-600 flex-shrink-0">
+          {{ formatAmount(item.amountPaid, item.currency) }}
+        </span>
+
+        <!-- Arrow -->
+        <svg class="w-4 h-4 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+</div>
