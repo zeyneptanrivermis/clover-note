@@ -51,7 +51,7 @@ export class PaymentService {
   private get baseUrl(): string {
     const protocol = window.location.protocol;
     const port = protocol === 'https:' ? '9001' : '5000';
-    return `${protocol}//localhost:${port}/api/Payment`;
+    return `${protocol}//localhost:${port}/api/v1/Payment`;
   }
 
   constructor(private http: HttpClient, private authService: AuthService) {}
