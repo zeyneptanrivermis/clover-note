@@ -98,6 +98,14 @@ export class PaymentService {
     );
   }
 
+  verifySession(sessionId: string): Observable<PaymentResponse<any>> {
+    return this.http.post<PaymentResponse<any>>(
+      `${this.baseUrl}/verify-session?sessionId=${sessionId}`,
+      {},
+      { headers: this.getHeaders() }
+    );
+  }
+
   getMyAccessList(): Observable<PaymentResponse<PaidAccess[]>> {
     return this.http.get<PaymentResponse<PaidAccess[]>>(
       `${this.baseUrl}/my-access-list`,

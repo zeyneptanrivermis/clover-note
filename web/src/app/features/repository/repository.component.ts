@@ -181,6 +181,11 @@ export class RepositoryComponent implements OnInit {
     this.router.navigate(['/repository', id]);
   }
 
+  goToInvite(event: Event, id: string) {
+    event.stopPropagation();
+    this.router.navigate(['/repository', id], { queryParams: { invite: true } });
+  }
+
   openPricingModal(event: Event, repo: any): void {
     event.stopPropagation();
     this.pricingRepo = repo;

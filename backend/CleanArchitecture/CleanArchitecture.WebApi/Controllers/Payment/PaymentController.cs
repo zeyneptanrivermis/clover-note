@@ -83,9 +83,13 @@ public class PaymentController : BaseApiController
         return Ok(response);
     }
 
-    /// <summary>
-    /// Giriş yapmış kullanıcının erişim yetkisi olduğu tüm kaynak kayıtlarını listeler.
-    /// </summary>
+    [HttpPost("verify-session")]
+    public async Task<IActionResult> VerifySession([FromQuery] string sessionId)
+    {
+        var response = await _paidAccessService.VerifyAndRecordSessionAsync(sessionId);
+        return Ok(response);
+    }
+
     [HttpGet("my-access-list")]
     public async Task<IActionResult> GetMyAccessList()
     {

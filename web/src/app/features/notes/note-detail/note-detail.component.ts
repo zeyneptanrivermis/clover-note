@@ -82,7 +82,7 @@ export class NoteDetailComponent implements OnInit {
   startCheckout(): void {
     if (!this.note) return;
     this.isStartingCheckout = true;
-    const successUrl = `${window.location.origin}/notes/purchases?success=true`;
+    const successUrl = `${window.location.origin}/notes/purchases?success=true&session_id={CHECKOUT_SESSION_ID}`;
     const cancelUrl = window.location.href;
 
     this.paymentService.createCheckoutSession(RESOURCE_TYPE.Note, this.note.id, successUrl, cancelUrl).subscribe({

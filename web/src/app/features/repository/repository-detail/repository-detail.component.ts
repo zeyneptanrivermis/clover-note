@@ -64,6 +64,12 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.route.queryParams.subscribe(params => {
+      if (params['invite'] === 'true') {
+        setTimeout(() => this.openInviteModal(), 600);
+      }
+    });
+
     this.inviteSearchSubject.pipe(
       debounceTime(300),
       distinctUntilChanged()

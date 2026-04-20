@@ -18,13 +18,9 @@ public class CreatePricingDto
     /// Stripe'ta daha önce oluşturulmuş (Dashboard veya API) Price ID.
     /// Örn: "price_1Abc..."
     /// </summary>
-    public string StripePriceId { get; set; } = null!;
+    public string? StripePriceId { get; set; }
 
-    /// <summary>
-    /// Stripe'ta daha önce oluşturulmuş Product ID.
-    /// Örn: "prod_1Abc..."
-    /// </summary>
-    public string StripeProductId { get; set; } = null!;
+    public string? StripeProductId { get; set; }
 
     /// <summary>Gösterim amaçlı tutar (kuruş/cent cinsinden). Örn: 4900 = 49,00 TRY</summary>
     public long UnitAmount { get; set; }
