@@ -6,6 +6,8 @@ using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.DTOs.Repositories;
 using CleanArchitecture.Core.Entities.Repositories;
 using CleanArchitecture.Core.Enums;
+using CleanArchitecture.Core.Interfaces.Payment;
+using CleanArchitecture.Core.DTOs.Payment;
 using CleanArchitecture.Core.Interfaces.Service;
 using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
@@ -16,13 +18,16 @@ namespace CleanArchitecture.Application.Services
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IUserContext _userContext;
+        private readonly IPaidAccessService _paidAccessService;
 
         public RepositoryService(
             ApplicationDbContext dbContext,
-            IUserContext userContext)
+            IUserContext userContext,
+            IPaidAccessService paidAccessService)
         {
             _dbContext = dbContext;
             _userContext = userContext;
+            _paidAccessService = paidAccessService;
         }
 
         // ✅ CREATE
@@ -87,7 +92,28 @@ namespace CleanArchitecture.Application.Services
                     return null;
             }
 
-            return await MapToDto(repo);
+            // 🔐 Ödeme Kontrolü (Paywall)
+            var hasPaidAccess = await _paidAccessService.HasAccessAsync(PaidResourceType.Repository, repositoryId, userId);
+            
+            var dto = await MapToDto(repo);
+            
+            // Eğer visibility Public ise veya kullanıcı üye ise standart kontrol geçerli.
+            // Ama eğer repo ÜCRETLİ ise (Pricing tanımlıysa), hasPaidAccess'e bakmalıyız.
+            var pricingResponse = await _paidAccessService.GetPricingAsync(PaidResourceType.Repository, repositoryId);
+            var pricing = pricingResponse.Data;
+
+            dto.IsPaid = pricing != null;
+            dto.HasAccess = hasPaidAccess;
+            dto.Pricing = pricing;
+
+            if (dto.IsPaid && !hasPaidAccess)
+            {
+                return null;
+                // Ücretli ve erişim yoksa içeriği kısıtlı göster veya null dön
+                // Şimdilik listeyi dönüyoruz ama HasAccess=false bilgisini veriyoruz
+            }
+
+            return dto;
         }
 
         // ✅ GET USER REPOSITORIES
