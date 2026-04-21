@@ -65,6 +65,22 @@ export class NotesComponent implements OnInit {
   pricingSuccess = '';
 
   queryRepoId: string | null = null;
+  activeTag: string | null = null;
+
+  get filteredNotes(): NoteListItem[] {
+    if (!this.activeTag) return this.notes;
+    return this.notes.filter(n => n.tags?.includes(this.activeTag!));
+  }
+
+  get allTags(): string[] {
+    const set = new Set<string>();
+    this.notes.forEach(n => n.tags?.forEach(t => set.add(t)));
+    return Array.from(set).sort();
+  }
+
+  setTagFilter(tag: string): void {
+    this.activeTag = this.activeTag === tag ? null : tag;
+  }
 
   constructor(
     private noteService: NoteService,
