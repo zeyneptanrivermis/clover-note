@@ -417,6 +417,47 @@ public class PaidAccessService : IPaidAccessService
         };
     }
 
+    public async Task<Response<object>> VerifyAndRecordSessionAsync(string sessionId)
+    {
+        try
+        {
+            var exists = await _db.PaidResourceAccesses.AnyAsync(a => a.StripeSessionId == sessionId);
+            if (exists) return new Response<object>(new { }, "Erişim zaten kayıtlı.");
+
+            var service = new Stripe.Checkout.SessionService();
+            var session = await service.GetAsync(sessionId);
+
+            if (session.PaymentStatus != "paid")
+                return new Response<object>("Ödeme henüz tamamlanmamış.");
+
+            if (session.Metadata == null ||
+                !session.Metadata.TryGetValue("resourceType", out var typeStr) ||
+                !session.Metadata.TryGetValue("resourceId", out var resIdStr) ||
+                !session.Metadata.TryGetValue("buyerUserId", out var buyerIdStr))
+                return new Response<object>("Session metadata eksik.");
+
+            var resourceType = Enum.Parse<PaidResourceType>(typeStr);
+            var resourceId = Guid.Parse(resIdStr);
+            var buyerUserId = Guid.Parse(buyerIdStr);
+
+            await HandleCheckoutCompletedAsync(
+                stripeSessionId: session.Id,
+                stripePaymentIntentId: session.PaymentIntentId ?? "",
+                buyerUserId: buyerUserId,
+                resourceType: resourceType,
+                resourceId: resourceId,
+                amountTotal: session.AmountTotal ?? 0,
+                currency: session.Currency ?? "",
+                customerEmail: session.CustomerDetails?.Email ?? session.CustomerEmail ?? "");
+
+            return new Response<object>(new { }, "Ödeme doğrulandı, erişim aktif edildi.");
+        }
+        catch (Exception ex)
+        {
+            return new Response<object>($"Doğrulama hatası: {ex.Message}");
+        }
+    }
+
     private static ResourcePricingDto ToDto(ResourcePricing p) => new()
     {
         Id              = p.Id,

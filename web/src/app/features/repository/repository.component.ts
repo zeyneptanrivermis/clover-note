@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { RepositoryService } from './repository.service';
+import { PaymentService, ResourcePricing, RESOURCE_TYPE } from '../../core/services/payment.service';
 import { Router } from '@angular/router';
 
 @Component({
@@ -37,7 +38,17 @@ export class RepositoryComponent implements OnInit {
 
   errorMessage = '';
 
-  constructor(private repoService: RepositoryService, private router: Router) {}
+  // Pricing state
+  showPricingModal = false;
+  pricingRepo: any = null;
+  currentPricing: ResourcePricing | null = null;
+  isLoadingPricing = false;
+  pricingForm = { amountTry: '', currency: 'try' };
+  isSavingPricing = false;
+  pricingError = '';
+  pricingSuccess = '';
+
+  constructor(private repoService: RepositoryService, private paymentService: PaymentService, private router: Router) {}
 
   ngOnInit(): void {
     this.loadRepos();
@@ -168,5 +179,89 @@ export class RepositoryComponent implements OnInit {
 
   goToRepo(id: string) {
     this.router.navigate(['/repository', id]);
+  }
+
+  goToInvite(event: Event, id: string) {
+    event.stopPropagation();
+    this.router.navigate(['/repository', id], { queryParams: { invite: true } });
+  }
+
+  openPricingModal(event: Event, repo: any): void {
+    event.stopPropagation();
+    this.pricingRepo = repo;
+    this.currentPricing = null;
+    this.pricingForm = { amountTry: '', currency: 'try' };
+    this.pricingError = '';
+    this.pricingSuccess = '';
+    this.isLoadingPricing = true;
+    this.showPricingModal = true;
+
+    this.paymentService.getPricing(RESOURCE_TYPE.Repository, repo.id).subscribe({
+      next: (res) => {
+        this.isLoadingPricing = false;
+        if (res.succeeded && res.data) {
+          this.currentPricing = res.data;
+          this.pricingForm.amountTry = (res.data.unitAmount / 100).toFixed(2);
+          this.pricingForm.currency = res.data.currency;
+        }
+      },
+      error: () => { this.isLoadingPricing = false; }
+    });
+  }
+
+  closePricingModal(): void {
+    this.showPricingModal = false;
+    this.pricingRepo = null;
+    this.currentPricing = null;
+  }
+
+  savePricing(): void {
+    if (!this.pricingRepo) return;
+    const amount = parseFloat(this.pricingForm.amountTry);
+    if (isNaN(amount) || amount <= 0) {
+      this.pricingError = 'Geçerli bir tutar girin.';
+      return;
+    }
+    this.isSavingPricing = true;
+    this.pricingError = '';
+
+    this.paymentService.setPricing({
+      resourceType: RESOURCE_TYPE.Repository,
+      resourceId: this.pricingRepo.id,
+      unitAmount: Math.round(amount * 100),
+      currency: this.pricingForm.currency
+    }).subscribe({
+      next: (res) => {
+        this.isSavingPricing = false;
+        if (res.succeeded) {
+          this.pricingSuccess = 'Fiyatlandırma kaydedildi!';
+          this.currentPricing = res.data;
+          setTimeout(() => this.closePricingModal(), 1200);
+        } else {
+          this.pricingError = res.message || 'Kaydedilemedi.';
+        }
+      },
+      error: (err) => {
+        this.isSavingPricing = false;
+        this.pricingError = err.error?.message || 'Bir hata oluştu.';
+      }
+    });
+  }
+
+  deactivatePricing(): void {
+    if (!this.pricingRepo || !this.currentPricing) return;
+    if (!confirm('Fiyatlandırmayı kaldırmak istiyor musunuz?')) return;
+    this.isSavingPricing = true;
+    this.paymentService.deactivatePricing(RESOURCE_TYPE.Repository, this.pricingRepo.id).subscribe({
+      next: (res) => {
+        this.isSavingPricing = false;
+        if (res.succeeded) {
+          this.pricingSuccess = 'Fiyatlandırma kaldırıldı.';
+          this.currentPricing = null;
+          setTimeout(() => this.closePricingModal(), 1200);
+        }
+      },
+      error: () => { this.isSavingPricing = false; }
+    });
   }
 }

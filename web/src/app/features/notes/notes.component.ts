@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { NoteService, NoteListItem, VisibilityType } from '../../core/services/note.service';
+import { PaymentService, ResourcePricing, RESOURCE_TYPE } from '../../core/services/payment.service';
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
@@ -52,11 +53,22 @@ export class NotesComponent implements OnInit {
   isSharing = false;
   shareError = '';
   shareSuccess = '';
-  
+
+  // Pricing state
+  showPricingModal = false;
+  pricingNote: NoteListItem | null = null;
+  currentPricing: ResourcePricing | null = null;
+  isLoadingPricing = false;
+  pricingForm = { amountTry: '', currency: 'try' };
+  isSavingPricing = false;
+  pricingError = '';
+  pricingSuccess = '';
+
   queryRepoId: string | null = null;
 
   constructor(
-    private noteService: NoteService, 
+    private noteService: NoteService,
+    private paymentService: PaymentService,
     private sanitizer: DomSanitizer,
     private route: ActivatedRoute,
     private router: Router
@@ -314,6 +326,87 @@ export class NotesComponent implements OnInit {
         this.isDeleting = false;
         this.deleteError = err.error?.message || 'Bir hata oluştu.';
       }
+    });
+  }
+
+  openPricingModal(event: Event, note: NoteListItem): void {
+    event.stopPropagation();
+    this.pricingNote = note;
+    this.currentPricing = null;
+    this.pricingForm = { amountTry: '', currency: 'try' };
+    this.pricingError = '';
+    this.pricingSuccess = '';
+    this.isLoadingPricing = true;
+    this.showPricingModal = true;
+
+    this.paymentService.getPricing(RESOURCE_TYPE.Note, note.id).subscribe({
+      next: (res) => {
+        this.isLoadingPricing = false;
+        if (res.succeeded && res.data) {
+          this.currentPricing = res.data;
+          this.pricingForm.amountTry = (res.data.unitAmount / 100).toFixed(2);
+          this.pricingForm.currency = res.data.currency;
+        }
+      },
+      error: () => { this.isLoadingPricing = false; }
+    });
+  }
+
+  closePricingModal(): void {
+    this.showPricingModal = false;
+    this.pricingNote = null;
+    this.currentPricing = null;
+  }
+
+  savePricing(): void {
+    if (!this.pricingNote) return;
+    const amount = parseFloat(this.pricingForm.amountTry);
+    if (isNaN(amount) || amount <= 0) {
+      this.pricingError = 'Geçerli bir tutar girin.';
+      return;
+    }
+
+    this.isSavingPricing = true;
+    this.pricingError = '';
+
+    this.paymentService.setPricing({
+      resourceType: RESOURCE_TYPE.Note,
+      resourceId: this.pricingNote.id,
+      unitAmount: Math.round(amount * 100),
+      currency: this.pricingForm.currency
+    }).subscribe({
+      next: (res) => {
+        this.isSavingPricing = false;
+        if (res.succeeded) {
+          this.pricingSuccess = 'Fiyatlandırma kaydedildi!';
+          this.currentPricing = res.data;
+          setTimeout(() => this.closePricingModal(), 1200);
+        } else {
+          this.pricingError = res.message || 'Kaydedilemedi.';
+        }
+      },
+      error: (err) => {
+        this.isSavingPricing = false;
+        this.pricingError = err.error?.message || 'Bir hata oluştu.';
+      }
+    });
+  }
+
+  deactivatePricing(): void {
+    if (!this.pricingNote || !this.currentPricing) return;
+    if (!confirm('Bu notu ücretsiz yapmak istediğinize emin misiniz?')) return;
+
+    this.isSavingPricing = true;
+    this.paymentService.deactivatePricing(RESOURCE_TYPE.Note, this.pricingNote.id).subscribe({
+      next: (res) => {
+        this.isSavingPricing = false;
+        if (res.succeeded) {
+          this.pricingSuccess = 'Fiyatlandırma kaldırıldı.';
+          this.currentPricing = null;
+          setTimeout(() => this.closePricingModal(), 1200);
+        }
+      },
+      error: () => { this.isSavingPricing = false; }
     });
   }
 

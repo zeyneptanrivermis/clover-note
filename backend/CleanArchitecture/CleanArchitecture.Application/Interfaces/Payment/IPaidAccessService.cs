@@ -15,10 +15,6 @@ public interface IPaidAccessService
 {
     // ── Satın Alma Akışı ────────────────────────────────────────────────
 
-    /// <summary>
-    /// Belirtilen kaynağın Stripe Checkout URL'sini oluşturur.
-    /// Kaynakta fiyatlandırma tanımlı olmalıdır.
-    /// </summary>
     Task<Response<CheckoutSessionDto>> CreateCheckoutSessionAsync(
         PaidResourceType resourceType,
         Guid resourceId,
@@ -78,4 +74,7 @@ public interface IPaidAccessService
 
     /// <summary>Belirli bir kaynağın aktif fiyat bilgisini döner. Yoksa null.</summary>
     Task<Response<ResourcePricingDto?>> GetPricingAsync(PaidResourceType resourceType, Guid resourceId);
+
+    /// <summary>Stripe session ID'yi doğrular, ödeme tamamlandıysa erişim kaydı oluşturur.</summary>
+    Task<Response<object>> VerifyAndRecordSessionAsync(string sessionId);
 }

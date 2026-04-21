@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../features/auth/auth.service';
+import { ResourcePricing } from './payment.service';
 
 export type VisibilityType = 'Public' | 'Private' | 'FollowersOnly';
 
@@ -32,6 +33,9 @@ export interface NoteListItem {
   likeCount: number;
   viewCount: number;
   isLikedByMe: boolean;
+  isPaid?: boolean;
+  hasAccess?: boolean;
+  pricing?: ResourcePricing;
 }
 
 export interface ShareNoteRequest {

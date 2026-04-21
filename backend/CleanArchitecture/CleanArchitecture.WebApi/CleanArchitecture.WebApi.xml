@@ -34,11 +34,6 @@
             Mevcut bir erişim iznini iptal eder (Satın alınmış ise Refunded durumuna çeker, Granted ise siler).
             </summary>
         </member>
-        <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.GetMyAccessList">
-            <summary>
-            Giriş yapmış kullanıcının erişim yetkisi olduğu tüm kaynak kayıtlarını listeler.
-            </summary>
-        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.GetAccessListForResource(CleanArchitecture.Core.Enums.PaidResourceType,System.Guid)">
             <summary>
             Sadece kaynak sahibinin görebileceği, o kaynağa erişim yetkisi olan kişileri listeler.
