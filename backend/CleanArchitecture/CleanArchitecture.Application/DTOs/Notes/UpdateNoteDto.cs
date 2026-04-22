@@ -13,7 +13,10 @@ namespace CleanArchitecture.Core.DTOs.Notes
 
         public List<Guid>? TagIds { get; set; }
 
+        public string? Description { get; set; }
         public VisibilityType? Visibility { get; set; }
         public Guid? RepositoryId { get; set; }
+        public bool? IsPaid { get; set; }
+        public decimal? Price { get; set; }
     }
 }

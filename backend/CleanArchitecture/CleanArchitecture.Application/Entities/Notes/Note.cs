@@ -23,7 +23,7 @@ public class Note : AuditableEntity, ISoftDeletable
 
     public string FileType { get; set; } = null!;
 
-    public VisibilityType Visibility { get; set; } = VisibilityType.Private;
+    public VisibilityType Visibility { get; set; } = VisibilityType.Public;
 
     public int ShareCount { get; set; }
 

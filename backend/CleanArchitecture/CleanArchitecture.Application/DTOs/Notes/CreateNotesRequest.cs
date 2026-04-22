@@ -20,6 +20,10 @@ namespace CleanArchitecture.Core.DTOs.Notes
 
         public List<Guid>? TagIds { get; set; }
 
-        public VisibilityType Visibility { get; set; }
+        public VisibilityType Visibility { get; set; } = VisibilityType.Public;
+
+        public bool IsPaid { get; set; } = false;
+
+        public decimal? Price { get; set; }
     }
 }

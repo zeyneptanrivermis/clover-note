@@ -41,7 +41,33 @@ public class EnumController : ControllerBase
 
     private static string FormatEnumName(string name)
     {
-        // "BilgisayarMuhendisligi" → "Bilgisayar Mühendisliği"
+        var mappings = new System.Collections.Generic.Dictionary<string, string>
+        {
+            { "BilgisayarMuhendisligi", "Bilgisayar Mühendisliği" },
+            { "YazilimMuhendisligi", "Yazılım Mühendisliği" },
+            { "ElektrikElektronikMuhendisligi", "Elektrik-Elektronik Mühendisliği" },
+            { "MakineMuhendisligi", "Makine Mühendisliği" },
+            { "EndustriMuhendisligi", "Endüstri Mühendisliği" },
+            { "InsaatMuhendisligi", "İnşaat Mühendisliği" },
+            { "BiyomedikalMuhendisligi", "Biyomedikal Mühendisliği" },
+            { "KimyaMuhendisligi", "Kimya Mühendisliği" },
+            { "MetalurjiVeMalzemeMuhendisligi", "Metalurji ve Malzeme Mühendisliği" },
+            { "VeriBilimi", "Veri Bilimi" },
+            { "YapayZekaMuhendisligi", "Yapay Zeka Mühendisliği" },
+            { "BilisimSistemleriMuhendisligi", "Bilişim Sistemleri Mühendisliği" },
+            { "BilgisayarProgramciligi", "Bilgisayar Programcılığı" },
+            { "ElektronikMuhendisligi", "Elektronik Mühendisliği" },
+            { "MekatronikMuhendisligi", "Mekatronik Mühendisliği" },
+            { "HavacilikVeUzayMuhendisligi", "Havacılık ve Uzay Mühendisliği" },
+            { "Isletme", "İşletme" },
+            { "Iktisat", "İktisat" },
+            { "UluslararasiIliskiler", "Uluslararası İlişkiler" },
+            { "DisHekimligi", "Diş Hekimliği" },
+            { "Diger", "Diğer" }
+        };
+
+        if (mappings.TryGetValue(name, out var formatted)) return formatted;
+
         return System.Text.RegularExpressions.Regex.Replace(name, "(\\B[A-Z])", " $1");
     }
 }

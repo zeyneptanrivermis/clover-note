@@ -104,6 +104,7 @@ namespace CleanArchitecture.Infrastructure.Services
             domainUser ??= await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == user.Id);
             if (domainUser != null)
             {
+                response.AppUserId = domainUser.Id;
                 var refreshTokenEntity = new CleanArchitecture.Core.Entities.Auth.RefreshToken
                 {
                     UserId = domainUser.Id,
@@ -369,9 +370,11 @@ namespace CleanArchitecture.Infrastructure.Services
             var jwtToken = await GenerateJWToken(user);
             _logger.LogInformation("Token refreshed successfully for user {Email} from {IP}", user.Email, ipAddress);
 
+            var domainUserForRefresh = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == user.Id);
             return new AuthenticationResponse
             {
                 Id = Guid.Parse(user.Id),
+                AppUserId = domainUserForRefresh?.Id ?? Guid.Empty,
                 Email = user.Email,
                 UserName = user.UserName,
                 JWToken = new JwtSecurityTokenHandler().WriteToken(jwtToken),

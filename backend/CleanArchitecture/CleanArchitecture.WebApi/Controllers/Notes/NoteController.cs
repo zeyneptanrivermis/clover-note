@@ -134,4 +134,13 @@ public class NotesController : ControllerBase
     {
         return Ok(await _noteService.GetLikedNotesAsync());
     }
+
+    [HttpGet("repository/{repositoryId}")]
+    public async Task<IActionResult> GetRepositoryNotes(Guid repositoryId)
+    {
+        var result = await _noteService.GetRepositoryNotesAsync(repositoryId);
+        if (!result.Succeeded)
+            return BadRequest(result);
+        return Ok(result);
+    }
 }
