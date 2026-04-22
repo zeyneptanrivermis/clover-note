@@ -4,6 +4,41 @@
         <name>CleanArchitecture.WebApi</name>
     </assembly>
     <members>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.SetPricing(CleanArchitecture.Core.DTOs.Payment.CreatePricingDto)">
+            <summary>
+            Kaynak sahibi (Note veya Repository) tarafından fiyatlandırma oluşturulur veya güncellenir.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.DeactivatePricing(CleanArchitecture.Core.Enums.PaidResourceType,System.Guid)">
+            <summary>
+            Fiyatlandırmayı devre dışı bırakır. Artık satın alım yapılamaz (eski satın alanlar etkilenmez).
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.GetPricing(CleanArchitecture.Core.Enums.PaidResourceType,System.Guid)">
+            <summary>
+            Bir kaynağın güncel fiyat durumunu döner.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.CreateCheckoutSession(CleanArchitecture.Core.Enums.PaidResourceType,System.Guid,System.String,System.String)">
+            <summary>
+            Satın alma akışını başlatmak için Stripe Checkout oturumu oluşturur ve Checkout URL döner.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.GrantAccess(CleanArchitecture.Core.DTOs.Payment.GrantAccessDto)">
+            <summary>
+            Kaynak sahibi başka bir kullanıcıya ücretsiz tam erişim izni verir.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.RevokeAccess(System.Guid)">
+            <summary>
+            Mevcut bir erişim iznini iptal eder (Satın alınmış ise Refunded durumuna çeker, Granted ise siler).
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.GetAccessListForResource(CleanArchitecture.Core.Enums.PaidResourceType,System.Guid)">
+            <summary>
+            Sadece kaynak sahibinin görebileceği, o kaynağa erişim yetkisi olan kişileri listeler.
+            </summary>
+        </member>
         <member name="T:CleanArchitecture.WebApi.Services.SignalRNotifier">
             <summary>
             WebApi-layer implementation of IRealTimeNotifier using SignalR hub context.

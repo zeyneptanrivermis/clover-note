@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.IO;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.DTOs.Notes;
 using CleanArchitecture.Core.DTOs.Payment;
@@ -12,7 +13,6 @@ using CleanArchitecture.Core.Wrappers;
 using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
-using System.IO;
 using CleanArchitecture.Core.Enums;
 using CleanArchitecture.Core.Interfaces.Payment;
 namespace CleanArchitecture.Infrastructure.Services;
@@ -23,17 +23,20 @@ public class NoteService : INoteService
     private readonly INoteStorage _noteStorage;
     private readonly IUserContext _userContext;
     private readonly INotificationService _notificationService;
+    private readonly IPaidAccessService _paidAccessService;
 
     public NoteService(
         ApplicationDbContext dbContext,
         INoteStorage noteStorage,
         IUserContext userContext,
-        INotificationService notificationService)
+        INotificationService notificationService,
+        IPaidAccessService paidAccessService)
     {
         _dbContext = dbContext;
         _noteStorage = noteStorage;
         _userContext = userContext;
         _notificationService = notificationService;
+        _paidAccessService = paidAccessService;
     }
 
     public async Task<Response<object>> CreateNoteAsync(CreateNoteDto dto)
@@ -339,38 +342,49 @@ public class NoteService : INoteService
             }
         }
         // Public - everyone has access
+        
+        // 🔐 Ödeme Kontrolü (Paywall)
+        var hasAccess_Paid = await _paidAccessService.HasAccessAsync(PaidResourceType.Note, noteId, userId);
+        
+        // Fiyat Bilgisini Çek (Frontend'de "Satın Al" butonu göstermek için lazım)
+        var pricingResponse = await _paidAccessService.GetPricingAsync(PaidResourceType.Note, noteId);
+        var pricing = pricingResponse.Data;
 
-        // 🔹 2. Azure file list
+        // 🔹 2. Azure file list (Sadece erişimi varsa veya sahibi ise)
         var prefix = $"{note.CreatorId}/{note.Id}/";
+        var files = new List<string>();
 
-        var files = await _noteStorage.GetNoteFilesAsync("notes", prefix);
-
-        // 🔹 3. fallback (eski sistem)
-        if (!files.Any() && !string.IsNullOrEmpty(note.FileUrl))
+        if (hasAccess_Paid) 
         {
-            files.Add(note.FileUrl);
+            files = await _noteStorage.GetNoteFilesAsync("notes", prefix);
+            
+            // 🔹 3. fallback (eski sistem)
+            if (!files.Any() && !string.IsNullOrEmpty(note.FileUrl))
+            {
+                files.Add(note.FileUrl);
+            }
         }
 
-        // 🔹 4. DTO
-        var fileUrl = note.FileUrl;
-        if (!string.IsNullOrEmpty(fileUrl))
+        // 🔹 4. DTO hazırlığı
+        string fileUrl_Result = "";
+        if (hasAccess_Paid && !string.IsNullOrEmpty(note.FileUrl))
         {
+            fileUrl_Result = note.FileUrl;
             try
             {
-                var uri = new Uri(fileUrl);
+                var uri = new Uri(fileUrl_Result);
                 var notesIdx = uri.AbsolutePath.IndexOf("/notes/");
                 var blobName = notesIdx >= 0
                     ? uri.AbsolutePath.Substring(notesIdx + 7)
                     : uri.AbsolutePath.TrimStart('/');
-                Console.WriteLine($"[OpenNote] blobName={blobName}");
-                var sasUrl = await _noteStorage.GenerateSasUrlAsync("notes", blobName, System.TimeSpan.FromMinutes(15));
-                Console.WriteLine($"[OpenNote] sasUrl={(sasUrl ?? "NULL")}");
+                
+                var sasUrl = await _noteStorage.GenerateSasUrlAsync("notes", blobName, TimeSpan.FromMinutes(15));
                 if (!string.IsNullOrEmpty(sasUrl))
                 {
-                    fileUrl = sasUrl;
+                    fileUrl_Result = sasUrl;
                 }
             }
-            catch (Exception ex) { Console.WriteLine($"[OpenNote] SAS exception: {ex.Message}"); }
+            catch { /* SAS hatası */ }
         }
 
         // 🔹 4. Performanlı istatistik çekimi (Subquery)
@@ -389,7 +403,7 @@ public class NoteService : INoteService
             Id = note.Id,
             Title = note.Title,
             Description = note.Description,
-            FileUrl = fileUrl,
+            FileUrl = fileUrl_Result, // Yetki yoksa boş döner
             FileType = note.FileType,
             Visibility = note.Visibility.ToString(),
             RepositoryId = note.RepositoryId,
@@ -402,7 +416,12 @@ public class NoteService : INoteService
             LikeCount = stats?.LikeCount ?? 0,
             ViewCount = stats?.ViewCount ?? 0,
             CommentCount = stats?.CommentCount ?? 0,
-            IsLikedByMe = stats?.IsLikedByMe ?? false
+            IsLikedByMe = stats?.IsLikedByMe ?? false,
+            
+            // ── Paywall DTO Alanları ──
+            IsPaid = pricing != null,
+            HasAccess = hasAccess_Paid,
+            Pricing = pricing
         };
 
         return new Response<NoteListDto>(dto);
