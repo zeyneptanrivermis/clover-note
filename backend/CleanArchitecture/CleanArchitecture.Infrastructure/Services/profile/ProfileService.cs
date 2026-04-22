@@ -73,10 +73,11 @@ public class ProfileService : IProfileService
                 userName = appUser?.UserName,
                 bio = user.Profile?.Bio,
                 universityName = user.Profile?.University?.ToString(),
-                departmentName = user.Profile?.Department?.ToString(),
+                departmentName = user.Profile?.Department != null ? FormatEnumName(user.Profile.Department.ToString()) : null,
                 avatarUrl = user.Profile?.AvatarUrl,
                 isPrivate = user.Profile?.IsPrivate ?? false,
                 interests = user.UserInterests.Select(i => (int)i.Interest).ToList(),
+                interestNames = user.UserInterests.Select(i => FormatEnumName(i.Interest.ToString())).ToList(),
                 followerCount = followerCount,
                 followingCount = followingCount,
                 notesCount = notesCount,
@@ -175,12 +176,64 @@ public class ProfileService : IProfileService
             user.Profile?.AvatarUrl,
             IsPrivate = user.Profile?.IsPrivate ?? false,
             Interests = user.UserInterests.Select(i => i.Interest.ToString()).Distinct().ToList(),
+            InterestNames = user.UserInterests.Select(i => FormatEnumName(i.Interest.ToString())).Distinct().ToList(),
             FollowersCount = followerCount,
             FollowingCount = followingCount,
             NotesCount = notesCount,
             LikesCount = likesCount,
             FollowStatus = (int)followStatus
         });
+    }
+
+    private string FormatEnumName(string name)
+    {
+        var mappings = new Dictionary<string, string>
+        {
+            // Departments
+            { "BilgisayarMuhendisligi", "Bilgisayar Mühendisliği" },
+            { "YazilimMuhendisligi", "Yazılım Mühendisliği" },
+            { "ElektrikElektronikMuhendisligi", "Elektrik-Elektronik Mühendisliği" },
+            { "MakineMuhendisligi", "Makine Mühendisliği" },
+            { "EndustriMuhendisligi", "Endüstri Mühendisliği" },
+            { "InsaatMuhendisligi", "İnşaat Mühendisliği" },
+            { "BiyomedikalMuhendisligi", "Biyomedikal Mühendisliği" },
+            { "KimyaMuhendisligi", "Kimya Mühendisliği" },
+            { "MetalurjiVeMalzemeMuhendisligi", "Metalurji ve Malzeme Mühendisliği" },
+            { "VeriBilimi", "Veri Bilimi" },
+            { "YapayZekaMuhendisligi", "Yapay Zeka Mühendisliği" },
+            { "BilisimSistemleriMuhendisligi", "Bilişim Sistemleri Mühendisliği" },
+            { "BilgisayarProgramciligi", "Bilgisayar Programcılığı" },
+            { "ElektronikMuhendisligi", "Elektronik Mühendisliği" },
+            { "MekatronikMuhendisligi", "Mekatronik Mühendisliği" },
+            { "HavacilikVeUzayMuhendisligi", "Havacılık ve Uzay Mühendisliği" },
+            { "Isletme", "İşletme" },
+            { "Iktisat", "İktisat" },
+            { "UluslararasiIliskiler", "Uluslararası İlişkiler" },
+            { "DisHekimligi", "Diş Hekimliği" },
+            { "Diger", "Diğer" },
+            
+            // Interests
+            { "Yazilim", "Yazılım" },
+            { "Muzik", "Müzik" },
+            { "Fotograf", "Fotoğraf" },
+            { "Balikcilik", "Balıkçılık" },
+            { "KuşGozlemi", "Kuş Gözlemi" },
+            { "Satranc", "Satranç" },
+            { "Gonulluluk", "Gönüllülük" },
+            { "KendinYap", "Kendin Yap" },
+            { "Dikiş", "Dikiş" },
+            { "Sihirbazlik", "Sihirbazlık" },
+            { "Muhendislik", "Mühendislik" },
+            { "YabanciDil", "Yabancı Dil" },
+            { "Siir", "Şiir" },
+            { "ModelYapimi", "Model Yapımı" },
+            { "MasaOyunlari", "Masa Oyunları" },
+            { "KagitOyunlari", "Kağıt Oyunları" },
+            { "Aşçılık", "Aşçılık" }
+        };
+
+        if (mappings.TryGetValue(name, out var formatted)) return formatted;
+        return System.Text.RegularExpressions.Regex.Replace(name, "(\\B[A-Z])", " $1");
     }
 
     public async Task<Response<string>> UpdateProfileAsync(UpdateProfileRequest request)
