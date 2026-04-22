@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.DTOs.Notes;
+using CleanArchitecture.Core.DTOs.Payment;
 using CleanArchitecture.Core.Entities.Interactions;
 using CleanArchitecture.Core.Entities.Notes;
 using CleanArchitecture.Core.Interfaces;
@@ -13,6 +14,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.IO;
 using CleanArchitecture.Core.Enums;
+using CleanArchitecture.Core.Interfaces.Payment;
 namespace CleanArchitecture.Infrastructure.Services;
 
 public class NoteService : INoteService
@@ -102,7 +104,19 @@ public class NoteService : INoteService
         _dbContext.Notes.Add(note);
         await _dbContext.SaveChangesAsync();
 
-        // 🔹 6. Minimal response dön
+        // 🔹 6. Ücretli not ise fiyatlandırma ayarla
+        if (dto.IsPaid && dto.Price.HasValue && dto.Price.Value > 0)
+        {
+            await _paidAccessService.SetPricingAsync(new CreatePricingDto
+            {
+                ResourceType = PaidResourceType.Note,
+                ResourceId = note.Id,
+                UnitAmount = (long)(dto.Price.Value * 100),
+                Currency = "try"
+            });
+        }
+
+        // 🔹 7. Minimal response dön
         var result = new
         {
             note.Id,
@@ -147,7 +161,9 @@ public class NoteService : INoteService
                 LikeCount = n.Likes.Count,
                 ViewCount = n.Views.Count,
                 CommentCount = n.Comments.Count(c => c.DeletedAt == null),
-                IsLikedByMe = n.Likes.Any(l => l.UserId == userId)
+                IsLikedByMe = n.Likes.Any(l => l.UserId == userId),
+                IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
+                HasAccess = true, // Kendi notu olduğu için her zaman erişimi var
             })
             .ToListAsync();
 
@@ -176,6 +192,12 @@ public class NoteService : INoteService
         if (!string.IsNullOrEmpty(dto.Title) && note.Title != dto.Title)
         {
             note.Title = dto.Title;
+            isUpdated = true;
+        }
+
+        if (dto.Description != null && note.Description != dto.Description)
+        {
+            note.Description = dto.Description;
             isUpdated = true;
         }
 
@@ -257,7 +279,26 @@ public class NoteService : INoteService
             await _dbContext.SaveChangesAsync();
         }
 
-        // 🔹 6. Minimal response dön
+        // 🔹 6. Ücretli not güncelleme
+        if (dto.IsPaid.HasValue && dto.Price.HasValue)
+        {
+            if (dto.IsPaid.Value && dto.Price.Value > 0)
+            {
+                await _paidAccessService.SetPricingAsync(new CreatePricingDto
+                {
+                    ResourceType = PaidResourceType.Note,
+                    ResourceId = note.Id,
+                    UnitAmount = (long)(dto.Price.Value * 100),
+                    Currency = "try"
+                });
+            }
+            else
+            {
+                await _paidAccessService.DeactivatePricingAsync(PaidResourceType.Note, note.Id);
+            }
+        }
+
+        // 🔹 7. Minimal response dön
         var result = new
         {
             note.Id,
@@ -591,7 +632,52 @@ public class NoteService : INoteService
                 LikeCount = n.Likes.Count,
                 ViewCount = n.Views.Count,
                 CommentCount = n.Comments.Count(c => c.DeletedAt == null),
-                IsLikedByMe = n.Likes.Any(l => l.UserId == currentUserId)
+                IsLikedByMe = n.Likes.Any(l => l.UserId == currentUserId),
+                IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
+                HasAccess = n.CreatorId == currentUserId || _dbContext.PaidResourceAccesses.Any(a => a.UserId == currentUserId && a.ResourceType == PaidResourceType.Note && a.ResourceId == n.Id && a.Status != PaidAccessStatus.Refunded),
+            })
+            .ToListAsync();
+
+        return new Response<List<NoteListDto>>(notes);
+    }
+
+    public async Task<Response<List<NoteListDto>>> GetRepositoryNotesAsync(Guid repositoryId)
+    {
+        var userId = _userContext.UserId;
+
+        var isMember = await _dbContext.RepositoryMembers
+            .AnyAsync(m => m.RepositoryId == repositoryId && m.UserId == userId);
+
+        if (!isMember)
+            return new Response<List<NoteListDto>>("Bu depoya erişim izniniz yok.");
+
+        var notes = await _dbContext.Notes
+            .Where(n => n.RepositoryId == repositoryId && n.DeletedAt == null)
+            .Include(n => n.Repository)
+            .Include(n => n.Creator)
+                .ThenInclude(u => u.Profile)
+            .OrderByDescending(n => n.Created)
+            .Select(n => new NoteListDto
+            {
+                Id = n.Id,
+                Title = n.Title,
+                Description = n.Description,
+                FileUrl = n.FileUrl,
+                FileType = n.FileType,
+                Visibility = n.Visibility.ToString(),
+                RepositoryId = n.RepositoryId,
+                RepositoryName = n.Repository != null ? n.Repository.Name : null,
+                CreatorId = n.CreatorId,
+                CreatorName = $"{n.Creator.Name} {n.Creator.Surname}".Trim(),
+                CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
+                CreatedAt = n.Created,
+                Tags = new List<string>(),
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                CommentCount = n.Comments.Count(c => c.DeletedAt == null),
+                IsLikedByMe = n.Likes.Any(l => l.UserId == userId),
+                IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
+                HasAccess = n.CreatorId == userId || _dbContext.PaidResourceAccesses.Any(a => a.UserId == userId && a.ResourceType == PaidResourceType.Note && a.ResourceId == n.Id && a.Status != PaidAccessStatus.Refunded),
             })
             .ToListAsync();
 
@@ -631,7 +717,9 @@ public class NoteService : INoteService
                 LikeCount = n.Likes.Count,
                 ViewCount = n.Views.Count,
                 CommentCount = n.Comments.Count(c => c.DeletedAt == null),
-                IsLikedByMe = true
+                IsLikedByMe = true,
+                IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
+                HasAccess = n.CreatorId == userId || _dbContext.PaidResourceAccesses.Any(a => a.UserId == userId && a.ResourceType == PaidResourceType.Note && a.ResourceId == n.Id && a.Status != PaidAccessStatus.Refunded),
             })
             .ToListAsync();
 
