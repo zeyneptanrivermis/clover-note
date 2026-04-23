@@ -6,6 +6,12 @@ using CleanArchitecture.Infrastructure.Contexts;
 using CleanArchitecture.Infrastructure.Models;
 using CleanArchitecture.Infrastructure.Services;
 using CleanArchitecture.Infrastructure.Services.Payment;
+using CleanArchitecture.Core.Interfaces.Notes;
+using CleanArchitecture.Application.Interfaces;
+using CleanArchitecture.Core.Interfaces.Service;
+using CleanArchitecture.Application.Services;
+using CleanArchitecture.Core.Interfaces.Community;
+using CleanArchitecture.Infrastructure.Services.Community;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -108,6 +114,16 @@ namespace CleanArchitecture.Infrastructure
             services.AddTransient<IDateTimeService, DateTimeService>();
             services.AddTransient<IEmailService, EmailService>();
 
+            services.AddScoped<INoteService, NoteService>();
+            services.AddScoped<INoteStorage, NoteStorage>();
+            services.AddScoped<IUserContext, UserContext>();
+            services.AddScoped<IRepositoryService, RepositoryService>();
+            services.AddScoped<IRepositoryMemberService, RepositoryMemberService>();
+            services.AddScoped<IRepositoryInvitationService, RepositoryInvitationService>();
+            services.AddScoped<ICommunityService, CommunityService>();
+            services.AddScoped<ICommunityMemberService, CommunityMemberService>();
+            services.AddScoped<ICommunityInvitationService, CommunityInvitationService>();
+            services.AddScoped<BlobStorageService>();
 
             #region Repositories
             // services.AddTransient(typeof(IGenericRepositoryAsync<>), typeof(GenericRepositoryAsync<>));

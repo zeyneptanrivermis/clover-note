@@ -15,12 +15,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using System;
-using CleanArchitecture.Core.Interfaces.Notes;
-using CleanArchitecture.Application.Interfaces;
-using CleanArchitecture.Core.Interfaces.Service;
-using CleanArchitecture.Application.Services;
-using CleanArchitecture.Core.Interfaces.Community;
-using CleanArchitecture.Infrastructure.Services.Community;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -54,20 +48,9 @@ builder.Services.AddControllers(options =>
 builder.Services.AddApiVersioningExtension();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<IAuthenticatedUserService, AuthenticatedUserService>();
-builder.Services.AddScoped<BlobStorageService>();
 builder.Services.AddSignalR();
+builder.Services.AddScoped<IAuthenticatedUserService, AuthenticatedUserService>();
 builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
-builder.Services.AddScoped<INoteService, NoteService>();
-builder.Services.AddScoped<INoteStorage, NoteStorage>();
-builder.Services.AddScoped<IUserContext, UserContext>();
-builder.Services.AddScoped<IRepositoryService, RepositoryService>();
-builder.Services.AddScoped<IRepositoryMemberService, RepositoryMemberService>();
-builder.Services.AddScoped<IRepositoryInvitationService, RepositoryInvitationService>();
-builder.Services.AddScoped<ICommunityService, CommunityService>();
-builder.Services.AddScoped<ICommunityMemberService, CommunityMemberService>();
-builder.Services.AddScoped<ICommunityInvitationService, CommunityInvitationService>();
-
 
 //Build the application
 var app = builder.Build();
