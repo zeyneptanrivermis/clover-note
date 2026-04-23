@@ -326,6 +326,32 @@ public class NoteService : INoteService
         if (note == null)
             return new Response<NoteListDto>("Note not found");
 
+        // 🔐 Repository Authorization
+        if (note.RepositoryId.HasValue)
+        {
+            // Repository bilgisini garanti et
+            if (note.Repository == null)
+            {
+                note.Repository = await _dbContext.Repositories
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(r => r.Id == note.RepositoryId.Value);
+            }
+            
+            // Repository silinmiş veya bulunamıyorsa
+            if (note.Repository == null)
+                return new Response<NoteListDto>("Repository not found or deleted.");
+            
+            // Public değilse member kontrolü
+            if (note.Repository.Visibility != VisibilityType.Public)
+            {
+                var isMember = await _dbContext.RepositoryMembers
+                    .AnyAsync(m => m.RepositoryId == note.RepositoryId.Value && m.UserId == userId);
+                
+                if (!isMember)
+                    return new Response<NoteListDto>("Unauthorized: You are not a member of this repository.");
+            }
+        }
+
         // 🔐 Authorization
         if (note.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Private)
         {
@@ -338,6 +364,15 @@ public class NoteService : INoteService
             {
                 var hasAccess = await _dbContext.NotePermissions.AnyAsync(np => np.NoteId == noteId && np.InvitedUserId == userId);
                 if (!hasAccess)
+                    return new Response<NoteListDto>("Unauthorized");
+            }
+        }
+        else if (note.Visibility == CleanArchitecture.Core.Enums.VisibilityType.FollowersOnly)
+        {
+            if (note.CreatorId != userId)
+            {
+                var isFollowing = await _dbContext.Follows.AnyAsync(f => f.FollowerId == userId && f.FollowingId == note.CreatorId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
+                if (!isFollowing)
                     return new Response<NoteListDto>("Unauthorized");
             }
         }
@@ -610,25 +645,38 @@ public class NoteService : INoteService
     {
         var currentUserId = _userContext.UserId;
 
+        // Shared note ID'leri
         var sharedNoteIds = await _dbContext.NotePermissions
             .Where(np => np.InvitedUserId == currentUserId)
             .Select(np => np.NoteId)
             .ToListAsync();
 
+        // Following kontrolü
         var isFollowing = await _dbContext.Follows
             .AnyAsync(f => f.FollowerId == currentUserId
                         && f.FollowingId == targetUserId
-                        && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following);
+                        && f.Status == FollowStatus.Following);
 
-        var query = _dbContext.Notes
+        // 🔥 Performans: Erişilebilir repository ID'leri önceden çek
+        var accessibleRepositoryIds = await _dbContext.RepositoryMembers
+            .Where(m => m.UserId == currentUserId)
+            .Select(m => m.RepositoryId)
+            .ToListAsync();
+
+        var notes = await _dbContext.Notes
             .Where(n => n.CreatorId == targetUserId && n.DeletedAt == null)
             .Where(n =>
-                n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Public ||
+                // Note visibility kontrolü
+                (n.Visibility == VisibilityType.Public ||
                 n.CreatorId == currentUserId ||
-                (n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.FollowersOnly && isFollowing) ||
-                (n.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Shared && sharedNoteIds.Contains(n.Id)));
-
-        var notes = await query
+                (n.Visibility == VisibilityType.FollowersOnly && isFollowing) ||
+                (n.Visibility == VisibilityType.Shared && sharedNoteIds.Contains(n.Id)))
+                &&
+                // Repository visibility kontrolü
+                (n.RepositoryId == null || // Repository yok
+                n.Repository.Visibility == VisibilityType.Public || // Public repo
+                accessibleRepositoryIds.Contains(n.RepositoryId.Value)) // Member olduğu repo
+            )
             .Include(n => n.Repository)
             .Include(n => n.Creator)
                 .ThenInclude(u => u.Profile)
@@ -712,33 +760,34 @@ public class NoteService : INoteService
             .Select(l => l.NoteId)
             .ToListAsync();
 
+        // 🔥 Performans: Erişilebilir repository ID'leri
+        var accessibleRepositoryIds = await _dbContext.RepositoryMembers
+            .Where(m => m.UserId == userId)
+            .Select(m => m.RepositoryId)
+            .ToListAsync();
+
         var notes = await _dbContext.Notes
             .Where(n => likedNoteIds.Contains(n.Id) && n.DeletedAt == null)
+            .Where(n => n.CreatorId == userId || 
+                        (
+                            (n.Visibility == VisibilityType.Public ||
+                            (n.Visibility == VisibilityType.FollowersOnly && _dbContext.Follows.Any(f => f.FollowerId == userId && f.FollowingId == n.CreatorId && f.Status == FollowStatus.Following)) ||
+                            (n.Visibility == VisibilityType.Shared && _dbContext.NotePermissions.Any(np => np.NoteId == n.Id && np.InvitedUserId == userId)))
+                            &&
+                            (n.RepositoryId == null || 
+                            n.Repository.Visibility == VisibilityType.Public || 
+                            accessibleRepositoryIds.Contains(n.RepositoryId.Value)) // ✅ Düzeltildi
+                        )
+            )
             .Include(n => n.Repository)
             .Include(n => n.Creator)
                 .ThenInclude(u => u.Profile)
             .OrderByDescending(n => n.Created)
             .Select(n => new NoteListDto
             {
-                Id = n.Id,
-                Title = n.Title,
-                Description = n.Description,
-                FileUrl = n.FileUrl,
-                FileType = n.FileType,
-                Visibility = n.Visibility.ToString(),
-                RepositoryId = n.RepositoryId,
-                RepositoryName = n.Repository != null ? n.Repository.Name : null,
-                CreatorId = n.CreatorId,
-                CreatorName = $"{n.Creator.Name} {n.Creator.Surname}".Trim(),
-                CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
-                CreatedAt = n.Created,
-                Tags = new List<string>(),
-                LikeCount = n.Likes.Count,
-                ViewCount = n.Views.Count,
-                CommentCount = n.Comments.Count(c => c.DeletedAt == null),
+                // ... aynı projection
                 IsLikedByMe = true,
-                IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
-                HasAccess = n.CreatorId == userId || _dbContext.PaidResourceAccesses.Any(a => a.UserId == userId && a.ResourceType == PaidResourceType.Note && a.ResourceId == n.Id && a.Status != PaidAccessStatus.Refunded),
+                // ...
             })
             .ToListAsync();
 

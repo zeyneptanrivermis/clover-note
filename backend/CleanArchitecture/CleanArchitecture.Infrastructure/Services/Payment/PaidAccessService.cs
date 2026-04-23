@@ -96,26 +96,46 @@ public class PaidAccessService : IPaidAccessService
         string customerEmail)
     {
         // Aynı session iki kez işlenmemesi için kontrol
-        var exists = await _db.PaidResourceAccesses
+        var isSessionProcessed = await _db.PaidResourceAccesses
             .AnyAsync(a => a.StripeSessionId == stripeSessionId);
 
-        if (exists) return;
+        if (isSessionProcessed) return;
 
-        var access = new PaidResourceAccess
+        var existingAccess = await _db.PaidResourceAccesses
+            .FirstOrDefaultAsync(a => a.UserId == buyerUserId && a.ResourceType == resourceType && a.ResourceId == resourceId);
+
+        if (existingAccess != null)
         {
-            UserId               = buyerUserId,
-            ResourceType         = resourceType,
-            ResourceId           = resourceId,
-            Status               = PaidAccessStatus.Purchased,
-            StripeSessionId      = stripeSessionId,
-            StripePaymentIntentId = stripePaymentIntentId,
-            AmountPaid           = amountTotal,
-            Currency             = currency.ToLowerInvariant(),
-            StripeCustomerEmail  = customerEmail,
-            GrantedAt            = DateTime.UtcNow
-        };
+            // Kullanıcı daha önceden refund edildiyse tekrar satın almıştır, update edelim.
+            existingAccess.Status               = PaidAccessStatus.Purchased;
+            existingAccess.StripeSessionId      = stripeSessionId;
+            existingAccess.StripePaymentIntentId = stripePaymentIntentId;
+            existingAccess.AmountPaid           = amountTotal;
+            existingAccess.Currency             = currency.ToLowerInvariant();
+            existingAccess.StripeCustomerEmail  = customerEmail;
+            existingAccess.GrantedAt            = DateTime.UtcNow;
 
-        _db.PaidResourceAccesses.Add(access);
+            _db.PaidResourceAccesses.Update(existingAccess);
+        }
+        else
+        {
+            var access = new PaidResourceAccess
+            {
+                UserId               = buyerUserId,
+                ResourceType         = resourceType,
+                ResourceId           = resourceId,
+                Status               = PaidAccessStatus.Purchased,
+                StripeSessionId      = stripeSessionId,
+                StripePaymentIntentId = stripePaymentIntentId,
+                AmountPaid           = amountTotal,
+                Currency             = currency.ToLowerInvariant(),
+                StripeCustomerEmail  = customerEmail,
+                GrantedAt            = DateTime.UtcNow
+            };
+
+            _db.PaidResourceAccesses.Add(access);
+        }
+
         await _db.SaveChangesAsync();
     }
 
@@ -139,30 +159,41 @@ public class PaidAccessService : IPaidAccessService
         if (!targetExists)
             return new Response<object>("Hedef kullanıcı bulunamadı.");
 
-        // 3. Zaten erişimi var mı?
-        var alreadyGranted = await _db.PaidResourceAccesses
-            .AnyAsync(a =>
+        // 3. Zaten erişimi var mı / Yeniden izin verilebilir mi?
+        var existingAccess = await _db.PaidResourceAccesses
+            .FirstOrDefaultAsync(a =>
                 a.UserId       == dto.TargetUserId &&
                 a.ResourceType == dto.ResourceType &&
-                a.ResourceId   == dto.ResourceId   &&
-                a.Status       != PaidAccessStatus.Refunded);
+                a.ResourceId   == dto.ResourceId);
 
-        if (alreadyGranted)
-            return new Response<object>("Bu kullanıcı zaten bu kaynağa erişim sahibi.");
-
-        var access = new PaidResourceAccess
+        if (existingAccess != null)
         {
-            UserId       = dto.TargetUserId,
-            ResourceType = dto.ResourceType,
-            ResourceId   = dto.ResourceId,
-            Status       = PaidAccessStatus.Granted,
-            GrantedAt    = DateTime.UtcNow
-        };
+            if (existingAccess.Status != PaidAccessStatus.Refunded)
+                return new Response<object>("Bu kullanıcı zaten bu kaynağa erişim sahibi.");
+            
+            // Refund edildiyse, tekrar ücretsiz erişim olarak güncelliyoruz.
+            existingAccess.Status = PaidAccessStatus.Granted;
+            existingAccess.GrantedAt = DateTime.UtcNow;
+            
+            _db.PaidResourceAccesses.Update(existingAccess);
+        }
+        else
+        {
+            var access = new PaidResourceAccess
+            {
+                UserId       = dto.TargetUserId,
+                ResourceType = dto.ResourceType,
+                ResourceId   = dto.ResourceId,
+                Status       = PaidAccessStatus.Granted,
+                GrantedAt    = DateTime.UtcNow
+            };
 
-        _db.PaidResourceAccesses.Add(access);
+            _db.PaidResourceAccesses.Add(access);
+        }
+
         await _db.SaveChangesAsync();
 
-        return new Response<object>(new { accessId = access.Id }, "Erişim başarıyla verildi.");
+        return new Response<object>(new { targetId = dto.TargetUserId }, "Erişim başarıyla verildi.");
     }
 
     /// <summary>
@@ -210,11 +241,13 @@ public class PaidAccessService : IPaidAccessService
         // 1. Sahibi her zaman erişebilir
         if (await IsOwnerAsync(resourceType, resourceId, userId)) return true;
 
-        // 2. Fiyatlandırma yoksa kaynak ücretsiz demektir
-        var isPaid = await _db.ResourcePricings
-            .AnyAsync(p => p.ResourceType == resourceType && p.ResourceId == resourceId && p.IsActive);
+        // 2. Fiyatlandırma kaydı HİÇ oluşturulmamışsa kaynak ücretsiz demektir
+        var hasPricingRecord = await _db.ResourcePricings
+            .AnyAsync(p => p.ResourceType == resourceType && p.ResourceId == resourceId);
 
-        if (!isPaid) return true;
+        // Eğer hiçbir zaman fiyat biçilmediyse ücretsizdir.
+        // Ama fiyat biçildiyse (IsActive = false olsa dahi), kilitlidir. (Yalnızca eski alanlar erişebilir veya satışı durmuştur)
+        if (!hasPricingRecord) return true;
 
         // 3. Satın almış veya ücretsiz izin verilmiş mi?
         return await _db.PaidResourceAccesses
