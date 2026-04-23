@@ -4,6 +4,61 @@
         <name>CleanArchitecture.WebApi</name>
     </assembly>
     <members>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.Create(CleanArchitecture.Core.DTOs.Community.CreateCommunityRequest)">
+            <summary>
+            Create a Community and become owner.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.GetAll">
+            <summary>
+            List ALL Communitites
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.GetById(System.Guid)">
+            <summary>
+            Get information of a community.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.Join(System.Guid)">
+            <summary>
+            Joins a community if it's public.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.Leave(System.Guid)">
+            <summary>
+            Leave a community if you are not the owner.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.Delete(System.Guid)">
+            <summary>
+            Delete a community if you are the owner.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityInvitationController.Invite(System.Guid,System.Guid,CleanArchitecture.Core.Enums.CommunityMemberRole)">
+            <summary>
+            Invite a user to a community.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityInvitationController.Accept(System.Guid)">
+            <summary>
+            Accept an invitation to join a community.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityInvitationController.Decline(System.Guid)">
+            <summary>
+            Decline an invitation to join a community.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityInvitationController.GetMyInvitations">
+            <summary>
+            Get current user's pending invitations.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityInvitationController.CancelInvitation(System.Guid)">
+            <summary>
+            Cancel a sent invitation.
+            </summary>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.SetPricing(CleanArchitecture.Core.DTOs.Payment.CreatePricingDto)">
             <summary>
             Kaynak sahibi (Note veya Repository) tarafından fiyatlandırma oluşturulur veya güncellenir.

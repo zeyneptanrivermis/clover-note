@@ -65,6 +65,9 @@ builder.Services.AddScoped<IRepositoryService, RepositoryService>();
 builder.Services.AddScoped<IRepositoryMemberService, RepositoryMemberService>();
 builder.Services.AddScoped<IRepositoryInvitationService, RepositoryInvitationService>();
 builder.Services.AddScoped<ICommunityService, CommunityService>();
+builder.Services.AddScoped<ICommunityMemberService, CommunityMemberService>();
+builder.Services.AddScoped<ICommunityInvitationService, CommunityInvitationService>();
+
 
 //Build the application
 var app = builder.Build();

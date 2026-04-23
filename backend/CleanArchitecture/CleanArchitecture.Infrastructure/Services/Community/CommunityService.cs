@@ -29,6 +29,11 @@ namespace CleanArchitecture.Infrastructure.Services.Community
         {
             var userId = _userContext.UserId;
 
+            if (request.Visibility == VisibilityType.FollowersOnly)
+            {
+                return new Response<CommunityDto>("Communities cannot be set to 'Followers Only' visibility. Please choose Public, Private, or Shared.");
+            }
+
             var community = new CleanArchitecture.Core.Entities.Communities.Community
             {
                 Id = Guid.NewGuid(),
@@ -74,6 +79,8 @@ namespace CleanArchitecture.Infrastructure.Services.Community
 
             var communities = await _dbContext.Communities
                 .Where(c => c.IsActive && c.DeletedAt == null)
+                .Where(c => c.Visibility != VisibilityType.Private || 
+                           _dbContext.CommunityMembers.Any(m => m.CommunityId == c.Id && m.UserId == userId))
                 .Select(c => new CommunityDto
                 {
                     Id = c.Id,
@@ -103,6 +110,16 @@ namespace CleanArchitecture.Infrastructure.Services.Community
             if (community == null)
             {
                 return new Response<CommunityDto>("Community not found.");
+            }
+
+            // Check privacy
+            if (community.Visibility == VisibilityType.Private)
+            {
+                var isMember = await _dbContext.CommunityMembers.AnyAsync(m => m.CommunityId == id && m.UserId == userId);
+                if (!isMember)
+                {
+                    return new Response<CommunityDto>("This community is private.");
+                }
             }
 
             var dto = new CommunityDto
