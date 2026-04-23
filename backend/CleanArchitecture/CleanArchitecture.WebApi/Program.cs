@@ -19,6 +19,9 @@ using CleanArchitecture.Core.Interfaces.Notes;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.Interfaces.Service;
 using CleanArchitecture.Application.Services;
+using CleanArchitecture.Core.Interfaces.Community;
+using CleanArchitecture.Infrastructure.Services.Community;
+
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCors(options =>
@@ -61,6 +64,8 @@ builder.Services.AddScoped<IUserContext, UserContext>();
 builder.Services.AddScoped<IRepositoryService, RepositoryService>();
 builder.Services.AddScoped<IRepositoryMemberService, RepositoryMemberService>();
 builder.Services.AddScoped<IRepositoryInvitationService, RepositoryInvitationService>();
+builder.Services.AddScoped<ICommunityService, CommunityService>();
+
 //Build the application
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())

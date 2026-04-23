@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using CleanArchitecture.Core.DTOs.Community;
+using CleanArchitecture.Core.Interfaces.Community;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CleanArchitecture.WebApi.Controllers.Community
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class CommunityController : ControllerBase
+    {
+        private readonly ICommunityService _communityService;
+
+        public CommunityController(ICommunityService communityService)
+        {
+            _communityService = communityService;
+        }
+        /// <summary>
+        /// Create a Community and become owner.
+        /// </summary>
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] CreateCommunityRequest request)
+        {
+            var result = await _communityService.CreateCommunityAsync(request);
+            if (!result.Succeeded)
+                return BadRequest(result);
+            return Ok(result);
+        }
+        /// <summary>
+        /// List ALL Communitites
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var result = await _communityService.GetAllCommunitiesAsync();
+            return Ok(result);
+        }
+        /// <summary>
+        /// Get information of a community.
+        /// </summary>
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(Guid id)
+        {
+            var result = await _communityService.GetCommunityByIdAsync(id);
+            if (!result.Succeeded)
+                return NotFound(result);
+            return Ok(result);
+        }
+        /// <summary>
+        /// Joins a community if it's public.
+        /// </summary>
+        [HttpPost("{id}/join")]
+        public async Task<IActionResult> Join(Guid id)
+        {
+            var result = await _communityService.JoinCommunityAsync(id);
+            if (!result.Succeeded)
+                return BadRequest(result);
+            return Ok(result);
+        }
+        
+        /// <summary>
+        /// Leave a community if you are not the owner.
+        /// </summary>
+        [HttpPost("{id}/leave")]
+        public async Task<IActionResult> Leave(Guid id)
+        {
+            var result = await _communityService.LeaveCommunityAsync(id);
+            if (!result.Succeeded)
+                return BadRequest(result);
+            return Ok(result);
+        }
+        
+        /// <summary>
+        /// Delete a community if you are the owner.
+        /// </summary>
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            var result = await _communityService.DeleteCommunityAsync(id);
+            if (!result.Succeeded)
+                return BadRequest(result);
+            return Ok(result);
+        }
+    }
+}
