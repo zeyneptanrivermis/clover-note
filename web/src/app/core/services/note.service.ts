@@ -22,16 +22,20 @@ export interface UpdateNoteRequest {
 export interface NoteListItem {
   id: string;
   title: string;
+  description?: string;
   fileUrl: string;
   fileType: string;
   visibility: string;
   repositoryId?: string;
   repositoryName?: string;
   creatorId: string;
+  creatorName?: string;
+  creatorAvatarUrl?: string;
   createdAt: string;
   tags?: string[];
   likeCount: number;
   viewCount: number;
+  commentCount?: number;
   isLikedByMe: boolean;
   isPaid?: boolean;
   hasAccess?: boolean;
@@ -84,7 +88,7 @@ export class NoteService {
   }
 
   getNotesByRepository(repositoryId: string): Observable<NoteListResponse> {
-    return this.http.get<NoteListResponse>(`${this.baseUrl}?repositoryId=${repositoryId}`, { headers: this.getHeaders() });
+    return this.http.get<NoteListResponse>(`${this.baseUrl}/repository/${repositoryId}`, { headers: this.getHeaders() });
   }
 
   getNoteById(id: string): Observable<NoteDetailResponse> {

@@ -34,6 +34,13 @@ export class RepositoryService {
     return this.http.get<any[]>(this.baseUrl, this.getHeaders());
   }
 
+  getUserRepositories(userId: string) {
+    return this.http.get<any[]>(
+      `${this.baseUrl}/user/${userId}`,
+      this.getHeaders()
+    );
+  }
+
   getRepository(id: string) {
     return this.http.get<any>(
       `${this.baseUrl}/${id}`,
