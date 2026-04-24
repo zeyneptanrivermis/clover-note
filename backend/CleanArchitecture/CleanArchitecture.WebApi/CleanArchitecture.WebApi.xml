@@ -34,6 +34,11 @@
             Delete a community if you are the owner.
             </summary>
         </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.UploadImage(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            Upload an image for a community (PP or Banner).
+            </summary>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityInvitationController.Invite(System.Guid,System.Guid,CleanArchitecture.Core.Enums.CommunityMemberRole)">
             <summary>
             Invite a user to a community.

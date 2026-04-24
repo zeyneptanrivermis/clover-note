@@ -9,5 +9,8 @@ namespace CleanArchitecture.Core.DTOs.Community
         public string Description { get; set; }
         public string Category { get; set; }
         public VisibilityType Visibility { get; set; }
+        public string? AvatarUrl { get; set; }
+        public string? BannerUrl { get; set; }
+        public string? StoryUrl { get; set; }
     }
 }

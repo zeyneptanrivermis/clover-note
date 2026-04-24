@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using CleanArchitecture.Core.DTOs.Community;
 using CleanArchitecture.Core.Interfaces.Community;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CleanArchitecture.WebApi.Controllers.Community
@@ -83,6 +84,21 @@ namespace CleanArchitecture.WebApi.Controllers.Community
             var result = await _communityService.DeleteCommunityAsync(id);
             if (!result.Succeeded)
                 return BadRequest(result);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Upload an image for a community (PP or Banner).
+        /// </summary>
+        [HttpPost("upload")]
+        public async Task<IActionResult> UploadImage(Microsoft.AspNetCore.Http.IFormFile file)
+        {
+            var result = await _communityService.UploadImageAsync(file);
+            if (!result.Succeeded)
+            {
+                Console.WriteLine($"[CommunityController] Upload failed! Error: {result.Message}");
+                return BadRequest(result);
+            }
             return Ok(result);
         }
     }

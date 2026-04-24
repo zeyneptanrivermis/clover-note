@@ -12,9 +12,11 @@ using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Processing;
 
+using CleanArchitecture.Core.Interfaces;
+
 namespace CleanArchitecture.Infrastructure.Services
 {
-    public class BlobStorageService
+    public class BlobStorageService : IBlobService
     {
         private readonly BlobServiceClient _blobServiceClient;
 
@@ -24,15 +26,17 @@ namespace CleanArchitecture.Infrastructure.Services
             Console.WriteLine($"Connection string: {connStr}");  // ekle
             
             _blobServiceClient = new BlobServiceClient(connStr);
+            InitializeContainersAsync().GetAwaiter().GetResult();
         }
 
         private async Task InitializeContainersAsync(){
             {
                 var containers = new[]
                 {
-                    ("avatars", PublicAccessType.Blob),
-                    ("notes",   PublicAccessType.None),
-                    ("repos",   PublicAccessType.None),
+                    ("avatars",     PublicAccessType.Blob),
+                    ("notes",       PublicAccessType.None),
+                    ("repos",       PublicAccessType.None),
+                    ("communities", PublicAccessType.None),
                 };
 
                 foreach (var (name, accessType) in containers)
@@ -131,6 +135,19 @@ namespace CleanArchitecture.Infrastructure.Services
             return urls;
         }
 
+        public async Task<List<string>> GetBlobsAsync(string containerName, string prefix)
+        {
+            var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
+            var urls = new List<string>();
+
+            await foreach (var blobItem in containerClient.GetBlobsAsync(BlobTraits.None, BlobStates.None, prefix, CancellationToken.None))
+            {
+                urls.Add(containerClient.GetBlobClient(blobItem.Name).Uri.ToString());
+            }
+
+            return urls;
+        }
+
         public BlobContainerClient GetContainerClient(string containerName)
         {
             return _blobServiceClient.GetBlobContainerClient(containerName);
@@ -138,20 +155,25 @@ namespace CleanArchitecture.Infrastructure.Services
 
         public async Task<string> GenerateSasUrlAsync(string containerName, string blobName, TimeSpan duration)
         {
-            var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
-            var blobClient = containerClient.GetBlobClient(blobName);
             try
             {
+                var containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
+                var blobClient = containerClient.GetBlobClient(blobName);
 
-                // Create a SAS token that's valid for the specified duration
+                if (!blobClient.CanGenerateSasUri)
+                {
+                    Console.WriteLine($"[SAS Error] BlobClient cannot generate SAS URI. Check if connection string has account key.");
+                    return null;
+                }
+
                 BlobSasBuilder sasBuilder = new BlobSasBuilder()
                 {
                     BlobContainerName = containerName,
                     BlobName = blobName,
-                    Resource = "b"
+                    Resource = "b",
+                    ExpiresOn = DateTimeOffset.UtcNow.Add(duration)
                 };
 
-                sasBuilder.ExpiresOn = DateTimeOffset.UtcNow.Add(duration);
                 sasBuilder.SetPermissions(BlobSasPermissions.Read);
 
                 Uri sasUri = blobClient.GenerateSasUri(sasBuilder);
@@ -159,7 +181,7 @@ namespace CleanArchitecture.Infrastructure.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[SAS] CanGenerateSasUri={blobClient.CanGenerateSasUri} error={ex.GetType().Name}: {ex.Message}");
+                Console.WriteLine($"[SAS Error] {ex.GetType().Name}: {ex.Message}");
                 return null;
             }
         }

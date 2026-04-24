@@ -570,6 +570,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Property<string>("AvatarUrl")
                         .HasColumnType("text");
 
+                    b.Property<string>("BannerUrl")
+                        .HasColumnType("text");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -608,6 +611,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("StoryUrl")
+                        .HasColumnType("text");
 
                     b.Property<int>("Visibility")
                         .HasColumnType("integer");

@@ -14,6 +14,8 @@ public class Community : AuditableEntity, ISoftDeletable
     public string Description { get; set; } = null!;
 
     public string? AvatarUrl { get; set; }
+    public string? BannerUrl { get; set; }
+    public string? StoryUrl { get; set; }
 
     public VisibilityType Visibility { get; set; } = VisibilityType.Public;
 
