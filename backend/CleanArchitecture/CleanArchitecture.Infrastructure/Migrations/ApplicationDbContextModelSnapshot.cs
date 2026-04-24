@@ -1613,6 +1613,10 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("uuid_generate_v1mc()");
 
+                    b.Property<string>("Color")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("timestamp with time zone");
 

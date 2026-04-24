@@ -54,7 +54,8 @@ public class RepositoryController : ControllerBase
         var repo = await _repositoryService.CreateRepositoryAsync(
             request.Name,
             request.Description,
-            request.Visibility);
+            request.Visibility,
+            request.Color);
 
         return CreatedAtAction(nameof(GetById), new { repositoryId = repo.Id }, repo);
     }
@@ -69,7 +70,8 @@ public class RepositoryController : ControllerBase
             repositoryId,
             request.Name,
             request.Description,
-            request.Visibility);
+            request.Visibility,
+            request.Color);
 
         if (!result)
             return BadRequest("Güncelleme yapılamadı. Yetkiniz olmayabilir.");
@@ -104,9 +106,11 @@ public class RepositoryController : ControllerBase
 public record CreateRepositoryRequest(
     string Name,
     string? Description,
-    VisibilityType Visibility);
+    VisibilityType Visibility,
+    string? Color);
 
 public record UpdateRepositoryRequest(
     string Name,
     string? Description,
-    VisibilityType Visibility);
+    VisibilityType Visibility,
+    string? Color);

@@ -34,7 +34,8 @@ namespace CleanArchitecture.Application.Services
         public async Task<RepositoryListDto> CreateRepositoryAsync(
             string name,
             string? description,
-            VisibilityType visibility)
+            VisibilityType visibility,
+            string? color)
         {
             var userId = _userContext.UserId;
 
@@ -45,6 +46,7 @@ namespace CleanArchitecture.Application.Services
                 Name = name,
                 Description = description,
                 Visibility = visibility,
+                Color = color,
             };
 
             var member = new RepositoryMember
@@ -66,6 +68,7 @@ namespace CleanArchitecture.Application.Services
                 Name = repo.Name,
                 Description = repo.Description,
                 Visibility = repo.Visibility,
+                Color = repo.Color,
                 CreatedAt = repo.Created,
                 MemberCount = 1,
                 NoteCount = 0
@@ -129,6 +132,7 @@ namespace CleanArchitecture.Application.Services
                     Name = m.Repository.Name,
                     Description = m.Repository.Description,
                     Visibility = m.Repository.Visibility,
+                    Color = m.Repository.Color,
                     CreatedAt = m.Repository.Created,
                     NoteCount = m.Repository.Notes.Count(n => n.DeletedAt == null),
                     MemberCount = m.Repository.Members.Count()
@@ -155,6 +159,7 @@ namespace CleanArchitecture.Application.Services
                     Name = r.Name,
                     Description = r.Description,
                     Visibility = r.Visibility,
+                    Color = r.Color,
                     CreatedAt = r.Created,
                     NoteCount = r.Notes.Count(n => n.DeletedAt == null),
                     MemberCount = r.Members.Count()
@@ -169,7 +174,8 @@ namespace CleanArchitecture.Application.Services
             Guid repositoryId,
             string name,
             string? description,
-            VisibilityType visibility)
+            VisibilityType visibility,
+            string? color)
         {
             var userId = _userContext.UserId;
 
@@ -192,6 +198,7 @@ namespace CleanArchitecture.Application.Services
             repo.Name = name;
             repo.Description = description;
             repo.Visibility = visibility;
+            repo.Color = color;
 
             _dbContext.Repositories.Update(repo);
             await _dbContext.SaveChangesAsync();
@@ -275,6 +282,7 @@ namespace CleanArchitecture.Application.Services
                 Name = repo.Name,
                 Description = repo.Description,
                 Visibility = repo.Visibility,
+                Color = repo.Color,
                 CreatedAt = repo.Created,
                 NoteCount = noteCount,
                 MemberCount = memberCount
