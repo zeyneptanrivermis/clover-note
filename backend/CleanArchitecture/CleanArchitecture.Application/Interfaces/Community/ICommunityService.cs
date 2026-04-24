@@ -16,5 +16,6 @@ namespace CleanArchitecture.Core.Interfaces.Community
     Task<Response<bool>> LeaveCommunityAsync(Guid communityId);
     Task<Response<bool>> DeleteCommunityAsync(Guid id);
     Task<Response<string>> UploadImageAsync(IFormFile file);
+    Task<Response<bool>> UpdateCommunityStoryAsync(Guid communityId, string storyUrl);
 }
 }
