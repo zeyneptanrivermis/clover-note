@@ -19,9 +19,9 @@ public class ProfileService : IProfileService
 {
     private readonly ApplicationDbContext _dbContext;
     private readonly IAuthenticatedUserService _authenticatedUser;
-    private readonly BlobStorageService _blobStorage;
+    private readonly IBlobService _blobStorage;
 
-    public ProfileService(ApplicationDbContext dbContext, IAuthenticatedUserService authenticatedUser, BlobStorageService blobStorage)
+    public ProfileService(ApplicationDbContext dbContext, IAuthenticatedUserService authenticatedUser, IBlobService blobStorage)
     {
         _dbContext = dbContext;
         _authenticatedUser = authenticatedUser;

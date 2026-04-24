@@ -8,6 +8,8 @@ namespace CleanArchitecture.Core.DTOs.Community
         public string Name { get; set; }
         public string Description { get; set; }
         public string? AvatarUrl { get; set; }
+        public string? BannerUrl { get; set; }
+        public string? StoryUrl { get; set; }
         public string Category { get; set; }
         public int MemberCount { get; set; }
         public string Visibility { get; set; }

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.IO;
+using Microsoft.AspNetCore.Http;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.DTOs.Community;
 using CleanArchitecture.Core.Entities.Communities;
@@ -18,20 +20,41 @@ namespace CleanArchitecture.Infrastructure.Services.Community
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IUserContext _userContext;
+        private readonly IBlobService _blobService;
 
-        public CommunityService(ApplicationDbContext dbContext, IUserContext userContext)
+        public CommunityService(ApplicationDbContext dbContext, IUserContext userContext, IBlobService blobService)
         {
             _dbContext = dbContext;
             _userContext = userContext;
+            _blobService = blobService;
         }
 
-        public async Task<Response<CommunityDto>> CreateCommunityAsync(CreateCommunityRequest request)
+        private async Task<string> SignUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return url;
+            try
+            {
+                var uri = new Uri(url);
+                // Container name is the first segment after the host
+                var containerName = uri.Segments[1].Trim('/');
+                // Blob name is the rest of the path
+                var blobName = string.Join("", uri.Segments.Skip(2));
+                
+                return await _blobService.GenerateSasUrlAsync(containerName, blobName, TimeSpan.FromHours(1));
+            }
+            catch
+            {
+                return url;
+            }
+        }
+
+        public async Task<Response<Guid>> CreateCommunityAsync(CreateCommunityRequest request)
         {
             var userId = _userContext.UserId;
 
             if (request.Visibility == VisibilityType.FollowersOnly)
             {
-                return new Response<CommunityDto>("Communities cannot be set to 'Followers Only' visibility. Please choose Public, Private, or Shared.");
+                return new Response<Guid>("Communities cannot be set to 'Followers Only' visibility. Please choose Public, Private, or Shared.");
             }
 
             var community = new CleanArchitecture.Core.Entities.Communities.Community
@@ -41,6 +64,9 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 Description = request.Description,
                 Category = request.Category,
                 Visibility = request.Visibility,
+                AvatarUrl = request.AvatarUrl,
+                BannerUrl = request.BannerUrl,
+                StoryUrl = request.StoryUrl,
                 OwnerId = userId,
                 IsActive = true,
                 MemberCount = 1
@@ -65,12 +91,19 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 Description = community.Description,
                 Category = community.Category,
                 Visibility = community.Visibility.ToString(),
+                AvatarUrl = community.AvatarUrl,
+                BannerUrl = community.BannerUrl,
+                StoryUrl = community.StoryUrl,
                 OwnerId = community.OwnerId,
                 MemberCount = community.MemberCount,
                 IsJoined = true
             };
 
-            return new Response<CommunityDto>(dto);
+            dto.AvatarUrl = await SignUrl(dto.AvatarUrl);
+            dto.BannerUrl = await SignUrl(dto.BannerUrl);
+            dto.StoryUrl = await SignUrl(dto.StoryUrl);
+
+            return new Response<Guid>(community.Id);
         }
 
         public async Task<Response<IEnumerable<CommunityDto>>> GetAllCommunitiesAsync()
@@ -87,6 +120,8 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                     Name = c.Name,
                     Description = c.Description,
                     AvatarUrl = c.AvatarUrl,
+                    BannerUrl = c.BannerUrl,
+                    StoryUrl = c.StoryUrl,
                     Category = c.Category,
                     Visibility = c.Visibility.ToString(),
                     MemberCount = c.MemberCount,
@@ -96,7 +131,15 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 })
                 .ToListAsync();
 
-            return new Response<IEnumerable<CommunityDto>>(communities);
+            var dtos = communities.ToList();
+            foreach (var d in dtos)
+            {
+                d.AvatarUrl = await SignUrl(d.AvatarUrl);
+                d.BannerUrl = await SignUrl(d.BannerUrl);
+                d.StoryUrl = await SignUrl(d.StoryUrl);
+            }
+
+            return new Response<IEnumerable<CommunityDto>>(dtos);
         }
 
         public async Task<Response<CommunityDto>> GetCommunityByIdAsync(Guid id)
@@ -128,6 +171,8 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 Name = community.Name,
                 Description = community.Description,
                 AvatarUrl = community.AvatarUrl,
+                BannerUrl = community.BannerUrl,
+                StoryUrl = community.StoryUrl,
                 Category = community.Category,
                 Visibility = community.Visibility.ToString(),
                 MemberCount = community.MemberCount,
@@ -135,6 +180,10 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 OwnerName = community.Owner != null ? community.Owner.Name + " " + community.Owner.Surname : null,
                 IsJoined = await _dbContext.CommunityMembers.AnyAsync(m => m.CommunityId == community.Id && m.UserId == userId)
             };
+
+            dto.AvatarUrl = await SignUrl(dto.AvatarUrl);
+            dto.BannerUrl = await SignUrl(dto.BannerUrl);
+            dto.StoryUrl = await SignUrl(dto.StoryUrl);
 
             return new Response<CommunityDto>(dto);
         }
@@ -237,6 +286,27 @@ namespace CleanArchitecture.Infrastructure.Services.Community
             await _dbContext.SaveChangesAsync();
 
             return new Response<bool>(true);
+        }
+
+        public async Task<Response<string>> UploadImageAsync(IFormFile file)
+        {
+            try
+            {
+                var fileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
+                // We'll store all community images in a 'communities' container
+                var url = await _blobService.UploadAsync("communities", file, fileName);
+                
+                // Return a signed URL immediately so the mobile app can show it
+                var signedUrl = await _blobService.GenerateSasUrlAsync("communities", fileName, TimeSpan.FromHours(1));
+                
+                return new Response<string>(signedUrl ?? url, null);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[CommunityService] Upload Error: {ex.Message}");
+                Console.WriteLine(ex.StackTrace);
+                return new Response<string>($"Image upload failed: {ex.Message}");
+            }
         }
     }
 }

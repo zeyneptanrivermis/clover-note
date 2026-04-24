@@ -6,12 +6,6 @@ using CleanArchitecture.Infrastructure.Contexts;
 using CleanArchitecture.Infrastructure.Models;
 using CleanArchitecture.Infrastructure.Services;
 using CleanArchitecture.Infrastructure.Services.Payment;
-using CleanArchitecture.Core.Interfaces.Notes;
-using CleanArchitecture.Application.Interfaces;
-using CleanArchitecture.Core.Interfaces.Service;
-using CleanArchitecture.Application.Services;
-using CleanArchitecture.Core.Interfaces.Community;
-using CleanArchitecture.Infrastructure.Services.Community;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -20,6 +14,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
+using CleanArchitecture.Application.Interfaces;
+using CleanArchitecture.Core.Interfaces.Notes;
+using CleanArchitecture.Core.Interfaces.Service;
+using CleanArchitecture.Core.Interfaces.Community;
+using CleanArchitecture.Infrastructure.Services.Community;
+using CleanArchitecture.Infrastructure.Services.Note;
+using CleanArchitecture.Application.Services;
 using System;
 using System.Text;
 
@@ -123,7 +124,8 @@ namespace CleanArchitecture.Infrastructure
             services.AddScoped<ICommunityService, CommunityService>();
             services.AddScoped<ICommunityMemberService, CommunityMemberService>();
             services.AddScoped<ICommunityInvitationService, CommunityInvitationService>();
-            services.AddScoped<BlobStorageService>();
+            services.AddScoped<IBlobService, BlobStorageService>();
+            services.AddHostedService<CommunityStoryCleanupService>();
 
             #region Repositories
             // services.AddTransient(typeof(IGenericRepositoryAsync<>), typeof(GenericRepositoryAsync<>));

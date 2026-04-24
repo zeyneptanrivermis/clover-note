@@ -9,9 +9,9 @@ namespace CleanArchitecture.Infrastructure.Services
 {
     public class NoteStorage : INoteStorage
     {
-        private readonly BlobStorageService _blobStorage;
+        private readonly IBlobService _blobStorage;
 
-        public NoteStorage(BlobStorageService blobStorage)
+        public NoteStorage(IBlobService blobStorage)
         {
             _blobStorage = blobStorage;
         }
@@ -23,21 +23,7 @@ namespace CleanArchitecture.Infrastructure.Services
 
         public async Task<List<string>> GetNoteFilesAsync(string containerName, string prefix)
         {
-            var containerClient = _blobStorage.GetContainerClient(containerName);
-
-            var result = new List<string>();
-
-            await foreach (BlobItem blob in containerClient.GetBlobsAsync(
-                BlobTraits.None,
-                BlobStates.None,
-                prefix,
-                CancellationToken.None))
-            {
-                var blobClient = containerClient.GetBlobClient(blob.Name);
-                result.Add(blobClient.Uri.ToString());
-            }
-
-            return result;
+            return await _blobStorage.GetBlobsAsync(containerName, prefix);
         }
 
         public async Task<string> GenerateSasUrlAsync(string containerName, string blobName, System.TimeSpan duration)

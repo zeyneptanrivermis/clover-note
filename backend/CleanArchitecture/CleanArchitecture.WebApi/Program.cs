@@ -56,7 +56,7 @@ builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
-    scope.ServiceProvider.GetRequiredService<BlobStorageService>();
+    scope.ServiceProvider.GetRequiredService<IBlobService>();
 }
 if (app.Environment.IsDevelopment())
 {
