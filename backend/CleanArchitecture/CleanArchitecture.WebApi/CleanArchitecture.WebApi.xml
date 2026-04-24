@@ -34,6 +34,11 @@
             Delete a community if you are the owner.
             </summary>
         </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.UpdateStory(System.Guid,System.String)">
+            <summary>
+            Post or update the community story (owner/admin/moderator only). Story expires after 24h automatically.
+            </summary>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.UploadImage(Microsoft.AspNetCore.Http.IFormFile)">
             <summary>
             Upload an image for a community (PP or Banner).

@@ -288,6 +288,34 @@ namespace CleanArchitecture.Infrastructure.Services.Community
             return new Response<bool>(true);
         }
 
+        public async Task<Response<bool>> UpdateCommunityStoryAsync(Guid communityId, string storyUrl)
+        {
+            var userId = _userContext.UserId;
+
+            var community = await _dbContext.Communities
+                .FirstOrDefaultAsync(c => c.Id == communityId && c.IsActive && c.DeletedAt == null);
+
+            if (community == null)
+                return new Response<bool>("Community not found.");
+
+            var member = await _dbContext.CommunityMembers
+                .FirstOrDefaultAsync(m => m.CommunityId == communityId && m.UserId == userId);
+
+            if (member == null ||
+                (member.Role != CommunityMemberRole.Owner &&
+                 member.Role != CommunityMemberRole.Admin &&
+                 member.Role != CommunityMemberRole.Moderator))
+                return new Response<bool>("Only the owner, admin, or moderator can post a story.");
+
+            community.StoryUrl = storyUrl;
+            community.LastModified = DateTime.UtcNow;
+
+            _dbContext.Communities.Update(community);
+            await _dbContext.SaveChangesAsync();
+
+            return new Response<bool>(true);
+        }
+
         public async Task<Response<string>> UploadImageAsync(IFormFile file)
         {
             try
