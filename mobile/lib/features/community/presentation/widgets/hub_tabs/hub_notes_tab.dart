@@ -51,20 +51,6 @@ class _HubNotesTabState extends ConsumerState<HubNotesTab> {
 
     return Column(
       children: [
-        // Filter Chips
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Row(
-            children: [
-              _buildFilterChip('Hepsi', active: true),
-              _buildFilterChip('Sınavlar'),
-              _buildFilterChip('Ders Notları'),
-              _buildFilterChip('Projeler'),
-            ],
-          ),
-        ),
-
         // Notes Grid
         Expanded(
           child: RefreshIndicator(
@@ -100,34 +86,6 @@ class _HubNotesTabState extends ConsumerState<HubNotesTab> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildFilterChip(String label, {bool active = false}) {
-    return Container(
-      margin: const EdgeInsets.only(right: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: active
-            ? AppColors.lightPrimary
-            : (widget.isDark ? AppColors.darkSurface : AppColors.white),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: active
-              ? AppColors.lightPrimary
-              : (widget.isDark ? AppColors.darkBorder : AppColors.lightBorder),
-        ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color: active
-              ? AppColors.white
-              : (widget.isDark ? AppColors.darkBody : AppColors.lightBody),
-        ),
-      ),
     );
   }
 

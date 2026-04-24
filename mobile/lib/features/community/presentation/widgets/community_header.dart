@@ -1,10 +1,12 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import '../pages/community_story_viewer_page.dart';
 
 class CommunityHeader extends StatelessWidget {
   final String name;
   final String? image;
   final String? coverImage;
+  final String? storyUrl;
   final bool isVerified;
   final String memberCount;
   final String visibility;
@@ -19,9 +21,10 @@ class CommunityHeader extends StatelessWidget {
     required this.name,
     this.image,
     this.coverImage,
+    this.storyUrl,
     this.isVerified = true,
-    this.memberCount = '12.4k Ãœye',
-    this.visibility = 'AÃ§Ä±k Grup',
+    this.memberCount = '0 Üye',
+    this.visibility = 'Açık Grup',
     required this.description,
     this.isJoined = true,
     required this.onBack,
@@ -98,59 +101,89 @@ class CommunityHeader extends StatelessWidget {
                 Positioned(
                   top: topPadding + 140,
                   left: 24,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkBackground : AppColors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.black.withOpacity(0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        ClipOval(
-                          clipBehavior: Clip.antiAlias,
-                          child: CircleAvatar(
-                            radius: 40,
-                            backgroundColor: isDark ? AppColors.white10 : AppColors.black.withOpacity(0.05),
-                            child: Image.network(
-                              (image?.isEmpty ?? true)
-                                  ? 'https://images.unsplash.com/photo-1541339907198-e08759dfc3ef?q=80&w=2070&auto=format&fit=crop'
-                                  : image!,
-                              width: 80,
-                              height: 80,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Icon(
-                                  Icons.group,
-                                  size: 40,
-                                  color: isDark ? AppColors.white38 : AppColors.black38,
-                                );
-                              },
-                            ),
+                  child: GestureDetector(
+                    onTap: (storyUrl?.isNotEmpty ?? false)
+                        ? () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => CommunityStoryViewerPage(
+                                  storyUrl: storyUrl!,
+                                  communityName: name,
+                                  communityAvatarUrl: image,
+                                ),
+                              ),
+                            )
+                        : null,
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: (storyUrl?.isNotEmpty ?? false)
+                            ? const LinearGradient(
+                                colors: [Color(0xFF833AB4), Color(0xFFFD1D1D), Color(0xFFFCB045)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              )
+                            : null,
+                        color: (storyUrl?.isNotEmpty ?? false)
+                            ? null
+                            : (isDark ? AppColors.darkBackground : AppColors.white),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.black.withOpacity(0.1),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
                           ),
+                        ],
+                      ),
+                      child: Container(
+                        padding: EdgeInsets.all((storyUrl?.isNotEmpty ?? false) ? 2 : 1),
+                        decoration: BoxDecoration(
+                          color: isDark ? AppColors.darkBackground : AppColors.white,
+                          shape: BoxShape.circle,
                         ),
-                        if (isVerified)
-                          Container(
-                            padding: const EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              color: Colors.indigo,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: isDark ? AppColors.darkBackground : AppColors.white, width: 2),
+                        child: Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            ClipOval(
+                              clipBehavior: Clip.antiAlias,
+                              child: CircleAvatar(
+                                radius: 40,
+                                backgroundColor: isDark ? AppColors.white10 : AppColors.black.withOpacity(0.05),
+                                child: Image.network(
+                                  (image?.isEmpty ?? true)
+                                      ? 'https://images.unsplash.com/photo-1541339907198-e08759dfc3ef?q=80&w=2070&auto=format&fit=crop'
+                                      : image!,
+                                  width: 80,
+                                  height: 80,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Icon(
+                                      Icons.group,
+                                      size: 40,
+                                      color: isDark ? AppColors.white38 : AppColors.black38,
+                                    );
+                                  },
+                                ),
+                              ),
                             ),
-                            child: const Icon(
-                              Icons.check,
-                              color: AppColors.white,
-                              size: 14,
-                            ),
-                          ),
-                      ],
+                            if (isVerified)
+                              Container(
+                                padding: const EdgeInsets.all(2),
+                                decoration: BoxDecoration(
+                                  color: Colors.indigo,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: isDark ? AppColors.darkBackground : AppColors.white, width: 2),
+                                ),
+                                child: const Icon(
+                                  Icons.check,
+                                  color: AppColors.white,
+                                  size: 14,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -255,7 +288,7 @@ class CommunityHeader extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              isJoined ? 'KatÄ±ldÄ±n' : 'KatÄ±l',
+              isJoined ? 'Katıldın' : 'Katıl',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,

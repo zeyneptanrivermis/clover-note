@@ -1,30 +1,37 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import '../../providers/community_provider.dart';
+import '../../pages/community_members_page.dart';
 
-class HubAboutTab extends StatelessWidget {
+class HubAboutTab extends ConsumerWidget {
   final bool isDark;
   const HubAboutTab({super.key, required this.isDark});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final state = ref.watch(communityProvider);
+    final community = state.selectedCommunity;
+
+    if (community == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
     return ListView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       children: [
-        _buildSectionTitle('About this Community', theme),
+        _buildSectionTitle('Topluluk Hakkında', theme),
         const SizedBox(height: 12),
         _buildCard(
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildAboutText(
-                'Welcome to the Quantum Physics hub! This community is dedicated to university students and researchers exploring the fascinating world of quantum mechanics. From the fundamental principles of wave-particle duality and the SchrÃ¶dinger equation to advanced topics like quantum entanglement, quantum computing, and field theory.',
-              ),
+              _buildAboutText(community.description),
               const SizedBox(height: 12),
               _buildAboutText(
-                'Our goal is to foster collaborative learning through high-quality note sharing, exam preparation guides, and insightful academic discussions.',
+                'Bu topluluk ${community.category} kategorisinde yer almaktadır.',
               ),
             ],
           ),
@@ -36,23 +43,23 @@ class HubAboutTab extends StatelessWidget {
             Expanded(
               child: _buildStatCard(
                 Icons.calendar_today,
-                'CREATED',
-                'Sep 2023',
+                'OLUŞTURULMA',
+                'Eylül 2023',
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildStatCard(Icons.description, 'TOTAL NOTES', '1.2k+'),
+              child: _buildStatCard(Icons.group, 'ÜYELER', '${community.memberCount}'),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildStatCard(Icons.trending_up, 'ACTIVITY', 'High'),
+              child: _buildStatCard(Icons.trending_up, 'AKTİVİTE', 'Yüksek'),
             ),
           ],
         ),
         const SizedBox(height: 24),
 
-        _buildSectionTitle('Community Rules', theme),
+        _buildSectionTitle('Topluluk Kuralları', theme),
         const SizedBox(height: 12),
         _buildRulesCard(),
         const SizedBox(height: 24),
@@ -60,13 +67,23 @@ class HubAboutTab extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildSectionTitle('Moderators', theme),
-            Text(
-              'View All',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: AppColors.lightPrimary,
+            _buildSectionTitle('Moderatörler', theme),
+            TextButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CommunityMembersPage(communityId: community.id),
+                  ),
+                );
+              },
+              child: Text(
+                'Hepsini Gör',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.lightPrimary,
+                ),
               ),
             ),
           ],
@@ -80,22 +97,13 @@ class HubAboutTab extends StatelessWidget {
           crossAxisSpacing: 12,
           childAspectRatio: 2.2,
           children: [
-            _buildModeratorCard(
-              'Dr. Sarah Chen',
-              'Lead Moderator',
-              'https://lh3.googleusercontent.com/aida-public/AB6AXuDy830Qm8r4ZOxJ_ViWpn7OJCBac5UTfpLL0pabK3GhMxdQSreJWL2JQXk4vOQwT8CvJcnku5ZqhzzbcChSYoUh5dzbzqHN-I_xkTR92OaquE6UcPRv0naeX7DTpzIFx5KxsTuL95xADvg5ziwHUtGR7GL5yAH0vqdy1CI_1ixdO4Jvzivs7DtKJ2HO-a2-KZtZy9JGxzr1mp_aEfQtvXjZkfwZckObh_TQXSrtmBa61D8pSeVPACbmp9DmVexTkH4cbhj-Ye9l-NUk',
-            ),
-            _buildModeratorCard(
-              'Marcus Thorne',
-              'Assistant',
-              'https://lh3.googleusercontent.com/aida-public/AB6AXuBAPOkmvB7SqZ7gBqNgqDjA_B8EzKBgBMw1Qv9JP3Z5uSFCETN74YY7jZ9z1ZlQxGiIbtI9sVNILXzgKjNd2Pg9cQ_uCAik9cE9JCliJpaoAPDb7HmUDn4Yz2ed7Lweygdvkg9xoyHfvnM9Ge__7MBXkqJL8-rKg-9lfFzEUiCxnho8tYMBnt7Mo0YzBKOwimJ_CvkdlHEqpJUDEWEpP5FJfryJi2liimcDt0pd1yQpzslHYYXczwFVnmzUoMFSe5KTBOjJ7arR-3QE',
-            ),
-            _buildModeratorCard(
-              'Elena Rodriguez',
-              'Community Mgr',
-              'https://lh3.googleusercontent.com/aida-public/AB6AXuBKxHtm4MqF12zwyxpKyDnawfw-oQDkIjRbwXCct--IMsiwOj4CY9ZC7xgQTN2m4grmOqlTDvQs9MOEWcQknSfdLCIeh0aO8stIXzTaQq-XEN4TP_7ngQVsZMWu4dhZpUsuISaJ-NdyUv5GFMD8a5WI8gZtLGE6VWkrr_LM7GMzx1U2PBD3yrN0PNOTzlPgp1xIioua_N3hVrRF3wjqwY_i5nS8WRk0Wr5L0k2C8BlAUB_Ien5O-V9i9NI2Oyw32QZuek0DH051iZDp',
-            ),
-            _buildActionCard('Join Team', 'Apply Now', Icons.add),
+             if (state.members.isNotEmpty)
+              ...state.members.take(3).map((m) => _buildModeratorCard(
+                m.userName,
+                m.role == 4 ? 'Sahip' : (m.role == 3 ? 'Admin' : (m.role == 2 ? 'Mod' : 'Üye')),
+                m.avatarUrl ?? '',
+              )).toList(),
+            _buildActionCard('Ekibe Katıl', 'Şimdi Başvur', Icons.add),
           ],
         ),
         const SizedBox(height: 100),
@@ -187,18 +195,18 @@ class HubAboutTab extends StatelessWidget {
         children: [
           _buildRuleRow(
             '1',
-            'Academic Integrity',
-            'Always credit original authors when sharing research papers or external notes.',
+            'Akademik Dürüstlük',
+            'Paylaşılan notlarda orijinal yazarlara daima atıfta bulunun.',
           ),
           _buildRuleRow(
             '2',
-            'Respectful Discourse',
-            'Debate theories respectfully. No personal attacks or derogatory language.',
+            'Saygılı Tartışma',
+            'Teorileri saygılı bir şekilde tartışın. Kişisel saldırılara yer vermeyin.',
           ),
           _buildRuleRow(
             '3',
-            'Relevant Content Only',
-            'Posts must be related to physics, academia, or university life.',
+            'Yalnızca İlgili İçerik',
+            'Gönderiler akademi veya üniversite hayatı ile ilgili olmalıdır.',
           ),
         ],
       ),
@@ -282,7 +290,11 @@ class HubAboutTab extends StatelessWidget {
       ),
       child: Row(
         children: [
-          CircleAvatar(radius: 18, backgroundImage: NetworkImage(avatarUrl)),
+          CircleAvatar(
+            radius: 18, 
+            backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
+            child: avatarUrl.isEmpty ? const Icon(Icons.person, size: 18) : null,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -370,12 +382,3 @@ class HubAboutTab extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-
-
-
