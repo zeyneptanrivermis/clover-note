@@ -135,6 +135,10 @@ export class RepositoryComponent implements OnInit {
     this.errorMessage = '';
   }
 
+  get totalNoteCount(): number {
+    return this.repos.reduce((sum, r) => sum + (r.noteCount || 0), 0);
+  }
+
   getRepoIconStyle(repo: any): { [key: string]: string } {
     const color = repo.color;
     if (!color) return {};
