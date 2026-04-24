@@ -5,7 +5,7 @@ import '../../domain/models/create_note_request.dart';
 import '../../domain/models/update_note_request.dart';
 
 abstract class NoteRemoteDataSource {
-  Future<bool> createNote(CreateNoteRequest request);
+  Future<String?> createNote(CreateNoteRequest request);
   Future<List<NoteModel>> getNotes({String? repositoryId});
   Future<NoteModel?> getNoteById(String id);
   Future<bool> updateNote(String id, UpdateNoteRequest request);
@@ -17,12 +17,14 @@ class NoteRemoteDataSourceImpl implements NoteRemoteDataSource {
   NoteRemoteDataSourceImpl({required Dio dio}) : _dio = dio;
 
   @override
-  Future<bool> createNote(CreateNoteRequest request) async {
+  Future<String?> createNote(CreateNoteRequest request) async {
     final Map<String, dynamic> map = {
       if (request.repositoryId != null) 'RepositoryId': request.repositoryId,
       'Title': request.title,
+      if (request.description != null && request.description!.isNotEmpty)
+        'Description': request.description,
       'Visibility': request.visibility.value,
-      'File': request.file.bytes != null 
+      'File': request.file.bytes != null
           ? MultipartFile.fromBytes(request.file.bytes!, filename: request.file.name)
           : await MultipartFile.fromFile(request.file.path!, filename: request.file.name),
     };
@@ -40,7 +42,13 @@ class NoteRemoteDataSourceImpl implements NoteRemoteDataSource {
       data: formData,
     );
 
-    return response.statusCode == 200 || response.statusCode == 201;
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final body = response.data;
+      if (body is Map) {
+        return (body['data']?['id'] ?? body['id'])?.toString();
+      }
+    }
+    return null;
   }
 
   @override

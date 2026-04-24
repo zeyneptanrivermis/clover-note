@@ -1,4 +1,6 @@
 import 'package:mobile/core/enums/visibility_type.dart';
+import 'package:mobile/features/payment/domain/entities/pricing_entity.dart';
+import 'package:mobile/features/payment/data/models/pricing_model.dart';
 
 class NoteListItem {
   final String id;
@@ -10,12 +12,16 @@ class NoteListItem {
   final String? repositoryName;
   final String? universityName;
   final String? creatorName;
+  final String? creatorId;
   final String? creatorAvatarUrl;
   final DateTime createdAt;
   final List<String> tags;
   final bool isLiked;
   final int likeCount;
   final int commentCount;
+  final bool isPaid;
+  final bool hasAccess;
+  final PricingEntity? pricing;
 
   NoteListItem({
     required this.id,
@@ -27,12 +33,16 @@ class NoteListItem {
     this.repositoryName,
     this.universityName,
     this.creatorName,
+    this.creatorId,
     this.creatorAvatarUrl,
     required this.createdAt,
     required this.tags,
     this.isLiked = false,
     this.likeCount = 0,
     this.commentCount = 0,
+    this.isPaid = false,
+    this.hasAccess = true,
+    this.pricing,
   });
 
   factory NoteListItem.fromJson(Map<String, dynamic> json) {
@@ -45,11 +55,17 @@ class NoteListItem {
       visibility: _parseVisibility(json['visibility']),
       repositoryName: json['repositoryName'] as String?,
       universityName: json['universityName'] as String? ?? json['repositoryName'] as String?,
-      creatorName: json['creatorName'] as String? ?? json['authorName'] as String?,
-      creatorAvatarUrl: json['creatorAvatarUrl'] as String? ?? json['authorAvatarUrl'] as String?,
+      creatorName: json['creatorName'] as String? ?? json['CreatorName'] as String? ?? json['authorName'] as String?,
+      creatorId: (json['creatorId'] ?? json['CreatorId'])?.toString(),
+      creatorAvatarUrl: json['creatorAvatarUrl'] as String? ?? json['CreatorAvatarUrl'] as String? ?? json['authorAvatarUrl'] as String?,
       isLiked: json['isLikedByMe'] as bool? ?? json['isLiked'] as bool? ?? false,
       likeCount: json['likeCount'] as int? ?? 0,
       commentCount: json['commentCount'] as int? ?? 0,
+      isPaid: (json['isPaid'] ?? json['IsPaid']) as bool? ?? false,
+      hasAccess: (json['hasAccess'] ?? json['HasAccess']) as bool? ?? false,
+      pricing: (json['pricing'] ?? json['Pricing']) != null 
+          ? PricingModel.fromJson((json['pricing'] ?? json['Pricing']) as Map<String, dynamic>)
+          : null,
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now()
           : DateTime.now(),

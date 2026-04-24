@@ -19,10 +19,10 @@ class NoteRepositoryImpl implements INoteRepository {
       : _remoteDataSource = remoteDataSource;
 
   @override
-  Future<Either<Failure, bool>> createNote(CreateNoteRequest request) async {
+  Future<Either<Failure, String?>> createNote(CreateNoteRequest request) async {
     try {
-      final result = await _remoteDataSource!.createNote(request);
-      return Right(result);
+      final noteId = await _remoteDataSource!.createNote(request);
+      return Right(noteId);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -64,8 +64,7 @@ class NoteRepositoryImpl implements INoteRepository {
   Future<List<NoteListItem>> getNotesByRepository(String repositoryId) async {
     try {
       final response = await _dio.get(
-        ApiEndpoints.notes,
-        queryParameters: {'repositoryId': repositoryId},
+        ApiEndpoints.repositoryNotes(repositoryId),
       );
       final data = response.data;
       List<dynamic> items;
