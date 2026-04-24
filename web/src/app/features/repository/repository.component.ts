@@ -18,7 +18,8 @@ export class RepositoryComponent implements OnInit {
   newRepo = {
     name: '',
     description: '',
-    visibility: 1
+    visibility: 1,
+    color: ''
   };
 
   // Edit Modal
@@ -28,8 +29,21 @@ export class RepositoryComponent implements OnInit {
     id: '',
     name: '',
     description: '',
-    visibility: 1
+    visibility: 1,
+    color: ''
   };
+
+  readonly colorOptions = [
+    { value: '', label: 'Default', bg: 'bg-green-500' },
+    { value: '#6366f1', label: 'Indigo', bg: 'bg-indigo-500' },
+    { value: '#8b5cf6', label: 'Violet', bg: 'bg-violet-500' },
+    { value: '#ec4899', label: 'Pink', bg: 'bg-pink-500' },
+    { value: '#f59e0b', label: 'Amber', bg: 'bg-amber-500' },
+    { value: '#ef4444', label: 'Red', bg: 'bg-red-500' },
+    { value: '#3b82f6', label: 'Blue', bg: 'bg-blue-500' },
+    { value: '#14b8a6', label: 'Teal', bg: 'bg-teal-500' },
+    { value: '#64748b', label: 'Slate', bg: 'bg-slate-500' },
+  ];
 
   // Delete Modal
   showDeleteModal = false;
@@ -77,11 +91,7 @@ export class RepositoryComponent implements OnInit {
   createRepo() {
     this.showCreateModal = true;
     this.errorMessage = '';
-    this.newRepo = {
-      name: '',
-      description: '',
-      visibility: 1
-    };
+    this.newRepo = { name: '', description: '', visibility: 1, color: '' };
   }
 
   closeCreateModal() {
@@ -113,15 +123,22 @@ export class RepositoryComponent implements OnInit {
 
   // Edit/Update
   openEditModal(event: Event, repo: any) {
-    event.stopPropagation(); // Prevents navigating to repo detail
+    event.stopPropagation();
     this.editData = {
       id: repo.id,
       name: repo.name,
       description: repo.description,
-      visibility: repo.visibility
+      visibility: repo.visibility,
+      color: repo.color || ''
     };
     this.showEditModal = true;
     this.errorMessage = '';
+  }
+
+  getRepoIconStyle(repo: any): { [key: string]: string } {
+    const color = repo.color;
+    if (!color) return {};
+    return { 'background-color': color };
   }
 
   closeEditModal() {
