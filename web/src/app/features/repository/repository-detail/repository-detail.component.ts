@@ -23,7 +23,19 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
 
   // Modals
   showUpdateModal = false;
-  updateData = { name: '', description: '', visibility: 1 };
+  updateData = { name: '', description: '', visibility: 1, color: '' };
+
+  readonly colorOptions = [
+    { value: '', label: 'Default', bg: 'bg-green-500' },
+    { value: '#6366f1', label: 'Indigo', bg: 'bg-indigo-500' },
+    { value: '#8b5cf6', label: 'Violet', bg: 'bg-violet-500' },
+    { value: '#ec4899', label: 'Pink', bg: 'bg-pink-500' },
+    { value: '#f59e0b', label: 'Amber', bg: 'bg-amber-500' },
+    { value: '#ef4444', label: 'Red', bg: 'bg-red-500' },
+    { value: '#3b82f6', label: 'Blue', bg: 'bg-blue-500' },
+    { value: '#14b8a6', label: 'Teal', bg: 'bg-teal-500' },
+    { value: '#64748b', label: 'Slate', bg: 'bg-slate-500' },
+  ];
   isUpdating = false;
 
   showLeaveRepoModal = false;
@@ -94,7 +106,8 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
         this.updateData = {
           name: res.name,
           description: res.description,
-          visibility: res.visibility
+          visibility: res.visibility,
+          color: res.color || ''
         };
         this.isLoading = false;
         this.loadNotes(res.id);
