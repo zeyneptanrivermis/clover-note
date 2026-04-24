@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../discovery/data/follow_service.dart';
 import '../../../../core/models/user_search_result.dart';
 import '../../../../core/models/follow_status_model.dart';
@@ -13,7 +12,7 @@ class FollowListPage extends StatefulWidget {
   final String userId;
   final bool isFollowers;
   final bool isOwnProfile;
-  final VoidCallback? onRefresh; // Yeni eklendi
+  final VoidCallback? onRefresh;
 
   const FollowListPage({
     super.key,
@@ -22,6 +21,8 @@ class FollowListPage extends StatefulWidget {
     this.isOwnProfile = false,
     this.onRefresh,
   });
+
+  String get title => isFollowers ? 'Takipçiler' : 'Takip Edilenler';
 
   @override
   State<FollowListPage> createState() => _FollowListPageState();
@@ -123,76 +124,49 @@ class _FollowListPageState extends State<FollowListPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final title = widget.isFollowers ? 'Takipçiler' : 'Takip Edilenler';
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              SliverPageLayout.box(context),
-              Expanded(
-                child: _isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _error != null
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(_error!, style: const TextStyle(color: AppColors.lightSubtle)),
-                                TextButton(
-                                  onPressed: _fetchUsers,
-                                  child: const Text('Tekrar Dene'),
-                                ),
-                              ],
-                            ),
-                          )
-                        : _users.isEmpty
-                            ? Center(
-                                child: Text(
-                                  'Henüz hiç kimse yok.',
-                                  style: TextStyle(
-                                    color: isDark ? AppColors.white.withOpacity(0.5) : AppColors.lightSubtle,
-                                  ),
-                                ),
-                              )
-                            : ListView.builder(
-                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                                itemCount: _users.length,
-                                itemBuilder: (context, index) {
-                                  final user = _users[index];
-                                  return UserSearchCard(
-                                    user: user,
-                                    onFollowTap: () => _handleFollowTap(user, index),
-                                    onRemoveTap: (widget.isFollowers && widget.isOwnProfile)
-                                        ? () => _handleRemoveFollower(user)
-                                        : null,
-                                    onCardTap: () {
-                                      MainWrapper.globalKey.currentState?.pushPage(
-                                        ProfilePage(userId: user.id),
-                                      );
-                                    },
-                                  );
-                                },
-                              ),
-              ),
-            ],
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: CustomAppBar(
-              title: title,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-                onPressed: () => Navigator.pop(context, _changed ? _lastStatus : null),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    return _isLoading
+        ? const Center(child: CircularProgressIndicator())
+        : _error != null
+            ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(_error!, style: const TextStyle(color: AppColors.lightSubtle)),
+                    TextButton(
+                      onPressed: _fetchUsers,
+                      child: const Text('Tekrar Dene'),
+                    ),
+                  ],
+                ),
+              )
+            : _users.isEmpty
+                ? Center(
+                    child: Text(
+                      'Henüz hiç kimse yok.',
+                      style: TextStyle(
+                        color: isDark ? AppColors.white.withOpacity(0.5) : AppColors.lightSubtle,
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(24, 80, 24, 100),
+                    itemCount: _users.length,
+                    itemBuilder: (context, index) {
+                      final user = _users[index];
+                      return UserSearchCard(
+                        user: user,
+                        onFollowTap: () => _handleFollowTap(user, index),
+                        onRemoveTap: (widget.isFollowers && widget.isOwnProfile)
+                            ? () => _handleRemoveFollower(user)
+                            : null,
+                        onCardTap: () {
+                          MainWrapper.globalKey.currentState?.pushPage(
+                            ProfilePage(userId: user.id),
+                          );
+                        },
+                      );
+                    },
+                  );
   }
 }

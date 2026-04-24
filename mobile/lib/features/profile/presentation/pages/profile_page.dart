@@ -39,7 +39,7 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late TabController _tabController;
   final ProfileRepository _profileRepository = ProfileRepository();
   final EnumRepository _enumRepository = EnumRepository();
@@ -67,9 +67,10 @@ class _ProfilePageState extends State<ProfilePage>
   String? _currentProfileUserId;
   String? _userName;
 
-  // Kendi profilinde 7 tab, başkasının profilinde 3 tab
+  // Kendi profilinde 7 tab (veya ayara göre 6), başkasının profilinde 3 tab
   bool _isMe = false;
-  int get _tabCount => _isMe || widget.userId == null ? 7 : 3;
+  bool _showActivityTimeline = true;
+  int get _tabCount => (_isMe || widget.userId == null) ? (6 + (_showActivityTimeline ? 1 : 0)) : 3;
 
   @override
   void initState() {
@@ -105,12 +106,14 @@ class _ProfilePageState extends State<ProfilePage>
         widget.userId == null
             ? _profileRepository.getInterests()
             : Future.value(<int>[]),
+        _profileRepository.getActivityTimelineVisibility(),
       ]);
 
       final data = results[0] as ProfileModel;
-      final allInterests = results[1] as List<EnumModel>;
-      final allDepartments = results[2] as List<EnumModel>;
-      final userInterests = results[3] as List<int>;
+      final allInterests = results[1] as List<EnumModel>? ?? [];
+      final allDepartments = results[2] as List<EnumModel>? ?? [];
+      final userInterests = results[3] as List<int>? ?? [];
+      final showTimeline = results[4] as bool? ?? true;
 
       final formattedAvatarUrl = ApiEndpoints.getImageUrl(data.avatarUrl);
 
@@ -149,10 +152,16 @@ class _ProfilePageState extends State<ProfilePage>
           _isFollowing = _followStatus == 2;
           _currentProfileUserId = data.id;
           _username = data.username;
+          _showActivityTimeline = showTimeline;
           _isLoading = false;
         });
+
+        // TabController'ı yeni uzunluğa göre yeniden oluştur
+        _tabController.dispose();
+        _tabController = TabController(length: _tabCount, vsync: this);
       }
     } catch (e) {
+      debugPrint('Profil yükleme hatası: $e');
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -231,44 +240,141 @@ class _ProfilePageState extends State<ProfilePage>
   void _showImageSourceDialog() {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: const Text(
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark 
+                ? AppColors.darkSurface.withOpacity(0.9) 
+                : AppColors.white.withOpacity(0.9),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+            border: Border.all(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.white.withOpacity(0.1)
+                  : AppColors.black.withOpacity(0.05),
+              width: 1,
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Drag Handle
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.n400.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text(
                 'Profil Fotoğrafını Değiştir',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 32),
+              _buildMenuOption(
+                icon: Icons.photo_library_rounded,
+                title: 'Galeriden Seç',
+                subtitle: 'Galerinizdeki fotoğraflardan birini kullanın',
+                color: Colors.blue,
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickAndUploadAvatar(ImageSource.gallery);
+                },
+              ),
+              const SizedBox(height: 16),
+              _buildMenuOption(
+                icon: Icons.camera_alt_rounded,
+                title: 'Kamera ile Çek',
+                subtitle: 'Hemen bir fotoğraf çekin',
+                color: Colors.orange,
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickAndUploadAvatar(ImageSource.camera);
+                },
+              ),
+              const SizedBox(height: 16),
+              _buildMenuOption(
+                icon: Icons.face_rounded,
+                title: 'Varsayılan Seç',
+                subtitle: 'Eğlenceli avatarlarımızdan birini deneyin',
+                color: Colors.purple,
+                onTap: () {
+                  Navigator.pop(context);
+                  _showDefaultAvatarsPicker();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuOption({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isDark ? AppColors.white.withOpacity(0.05) : AppColors.black.withOpacity(0.05),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 26),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isDark ? AppColors.n400 : AppColors.n600,
+                    ),
+                  ),
+                ],
               ),
             ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_rounded),
-              title: const Text('Galeriden Seç'),
-              onTap: () {
-                Navigator.pop(context);
-                _pickAndUploadAvatar(ImageSource.gallery);
-              },
+            Icon(
+              Icons.chevron_right_rounded,
+              color: isDark ? AppColors.n700 : AppColors.n300,
             ),
-            ListTile(
-              leading: const Icon(Icons.camera_alt_rounded),
-              title: const Text('Kamera ile Çek'),
-              onTap: () {
-                Navigator.pop(context);
-                _pickAndUploadAvatar(ImageSource.camera);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.face_rounded),
-              title: const Text('Varsayılan Seç'),
-              onTap: () {
-                Navigator.pop(context);
-                _showDefaultAvatarsPicker();
-              },
-            ),
-            const SizedBox(height: 8),
           ],
         ),
       ),
@@ -280,99 +386,132 @@ class _ProfilePageState extends State<ProfilePage>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.7,
-        decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark 
-              ? AppColors.darkSurface 
-              : AppColors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.lightBorder,
-                borderRadius: BorderRadius.circular(2),
-              ),
+      builder: (context) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        child: Container(
+          height: MediaQuery.of(context).size.height * 0.75,
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark 
+                ? AppColors.darkSurface.withOpacity(0.9) 
+                : AppColors.white.withOpacity(0.9),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+            border: Border.all(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.white.withOpacity(0.1)
+                  : AppColors.black.withOpacity(0.05),
+              width: 1,
             ),
-            const Padding(
-              padding: EdgeInsets.all(20),
-              child: Text(
-                'Varsayılan Avatarlar',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.n400.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
-            ),
-            Expanded(
-              child: FutureBuilder<List<String>>(
-                future: _profileRepository.getDefaultAvatars(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snapshot.hasError) {
-                    return Center(child: Text('Yüklenirken hata oluştu: ${snapshot.error}'));
-                  }
-                  final avatars = snapshot.data ?? [];
-                  if (avatars.isEmpty) {
-                    return const Center(child: Text('Hiç varsayılan avatar bulunamadı.'));
-                  }
-                  return GridView.builder(
-                    padding: const EdgeInsets.all(20),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                    ),
-                    itemCount: avatars.length,
-                    itemBuilder: (context, index) {
-                      final url = avatars[index];
-                      return GestureDetector(
-                        onTap: () async {
-                          Navigator.pop(context);
-                          setState(() => _isUploadingAvatar = true);
-                          try {
-                            final newUrl = await _profileRepository.setDefaultAvatar(url);
-                            setState(() {
-                              _avatarUrl = newUrl;
-                              _isUploadingAvatar = false;
-                            });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Profil fotoğrafı güncellendi!')),
-                            );
-                          } catch (e) {
-                            setState(() => _isUploadingAvatar = false);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Hata: $e')),
-                            );
-                          }
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.lightBorder,
-                              width: 1,
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+                child: Text(
+                  'Varsayılan Avatarlar',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: FutureBuilder<List<String>>(
+                  future: _profileRepository.getDefaultAvatars(),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator(color: AppColors.brandPrimary));
+                    }
+                    if (snapshot.hasError) {
+                      return Center(child: Text('Yüklenirken hata oluştu: ${snapshot.error}'));
+                    }
+                    final avatars = snapshot.data ?? [];
+                    if (avatars.isEmpty) {
+                      return const Center(child: Text('Hiç varsayılan avatar bulunamadı.'));
+                    }
+                    return GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        crossAxisSpacing: 20,
+                        mainAxisSpacing: 20,
+                        childAspectRatio: 1,
+                      ),
+                      itemCount: avatars.length,
+                      itemBuilder: (context, index) {
+                        final url = avatars[index];
+                        return GestureDetector(
+                          onTap: () async {
+                            Navigator.pop(context);
+                            setState(() => _isUploadingAvatar = true);
+                            try {
+                              final newUrl = await _profileRepository.setDefaultAvatar(url);
+                              setState(() {
+                                _avatarUrl = newUrl;
+                                _isUploadingAvatar = false;
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: const Text('Profil fotoğrafı güncellendi!'),
+                                  behavior: SnackBarBehavior.floating,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  backgroundColor: AppColors.brandPrimary,
+                                ),
+                              );
+                            } catch (e) {
+                              setState(() => _isUploadingAvatar = false);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Hata: $e'),
+                                  behavior: SnackBarBehavior.floating,
+                                  backgroundColor: AppColors.errorPrimary,
+                                ),
+                              );
+                            }
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.brandPrimary.withOpacity(0.2),
+                                width: 2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.black.withOpacity(0.1),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: ClipOval(
+                              child: Image.network(
+                                url,
+                                fit: BoxFit.cover,
+                                loadingBuilder: (context, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+                                },
+                              ),
                             ),
                           ),
-                          child: CircleAvatar(
-                            backgroundColor: AppColors.lightSurface,
-                            backgroundImage: NetworkImage(url),
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -388,16 +527,20 @@ class _ProfilePageState extends State<ProfilePage>
 
   void _openFollowList({required bool showFollowers}) {
     final profileUserId = _currentProfileUserId ?? (widget.userId ?? 'me');
-    if (profileUserId == 'me') return; // ID henüz yüklenmediyse bekle
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => _FollowListPage(
-          userId: profileUserId,
-          showFollowers: showFollowers,
-          isDark: Theme.of(context).brightness == Brightness.dark,
-        ),
+    if (profileUserId == 'me') return;
+    
+    final isOwnProfile = widget.userId == null;
+    final refreshCallback = () => _loadProfile();
+    final title = showFollowers ? 'Takipçiler' : 'Takip Edilenler';
+    
+    MainWrapper.globalKey.currentState?.pushPage(
+      FollowListPage(
+        userId: profileUserId,
+        isFollowers: showFollowers,
+        isOwnProfile: isOwnProfile,
+        onRefresh: refreshCallback,
       ),
+      title: title,
     );
   }
 
@@ -526,11 +669,11 @@ class _ProfilePageState extends State<ProfilePage>
                           _buildTab('Genel Bakış', 0),
                           if (isOwnProfile) ...[
                             _buildTab('Notlarım', 1),
-                            _buildTab('Kaydedilenler', 2),
-                            _buildTab('Beğenilenler', 3),
-                            _buildTab('Depolar', 4),
-                            _buildTab('Topluluklar', 5),
-                            _buildTab('Aktivite', 6),
+                            _buildTab('Depolarım', 2),
+                            _buildTab('Kaydedilenlerim', 3),
+                            _buildTab('Beğenilenlerim', 4),
+                            _buildTab('Topluluklarım', 5),
+                            if (_showActivityTimeline) _buildTab('Aktivitem', 6),
                           ] else ...[
                             _buildTab('Notlar', 1),
                             _buildTab('Depolar', 2),
@@ -552,17 +695,18 @@ class _ProfilePageState extends State<ProfilePage>
                         interests: _interests,
                         interestNames: _interestNames,
                         allInterests: _allInterests,
+                        showStreak: _showActivityTimeline,
                       ),
                       if (isOwnProfile) ...[
                         NotesTab(
                           isDark: isDark,
                           authorName: '${_firstName ?? ""} ${_lastName ?? ""}'.trim(),
                         ),
+                        RepositoriesTab(isDark: isDark),
                         SavedTab(isDark: isDark),
                         LikedTab(isDark: isDark),
-                        RepositoriesTab(isDark: isDark),
                         CommunitiesTab(isDark: isDark),
-                        ActivityTab(isDark: isDark),
+                        if (_showActivityTimeline) ActivityTab(isDark: isDark),
                       ] else ...[
                         NotesTab(
                           isDark: isDark,

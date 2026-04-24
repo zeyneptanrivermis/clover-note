@@ -7,6 +7,7 @@ class OverviewTab extends StatefulWidget {
   final List<int> interests;
   final List<String> interestNames;
   final List<EnumModel> allInterests;
+  final bool showStreak;
 
   const OverviewTab({
     super.key,
@@ -14,6 +15,7 @@ class OverviewTab extends StatefulWidget {
     this.interests = const [],
     this.interestNames = const [],
     this.allInterests = const [],
+    this.showStreak = true,
   });
 
   @override
@@ -34,10 +36,12 @@ class _OverviewTabState extends State<OverviewTab>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildSectionHeader('CONTRIBUTION STREAK'),
-          const SizedBox(height: 16),
-          _buildStreakCard(),
-          const SizedBox(height: 24),
+          if (widget.showStreak) ...[
+            _buildSectionHeader('CONTRIBUTION STREAK'),
+            const SizedBox(height: 16),
+            _buildStreakCard(),
+            const SizedBox(height: 24),
+          ],
 
           _buildSectionHeader('İLGİ ALANLARI'),
           const SizedBox(height: 12),
@@ -140,7 +144,7 @@ class _OverviewTabState extends State<OverviewTab>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '12 Days',
+                    '0 Days',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
@@ -166,7 +170,7 @@ class _OverviewTabState extends State<OverviewTab>
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Text(
-                  'BEST: 24',
+                  'BEST: 0',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
@@ -180,13 +184,13 @@ class _OverviewTabState extends State<OverviewTab>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStreakDay('PZT', 0.2),
-              _buildStreakDay('SAL', 0.4),
-              _buildStreakDay('ÇAR', 0.6),
-              _buildStreakDay('PER', 0.3),
-              _buildStreakDay('CUM', 1.0, isToday: true),
-              _buildStreakDay('CMT', 0.15),
-              _buildStreakDay('PAZ', 0.25),
+              _buildStreakDay('PZT', 0.0),
+              _buildStreakDay('SAL', 0.0),
+              _buildStreakDay('ÇAR', 0.0),
+              _buildStreakDay('PER', 0.0),
+              _buildStreakDay('CUM', 0.0, isToday: true),
+              _buildStreakDay('CMT', 0.0),
+              _buildStreakDay('PAZ', 0.0),
             ],
           ),
         ],

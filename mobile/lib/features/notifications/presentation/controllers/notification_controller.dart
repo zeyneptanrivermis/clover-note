@@ -152,17 +152,55 @@ class NotificationController extends ChangeNotifier {
 
   Future<bool> acceptFollowRequest(String actorId, String notificationId) async {
     final ok = await _repository.acceptFollowRequest(actorId);
-    if (ok) await markAsRead(notificationId);
+    if (ok) {
+      final updated = _state.notifications.map((n) {
+        if (n.id == notificationId) {
+          return NotificationModel(
+            id: n.id,
+            type: 'follow_request_accepted',
+            title: '${n.actorName} takibini kabul ettiniz',
+            message: n.message,
+            actorName: n.actorName,
+            actorAvatarUrl: n.actorAvatarUrl,
+            actorId: n.actorId,
+            referenceType: n.referenceType,
+            referenceId: n.referenceId,
+            isRead: true,
+            createdAt: n.createdAt,
+            timeAgo: n.timeAgo,
+          );
+        }
+        return n;
+      }).toList();
+      _state = _state.copyWith(notifications: updated);
+      notifyListeners();
+    }
     return ok;
   }
 
   Future<bool> rejectFollowRequest(String actorId, String notificationId) async {
     final ok = await _repository.rejectFollowRequest(actorId);
     if (ok) {
-      await markAsRead(notificationId);
-      _state = _state.copyWith(
-        notifications: _state.notifications.where((n) => n.id != notificationId).toList(),
-      );
+      final updated = _state.notifications.map((n) {
+        if (n.id == notificationId) {
+          return NotificationModel(
+            id: n.id,
+            type: 'follow_request_rejected',
+            title: '${n.actorName} takibini reddettiniz',
+            message: n.message,
+            actorName: n.actorName,
+            actorAvatarUrl: n.actorAvatarUrl,
+            actorId: n.actorId,
+            referenceType: n.referenceType,
+            referenceId: n.referenceId,
+            isRead: true,
+            createdAt: n.createdAt,
+            timeAgo: n.timeAgo,
+          );
+        }
+        return n;
+      }).toList();
+      _state = _state.copyWith(notifications: updated);
       notifyListeners();
     }
     return ok;

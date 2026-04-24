@@ -8,9 +8,11 @@ import '../../data/models/notification_model.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../../../repository/presentation/pages/invitation_detail_page.dart';
+import '../../../community/presentation/pages/community_invitation_detail_page.dart';
 
 class NotificationsPage extends ConsumerStatefulWidget {
-  const NotificationsPage({super.key});
+  final bool isSubPage;
+  const NotificationsPage({super.key, this.isSubPage = false});
 
   @override
   ConsumerState<NotificationsPage> createState() => _NotificationsPageState();
@@ -39,36 +41,51 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                 SliverPageLayout.box(context),
                 _buildFilterChips(),
                 const SizedBox(height: 24),
-                Expanded(child: _buildContent()),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: widget.isSubPage
+                          ? MediaQuery.of(context).padding.bottom + 80
+                          : 0,
+                    ),
+                    child: _buildContent(),
+                  ),
+                ),
               ],
             ),
           ),
 
-          // Floating App Bar
-          const Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: CustomAppBar(selectedAction: AppBarAction.notifications),
-          ),
-
-          // Custom Bottom Nav Bar
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: CustomBottomNavBar(
-              currentIndex: -1,
-              isHubOpen: false,
-              onTap: (index) {
-                Navigator.popUntil(context, (route) => route.isFirst);
-                MainWrapper.globalKey.currentState?.switchToTab(index);
-              },
-              onAddTap: () {
-                Navigator.popUntil(context, (route) => route.isFirst);
-              },
+          if (!widget.isSubPage) ...[
+            // Floating App Bar
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: CustomAppBar(selectedAction: AppBarAction.notifications),
             ),
-          ),
+
+            // Custom Bottom Nav Bar
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: CustomBottomNavBar(
+                currentIndex: -1,
+                isHubOpen: false,
+                onTap: (index) {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  }
+                  MainWrapper.globalKey.currentState?.switchToTab(index);
+                },
+                onAddTap: () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  }
+                },
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -189,12 +206,17 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     switch (n.type) {
       case 'follow':
       case 'follow_request':
+      case 'follow_request_accepted':
+      case 'follow_request_rejected':
+      case 'follow_request_accepted':
+      case 'follow_request_rejected':
       case 'like':
       case 'NoteLiked':
         type = NotificationType.social;
         break;
       case 'invite':
       case 'RepositoryInvitation':
+      case 'CommunityInvitation':
       case 'NoteShared':
         type = NotificationType.invite;
         break;
@@ -210,6 +232,10 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     switch (n.type) {
       case 'follow':
       case 'follow_request':
+      case 'follow_request_accepted':
+      case 'follow_request_rejected':
+      case 'follow_request_accepted':
+      case 'follow_request_rejected':
         category = 'Takip';
         break;
       case 'like':
@@ -218,6 +244,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         break;
       case 'invite':
       case 'RepositoryInvitation':
+      case 'CommunityInvitation':
       case 'NoteShared':
         category = 'Davet';
         break;
@@ -239,7 +266,23 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       isUnread: !n.isRead,
       trailingAction: n.type == 'follow_request'
           ? _buildFollowRequestActions(n)
-          : null,
+          : (n.type == 'follow_request_accepted' || n.type == 'follow_request_rejected')
+            ? Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: (n.type == 'follow_request_accepted' ? AppColors.successPrimary : AppColors.errorPrimary).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  n.type == 'follow_request_accepted' ? 'Kabul Edildi' : 'Reddedildi',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: n.type == 'follow_request_accepted' ? AppColors.successPrimary : AppColors.errorPrimary,
+                  ),
+                ),
+              )
+            : null,
       onTap: () {
         if (!n.isRead) {
           ref.read(notificationControllerProvider).markAsRead(n.id);
@@ -250,6 +293,18 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             MaterialPageRoute(
               builder: (_) =>
                   InvitationDetailPage(invitationId: n.referenceId),
+            ),
+          ).then((_) {
+            if (mounted) {
+              ref.read(notificationControllerProvider).loadNotifications();
+            }
+          });
+        } else if (n.type == 'CommunityInvitation' && n.referenceId.isNotEmpty) {
+           Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) =>
+                  CommunityInvitationDetailPage(invitationId: n.referenceId),
             ),
           ).then((_) {
             if (mounted) {

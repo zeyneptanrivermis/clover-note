@@ -51,7 +51,7 @@ class ProfileHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [_buildAvatar(), _buildStatsAndFollow()],
+            children: [_buildAvatar(), _buildStatsAndFollow(context)],
           ),
         ),
 
@@ -63,14 +63,14 @@ class ProfileHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildName(),
+              _buildName(context),
               if (username != null && username!.isNotEmpty) ...[
                 const SizedBox(height: 2),
-                _buildUsername(),
+                _buildUsername(context),
               ],
               const SizedBox(height: 4),
-              _buildDepartment(),
-              _buildBio(),
+              _buildDepartment(context),
+              _buildBio(context),
             ],
           ),
         ),
@@ -128,7 +128,7 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsAndFollow() {
+  Widget _buildStatsAndFollow(BuildContext context) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -139,12 +139,13 @@ class ProfileHeader extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 GestureDetector(
-                  onTap: onFollowersTap,
-                  child: _buildStatItem(followerCount.toString(), 'Takip Eden'),
-                ),
-                GestureDetector(
                   onTap: onFollowingTap,
-                  child: _buildStatItem(followingCount.toString(), 'Takip'),
+                  child: _buildStatItem(context, followingCount.toString(), 'Takip'),
+                ),
+                const SizedBox(width: 24),
+                GestureDetector(
+                  onTap: onFollowersTap,
+                  child: _buildStatItem(context, followerCount.toString(), 'Takipçi'),
                 ),
               ],
             ),
@@ -199,32 +200,32 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildStatItem(String value, String label) {
+  Widget _buildStatItem(BuildContext context, String value, String label) {
     return Column(
       children: [
         Text(
           value,
           style: TextStyle(
-            fontSize: 17,
+            fontSize: 20,
             fontWeight: FontWeight.w900,
-            color: isDark ? AppColors.n0 : AppColors.lightHeading,
+            color: AppColors.textPrimary(context),
             letterSpacing: -0.5,
           ),
         ),
         Text(
-          label.toUpperCase(),
-          style: const TextStyle(
-            fontSize: 8,
-            fontWeight: FontWeight.w700,
-            color: AppColors.lightSubtle,
-            letterSpacing: 0.8,
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textSecondary(context),
+            letterSpacing: 0.5,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildName() {
+  Widget _buildName(BuildContext context) {
     final String fullName =
         (firstName != null && lastName != null && firstName!.isNotEmpty)
             ? '$firstName $lastName'
@@ -235,7 +236,7 @@ class ProfileHeader extends StatelessWidget {
       style: TextStyle(
         fontSize: 24,
         fontWeight: FontWeight.w900,
-        color: isDark ? AppColors.n0 : AppColors.lightHeading,
+        color: AppColors.textPrimary(context),
         letterSpacing: -0.8,
       ),
       maxLines: 1,
@@ -243,39 +244,38 @@ class ProfileHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildUsername() {
+  Widget _buildUsername(BuildContext context) {
     return Text(
       '@$username',
       style: const TextStyle(
         fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: AppColors.lightSubtle,
+        fontWeight: FontWeight.w700,
+        color: AppColors.brandPrimary,
       ),
     );
   }
 
-  Widget _buildDepartment() {
+  Widget _buildDepartment(BuildContext context) {
     if (departmentName == null || departmentName!.isEmpty) {
       return const SizedBox.shrink();
     }
     return Text(
       departmentName!,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 15,
-        fontWeight: FontWeight.w700,
-        color: AppColors.lightPrimary,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textSecondary(context),
       ),
     );
   }
 
-  Widget _buildBio() {
+  Widget _buildBio(BuildContext context) {
     if (bio == null || bio!.isEmpty) return const SizedBox.shrink();
     return Text(
       bio!,
       style: TextStyle(
         fontSize: 14.5,
-        color:
-            isDark ? AppColors.n0.withOpacity(0.7) : AppColors.lightBody,
+        color: AppColors.textPrimary(context).withOpacity(0.8),
         height: 1.5,
         fontWeight: FontWeight.w500,
       ),

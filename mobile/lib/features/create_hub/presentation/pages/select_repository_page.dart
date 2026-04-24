@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
@@ -26,11 +26,15 @@ class SelectRepositoryPage extends StatelessWidget {
         currentIndex: -1,
         isHubOpen: false,
         onTap: (index) {
-          Navigator.popUntil(context, (route) => route.isFirst);
+          if (Navigator.of(context).canPop()) {
+            Navigator.popUntil(context, (route) => route.isFirst);
+          }
           MainWrapper.globalKey.currentState?.switchToTab(index);
         },
         onAddTap: () {
-          Navigator.popUntil(context, (route) => route.isFirst);
+          if (Navigator.of(context).canPop()) {
+            Navigator.popUntil(context, (route) => route.isFirst);
+          }
           MainWrapper.globalKey.currentState?.openHub();
         },
       ),

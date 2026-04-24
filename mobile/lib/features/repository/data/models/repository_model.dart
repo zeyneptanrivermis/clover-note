@@ -12,6 +12,7 @@ class RepositoryModel extends RepositoryEntity {
     super.noteCount,
     super.memberCount,
     required super.createdAt,
+    super.color,
   });
 
   factory RepositoryModel.fromJson(Map<String, dynamic> json) {
@@ -27,6 +28,7 @@ class RepositoryModel extends RepositoryEntity {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : DateTime.now(),
+      color: json['color'] as String?,
     );
   }
 
@@ -40,6 +42,7 @@ class RepositoryModel extends RepositoryEntity {
         'noteCount': noteCount,
         'memberCount': memberCount,
         'createdAt': createdAt.toIso8601String(),
+        'color': color,
       };
 
   RepositoryEntity toEntity() => RepositoryEntity(
@@ -52,5 +55,6 @@ class RepositoryModel extends RepositoryEntity {
         noteCount: noteCount,
         memberCount: memberCount,
         createdAt: createdAt,
+        color: color,
       );
 }

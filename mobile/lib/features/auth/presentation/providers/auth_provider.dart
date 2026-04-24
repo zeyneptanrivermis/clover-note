@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:state_notifier/state_notifier.dart';
 import 'package:mobile/core/network/api/dio_client.dart';
+import '../../../../core/constants/storage_keys.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../data/datasources/auth_remote_data_source.dart';
@@ -55,6 +56,7 @@ final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
     logoutUseCase: ref.read(logoutUseCaseProvider),
     forgotPasswordUseCase: ref.read(forgotPasswordUseCaseProvider),
     resetPasswordUseCase: ref.read(resetPasswordUseCaseProvider),
+    storageService: StorageService(),
   );
 });
 
@@ -92,6 +94,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final LogoutUseCase _logoutUseCase;
   final ForgotPasswordUseCase _forgotPasswordUseCase;
   final ResetPasswordUseCase _resetPasswordUseCase;
+  final StorageService _storageService;
 
   AuthNotifier({
     required LoginUseCase loginUseCase,
@@ -99,12 +102,31 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required LogoutUseCase logoutUseCase,
     required ForgotPasswordUseCase forgotPasswordUseCase,
     required ResetPasswordUseCase resetPasswordUseCase,
+    required StorageService storageService,
   })  : _loginUseCase = loginUseCase,
         _registerUseCase = registerUseCase,
         _logoutUseCase = logoutUseCase,
         _forgotPasswordUseCase = forgotPasswordUseCase,
         _resetPasswordUseCase = resetPasswordUseCase,
+        _storageService = storageService,
         super(AuthState());
+
+  Future<void> loadUserFromStorage() async {
+    final id = await _storageService.read(StorageKeys.userId) ?? '';
+    final appUserId = await _storageService.read(StorageKeys.appUserId) ?? '';
+    if (id.isEmpty && appUserId.isEmpty) return;
+    final user = UserEntity(
+      id: id,
+      appUserId: appUserId,
+      email: await _storageService.read(StorageKeys.userEmail) ?? '',
+      userName: await _storageService.read(StorageKeys.userName) ?? '',
+      firstName: await _storageService.read(StorageKeys.firstName) ?? '',
+      lastName: await _storageService.read(StorageKeys.lastName) ?? '',
+      roles: const [],
+      avatarUrl: await _storageService.read(StorageKeys.userAvatar),
+    );
+    state = state.copyWith(user: user);
+  }
 
   Future<bool> login(String email, String password) async {
     state = state.copyWith(isLoading: true);

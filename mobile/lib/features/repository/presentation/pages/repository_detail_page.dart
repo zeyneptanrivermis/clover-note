@@ -42,6 +42,16 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
   String? _currentUserId;
   bool _isInitLoaded = false;
 
+  Color _selectedColor = AppColors.brandPrimary;
+  final List<Color> _availableColors = [
+    const Color(0xFF10B981), // Emerald
+    const Color(0xFF6366F1), // Indigo
+    const Color(0xFFF43F5E), // Rose
+    const Color(0xFFF59E0B), // Amber
+    const Color(0xFF8B5CF6), // Violet
+    const Color(0xFF0EA5E9), // Sky
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -49,11 +59,28 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
     _nameCtrl = TextEditingController(text: _repo.name);
     _descCtrl = TextEditingController(text: _repo.description ?? '');
     _selectedVisibility = _repo.visibility;
+    _selectedColor = _parseColor(_repo.color);
     _initData();
   }
 
+  Color _parseColor(String? hexColor) {
+    if (hexColor == null || hexColor.isEmpty) return AppColors.brandPrimary;
+    try {
+      String hex = hexColor.replaceAll('#', '');
+      if (hex.length == 6) hex = 'FF$hex';
+      return Color(int.parse(hex, radix: 16));
+    } catch (_) {
+      return AppColors.brandPrimary;
+    }
+  }
+
   Future<void> _initData() async {
-    final uid = await DioClient.instance.storage.read('user_id');
+    // ownerId, backend'deki domain Users tablosundan geliyor → app_user_id key'i kullanılmalı.
+    // user_id ise Auth tablosundaki GUID (farklı değer). Önce app_user_id'yi dene.
+    String? uid = await DioClient.instance.storage.read('app_user_id');
+    uid ??= await DioClient.instance.storage.read('user_id');
+    uid ??= await DioClient.instance.storage.read('uid');
+    
     if (!mounted) return;
     
     _currentUserId = uid;
@@ -64,8 +91,23 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
     if (mounted) {
       setState(() {
         _isInitLoaded = true;
-        _tabController = TabController(length: _hasWriteAccess() ? 3 : 2, vsync: this);
+        // TabController'ı sahiplik durumuna göre başlatıyoruz
+        _tabController = TabController(length: _isOwner ? 3 : 2, vsync: this);
       });
+    }
+  }
+
+  bool get _isOwner {
+    if (_currentUserId == null) return false;
+    // Check repository ownerId first
+    if (_repo.ownerId == _currentUserId) return true;
+    // Check members list - role 4 means Owner
+    final rState = ref.read(repositoryProvider);
+    try {
+      final m = rState.members.firstWhere((x) => x.userId == _currentUserId);
+      return m.role == 4; // 4 = Owner
+    } catch (_) {
+      return false;
     }
   }
 
@@ -75,9 +117,10 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
     final rState = ref.read(repositoryProvider);
     try {
       final m = rState.members.firstWhere((x) => x.userId == _currentUserId);
-      return m.role == 0 || m.role == 1 || m.role == 2;
+      // Write access: 2 = Contributor, 3 = Admin, 4 = Owner
+      return m.role == 2 || m.role == 3 || m.role == 4;
     } catch (_) {
-      return false; // not found
+      return false;
     }
   }
 
@@ -101,7 +144,7 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
 
   Future<void> _showInviteSheet(bool isDark) async {
     String invitedUserName = '';
-    int role = 3;
+    int role = 2; // Default: Contributor
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -162,10 +205,10 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
                           color: isDark ? AppColors.n400 : AppColors.n500)),
                   const SizedBox(height: 10),
                   Row(children: [
-                    _roleBtn(2, 'Editör', role, isDark,
+                    _roleBtn(2, 'Katkıcı', role, isDark,
                         (v) => setSS(() => role = v)),
                     const SizedBox(width: 10),
-                    _roleBtn(3, 'Görüntüleyici', role, isDark,
+                    _roleBtn(1, 'Üye', role, isDark,
                         (v) => setSS(() => role = v)),
                   ]),
                   const SizedBox(height: 28),
@@ -225,9 +268,9 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
   Future<void> _handleMemberAction(String action, MemberEntity m) async {
     final n = ref.read(repositoryProvider.notifier);
     if (action == 'editor') {
-      await n.updateMemberRole(_repo.id, m.userId, 2);
+      await n.updateMemberRole(_repo.id, m.userId, 2); // Contributor
     } else if (action == 'viewer') {
-      await n.updateMemberRole(_repo.id, m.userId, 3);
+      await n.updateMemberRole(_repo.id, m.userId, 1); // Member
     } else if (action == 'remove') {
       if (await _confirm('Üyeyi Kaldır',
           '${m.fullName ?? m.userName} depodan kaldırılsın mı?')) {
@@ -251,6 +294,22 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
             visibility: _selectedVisibility,
           ),
         );
+    if (ok && mounted) {
+      // Header'ın anında güncellenmesi için _repo state'ini yeni verilerle yenile
+      setState(() {
+        _repo = RepositoryEntity(
+          id: _repo.id,
+          name: _nameCtrl.text.trim(),
+          description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+          visibility: _selectedVisibility,
+          ownerId: _repo.ownerId,
+          ownerName: _repo.ownerName,
+          noteCount: _repo.noteCount,
+          memberCount: _repo.memberCount,
+          createdAt: _repo.createdAt,
+        );
+      });
+    }
     _snack(ok ? 'Değişiklikler kaydedildi.' : 'Kaydedilemedi.');
   }
 
@@ -308,6 +367,7 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
     // requires a new instance if length changes. For simplicity, we assume _hasWriteAccess 
     // is stable enough from _repo.ownerId, plus after initial load.
     final bool canEdit = _hasWriteAccess();
+    final bool isOwner = _isOwner;
 
     return Scaffold(
       backgroundColor: bg,
@@ -328,36 +388,44 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
       body: Column(
         children: [
           SliverPageLayout.box(context),
-          _RepoHeader(repo: _repo, isDark: isDark),
-          _PremiumTabBar(controller: _tabController, isDark: isDark, canEdit: canEdit),
+          _RepoHeader(
+              repo: _repo,
+              isDark: isDark,
+              isOwner: isOwner,
+              onInvite: () => _showInviteSheet(isDark),
+              onSettingsTap: () => _tabController.animateTo(2)),
+          if (_isInitLoaded)
+            _PremiumTabBar(controller: _tabController, isDark: isDark, isOwner: isOwner),
           Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _NotesTab(
-                    notes: _notes,
-                    isLoading: _notesLoading,
-                    isDark: isDark),
-                _MembersTab(
-                    members: repoState.members,
-                    isLoading: repoState.isLoading,
-                    isDark: isDark,
-                    canEdit: canEdit,
-                    onInvite: () => _showInviteSheet(isDark),
-                    onAction: _handleMemberAction),
-                if (canEdit)
-                  _SettingsTab(
-                      nameCtrl: _nameCtrl,
-                      descCtrl: _descCtrl,
-                      visibility: _selectedVisibility,
-                      isDark: isDark,
-                      isLoading: repoState.isLoading,
-                      onVisibilityChanged: (v) =>
-                          setState(() => _selectedVisibility = v),
-                      onSave: _saveSettings,
-                      onDelete: _deleteRepo),
-              ],
-            ),
+            child: _isInitLoaded 
+              ? TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _NotesTab(
+                        notes: _notes,
+                        isLoading: _notesLoading,
+                        isDark: isDark),
+                    _MembersTab(
+                        members: repoState.members,
+                        isLoading: repoState.isLoading,
+                        isDark: isDark,
+                        isOwner: isOwner,
+                        onInvite: () => _showInviteSheet(isDark),
+                        onAction: _handleMemberAction),
+                    if (isOwner)
+                      _SettingsTab(
+                          nameCtrl: _nameCtrl,
+                          descCtrl: _descCtrl,
+                          visibility: _selectedVisibility,
+                          isDark: isDark,
+                          isLoading: repoState.isLoading,
+                          onVisibilityChanged: (v) =>
+                              setState(() => _selectedVisibility = v),
+                          onSave: _saveSettings,
+                          onDelete: _deleteRepo),
+                  ],
+                )
+              : const Center(child: CircularProgressIndicator()),
           ),
         ],
       ),
@@ -438,7 +506,16 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
 class _RepoHeader extends StatelessWidget {
   final RepositoryEntity repo;
   final bool isDark;
-  const _RepoHeader({required this.repo, required this.isDark});
+  final bool isOwner;
+  final VoidCallback onInvite;
+  final VoidCallback onSettingsTap;
+  const _RepoHeader({
+    required this.repo,
+    required this.isDark,
+    required this.isOwner,
+    required this.onInvite,
+    required this.onSettingsTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -472,17 +549,11 @@ class _RepoHeader extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
+              color: AppColors.brandPrimary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                    color: AppColors.brandPrimary.withOpacity(0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4))
-              ],
             ),
             child: const Icon(Icons.folder_rounded,
-                color: AppColors.white, size: 26),
+                color: AppColors.brandPrimary, size: 26),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -561,8 +632,8 @@ class _RepoHeader extends StatelessWidget {
 class _PremiumTabBar extends StatelessWidget {
   final TabController controller;
   final bool isDark;
-  final bool canEdit;
-  const _PremiumTabBar({required this.controller, required this.isDark, required this.canEdit});
+  final bool isOwner;
+  const _PremiumTabBar({required this.controller, required this.isDark, required this.isOwner});
 
   @override
   Widget build(BuildContext context) {
@@ -598,7 +669,7 @@ class _PremiumTabBar extends StatelessWidget {
           tabs: [
             const Tab(text: 'Notlar'),
             const Tab(text: 'Üyeler'),
-            if (canEdit) const Tab(text: 'Ayarlar'),
+            if (isOwner) const Tab(text: 'Ayarlar'),
           ],
         ),
       ),
@@ -685,7 +756,7 @@ class _NotesTab extends StatelessWidget {
           onTap: () => Navigator.push(ctx,
               MaterialPageRoute(
                   builder: (_) =>
-                      NoteDetailPage(noteId: note.id, title: note.title))),
+                      NoteDetailPage(noteItem: note, title: note.title))),
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -763,7 +834,7 @@ class _MembersTab extends StatelessWidget {
   final List<MemberEntity> members;
   final bool isLoading;
   final bool isDark;
-  final bool canEdit;
+  final bool isOwner;
   final VoidCallback onInvite;
   final Future<void> Function(String, MemberEntity) onAction;
 
@@ -771,7 +842,7 @@ class _MembersTab extends StatelessWidget {
     required this.members,
     required this.isLoading,
     required this.isDark,
-    required this.canEdit,
+    required this.isOwner,
     required this.onInvite,
     required this.onAction,
   });
@@ -792,7 +863,7 @@ class _MembersTab extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         color: isDark ? AppColors.n500 : AppColors.n400)),
                 const Spacer(),
-                if (canEdit)
+                if (isOwner)
                   GestureDetector(
                     onTap: onInvite,
                     child: Container(
@@ -860,7 +931,7 @@ class _MembersTab extends StatelessWidget {
                 (ctx, i) => _MemberTile(
                     member: members[i],
                     isDark: isDark,
-                    canEdit: canEdit,
+                    canEdit: isOwner,
                     onAction: onAction),
                 childCount: members.length,
               ),
@@ -881,7 +952,7 @@ class _MemberTile extends StatelessWidget {
 
   Color get _roleColor => member.isOwner
       ? AppColors.brandPrimary
-      : member.role == 2
+      : member.role >= 2
           ? const Color(0xFF3B82F6)
           : AppColors.n400;
 
@@ -953,7 +1024,7 @@ class _MemberTile extends StatelessWidget {
                   child: Row(children: [
                     const Icon(Icons.edit_outlined, size: 16),
                     const SizedBox(width: 10),
-                    Text('Editör yap',
+                    Text('Katkıcı yap',
                         style: GoogleFonts.lexend(fontSize: 13)),
                   ])),
               PopupMenuItem(
@@ -961,7 +1032,7 @@ class _MemberTile extends StatelessWidget {
                   child: Row(children: [
                     const Icon(Icons.visibility_outlined, size: 16),
                     const SizedBox(width: 10),
-                    Text('Görüntüleyici yap',
+                    Text('Üye yap',
                         style: GoogleFonts.lexend(fontSize: 13)),
                   ])),
               const PopupMenuDivider(),
@@ -993,7 +1064,7 @@ class _SettingsTab extends StatelessWidget {
   final VisibilityType visibility;
   final bool isDark;
   final bool isLoading;
-  final ValueChanged<VisibilityType> onVisibilityChanged;
+  final Function(VisibilityType) onVisibilityChanged;
   final VoidCallback onSave;
   final VoidCallback onDelete;
 
@@ -1064,6 +1135,7 @@ class _SettingsTab extends StatelessWidget {
             ),
           ]),
         ),
+        const SizedBox(height: 12),
         const SizedBox(height: 20),
 
         // Save button

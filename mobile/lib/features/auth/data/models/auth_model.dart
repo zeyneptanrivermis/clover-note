@@ -6,6 +6,7 @@ class AuthModel extends UserEntity {
 
   const AuthModel({
     required super.id,
+    required super.appUserId,
     required super.email,
     required super.userName,
     required super.firstName,
@@ -18,7 +19,8 @@ class AuthModel extends UserEntity {
 
   factory AuthModel.fromJson(Map<String, dynamic> json) {
     return AuthModel(
-      id: json['id'] as String? ?? '',
+      id: json['id']?.toString() ?? '',
+      appUserId: json['appUserId']?.toString() ?? json['AppUserId']?.toString() ?? '',
       jwToken: json['jwToken'] as String? ?? json['JWToken'] as String? ?? '',
       email: json['email'] as String? ?? '',
       userName: json['userName'] as String? ?? '',
@@ -35,6 +37,7 @@ class AuthModel extends UserEntity {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'appUserId': appUserId,
         'jwToken': jwToken,
         'email': email,
         'userName': userName,
@@ -47,6 +50,7 @@ class AuthModel extends UserEntity {
 
   UserEntity toEntity() => UserEntity(
         id: id,
+        appUserId: appUserId,
         email: email,
         userName: userName,
         firstName: firstName,

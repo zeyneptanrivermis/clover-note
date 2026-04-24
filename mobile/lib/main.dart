@@ -19,12 +19,15 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: ThemeManager(),
       builder: (context, _) {
         return MaterialApp(
+          navigatorKey: navigatorKey,
           title: 'CloverNote',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,

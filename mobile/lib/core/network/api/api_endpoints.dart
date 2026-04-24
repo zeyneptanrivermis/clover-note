@@ -64,6 +64,7 @@ class ApiEndpoints {
   static const String createNote = 'Notes';
   static const String getNotes = 'Notes';
   static String openNote(String id) => 'Notes/$id/open';
+  static String noteDetail(String id) => 'Notes/$id';
   static String updateNote(String id) => 'Notes/$id';
   static String deleteNote(String id) => 'Notes/$id';
   static String getComments(String noteId) => 'notes/$noteId/comments';
@@ -72,6 +73,7 @@ class ApiEndpoints {
   static String likeNote(String id) => 'Notes/$id/like';
   static String viewNote(String id) => 'Notes/$id/view';
   static const String likedNotes = 'Notes/liked';
+  static String repositoryNotes(String repositoryId) => 'Notes/repository/$repositoryId';
 
   // Repositories
   static const String repositories = 'repositories';
@@ -93,6 +95,55 @@ class ApiEndpoints {
   static const String createInvitation = 'invitations';
   static String acceptInvitation(String id) => 'invitations/$id/accept';
   static String rejectInvitation(String id) => 'invitations/$id/reject';
+
+  // Payment
+  static const String setPricing = 'v1/Payment/set-pricing';
+  static String deactivatePricing(int type, String resourceId) =>
+      'v1/Payment/deactivate-pricing?type=$type&resourceId=$resourceId';
+  static String getPricing(int type, String resourceId) =>
+      'v1/Payment/get-pricing?type=$type&resourceId=$resourceId';
+  static String createCheckoutSession(
+          int type, String resourceId, String successUrl, String cancelUrl) =>
+      'v1/Payment/create-checkout-session?type=$type&resourceId=$resourceId&successUrl=${Uri.encodeComponent(successUrl)}&cancelUrl=${Uri.encodeComponent(cancelUrl)}';
+  static const String grantAccess = 'v1/Payment/grant-access';
+  static String revokeAccess(String accessId) =>
+      'v1/Payment/revoke-access/$accessId';
+  static String verifySession(String sessionId) =>
+      'v1/Payment/verify-session?sessionId=${Uri.encodeComponent(sessionId)}';
+  static const String myAccessList = 'v1/Payment/my-access-list';
+  static String resourceAccessList(int type, String resourceId) =>
+      'v1/Payment/resource-access-list?type=$type&resourceId=$resourceId';
+
+  // Community
+  static const String communities = 'Community';
+  static const String communityUpload = 'Community/upload';
+  static String communityDetail(String id) => 'Community/$id';
+  static String joinCommunity(String id) => 'Community/$id/join';
+  static String leaveCommunity(String id) => 'Community/$id/leave';
+  static String communityStory(String id) => 'Community/$id/story';
+
+  // Community Invitation
+  static String inviteToCommunity(String communityId, String userId) =>
+      'community/$communityId/invite/$userId';
+  static String acceptCommunityInvitation(String invitationId) =>
+      'community/invitations/$invitationId/accept';
+  static String declineCommunityInvitation(String invitationId) =>
+      'community/invitations/$invitationId/decline';
+  static const String myCommunityInvitations = 'community/invitations/my';
+  static String cancelCommunityInvitation(String invitationId) =>
+      'community/invitations/$invitationId';
+
+  // Community Member
+  static String communityMembers(String communityId) =>
+      'community/$communityId/members';
+  static String changeCommunityMemberRole(String communityId, String userId) =>
+      'community/$communityId/members/$userId/role';
+  static String removeCommunityMember(String communityId, String userId) =>
+      'community/$communityId/members/$userId';
+  static String banCommunityMember(String communityId, String userId) =>
+      'community/$communityId/members/$userId/ban';
+  static String unbanCommunityMember(String communityId, String userId) =>
+      'community/$communityId/members/$userId/unban';
 }
 
 

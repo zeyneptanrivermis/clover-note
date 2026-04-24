@@ -3,7 +3,7 @@ class MemberEntity {
   final String userName;
   final String? fullName;
   final String? avatarUrl;
-  final int role; // 1 = Owner, 2 = Editor, 3 = Viewer
+  final int role; // 1 = Member, 2 = Contributor, 3 = Admin, 4 = Owner
   final DateTime joinedAt;
 
   const MemberEntity({
@@ -17,18 +17,18 @@ class MemberEntity {
 
   String get roleName {
     switch (role) {
-      case 0:
-        return 'Sahip';
       case 1:
-        return 'Admin';
+        return 'Üye';
       case 2:
-        return 'Editör';
+        return 'Katkıcı';
       case 3:
-        return 'Görüntüleyici';
+        return 'Admin';
+      case 4:
+        return 'Sahip';
       default:
         return 'Üye';
     }
   }
 
-  bool get isOwner => role == 0;
+  bool get isOwner => role == 4;
 }

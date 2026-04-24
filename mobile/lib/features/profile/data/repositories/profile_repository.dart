@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:mobile/core/services/storage_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile/core/network/network.dart';
 import 'package:mobile/core/network/interceptors/error_interceptor.dart';
@@ -135,6 +136,16 @@ class ProfileRepository {
       return data['message'] ?? data['Message'] ?? 'Hesabınız silindi.';
     }
     throw ApiException(message: data['message'] ?? data['Message'] ?? 'Hesap silme başarısız oldu.');
+  }
+
+  // Settings persistence
+  Future<void> saveActivityTimelineVisibility(bool visible) async {
+    await StorageService().write('show_activity_timeline', visible.toString());
+  }
+
+  Future<bool> getActivityTimelineVisibility() async {
+    final val = await StorageService().read('show_activity_timeline');
+    return val != 'false'; // Defaults to true
   }
 }
 
