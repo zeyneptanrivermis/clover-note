@@ -46,9 +46,11 @@ class _SettingsPageState extends State<SettingsPage> {
     try {
       setState(() => _isLoading = true);
       final profile = await _profileRepository.getProfile();
+      final timelineVisible = await _profileRepository.getActivityTimelineVisibility();
       setState(() {
         _profile = profile;
         _isPrivateProfile = profile.isPrivate ?? false;
+        _isActivityTimelineVisible = timelineVisible;
         _isLoading = false;
       });
     } catch (e) {
@@ -101,20 +103,6 @@ class _SettingsPageState extends State<SettingsPage> {
               slivers: [
                 const SliverAppBarSpacer(),
 
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 20, top: 4, bottom: 12),
-                    child: Text(
-                      'Ayarlar',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: headingColor,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                  ),
-                ),
 
                 SliverToBoxAdapter(
                   child: Padding(
@@ -190,9 +178,10 @@ class _SettingsPageState extends State<SettingsPage> {
                           cardColor: cardColor,
                           dividerColor: dividerColor,
                           isDark: isDark,
-                          child: _tile(
+                          child: _switchTile(
                             isDark: isDark,
                             headingColor: headingColor,
+                            subtleColor: subtleColor,
                             icon: _isDarkMode
                                 ? Icons.dark_mode_rounded
                                 : Icons.light_mode_rounded,
@@ -200,38 +189,12 @@ class _SettingsPageState extends State<SettingsPage> {
                                 ? AppColors.n700
                                 : AppColors.warningPrimary,
                             title: 'Görünüm Modu',
-                            trailing: CupertinoSlidingSegmentedControl<bool>(
-                              groupValue: _isDarkMode,
-                              thumbColor: AppColors.brandPrimary,
-                              children: {
-                                false: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10),
-                                  child: Text('Açık',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          color: !_isDarkMode
-                                              ? AppColors.n0
-                                              : headingColor)),
-                                ),
-                                true: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10),
-                                  child: Text('Koyu',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          color: _isDarkMode
-                                              ? AppColors.n0
-                                              : headingColor)),
-                                ),
-                              },
-                              onValueChanged: (v) {
-                                if (v != null) {
-                                  ThemeManager().toggleTheme(v);
-                                  setState(() {});
-                                }
-                              },
-                            ),
+                            subtitle: _isDarkMode ? 'Koyu Tema' : 'Açık Tema',
+                            value: _isDarkMode,
+                            onChanged: (v) {
+                              ThemeManager().toggleTheme(v);
+                              setState(() {});
+                            },
                           ),
                         ),
 
@@ -259,18 +222,20 @@ class _SettingsPageState extends State<SettingsPage> {
                                 onChanged: _updatePrivacy,
                               ),
                               Divider(height: 1, indent: 56, color: dividerColor),
-                              _switchTile(
-                                isDark: isDark,
-                                headingColor: headingColor,
-                                subtleColor: subtleColor,
-                                icon: Icons.timeline_rounded,
-                                iconBg: AppColors.brandPrimary,
-                                title: 'Aktivite Zaman Çizelgesi',
-                                subtitle: 'Öğrenme serinizi herkese açık olarak gösterin',
-                                value: _isActivityTimelineVisible,
-                                onChanged: (v) =>
-                                    setState(() => _isActivityTimelineVisible = v),
-                              ),
+                                _switchTile(
+                                  isDark: isDark,
+                                  headingColor: headingColor,
+                                  subtleColor: subtleColor,
+                                  icon: Icons.timeline_rounded,
+                                  iconBg: AppColors.brandPrimary,
+                                  title: 'Aktivite Zaman Çizelgesi',
+                                  subtitle: 'Öğrenme serinizi herkese açık olarak gösterin',
+                                  value: _isActivityTimelineVisible,
+                                  onChanged: (v) async {
+                                    setState(() => _isActivityTimelineVisible = v);
+                                    await _profileRepository.saveActivityTimelineVisibility(v);
+                                  },
+                                ),
                             ],
                           ),
                         ),
@@ -431,17 +396,21 @@ class _SettingsPageState extends State<SettingsPage> {
     Widget? trailing,
     VoidCallback? onTap,
   }) {
+    // Unify icon colors: use brandPrimary for most, or the titleColor if it's an error/warning
+    final Color effectiveIconColor = titleColor ?? AppColors.brandPrimary;
+    final Color effectiveBgColor = effectiveIconColor.withOpacity(0.1);
+
     return ListTile(
       contentPadding:
           const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       leading: Container(
-        width: 36,
-        height: 36,
+        width: 38,
+        height: 38,
         decoration: BoxDecoration(
-          color: iconBg,
-          borderRadius: BorderRadius.circular(10),
+          color: effectiveBgColor,
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: AppColors.n0, size: 20),
+        child: Icon(icon, color: effectiveIconColor, size: 20),
       ),
       title: Text(
         title,
@@ -454,7 +423,8 @@ class _SettingsPageState extends State<SettingsPage> {
       trailing: trailing ??
           Icon(
             Icons.chevron_right,
-            color: AppColors.brandPrimary.withOpacity(0.6),
+            color: AppColors.textTertiary(context).withOpacity(0.3),
+            size: 20,
           ),
       onTap: onTap,
     );
@@ -471,17 +441,20 @@ class _SettingsPageState extends State<SettingsPage> {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
+    final Color effectiveIconColor = AppColors.brandPrimary;
+    final Color effectiveBgColor = effectiveIconColor.withOpacity(0.1);
+
     return ListTile(
       contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: Container(
-        width: 36,
-        height: 36,
+        width: 38,
+        height: 38,
         decoration: BoxDecoration(
-          color: iconBg,
-          borderRadius: BorderRadius.circular(10),
+          color: effectiveBgColor,
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: AppColors.n0, size: 20),
+        child: Icon(icon, color: effectiveIconColor, size: 20),
       ),
       title: Text(
         title,
@@ -494,13 +467,18 @@ class _SettingsPageState extends State<SettingsPage> {
       subtitle: subtitle != null
           ? Text(
               subtitle,
-              style: TextStyle(fontSize: 12, color: subtleColor),
+              style: TextStyle(
+                fontSize: 12, 
+                color: subtleColor.withOpacity(0.7),
+                height: 1.3,
+              ),
             )
           : null,
       trailing: CupertinoSwitch(
         value: value,
         onChanged: onChanged,
         activeColor: AppColors.brandPrimary,
+        trackColor: isDark ? AppColors.n800 : AppColors.n200,
       ),
     );
   }
