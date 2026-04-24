@@ -10,6 +10,7 @@ namespace CleanArchitecture.Core.DTOs.Repositories
         public string Name { get; set; } = null!;
         public string? Description { get; set; }
         public VisibilityType Visibility { get; set; } = VisibilityType.Public;
+        public string? Color { get; set; }
         public int NoteCount { get; set; }
         public int MemberCount { get; set; }
         public DateTime CreatedAt { get; set; }

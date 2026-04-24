@@ -14,6 +14,9 @@ public class RepositoryConfiguration : IEntityTypeConfiguration<Repository>
             .IsRequired()
             .HasMaxLength(200);
 
+        builder.Property(x => x.Color)
+            .HasMaxLength(7);
+
         builder
             .HasOne(x => x.Owner)
             .WithMany()

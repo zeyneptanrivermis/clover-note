@@ -17,6 +17,8 @@ public class Repository : AuditableEntity, ISoftDeletable
 
     public VisibilityType Visibility { get; set; } = VisibilityType.Private;
 
+    public string? Color { get; set; }
+
     public DateTime? DeletedAt { get; set; }
 
     public User Owner { get; set; } = null!;
