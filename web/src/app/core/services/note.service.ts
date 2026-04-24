@@ -144,4 +144,10 @@ export class NoteService {
       headers: this.getHeaders()
     });
   }
+
+  getLikedNotes(): Observable<NoteListResponse> {
+    return this.http.get<NoteListResponse>(`${this.baseUrl}/liked`, {
+      headers: this.getHeaders()
+    });
+  }
 }

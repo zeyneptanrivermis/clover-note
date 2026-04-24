@@ -6,6 +6,7 @@ import { ProfileService, UserProfile, EnumModel } from '../../core/services/prof
 import { FollowService } from '../../core/services/follow.service';
 import { RepositoryService } from '../repository/repository.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
+import { CommunityService } from '../community/community.service';
 
 @Component({
   selector: 'app-profile',
@@ -26,11 +27,17 @@ export class ProfileComponent implements OnInit {
   successMessage = '';
   heatmapCells: { classes: string }[] = [];
 
-  activeTab: 'overview' | 'repositories' | 'notes' = 'overview';
+  activeTab: 'overview' | 'repositories' | 'notes' | 'liked' | 'communities' = 'overview';
   activityLog: { type: string; title: string; timestamp: string }[] = [];
-  
+
   userRepos: any[] = [];
   isLoadingRepos = false;
+
+  likedNotes: any[] = [];
+  isLoadingLiked = false;
+
+  joinedCommunities: any[] = [];
+  isLoadingCommunities = false;
 
   // Modal State
   isModalOpen = false;
@@ -116,6 +123,7 @@ export class ProfileComponent implements OnInit {
     private followService: FollowService,
     private repoService: RepositoryService,
     private noteService: NoteService,
+    private communityService: CommunityService,
     private sanitizer: DomSanitizer,
     private route: ActivatedRoute,
     private router: Router,
@@ -141,6 +149,8 @@ export class ProfileComponent implements OnInit {
         this.loadProfile();
         this.loadMyNotes();
         this.loadMyRepos();
+        this.loadLikedNotes();
+        this.loadJoinedCommunities();
       }
     });
   }
@@ -573,6 +583,29 @@ export class ProfileComponent implements OnInit {
         this.isLoadingRepos = false;
       },
       error: () => this.isLoadingRepos = false
+    });
+  }
+
+  loadLikedNotes(): void {
+    this.isLoadingLiked = true;
+    this.noteService.getLikedNotes().subscribe({
+      next: (res) => {
+        this.isLoadingLiked = false;
+        this.likedNotes = res.data || [];
+      },
+      error: () => { this.isLoadingLiked = false; }
+    });
+  }
+
+  loadJoinedCommunities(): void {
+    this.isLoadingCommunities = true;
+    this.communityService.getAll().subscribe({
+      next: (res: any) => {
+        this.isLoadingCommunities = false;
+        const all = Array.isArray(res) ? res : (res?.data ?? []);
+        this.joinedCommunities = all.filter((c: any) => c.isJoined);
+      },
+      error: () => { this.isLoadingCommunities = false; }
     });
   }
 
