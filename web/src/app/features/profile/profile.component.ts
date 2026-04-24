@@ -223,9 +223,11 @@ export class ProfileComponent implements OnInit {
               if (this.currentUserId && res.data.id && this.currentUserId === res.data.id) {
                 this.isOwnProfile = true;
                 this.loadMyNotes();
+                this.loadMyRepos();
               } else if (res.data.id) {
                 // Now that we have the GUID from the public profile, load the notes
                 this.loadUserNotes(res.data.id);
+                this.loadUserRepos(res.data.id);
               }
             }
             
@@ -578,6 +580,17 @@ export class ProfileComponent implements OnInit {
   loadMyRepos(): void {
     this.isLoadingRepos = true;
     this.repoService.getMyRepositories().subscribe({
+      next: (res: any) => {
+        this.userRepos = Array.isArray(res) ? res : (res.data || []);
+        this.isLoadingRepos = false;
+      },
+      error: () => this.isLoadingRepos = false
+    });
+  }
+
+  loadUserRepos(userId: string): void {
+    this.isLoadingRepos = true;
+    this.repoService.getUserRepositories(userId).subscribe({
       next: (res: any) => {
         this.userRepos = Array.isArray(res) ? res : (res.data || []);
         this.isLoadingRepos = false;
