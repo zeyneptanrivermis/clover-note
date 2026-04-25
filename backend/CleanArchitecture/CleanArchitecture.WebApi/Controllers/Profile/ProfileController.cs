@@ -44,6 +44,12 @@ public class ProfileController : ControllerBase
         return Ok(await _profileService.UploadAvatarAsync(file));
     }
 
+    [HttpPost("banner")]
+    public async Task<IActionResult> UploadBanner(IFormFile file)
+    {
+        return Ok(await _profileService.UploadBannerAsync(file));
+    }
+
     [HttpPut("interests")]
     public async Task<IActionResult> UpdateInterests(UpdateInterestsRequest request)
     {

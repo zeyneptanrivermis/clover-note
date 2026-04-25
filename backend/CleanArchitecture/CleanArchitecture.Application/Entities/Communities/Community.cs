@@ -19,7 +19,7 @@ public class Community : AuditableEntity, ISoftDeletable
 
     public VisibilityType Visibility { get; set; } = VisibilityType.Public;
 
-    public string Category { get; set; } = null!;
+    public CommunityCategory Category { get; set; }
 
     public int MemberCount { get; set; }
 

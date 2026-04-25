@@ -13,6 +13,7 @@ public interface IProfileService
     Task<Response<object>> GetProfileAsync();
     Task<Response<object>> GetProfileAsync(string userIdOrUsername);
     Task<Response<string>> UploadAvatarAsync(Microsoft.AspNetCore.Http.IFormFile file);
+    Task<Response<string>> UploadBannerAsync(Microsoft.AspNetCore.Http.IFormFile file);
 
     Task<Response<string>> UpdateInterestsAsync(UpdateInterestsRequest request);
     Task<Response<string>> DeleteUserAsync();
