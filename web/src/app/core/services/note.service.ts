@@ -8,6 +8,7 @@ export type VisibilityType = 'Public' | 'Private' | 'FollowersOnly';
 
 export interface CreateNoteRequest {
   title: string;
+  description?: string;
   file: File;
   repositoryId?: string;
   visibility: VisibilityType;
@@ -15,6 +16,7 @@ export interface CreateNoteRequest {
 
 export interface UpdateNoteRequest {
   title?: string;
+  description?: string;
   file?: File;
   visibility?: VisibilityType;
 }
@@ -100,9 +102,8 @@ export class NoteService {
     formData.append('Title', request.title);
     formData.append('File', request.file, request.file.name);
     formData.append('Visibility', request.visibility);
-    if (request.repositoryId) {
-      formData.append('RepositoryId', request.repositoryId);
-    }
+    if (request.description) formData.append('Description', request.description);
+    if (request.repositoryId) formData.append('RepositoryId', request.repositoryId);
 
     return this.http.post<NoteCreateResponse>(this.baseUrl, formData, {
       headers: this.getHeaders()
@@ -112,6 +113,7 @@ export class NoteService {
   updateNote(id: string, request: UpdateNoteRequest): Observable<NoteCreateResponse> {
     const formData = new FormData();
     if (request.title) formData.append('Title', request.title);
+    if (request.description !== undefined) formData.append('Description', request.description);
     if (request.visibility) formData.append('Visibility', request.visibility);
     if (request.file) formData.append('File', request.file, request.file.name);
     return this.http.put<NoteCreateResponse>(`${this.baseUrl}/${id}`, formData, {

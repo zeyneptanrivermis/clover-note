@@ -14,6 +14,7 @@ export class NotesComponent implements OnInit {
   showCreateModal = false;
 
   title = '';
+  description = '';
   visibility: VisibilityType = 'Public';
   selectedFile: File | null = null;
   fileName = '';
@@ -33,6 +34,7 @@ export class NotesComponent implements OnInit {
   showEditModal = false;
   editingNote: NoteListItem | null = null;
   editTitle = '';
+  editDescription = '';
   editVisibility: VisibilityType = 'Public';
   editFile: File | null = null;
   editFileName = '';
@@ -113,6 +115,7 @@ export class NotesComponent implements OnInit {
 
   openCreateModal(): void {
     this.title = '';
+    this.description = '';
     this.visibility = 'Public';
     this.selectedFile = null;
     this.fileName = '';
@@ -148,6 +151,7 @@ export class NotesComponent implements OnInit {
 
     this.noteService.createNote({
       title: this.title,
+      description: this.description || undefined,
       file: this.selectedFile,
       visibility: this.visibility,
       repositoryId: this.queryRepoId || undefined
@@ -235,6 +239,7 @@ export class NotesComponent implements OnInit {
     event.stopPropagation();
     this.editingNote = note;
     this.editTitle = note.title;
+    this.editDescription = note.description || '';
     this.editVisibility = note.visibility as VisibilityType;
     this.editFile = null;
     this.editFileName = '';
@@ -268,6 +273,7 @@ export class NotesComponent implements OnInit {
 
     this.noteService.updateNote(this.editingNote.id, {
       title: this.editTitle,
+      description: this.editDescription,
       visibility: this.editVisibility,
       file: this.editFile || undefined
     }).subscribe({
