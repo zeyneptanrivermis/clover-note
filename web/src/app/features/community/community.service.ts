@@ -55,6 +55,10 @@ export class CommunityService {
     return this.http.post<any>(`${this.baseUrl}/${id}/story`, JSON.stringify(storyUrl), this.getJsonHeaders());
   }
 
+  update(id: string, data: { name?: string; description?: string; category?: string; visibility?: number; avatarUrl?: string; bannerUrl?: string }) {
+    return this.http.put<any>(`${this.baseUrl}/${id}`, data, this.getJsonHeaders());
+  }
+
   uploadImage(file: File) {
     const formData = new FormData();
     formData.append('file', file);

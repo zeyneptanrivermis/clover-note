@@ -88,6 +88,18 @@ namespace CleanArchitecture.WebApi.Controllers.Community
         }
 
         /// <summary>
+        /// Update community details (owner/admin only).
+        /// </summary>
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(Guid id, [FromBody] UpdateCommunityRequest request)
+        {
+            var result = await _communityService.UpdateCommunityAsync(id, request);
+            if (!result.Succeeded)
+                return BadRequest(result);
+            return Ok(result);
+        }
+
+        /// <summary>
         /// Post or update the community story (owner/admin/moderator only). Story expires after 24h automatically.
         /// </summary>
         [HttpPost("{id}/story")]

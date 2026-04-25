@@ -36,6 +36,20 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   inviteMessage = '';
   private inviteSearchSubject = new Subject<string>();
 
+  // Settings dropdown
+  showSettingsMenu = false;
+
+  toggleSettingsMenu() { this.showSettingsMenu = !this.showSettingsMenu; }
+  closeSettingsMenu() { this.showSettingsMenu = false; }
+
+  // Edit modal
+  showEditModal = false;
+  editData = { name: '', description: '', category: '', visibility: 1, avatarUrl: '', bannerUrl: '' };
+  isUploadingAvatar = false;
+  isUploadingBanner = false;
+  isUpdating = false;
+  editError = '';
+
   // Leave/Delete
   isLeaving = false;
   isDeleting = false;
@@ -52,7 +66,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router,
+    public router: Router,
     private communityService: CommunityService,
     private authService: AuthService,
     private followService: FollowService
@@ -107,7 +121,9 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   }
 
   get currentMember(): any | null {
-    return this.members.find(m => m.userId === this.currentUserId) ?? null;
+    return this.members.find(m =>
+      m.userId === this.currentUserId || m.user?.identityId === this.currentUserId
+    ) ?? null;
   }
 
   get currentRole(): number {
@@ -115,11 +131,11 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   }
 
   get isOwner(): boolean {
-    return this.currentRole >= 4 || this.community?.ownerId === this.currentUserId;
+    return this.currentRole >= 4;
   }
 
   get isAdmin(): boolean {
-    return this.currentRole >= 3 || this.isOwner;
+    return this.currentRole >= 3;
   }
 
   get isMember(): boolean {
@@ -162,6 +178,64 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
         this.router.navigate(['/community']);
       },
       error: () => { this.isDeleting = false; }
+    });
+  }
+
+  // Edit
+  openEditModal() {
+    this.editData = {
+      name: this.community?.name ?? '',
+      description: this.community?.description ?? '',
+      category: this.community?.category ?? '',
+      visibility: this.community?.visibility === 'Private' || this.community?.visibility === 2 ? 2 : 1,
+      avatarUrl: this.community?.avatarUrl ?? '',
+      bannerUrl: this.community?.bannerUrl ?? ''
+    };
+    this.editError = '';
+    this.showEditModal = true;
+  }
+
+  closeEditModal() { this.showEditModal = false; }
+
+  onAvatarFileChange(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    this.isUploadingAvatar = true;
+    this.communityService.uploadImage(file).subscribe({
+      next: (res: any) => {
+        this.isUploadingAvatar = false;
+        this.editData.avatarUrl = res?.data ?? res;
+      },
+      error: () => { this.isUploadingAvatar = false; }
+    });
+  }
+
+  onBannerFileChange(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    this.isUploadingBanner = true;
+    this.communityService.uploadImage(file).subscribe({
+      next: (res: any) => {
+        this.isUploadingBanner = false;
+        this.editData.bannerUrl = res?.data ?? res;
+      },
+      error: () => { this.isUploadingBanner = false; }
+    });
+  }
+
+  saveEdit() {
+    this.isUpdating = true;
+    this.editError = '';
+    this.communityService.update(this.communityId, this.editData).subscribe({
+      next: () => {
+        this.isUpdating = false;
+        this.showEditModal = false;
+        this.loadCommunity();
+      },
+      error: (err: any) => {
+        this.isUpdating = false;
+        this.editError = err.error?.message || 'Failed to update community.';
+      }
     });
   }
 

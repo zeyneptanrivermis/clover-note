@@ -150,16 +150,21 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
   }
 
   // Permissions helper
+  private findCurrentMember(): any | null {
+    if (!this.members || !this.currentUserId) return null;
+    return this.members.find(m =>
+      m.userId === this.currentUserId || m.identityId === this.currentUserId
+    ) ?? null;
+  }
+
   canManageRepo(): boolean {
-    if (!this.members || !this.currentUserId) return false;
-    const member = this.members.find(m => m.userId === this.currentUserId);
-    return member && (member.role === 4 || member.role === 3); // Owner or Admin
+    const member = this.findCurrentMember();
+    return !!(member && (member.role === 4 || member.role === 3));
   }
 
   isOwner(): boolean {
-    if (!this.members || !this.currentUserId) return false;
-    const member = this.members.find(m => m.userId === this.currentUserId);
-    return member && member.role === 4;
+    const member = this.findCurrentMember();
+    return !!(member && member.role === 4);
   }
 
   // Repository Actions

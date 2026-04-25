@@ -316,6 +316,40 @@ namespace CleanArchitecture.Infrastructure.Services.Community
             return new Response<bool>(true);
         }
 
+        public async Task<Response<bool>> UpdateCommunityAsync(Guid id, UpdateCommunityRequest request)
+        {
+            var userId = _userContext.UserId;
+
+            var community = await _dbContext.Communities
+                .FirstOrDefaultAsync(c => c.Id == id && c.IsActive && c.DeletedAt == null);
+
+            if (community == null)
+                return new Response<bool>("Community not found.");
+
+            var member = await _dbContext.CommunityMembers
+                .FirstOrDefaultAsync(m => m.CommunityId == id && m.UserId == userId);
+
+            if (member == null ||
+                (member.Role != CommunityMemberRole.Owner && member.Role != CommunityMemberRole.Admin))
+                return new Response<bool>("Only the owner or admin can update the community.");
+
+            if (request.Visibility == VisibilityType.FollowersOnly)
+                return new Response<bool>("Communities cannot be set to 'Followers Only' visibility.");
+
+            if (request.Name != null) community.Name = request.Name;
+            if (request.Description != null) community.Description = request.Description;
+            if (request.Category != null) community.Category = request.Category;
+            if (request.Visibility.HasValue) community.Visibility = request.Visibility.Value;
+            if (request.AvatarUrl != null) community.AvatarUrl = request.AvatarUrl;
+            if (request.BannerUrl != null) community.BannerUrl = request.BannerUrl;
+
+            community.LastModified = DateTime.UtcNow;
+            _dbContext.Communities.Update(community);
+            await _dbContext.SaveChangesAsync();
+
+            return new Response<bool>(true);
+        }
+
         public async Task<Response<string>> UploadImageAsync(IFormFile file)
         {
             try
