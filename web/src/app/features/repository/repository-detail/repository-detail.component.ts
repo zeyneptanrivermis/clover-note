@@ -20,6 +20,7 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
   isLoading = true;
   isLoadingNotes = false;
   isLoadingMembers = false;
+  notMember = false;
 
   // Modals
   showUpdateModal = false;
@@ -122,12 +123,18 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
 
   loadNotes(repoId: string) {
     this.isLoadingNotes = true;
+    this.notMember = false;
     this.noteService.getNotesByRepository(repoId).subscribe({
       next: (res) => {
         this.notes = res.data || [];
         this.isLoadingNotes = false;
       },
-      error: () => this.isLoadingNotes = false
+      error: (err) => {
+        this.isLoadingNotes = false;
+        if (err.status === 403 || err.status === 401) {
+          this.notMember = true;
+        }
+      }
     });
   }
 
