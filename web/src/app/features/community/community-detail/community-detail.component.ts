@@ -285,8 +285,11 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     return member.user?.userName || member.userId;
   }
 
-  getMemberAvatar(member: any): string | null {
-    return member.user?.profile?.avatarUrl ?? member.user?.avatarUrl ?? null;
+  getMemberAvatar(member: any): string {
+    const url = member.user?.profile?.avatarUrl ?? member.user?.avatarUrl;
+    if (url && !url.includes('clovernote.blob.core.windows.net')) return url;
+    const name = this.getMemberName(member);
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=10B981&color=fff&size=40`;
   }
 
   hasStory(): boolean {
