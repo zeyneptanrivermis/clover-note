@@ -181,7 +181,7 @@
                 <img *ngIf="getMemberAvatar(m)" [src]="getMemberAvatar(m)" [alt]="getMemberName(m)"
                   class="w-full h-full object-cover" />
                 <span *ngIf="!getMemberAvatar(m)" class="text-slate-500 text-sm font-bold">
-                  {{ getMemberName(m)?.charAt(0)?.toUpperCase() }}
+                  {{ getMemberName(m).charAt(0).toUpperCase() }}
                 </span>
               </div>
               <div>
@@ -294,7 +294,7 @@
             <div class="w-8 h-8 rounded-full bg-slate-200 overflow-hidden flex-shrink-0">
               <img *ngIf="user.avatarUrl" [src]="user.avatarUrl" class="w-full h-full object-cover" />
               <span *ngIf="!user.avatarUrl" class="w-full h-full flex items-center justify-center text-xs font-bold text-slate-500">
-                {{ user.userName?.charAt(0)?.toUpperCase() }}
+                {{ user.userName.charAt(0).toUpperCase() }}
               </span>
             </div>
             <div>
