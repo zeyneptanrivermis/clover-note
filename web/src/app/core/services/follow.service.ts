@@ -85,6 +85,12 @@ export class FollowService {
     });
   }
 
+  removeFollower(followerId: string): Observable<ApiResponse<any>> {
+    return this.http.delete<ApiResponse<any>>(`${this.baseUrl}/Follow/follower/${followerId}`, {
+      headers: this.getHeaders()
+    });
+  }
+
   getPendingRequests(): Observable<ApiResponse<FollowUserDto[]>> {
     return this.http.get<ApiResponse<FollowUserDto[]>>(`${this.baseUrl}/Follow/pending`, {
       headers: this.getHeaders()

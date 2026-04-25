@@ -20,10 +20,23 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
   isLoading = true;
   isLoadingNotes = false;
   isLoadingMembers = false;
+  notMember = false;
 
   // Modals
   showUpdateModal = false;
-  updateData = { name: '', description: '', visibility: 1 };
+  updateData = { name: '', description: '', visibility: 1, color: '' };
+
+  readonly colorOptions = [
+    { value: '', label: 'Default', bg: 'bg-green-500' },
+    { value: '#6366f1', label: 'Indigo', bg: 'bg-indigo-500' },
+    { value: '#8b5cf6', label: 'Violet', bg: 'bg-violet-500' },
+    { value: '#ec4899', label: 'Pink', bg: 'bg-pink-500' },
+    { value: '#f59e0b', label: 'Amber', bg: 'bg-amber-500' },
+    { value: '#ef4444', label: 'Red', bg: 'bg-red-500' },
+    { value: '#3b82f6', label: 'Blue', bg: 'bg-blue-500' },
+    { value: '#14b8a6', label: 'Teal', bg: 'bg-teal-500' },
+    { value: '#64748b', label: 'Slate', bg: 'bg-slate-500' },
+  ];
   isUpdating = false;
 
   showLeaveRepoModal = false;
@@ -94,7 +107,8 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
         this.updateData = {
           name: res.name,
           description: res.description,
-          visibility: res.visibility
+          visibility: res.visibility,
+          color: res.color || ''
         };
         this.isLoading = false;
         this.loadNotes(res.id);
@@ -109,12 +123,18 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
 
   loadNotes(repoId: string) {
     this.isLoadingNotes = true;
+    this.notMember = false;
     this.noteService.getNotesByRepository(repoId).subscribe({
       next: (res) => {
         this.notes = res.data || [];
         this.isLoadingNotes = false;
       },
-      error: () => this.isLoadingNotes = false
+      error: (err) => {
+        this.isLoadingNotes = false;
+        if (err.status === 403 || err.status === 401) {
+          this.notMember = true;
+        }
+      }
     });
   }
 
@@ -130,16 +150,21 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
   }
 
   // Permissions helper
+  private findCurrentMember(): any | null {
+    if (!this.members || !this.currentUserId) return null;
+    return this.members.find(m =>
+      m.userId === this.currentUserId || m.identityId === this.currentUserId
+    ) ?? null;
+  }
+
   canManageRepo(): boolean {
-    if (!this.members || !this.currentUserId) return false;
-    const member = this.members.find(m => m.userId === this.currentUserId);
-    return member && (member.role === 4 || member.role === 3); // Owner or Admin
+    const member = this.findCurrentMember();
+    return !!(member && (member.role === 4 || member.role === 3));
   }
 
   isOwner(): boolean {
-    if (!this.members || !this.currentUserId) return false;
-    const member = this.members.find(m => m.userId === this.currentUserId);
-    return member && member.role === 4;
+    const member = this.findCurrentMember();
+    return !!(member && member.role === 4);
   }
 
   // Repository Actions

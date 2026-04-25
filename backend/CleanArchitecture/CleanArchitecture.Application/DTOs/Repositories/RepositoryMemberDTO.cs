@@ -5,6 +5,7 @@ namespace CleanArchitecture.Core.DTOs.Repositories
 {
     public class RepositoryMemberDto{
         public Guid UserId { get; set; }
+        public string? IdentityId { get; set; }
         public string UserName { get; set; } = null!;
         public string? FullName { get; set; }
         public string? AvatarUrl { get; set; }

@@ -66,7 +66,17 @@
           <div *ngFor="let i of [1,2,3,4]" class="h-40 bg-white rounded-3xl border border-slate-100 animate-pulse"></div>
         </div>
 
-        <div *ngIf="!isLoadingNotes && notes.length === 0" class="bg-white p-12 rounded-[32px] border border-slate-100 border-dashed flex flex-col items-center justify-center text-center">
+        <div *ngIf="!isLoadingNotes && notMember" class="bg-white p-12 rounded-[32px] border border-slate-100 border-dashed flex flex-col items-center justify-center text-center">
+          <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6">
+            <svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-2">Members only</h3>
+          <p class="text-slate-500 max-w-sm">You need to be a member of this repository to see its notes.</p>
+        </div>
+
+        <div *ngIf="!isLoadingNotes && !notMember && notes.length === 0" class="bg-white p-12 rounded-[32px] border border-slate-100 border-dashed flex flex-col items-center justify-center text-center">
           <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6">
             <svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -239,6 +249,20 @@
             class="p-4 rounded-2xl bg-slate-50 text-left border-2 border-transparent hover:border-slate-100 transition-all">
             <p class="text-xs font-bold text-slate-700">Private</p>
             <p class="text-[10px] text-slate-400 leading-tight mt-1">Invite-only access</p>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Icon Color</label>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button *ngFor="let opt of colorOptions" (click)="updateData.color = opt.value"
+            class="w-7 h-7 rounded-lg transition-all flex items-center justify-center"
+            [ngClass]="[opt.bg, updateData.color === opt.value ? 'ring-2 ring-offset-2 ring-slate-400 scale-110' : 'hover:scale-105']"
+            [title]="opt.label">
+            <svg *ngIf="updateData.color === opt.value" class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+            </svg>
           </button>
         </div>
       </div>

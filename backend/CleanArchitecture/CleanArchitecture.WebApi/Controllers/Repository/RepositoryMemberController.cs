@@ -36,9 +36,10 @@ public class RepositoryMemberController : ControllerBase
         var dtos = members.Select(m => new RepositoryMemberDto
         {
             UserId = m.UserId,
-            UserName = m.User.Name, // UserName AppUser'da yok, Name'i kullanıyoruz.
+            IdentityId = m.User.IdentityId,
+            UserName = m.User.Name,
             FullName = $"{m.User.Name} {m.User.Surname}",
-            Email = "", // Email AppUser'da yok, gerekirse Identity'den çekilmeli.
+            Email = "",
             AvatarUrl = m.User.Profile?.AvatarUrl,
             RepositoryId = m.RepositoryId,
             RepositoryName = m.Repository.Name,
