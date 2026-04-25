@@ -10,6 +10,7 @@ class RepositoryEntity {
   final int noteCount;
   final int memberCount;
   final DateTime createdAt;
+  final String? color; // Hex string
 
   const RepositoryEntity({
     required this.id,
@@ -21,6 +22,7 @@ class RepositoryEntity {
     this.noteCount = 0,
     this.memberCount = 0,
     required this.createdAt,
+    this.color,
   });
 
   bool get isPrivate => visibility == VisibilityType.private;

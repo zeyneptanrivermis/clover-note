@@ -116,19 +116,19 @@ class NoteNotifier extends StateNotifier<NoteState> {
     );
   }
 
-  Future<bool> createNote(CreateNoteRequest request) async {
+  Future<String?> createNote(CreateNoteRequest request) async {
     state = state.copyWith(isLoading: true);
     final result = await _createNoteUseCase(request);
-    
+
     return result.fold(
       (failure) {
         state = state.copyWith(isLoading: false, errorMessage: failure.message);
-        return false;
+        return null;
       },
-      (success) {
+      (noteId) {
         state = state.copyWith(isLoading: false);
-        if (success) fetchNotes(repositoryId: request.repositoryId);
-        return success;
+        fetchNotes(repositoryId: request.repositoryId);
+        return noteId;
       },
     );
   }

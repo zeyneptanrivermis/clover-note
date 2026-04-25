@@ -118,6 +118,7 @@ class AuthRepositoryImpl implements AuthRepository {
     await storageService.saveAccessToken(model.jwToken);
     await storageService.saveRefreshToken(model.refreshToken);
     await storageService.write(StorageKeys.userId, model.id);
+    await storageService.write(StorageKeys.appUserId, model.appUserId);
     await storageService.write(StorageKeys.userEmail, model.email);
     await storageService.write(StorageKeys.userName, model.userName);
     await storageService.write(StorageKeys.firstName, model.firstName);

@@ -113,7 +113,7 @@ class _LikedNoteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () => Navigator.push(context, MaterialPageRoute(
-          builder: (_) => NoteDetailPage(noteId: note.id, title: note.title, isLiked: true))),
+          builder: (_) => NoteDetailPage(noteItem: note, title: note.title, isLiked: true))),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(

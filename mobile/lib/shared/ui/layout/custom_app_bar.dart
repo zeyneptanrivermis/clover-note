@@ -38,10 +38,10 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
       child: Material(
         type: MaterialType.transparency,
         child: Container(
-          height: 52,
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          height: 56,
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(32),
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
               child: Container(
@@ -53,7 +53,7 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                   color: isDark
                       ? AppColors.lightHeading.withOpacity(0.7)
                       : AppColors.n0.withOpacity(0.7),
-                  borderRadius: BorderRadius.circular(26),
+                  borderRadius: BorderRadius.circular(32),
                   border: Border.all(
                     color: isDark
                         ? AppColors.darkPrimary.withOpacity(0.5)
@@ -96,7 +96,9 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                       // Logo (LEFT)
                       GestureDetector(
                         onTap: () {
-                          Navigator.popUntil(context, (route) => route.isFirst);
+                          if (Navigator.of(context).canPop()) {
+                            Navigator.popUntil(context, (route) => route.isFirst);
+                          }
                           MainWrapper.globalKey.currentState?.switchToTab(0);
                         },
                         child: LayoutBuilder(
@@ -131,7 +133,7 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                       children: [
                         if (actions != null)
                           ...actions!
-                        else ...[
+                        else if (!Navigator.of(context).canPop()) ...[
                           _buildAppBarAction(
                             context,
                             icon: Icons.calendar_today_outlined,
@@ -168,12 +170,14 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                             isDark: isDark,
                             unreadCount: unreadCount,
                           ),
+                          const SizedBox(width: 16),
                         ],
-                        const SizedBox(width: 16),
                         GestureDetector(
                           onTap: () {
-                            Navigator.popUntil(
-                                context, (route) => route.isFirst);
+                            if (Navigator.of(context).canPop()) {
+                              Navigator.popUntil(
+                                  context, (route) => route.isFirst);
+                            }
                             MainWrapper.globalKey.currentState?.switchToTab(4);
                           },
                           child: Container(

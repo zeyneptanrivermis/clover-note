@@ -75,32 +75,9 @@ class _RepositoriesTabState extends ConsumerState<RepositoriesTab>
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Depolar',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    color: widget.isDark
-                        ? AppColors.white
-                        : AppColors.lightHeading,
-                  ),
-                ),
-                Text(
-                  '${repos.length} depo',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.lightSubtle,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
             if (isLoading)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 40),
@@ -139,25 +116,31 @@ class _RepositoriesTabState extends ConsumerState<RepositoriesTab>
     );
   }
 
-  Widget _buildRepoCard(RepositoryEntity repo) {
-    final visibilityLabel = repo.visibility.toDisplayString().toUpperCase();
-    final visibilityColor = switch (repo.visibility) {
-      VisibilityType.private => const Color(0xFF6366F1),
-      VisibilityType.followersOnly => const Color(0xFF0EA5E9),
-      _ => const Color(0xFF059669),
-    };
-    final visibilityBg = switch (repo.visibility) {
-      VisibilityType.private => const Color(0xFFEEF2FF),
-      VisibilityType.followersOnly => const Color(0xFFE0F2FE),
-      _ => const Color(0xFFECFDF5),
-    };
-    final visibilityBorder = switch (repo.visibility) {
-      VisibilityType.private => const Color(0xFFC7D2FE),
-      VisibilityType.followersOnly => const Color(0xFFBAE6FD),
-      _ => const Color(0xFFD1FAE5),
-    };
+  Color _parseColor(String? hexColor) {
+    if (hexColor == null || hexColor.isEmpty) return AppColors.brandPrimary;
+    try {
+      String hex = hexColor.replaceAll('#', '');
+      if (hex.length == 6) hex = 'FF$hex';
+      return Color(int.parse(hex, radix: 16));
+    } catch (_) {
+      return AppColors.brandPrimary;
+    }
+  }
 
-    return GestureDetector(
+  Widget _buildRepoCard(RepositoryEntity repo) {
+    final repoColor = _parseColor(repo.color);
+    final visibilityLabel = repo.visibility.toDisplayString().toUpperCase();
+    final visibilityColor = repo.visibility == VisibilityType.public
+        ? const Color(0xFF059669)
+        : const Color(0xFF6366F1);
+    final visibilityBg = repo.visibility == VisibilityType.public
+        ? const Color(0xFFECFDF5)
+        : const Color(0xFFEEF2FF);
+    final visibilityBorder = repo.visibility == VisibilityType.public
+        ? const Color(0xFFD1FAE5)
+        : const Color(0xFFC7D2FE);
+
+    return InkWell(
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
@@ -167,6 +150,7 @@ class _RepositoriesTabState extends ConsumerState<RepositoriesTab>
           ),
         ),
       ),
+      borderRadius: BorderRadius.circular(24),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -185,79 +169,70 @@ class _RepositoriesTabState extends ConsumerState<RepositoriesTab>
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: repoColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: repoColor.withOpacity(0.15)),
+              ),
+              child: Icon(Icons.folder_copy_rounded, color: repoColor, size: 26),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              repo.name,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                color: widget.isDark
-                                    ? AppColors.white
-                                    : AppColors.lightHeading,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                      Flexible(
+                        child: Text(
+                          repo.name,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: widget.isDark
+                                ? AppColors.white
+                                : AppColors.lightHeading,
                           ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: visibilityBg,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: visibilityBorder),
-                            ),
-                            child: Text(
-                              visibilityLabel,
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w900,
-                                color: visibilityColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (repo.description != null &&
-                          repo.description!.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          repo.description!,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.lightSubtle,
-                            height: 1.4,
-                          ),
-                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ],
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: visibilityBg,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: visibilityBorder),
+                        ),
+                        child: Text(
+                          visibilityLabel,
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            color: visibilityColor,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                ),
-                const Icon(Icons.chevron_right, color: Color(0xFFCBD5E1)),
-              ],
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      _buildStat(Icons.description_outlined, '${repo.noteCount} Not'),
+                      const SizedBox(width: 16),
+                      _buildStat(Icons.group_outlined, '${repo.memberCount} Üye'),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                _buildStat(Icons.description_outlined, '${repo.noteCount} Not'),
-                const SizedBox(width: 16),
-                _buildStat(Icons.group_outlined, '${repo.memberCount} Üye'),
-              ],
-            ),
+            const Icon(Icons.chevron_right, color: Color(0xFFCBD5E1), size: 20),
           ],
         ),
       ),

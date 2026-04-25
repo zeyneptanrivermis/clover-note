@@ -4,13 +4,13 @@ import '../../../../core/usecases/usecase.dart';
 import '../models/create_note_request.dart';
 import '../repositories/note_repository.dart';
 
-class CreateNoteUseCase implements UseCase<bool, CreateNoteRequest> {
+class CreateNoteUseCase implements UseCase<String?, CreateNoteRequest> {
   final INoteRepository repository;
 
   CreateNoteUseCase(this.repository);
 
   @override
-  Future<Either<Failure, bool>> call(CreateNoteRequest params) async {
+  Future<Either<Failure, String?>> call(CreateNoteRequest params) async {
     return await repository.createNote(params);
   }
 }

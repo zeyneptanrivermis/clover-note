@@ -11,44 +11,28 @@ class MemberModel extends MemberEntity {
   });
 
   factory MemberModel.fromJson(Map<String, dynamic> json) {
-    int parsedRole = 3; // Default to Viewer
+    // Backend enum: Member=1, Contributor=2, Admin=3, Owner=4
     final roleVal = json['role'];
+    int parsedRole = 1; // Default to Member
+
     if (roleVal is int) {
-      // Backend enum: Member=1, Contributor=2, Admin=3, Owner=4
-      // Flutter internal: 0=Owner, 1=Admin, 2=Editor, 3=Viewer
-      switch (roleVal) {
-        case 4:
-          parsedRole = 0; // Owner
-          break;
-        case 3:
-          parsedRole = 1; // Admin
-          break;
-        case 2:
-          parsedRole = 2; // Editor/Contributor
-          break;
-        case 1:
-          parsedRole = 3; // Member/Viewer
-          break;
-        default:
-          parsedRole = 3;
-      }
+      parsedRole = roleVal; // Direkt backend enum değerini al
     } else if (roleVal is String) {
       switch (roleVal.toLowerCase()) {
         case 'owner':
-          parsedRole = 0;
+          parsedRole = 4;
           break;
         case 'admin':
-          parsedRole = 1;
-          break;
-        case 'contributor':
-        case 'editor':
-          parsedRole = 2;
-          break;
-        case 'viewer':
           parsedRole = 3;
           break;
+        case 'contributor':
+          parsedRole = 2;
+          break;
+        case 'member':
+          parsedRole = 1;
+          break;
         default:
-          parsedRole = int.tryParse(roleVal) ?? 3;
+          parsedRole = int.tryParse(roleVal) ?? 1;
       }
     }
 

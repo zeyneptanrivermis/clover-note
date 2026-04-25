@@ -19,71 +19,64 @@ class CreateHubPage extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
     final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final cardColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final headingColor = isDark ? AppColors.darkHeading : AppColors.lightHeading;
-    final bodyColor = isDark ? AppColors.darkBody : AppColors.lightBody;
-    final primaryColor = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
     final subtleColor = isDark ? AppColors.darkSubtle : AppColors.lightSubtle;
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: const CustomAppBar(),
-
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              children: [
-                const SizedBox(height: 16),
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(
+            child: const SizedBox(height: 16),
+          ),
+          
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                const SizedBox(height: 24),
                 _buildSectionLabel('TOPLULUK', subtleColor),
                 const SizedBox(height: 16),
                 _buildNavItem(
                   context,
-                  cardColor: cardColor,
+                  isDark: isDark,
                   headingColor: headingColor,
                   subtleColor: subtleColor,
                   icon: Icons.groups_rounded,
                   title: 'Topluluk Oluştur',
-                  subtitle: 'Yeni bir grup başlat',
-                  iconColor: const Color(0xFF606CF8),
-                  iconBg: const Color(0xFF606CF8).withOpacity(0.1),
+                  subtitle: 'Yeni bir grup ve etkileşim başlat',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const CreateCommunityPage())),
                 ),
                 _buildNavItem(
                   context,
-                  cardColor: cardColor,
+                  isDark: isDark,
                   headingColor: headingColor,
                   subtleColor: subtleColor,
                   icon: Icons.campaign_rounded,
                   title: 'Haber Yayınla',
-                  subtitle: 'Bir duyuru paylaş',
-                  iconColor: const Color(0xFFF8B54D),
-                  iconBg: const Color(0xFFF8B54D).withOpacity(0.1),
+                  subtitle: 'Önemli duyuruları anında paylaş',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const CreateNewsPage())),
                 ),
                 _buildNavItem(
                   context,
-                  cardColor: cardColor,
+                  isDark: isDark,
                   headingColor: headingColor,
                   subtleColor: subtleColor,
                   icon: Icons.bar_chart_rounded,
                   title: 'Anket Başlat',
-                  subtitle: 'Geri bildirim iste',
-                  iconColor: const Color(0xFF12B76A),
-                  iconBg: const Color(0xFF12B76A).withOpacity(0.1),
+                  subtitle: 'Hızlıca geri bildirim ve oy topla',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const CreatePollPage())),
                 ),
                 _buildNavItem(
                   context,
-                  cardColor: cardColor,
+                  isDark: isDark,
                   headingColor: headingColor,
                   subtleColor: subtleColor,
                   icon: Icons.help_center_rounded,
                   title: 'Soru Sor',
-                  subtitle: 'Yanıt al',
-                  iconColor: const Color(0xFFEE46BC),
-                  iconBg: const Color(0xFFEE46BC).withOpacity(0.1),
+                  subtitle: 'Topluluğa danış, hızlı yanıt al',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const CreateQAPage())),
                 ),
                 
@@ -92,40 +85,35 @@ class CreateHubPage extends StatelessWidget {
                 const SizedBox(height: 16),
                 _buildNavItem(
                   context,
-                  cardColor: cardColor,
+                  isDark: isDark,
                   headingColor: headingColor,
                   subtleColor: subtleColor,
                   icon: Icons.folder_rounded,
                   title: 'Depo Oluştur',
-                  subtitle: 'Dokümanlarını düzenle',
-                  iconColor: Colors.teal.shade400,
-                  iconBg: Colors.teal.shade400.withOpacity(0.1),
+                  subtitle: 'Tüm dokümanlarını organize et',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const CreateRepositoryPage())),
                 ),
                 _buildNavItem(
                   context,
-                  cardColor: cardColor,
+                  isDark: isDark,
                   headingColor: headingColor,
                   subtleColor: subtleColor,
                   icon: Icons.note_add_rounded,
                   title: 'Not Ekle',
-                  subtitle: 'Dosya yükle veya not yaz',
-                  iconColor: Colors.teal.shade400,
-                  iconBg: Colors.teal.shade400.withOpacity(0.1),
+                  subtitle: 'Dosya yükle veya yeni bir not yaz',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AddNotePage())),
                 ),
-                const SizedBox(height: 40),
-              ],
+                const SizedBox(height: 120),
+              ]),
             ),
           ),
         ],
       ),
       bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: 2, // Assuming index 2 is for Create Hub
+        currentIndex: 2,
         isHubOpen: true,
         onTap: (index) {
           if (index != 2) onClose();
-          // Logic to navigate to other tabs should be here or handled by parent
         },
         onAddTap: onClose,
       ),
@@ -133,49 +121,65 @@ class CreateHubPage extends StatelessWidget {
   }
 
   Widget _buildSectionLabel(String label, Color color) {
-    return Text(
-      label,
-      style: TextStyle(
-        color: color.withOpacity(0.5),
-        fontSize: 12,
-        fontWeight: FontWeight.w900,
-        letterSpacing: 1.5,
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color.withOpacity(0.4),
+          fontSize: 11,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 2.0,
+        ),
       ),
     );
   }
 
   Widget _buildNavItem(
     BuildContext context, {
-    required Color cardColor,
+    required bool isDark,
     required Color headingColor,
     required Color subtleColor,
     required IconData icon,
     required String title,
     required String subtitle,
-    required Color iconColor,
-    required Color iconBg,
     required VoidCallback onTap,
   }) {
+    final cardColor = isDark ? AppColors.darkSurface : AppColors.white;
+    final Color effectiveIconColor = AppColors.brandPrimary;
+    final Color effectiveBgColor = effectiveIconColor.withOpacity(0.1);
+    
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: GestureDetector(
+      child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: cardColor,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: headingColor.withOpacity(0.05)),
+            border: Border.all(
+              color: isDark ? AppColors.darkBorder.withOpacity(0.3) : AppColors.lightBorder.withOpacity(0.4),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(isDark ? 0.15 : 0.02),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: iconBg,
-                  borderRadius: BorderRadius.circular(15),
+                  color: effectiveBgColor,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: iconColor, size: 24),
+                child: Icon(icon, color: effectiveIconColor, size: 22),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -187,21 +191,28 @@ class CreateHubPage extends StatelessWidget {
                       style: TextStyle(
                         color: headingColor,
                         fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       subtitle,
                       style: TextStyle(
-                        color: subtleColor,
-                        fontSize: 13,
+                        color: subtleColor.withOpacity(0.6),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        height: 1.3,
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: headingColor.withOpacity(0.1), size: 20),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: headingColor.withOpacity(0.15),
+                size: 20,
+              ),
             ],
           ),
         ),

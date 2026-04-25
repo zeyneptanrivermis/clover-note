@@ -197,96 +197,142 @@ class _NoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = _fileColor(note.fileType);
+    final visibilityLabel = note.visibility.toDisplayString().toUpperCase();
+    final visibilityColor = note.visibility == VisibilityType.public
+        ? const Color(0xFF059669)
+        : const Color(0xFF6366F1);
+    final visibilityBg = note.visibility == VisibilityType.public
+        ? const Color(0xFFECFDF5)
+        : const Color(0xFFEEF2FF);
+    final visibilityBorder = note.visibility == VisibilityType.public
+        ? const Color(0xFFD1FAE5)
+        : const Color(0xFFC7D2FE);
+
     return InkWell(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (context) => NoteDetailPage(
-              noteId: note.id,
+              noteItem: note,
               title: note.title,
-              author: authorName ?? 'Bilinmeyen Yazar',
-              date: _formatDate(note.createdAt),
-              description: '',
-              repositoryName: note.repositoryName,
-              isHandwritten: note.fileType.contains('image'),
-              likeCount: '0',
             ),
           ),
         );
       },
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(24),
       child: Container(
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkSurface : AppColors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isDark
-                ? AppColors.white.withOpacity(0.06)
+                ? AppColors.white.withOpacity(0.05)
                 : AppColors.lightSurface,
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.black.withOpacity(0.04),
-              blurRadius: 12,
+              color: AppColors.black.withOpacity(0.03),
+              blurRadius: 10,
               offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: ListTile(
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          leading: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(12),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(_fileIcon(note.fileType), color: color, size: 24),
             ),
-            child: Icon(_fileIcon(note.fileType), color: color, size: 24),
-          ),
-          title: Text(
-            note.title,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: isDark ? AppColors.n0 : AppColors.lightHeading,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 4),
-              Row(
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildChip(
-                    note.visibility.toDisplayString(),
-                    note.visibility == VisibilityType.public
-                        ? AppColors.successPrimary
-                        : AppColors.lightSubtle,
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          note.title,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: isDark ? AppColors.n0 : AppColors.lightHeading,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: visibilityBg,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: visibilityBorder),
+                        ),
+                        child: Text(
+                          visibilityLabel,
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            color: visibilityColor,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  if (note.repositoryName != null) ...[
-                    const SizedBox(width: 8),
-                    _buildChip(note.repositoryName!,
-                        AppColors.lightPrimary.withOpacity(0.7)),
-                  ],
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(Icons.calendar_today_outlined, 
+                          color: AppColors.lightSubtle.withOpacity(0.7), size: 12),
+                      const SizedBox(width: 4),
+                      Text(
+                        _formatDate(note.createdAt),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.lightSubtle.withOpacity(0.8),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (note.repositoryName != null) ...[
+                        const SizedBox(width: 12),
+                        Icon(Icons.folder_outlined, 
+                            color: AppColors.lightSubtle.withOpacity(0.7), size: 12),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            note.repositoryName!,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.lightSubtle.withOpacity(0.8),
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                _formatDate(note.createdAt),
-                style: const TextStyle(
-                    fontSize: 11, color: AppColors.lightSubtle),
+            ),
+            if (onDelete != null)
+              IconButton(
+                icon: Icon(Icons.delete_outline_rounded,
+                    color: AppColors.errorPrimary.withOpacity(0.6), size: 22),
+                onPressed: onDelete,
               ),
-            ],
-          ),
-          trailing: IconButton(
-            icon: Icon(Icons.delete_outline_rounded,
-                color: AppColors.errorPrimary.withOpacity(0.7), size: 22),
-            onPressed: onDelete,
-          ),
+          ],
         ),
       ),
     );

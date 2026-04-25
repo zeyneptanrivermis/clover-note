@@ -27,9 +27,10 @@ class NoteController {
     return null;
   }
 
-  Future<bool> createNote({
+  Future<String?> createNote({
     String? repositoryId,
     required String title,
+    String? description,
     required PlatformFile file,
     List<String>? tagIds,
     required VisibilityType visibility,
@@ -37,18 +38,19 @@ class NoteController {
     final request = CreateNoteRequest(
       repositoryId: repositoryId,
       title: title,
+      description: description,
       file: file,
       tagIds: tagIds,
       visibility: visibility,
     );
 
-    final result = await _ref.read(noteProvider.notifier).createNote(request);
-    
-    if (result) {
+    final noteId = await _ref.read(noteProvider.notifier).createNote(request);
+
+    if (noteId != null) {
       _activityService.addNoteUploadActivity(title);
     }
-    
-    return result;
+
+    return noteId;
   }
 
   Future<void> fetchNotes({String? repositoryId}) async {

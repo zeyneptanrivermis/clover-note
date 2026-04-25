@@ -1,19 +1,31 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:mobile/core/enums/paid_resource_type.dart';
+import 'package:mobile/core/enums/visibility_type.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/features/payment/presentation/widgets/access_list_sheet.dart';
+import 'package:mobile/features/payment/presentation/widgets/purchase_sheet.dart';
+import 'package:mobile/features/payment/presentation/widgets/set_pricing_sheet.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
+import '../../../../features/payment/domain/entities/pricing_entity.dart';
+import '../../../../features/payment/presentation/providers/payment_provider.dart';
 import '../../data/models/comment_model.dart';
 import '../../data/models/note_list_item.dart';
 import '../../data/repositories/note_repository_impl.dart';
 import '../../domain/entities/note_entity.dart';
+import 'edit_note_page.dart';
+import '../controllers/note_controller.dart';
+import '../../domain/models/update_note_request.dart';
+import '../../../profile/data/repositories/profile_repository.dart';
 
 class NoteDetailPage extends ConsumerStatefulWidget {
   final String? noteId;
   final NoteEntity? noteEntity;
+  final NoteListItem? noteItem;
   final String? title;
   final bool? isLiked;
   final bool? isSaved;
@@ -22,6 +34,7 @@ class NoteDetailPage extends ConsumerStatefulWidget {
     super.key,
     this.noteId,
     this.noteEntity,
+    this.noteItem,
     this.title,
     this.isLiked,
     this.isSaved,
@@ -51,14 +64,49 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
   int? _selectedMarker;
   final TextEditingController _commentController = TextEditingController();
   final NoteRepositoryImpl _repo = NoteRepositoryImpl();
+  String? _myProfileId; // Domain user ID — creatorId ile karşılaştırmak için
 
-  String get _noteId => widget.noteId ?? widget.noteEntity?.id ?? '';
+  String get _noteId =>
+      widget.noteId ?? widget.noteItem?.id ?? widget.noteEntity?.id ?? '';
 
   @override
   void initState() {
     super.initState();
     _isLiked = widget.isLiked ?? false;
-    _fetchDetail();
+    if (widget.noteItem != null) {
+      _detail = widget.noteItem;
+      _isLiked = widget.noteItem!.isLiked;
+      _likeCount = widget.noteItem!.likeCount;
+      _isLoading = false;
+      _fetchComments();
+      _recordView();
+      // Fetch /open in background to get SAS URL, isPaid, hasAccess
+      WidgetsBinding.instance.addPostFrameCallback((_) => _fetchDetailSilent());
+    } else {
+      _fetchDetail();
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fetchPricing();
+      _fetchMyProfileId();
+    });
+  }
+
+  Future<void> _fetchPricing() async {
+    if (_noteId.isEmpty) return;
+    ref.read(paymentProvider.notifier).clearPricing();
+    await ref.read(paymentProvider.notifier).fetchPricing(
+          PaidResourceType.note,
+          _noteId,
+        );
+  }
+
+  Future<void> _fetchMyProfileId() async {
+    try {
+      final profile = await ProfileRepository().getProfile();
+      if (profile.id != null && mounted) {
+        setState(() => _myProfileId = profile.id);
+      }
+    } catch (_) {}
   }
 
   @override
@@ -77,7 +125,9 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
     setState(() {
       _detail = result;
       _isLoading = false;
-      if (result != null) {
+      if (result == null) {
+        _error = 'Bu nota erişilemiyor. Not özel veya ücretli olabilir.';
+      } else {
         _isLiked = result.isLiked;
         _likeCount = result.likeCount;
       }
@@ -86,6 +136,17 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
       _fetchComments();
       _recordView();
     }
+  }
+
+  Future<void> _fetchDetailSilent() async {
+    if (_noteId.isEmpty) return;
+    final result = await _repo.getNoteDetail(_noteId);
+    if (!mounted || result == null) return;
+    setState(() {
+      _detail = result;
+      _isLiked = result.isLiked;
+      _likeCount = result.likeCount;
+    });
   }
 
   Future<void> _fetchComments() async {
@@ -176,6 +237,14 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
     final hasRepo = detail.repositoryName != null && detail.repositoryName!.isNotEmpty;
     final hasAvatar = detail.creatorAvatarUrl != null && detail.creatorAvatarUrl!.isNotEmpty;
 
+    final pricing = detail.pricing ?? ref.watch(paymentProvider).currentPricing;
+    final isOwner = _myProfileId != null &&
+        detail.creatorId != null &&
+        detail.creatorId! == _myProfileId!;
+    final isPaid = detail.isPaid;
+    final hasAccess = detail.hasAccess;
+    final isPaidAndLocked = isPaid && !hasAccess && !isOwner;
+
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: CustomAppBar(
@@ -183,6 +252,63 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
           icon: Icon(Icons.arrow_back, color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: isOwner ? [
+          PopupMenuButton<String>(
+            icon: Icon(Icons.more_vert, color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary),
+            onSelected: (value) async {
+              if (value == 'edit') {
+                _showEditNoteSheet(context, detail);
+              } else if (value == 'delete') {
+                // Confirm and delete
+                final confirm = await showDialog<bool>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Notu Sil'),
+                    content: const Text('Bu notu silmek istediğinize emin misiniz?'),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('İptal')),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, true), 
+                        style: TextButton.styleFrom(foregroundColor: Colors.red),
+                        child: const Text('Sil'),
+                      ),
+                    ],
+                  ),
+                );
+                
+                if (confirm == true) {
+                  final success = await _repo.deleteNote(_noteId);
+                  if (success) {
+                    if (mounted) Navigator.pop(context, true);
+                  }
+                }
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'edit',
+                child: Row(
+                  children: [
+                    Icon(Icons.edit, size: 20),
+                    SizedBox(width: 8),
+                    Text('Düzenle'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(Icons.delete, color: Colors.red, size: 20),
+                    SizedBox(width: 8),
+                    Text('Sil', style: TextStyle(color: Colors.red)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 8),
+        ] : null,
       ),
       body: Stack(
         children: [
@@ -258,7 +384,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                                     )
                                   else
                                     Text(
-                                      DateFormat('d MMM yyyy', 'tr').format(detail.createdAt),
+                                      '${detail.createdAt.day}/${detail.createdAt.month}/${detail.createdAt.year}',
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
@@ -267,6 +393,31 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                                 ],
                               ),
                             ),
+                            if (isOwner) ...[
+                              IconButton(
+                                constraints: const BoxConstraints(),
+                                padding: const EdgeInsets.all(4),
+                                icon: Icon(Icons.edit_note_rounded, 
+                                  size: 18, 
+                                  color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary),
+                                onPressed: () => _showEditNoteSheet(context, detail),
+                              ),
+                              const SizedBox(width: 4),
+                              IconButton(
+                                constraints: const BoxConstraints(),
+                                padding: const EdgeInsets.all(4),
+                                icon: Icon(Icons.sell_rounded, 
+                                  size: 16, 
+                                  color: AppColors.warningPrimary),
+                                onPressed: () => showSetPricingSheet(
+                                  context,
+                                  resourceType: PaidResourceType.note,
+                                  resourceId: _noteId,
+                                  existing: pricing,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
@@ -293,25 +444,82 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              detail.title,
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? AppColors.white : AppColors.lightHeading,
-                              ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    detail.title,
+                                    style: TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      color: isDark ? AppColors.white : AppColors.lightHeading,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
+                            const SizedBox(height: 12),
+                            
+                            const SizedBox(height: 12),
+
                             if (detail.description != null && detail.description!.isNotEmpty) ...[
-                              const SizedBox(height: 8),
                               Text(
                                 detail.description!,
                                 style: TextStyle(
                                   fontSize: 14,
                                   height: 1.5,
-                                  color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                                  color: isDark ? AppColors.white.withOpacity(0.9) : AppColors.lightHeading.withOpacity(0.8),
                                 ),
                               ),
+                              const SizedBox(height: 16),
                             ],
+
+                            // ── SATIN AL BUTONU (Sayfa İçinde - Ücretli ise) ──
+                            if (isPaidAndLocked)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.brandPrimary.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: AppColors.brandPrimary.withOpacity(0.3)),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        'Bu not ücretlidir. Erişmek için satın almalısınız.',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: isDark ? Colors.white : AppColors.lightHeading,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      ElevatedButton.icon(
+                                        onPressed: pricing == null ? null : () async {
+                                          await showPurchaseSheet(
+                                            context,
+                                            pricing: pricing!,
+                                            resourceTitle: detail.title,
+                                          );
+                                          if (mounted) _fetchDetailSilent();
+                                        },
+                                        icon: const Icon(Icons.shopping_cart),
+                                        label: Text(pricing == null
+                                            ? 'Fiyat Yükleniyor...'
+                                            : 'ŞİMDİ SATIN AL - ${pricing.formattedPrice}'),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.brandPrimary,
+                                          foregroundColor: Colors.white,
+                                          minimumSize: const Size(double.infinity, 50),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -319,77 +527,166 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                       // PDF Preview
                       Padding(
                         padding: const EdgeInsets.all(16.0),
-                        child: Container(
-                          height: 400,
-                          decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkBackground : AppColors.lightSurface,
-                            borderRadius: BorderRadius.circular(24),
-                            image: DecorationImage(
-                              image: NetworkImage(
-                                detail.fileUrl.toLowerCase().contains('.pdf')
-                                    ? 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=1000&auto=format&fit=crop'
-                                    : detail.fileUrl,
-                              ),
-                              fit: BoxFit.cover,
-                              opacity: 0.6,
-                            ),
-                            border: Border.all(
-                              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                            ),
-                          ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
                           child: Stack(
                             children: [
-                              Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(16),
-                                    child: BackdropFilter(
-                                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                                      child: Container(
-                                        padding: const EdgeInsets.all(12),
-                                        decoration: BoxDecoration(
-                                          color: (isDark ? AppColors.darkSurface : AppColors.white).withOpacity(0.9),
-                                          borderRadius: BorderRadius.circular(16),
-                                          border: Border.all(
-                                            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                              Container(
+                                height: 400,
+                                decoration: BoxDecoration(
+                                  color: isDark ? AppColors.darkBackground : AppColors.lightSurface,
+                                  borderRadius: BorderRadius.circular(24),
+                                  image: DecorationImage(
+                                    image: NetworkImage(
+                                      detail.fileUrl.toLowerCase().contains('.pdf')
+                                          ? 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=1000&auto=format&fit=crop'
+                                          : detail.fileUrl,
+                                    ),
+                                    fit: BoxFit.cover,
+                                    opacity: isPaidAndLocked ? 0.3 : 0.6,
+                                  ),
+                                  border: Border.all(
+                                    color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                                  ),
+                                ),
+                                child: isPaidAndLocked
+                                    ? null
+                                    : Stack(
+                                        children: [
+                                          Align(
+                                            alignment: Alignment.bottomCenter,
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(16.0),
+                                              child: ClipRRect(
+                                                borderRadius: BorderRadius.circular(16),
+                                                child: BackdropFilter(
+                                                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                                                  child: Container(
+                                                    padding: const EdgeInsets.all(12),
+                                                    decoration: BoxDecoration(
+                                                      color: (isDark ? AppColors.darkSurface : AppColors.white).withOpacity(0.9),
+                                                      borderRadius: BorderRadius.circular(16),
+                                                      border: Border.all(
+                                                        color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                                                      ),
+                                                    ),
+                                                    child: Row(
+                                                      children: [
+                                                        Icon(Icons.picture_as_pdf, color: AppColors.lightPrimary, size: 28),
+                                                        const SizedBox(width: 8),
+                                                        Expanded(
+                                                          child: Text(
+                                                            '${detail.title.replaceAll(" ", "_")}.pdf',
+                                                            style: TextStyle(
+                                                              fontSize: 12,
+                                                              fontWeight: FontWeight.bold,
+                                                              color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
+                                                            ),
+                                                            overflow: TextOverflow.ellipsis,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 8),
+                                                        GestureDetector(
+                                                          onTap: _openNoteFile,
+                                                          child: Container(
+                                                            padding: const EdgeInsets.all(8),
+                                                            decoration: BoxDecoration(
+                                                              color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                                                              borderRadius: BorderRadius.circular(8),
+                                                            ),
+                                                            child: const Icon(Icons.open_in_new, color: AppColors.white, size: 20),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Icon(Icons.picture_as_pdf, color: AppColors.lightPrimary, size: 28),
-                                            const SizedBox(width: 8),
-                                            Expanded(
-                                              child: Text(
-                                                '${detail.title.replaceAll(" ", "_")}.pdf',
-                                                style: TextStyle(
-                                                  fontSize: 12,
+                                        ],
+                                      ),
+                              ),
+                              // Paid lock overlay
+                              if (isPaidAndLocked)
+                                Positioned.fill(
+                                  child: BackdropFilter(
+                                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                                    child: Container(
+                                      height: 400,
+                                      decoration: BoxDecoration(
+                                        color: (isDark ? AppColors.darkBackground : AppColors.lightBackground).withOpacity(0.5),
+                                        borderRadius: BorderRadius.circular(24),
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.all(16),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.warningPrimary.withOpacity(0.15),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(
+                                              Icons.lock_rounded,
+                                              color: AppColors.warningPrimary,
+                                              size: 36,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 12),
+                                          Text(
+                                            'Ücretli İçerik',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                              color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            'İçeriği görüntülemek için satın alın',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 16),
+                                          DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              gradient: AppColors.brandGradient,
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: ElevatedButton.icon(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: Colors.transparent,
+                                                shadowColor: Colors.transparent,
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                              ),
+                                              onPressed: () async {
+                                                await showPurchaseSheet(
+                                                  context,
+                                                  pricing: pricing!,
+                                                  resourceTitle: detail.title,
+                                                );
+                                                if (mounted) _fetchDetailSilent();
+                                              },
+                                              icon: const Icon(Icons.shopping_cart_rounded, color: AppColors.white, size: 16),
+                                              label: Text(
+                                                '${pricing!.formattedPrice} — Satın Al',
+                                                style: const TextStyle(
                                                   fontWeight: FontWeight.bold,
-                                                  color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
+                                                  fontSize: 13,
+                                                  color: AppColors.white,
                                                 ),
-                                                overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
-                                            const SizedBox(width: 8),
-                                            GestureDetector(
-                                              onTap: _openNoteFile,
-                                              child: Container(
-                                                padding: const EdgeInsets.all(8),
-                                                decoration: BoxDecoration(
-                                                  color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                                                  borderRadius: BorderRadius.circular(8),
-                                                ),
-                                                child: const Icon(Icons.open_in_new, color: AppColors.white, size: 20),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
                             ],
                           ),
                         ),
@@ -431,6 +728,13 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                   ),
                 ),
 
+                // Preview / İçindekiler — shown for everyone when note is paid+locked
+                if (isPaidAndLocked && detail.description != null && detail.description!.isNotEmpty)
+                  _buildPreviewCard(isDark, detail.description!),
+
+                // Payment Section (For buyers only)
+                if (!isOwner) _buildPaymentSection(isDark, isOwner: isOwner, pricing: pricing, isPaid: isPaid, hasAccess: hasAccess),
+
                 // Community Section — only if note is in a repository
                 if (hasRepo) _buildAboutCommunity(isDark, detail.repositoryName!),
 
@@ -447,11 +751,15 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
               currentIndex: 0,
               isHubOpen: false,
               onTap: (index) {
-                Navigator.popUntil(context, (route) => route.isFirst);
+                if (Navigator.of(context).canPop()) {
+                  Navigator.popUntil(context, (route) => route.isFirst);
+                }
                 MainWrapper.globalKey.currentState?.switchToTab(index);
               },
               onAddTap: () {
-                Navigator.popUntil(context, (route) => route.isFirst);
+                if (Navigator.of(context).canPop()) {
+                  Navigator.popUntil(context, (route) => route.isFirst);
+                }
                 MainWrapper.globalKey.currentState?.openHub();
               },
             ),
@@ -471,6 +779,329 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
     );
   }
 
+  Widget _buildPreviewCard(bool isDark, String preview) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : AppColors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: AppColors.brandPrimary.withOpacity(0.15),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.black.withOpacity(isDark ? 0.2 : 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.brandPrimary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.list_alt_rounded, color: AppColors.brandPrimary, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'İçindekiler / Önizleme',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            preview,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.6,
+              color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentSection(bool isDark, {required bool isOwner, required PricingEntity? pricing, bool isPaid = false, bool hasAccess = true}) {
+    final detail = _detail;
+
+    if (detail == null) return const SizedBox.shrink();
+
+    // For non-owners: only show if note is paid AND they don't have access yet
+    if (!isOwner && (!isPaid || hasAccess)) return const SizedBox.shrink();
+    // Pricing entity still needed for the checkout button
+    if (!isOwner && pricing == null) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : AppColors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: pricing != null
+              ? AppColors.warningPrimary.withOpacity(0.3)
+              : isDark
+                  ? AppColors.darkBorder.withOpacity(0.5)
+                  : AppColors.lightBorder.withOpacity(0.5),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.black.withOpacity(isDark ? 0.2 : 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: isOwner
+          ? _buildOwnerPricingControls(isDark, pricing)
+          : _buildBuyerPricingView(isDark, pricing!, detail.title),
+    );
+  }
+
+  Widget _buildOwnerPricingControls(bool isDark, PricingEntity? pricing) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.warningPrimary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.sell_rounded,
+                  color: AppColors.warningPrimary, size: 18),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Fiyatlandırma',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
+                  ),
+                ),
+                Text(
+                  pricing != null && pricing.isActive
+                      ? pricing.formattedPrice
+                      : 'Henüz fiyat belirlenmedi',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: pricing != null && pricing.isActive
+                        ? AppColors.warningPrimary
+                        : isDark
+                            ? AppColors.darkSubtle
+                            : AppColors.lightSubtle,
+                  ),
+                ),
+              ],
+            ),
+            const Spacer(),
+            if (pricing != null && pricing.isActive)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.brandPrimary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Text(
+                  'AKTİF',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.brandPrimary,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+            if (pricing != null && pricing.isActive) ...[
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => showAccessListSheet(
+                    context,
+                    resourceType: PaidResourceType.note,
+                    resourceId: _noteId,
+                  ),
+                  icon: const Icon(Icons.people_outline, size: 16),
+                  label: const Text('Erişim Listesi'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor:
+                        isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                    side: BorderSide(
+                      color: isDark
+                          ? AppColors.darkPrimary
+                          : AppColors.lightPrimary,
+                    ),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                tooltip: 'Fiyatlandırmayı Kapat',
+                icon: Icon(Icons.lock_open_outlined,
+                    color: AppColors.errorPrimary.withOpacity(0.7), size: 20),
+                onPressed: () => _confirmDeactivate(isDark),
+              ),
+            ],
+      ],
+    );
+  }
+
+  Widget _buildBuyerPricingView(
+      bool isDark, PricingEntity pricing, String title) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.warningPrimary.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.lock_rounded,
+              color: AppColors.warningPrimary, size: 22),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Ücretli İçerik',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
+                ),
+              ),
+              Text(
+                pricing.formattedPrice,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.warningPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: 40,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: AppColors.brandGradient,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.brandPrimary.withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+              onPressed: () async {
+                await showPurchaseSheet(
+                  context,
+                  pricing: pricing,
+                  resourceTitle: title,
+                );
+                if (mounted) _fetchDetailSilent();
+              },
+              child: const Text(
+                'Satın Al',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: AppColors.white,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _confirmDeactivate(bool isDark) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? AppColors.n800 : AppColors.white,
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          'Fiyatlandırmayı Kapat',
+          style: TextStyle(
+              color: isDark ? AppColors.white : AppColors.n900,
+              fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          'Fiyatlandırmayı kapattığınızda yeni satış durur. Mevcut alıcılar etkilenmez.',
+          style: TextStyle(
+              color: isDark ? AppColors.n400 : AppColors.n500),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Vazgeç',
+                style: TextStyle(
+                    color: isDark ? AppColors.n400 : AppColors.n500)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.errorPrimary,
+              foregroundColor: AppColors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Kapat',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await ref.read(paymentProvider.notifier).deactivatePricing(
+            PaidResourceType.note,
+            _noteId,
+          );
+    }
+  }
+
   Widget _buildAboutCommunity(bool isDark, String repoName) {
     return Container(
       margin: const EdgeInsets.all(16),
@@ -479,7 +1110,8 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
         color: (isDark ? AppColors.darkSurface : AppColors.white).withOpacity(0.5),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder.withOpacity(0.3) : AppColors.lightBorder.withOpacity(0.3),
+          color: (isDark ? AppColors.darkBorder : AppColors.lightBorder).withOpacity(0.5),
+                      width: 1,
         ),
       ),
       child: Row(
@@ -559,7 +1191,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
               userName: c.userName,
               userAvatarUrl: c.userAvatarUrl,
               content: c.content,
-              time: DateFormat('d MMM HH:mm', 'tr').format(c.created),
+              time: '${c.created.day}/${c.created.month} ${c.created.hour.toString().padLeft(2,'0')}:${c.created.minute.toString().padLeft(2,'0')}',
             )),
 
           const SizedBox(height: 20),
@@ -604,7 +1236,8 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                       color: isDark ? AppColors.darkSurface.withOpacity(0.9) : AppColors.white.withOpacity(0.9),
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(
-                        color: isDark ? AppColors.darkBorder.withOpacity(0.3) : AppColors.lightBorder.withOpacity(0.3),
+                        color: (isDark ? AppColors.darkBorder : AppColors.lightBorder).withOpacity(0.5),
+                      width: 1,
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -689,7 +1322,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           CircleAvatar(
             radius: 14,
@@ -705,16 +1338,26 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkSurface : AppColors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                     borderRadius: const BorderRadius.only(
-                      topRight: Radius.circular(16),
-                      bottomLeft: Radius.circular(16),
-                      bottomRight: Radius.circular(16),
+                      topLeft: Radius.circular(24),
+                      topRight: Radius.circular(24),
+                      bottomRight: Radius.circular(24),
+                      bottomLeft: Radius.circular(4),
                     ),
                     border: Border.all(
-                      color: isDark ? AppColors.darkBorder.withOpacity(0.3) : AppColors.lightBorder.withOpacity(0.3),
+                      color: (isDark ? AppColors.darkBorder : AppColors.lightBorder).withOpacity(0.5),
+                      width: 1,
                     ),
                   ),
                   child: Column(
@@ -736,16 +1379,295 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                           color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: Alignment.bottomRight,
+                        child: Text(time, style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(time, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                
               ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  void _showEditNoteSheet(BuildContext context, NoteListItem note) async {
+    final result = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => EditNoteSheet(note: note),
+    );
+    if (result == true) {
+      _fetchDetail();
+    }
+  }
+}
+
+class EditNoteSheet extends ConsumerStatefulWidget {
+  final NoteListItem note;
+  const EditNoteSheet({super.key, required this.note});
+
+  @override
+  ConsumerState<EditNoteSheet> createState() => _EditNoteSheetState();
+}
+
+class _EditNoteSheetState extends ConsumerState<EditNoteSheet> {
+  late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
+  late final NoteController _controller;
+  late VisibilityType _visibility;
+  PlatformFile? _selectedFile;
+  bool _isUpdating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = NoteController(ref);
+    _titleController = TextEditingController(text: widget.note.title);
+    _descriptionController = TextEditingController(text: widget.note.description);
+    _visibility = widget.note.visibility;
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickFile() async {
+    final file = await _controller.pickNoteFile();
+    if (file != null) {
+      setState(() => _selectedFile = file);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? AppColors.darkSurface : AppColors.white;
+    final headingColor = isDark ? AppColors.darkHeading : AppColors.lightHeading;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom + 32,
+        left: 24,
+        right: 24,
+        top: 24,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(Icons.edit_note_rounded,
+                          color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Notu Düzenle',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: headingColor,
+                      ),
+                    ),
+                  ],
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            
+            _label('Not Başlığı', isDark, headingColor),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _titleController,
+              decoration: _inputDeco('Başlık girin...', isDark, headingColor),
+              style: TextStyle(color: headingColor),
+            ),
+            const SizedBox(height: 20),
+            
+            _label('Açıklama / Önizleme', isDark, headingColor),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _descriptionController,
+              maxLines: 3,
+              decoration: _inputDeco('Açıklama girin...', isDark, headingColor),
+              style: TextStyle(color: headingColor),
+            ),
+            const SizedBox(height: 20),
+            
+            _label('Görünürlük', isDark, headingColor),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<VisibilityType>(
+              value: _visibility,
+              dropdownColor: bgColor,
+              decoration: _inputDeco('', isDark, headingColor),
+              items: [VisibilityType.public, VisibilityType.private, VisibilityType.followersOnly].map((v) {
+                return DropdownMenuItem(
+                  value: v,
+                  child: Text(v.toDisplayString(), style: TextStyle(color: headingColor)),
+                );
+              }).toList(),
+              onChanged: (val) => setState(() => _visibility = val!),
+            ),
+            const SizedBox(height: 20),
+
+            _label('Dosyayı Güncelle', isDark, headingColor),
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: _pickFile,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkSurface.withOpacity(0.5) : AppColors.lightBackground,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: _selectedFile != null 
+                      ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary) 
+                      : (isDark ? AppColors.darkBorder : AppColors.lightBorder)
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.file_present_rounded, 
+                      size: 20,
+                      color: _selectedFile != null 
+                        ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary) 
+                        : headingColor.withOpacity(0.5)
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _selectedFile != null ? _selectedFile!.name : 'Yeni dosya seç (opsiyonel)',
+                        style: TextStyle(color: headingColor, fontSize: 14),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ElevatedButton(
+                  onPressed: _isUpdating ? null : _updateNote,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  child: _isUpdating
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text(
+                          'Değişiklikleri Kaydet',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.white),
+                        ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _label(String text, bool isDark, Color headingColor) => Text(
+    text,
+    style: TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: headingColor.withOpacity(0.6),
+    ),
+  );
+
+  InputDecoration _inputDeco(String hint, bool isDark, Color headingColor) => InputDecoration(
+    hintText: hint,
+    filled: true,
+    fillColor: isDark ? AppColors.darkSurface.withOpacity(0.5) : AppColors.lightBackground,
+    hintStyle: TextStyle(color: headingColor.withOpacity(0.3)),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary),
+    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+  );
+
+  Future<void> _updateNote() async {
+    if (_titleController.text.trim().isEmpty) return;
+    setState(() => _isUpdating = true);
+
+    final request = UpdateNoteRequest(
+      title: _titleController.text,
+      description: _descriptionController.text.trim(),
+      visibility: _visibility,
+      file: _selectedFile,
+    );
+
+    final success = await _controller.updateNote(widget.note.id, request);
+    if (mounted) {
+      setState(() => _isUpdating = false);
+      if (success) Navigator.pop(context, true);
+    }
   }
 }

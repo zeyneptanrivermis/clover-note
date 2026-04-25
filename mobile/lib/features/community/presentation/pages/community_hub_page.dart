@@ -1,30 +1,35 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
-import '../widgets/hub_tabs/hub_feed_tab.dart';
+import '../../../../features/auth/presentation/providers/auth_provider.dart';
 import '../widgets/hub_tabs/hub_notes_tab.dart';
 import '../widgets/hub_tabs/hub_qa_tab.dart';
 import '../widgets/hub_tabs/hub_polls_tab.dart';
 import '../widgets/hub_tabs/hub_about_tab.dart';
 import '../widgets/community_header.dart';
+import '../providers/community_provider.dart';
+import 'community_members_page.dart';
 
-class CommunityHubPage extends StatefulWidget {
+class CommunityHubPage extends ConsumerStatefulWidget {
+  final String communityId;
   final String communityName;
   final String? communityImage;
 
   const CommunityHubPage({
     super.key,
-    this.communityName = 'Physics Community',
+    required this.communityId,
+    required this.communityName,
     this.communityImage,
   });
 
   @override
-  State<CommunityHubPage> createState() => _CommunityHubPageState();
+  ConsumerState<CommunityHubPage> createState() => _CommunityHubPageState();
 }
 
-class _CommunityHubPageState extends State<CommunityHubPage>
+class _CommunityHubPageState extends ConsumerState<CommunityHubPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
@@ -37,12 +42,134 @@ class _CommunityHubPageState extends State<CommunityHubPage>
         setState(() {});
       }
     });
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(communityProvider.notifier).fetchCommunityDetail(widget.communityId);
+      ref.read(communityProvider.notifier).fetchMembers(widget.communityId);
+    });
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+
+  void _showMoreMenu(BuildContext context, bool isDark) {
+    final state = ref.read(communityProvider);
+    final community = state.selectedCommunity;
+    if (community == null) return;
+
+    final userId = ref.read(authProvider).user?.appUserId;
+    final isOwner = community.ownerId == userId;
+    final canPostStory = isOwner;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: isDark ? AppColors.darkSurface : AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (canPostStory) ...[
+                ListTile(
+                  leading: const Icon(Icons.camera_alt_outlined),
+                  title: const Text('Story At'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAndPostStory(context, community.id);
+                  },
+                ),
+                const Divider(height: 1),
+              ],
+              ListTile(
+                leading: const Icon(Icons.people_outline),
+                title: const Text('Üyeleri Yönet'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CommunityMembersPage(
+                        communityId: community.id,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              if (isOwner) ...[
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                  title: const Text('Topluluğu Sil',
+                      style: TextStyle(color: Colors.redAccent)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _confirmDelete(context, community.id);
+                  },
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickAndPostStory(BuildContext context, String communityId) async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 85);
+    if (picked == null || !mounted) return;
+
+    final success = await ref.read(communityProvider.notifier).postStory(communityId, picked.path);
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(success ? 'Story paylaşıldı!' : 'Story paylaşılamadı.'),
+        backgroundColor: success ? Colors.green : Colors.redAccent,
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context, String communityId) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Topluluğu Sil'),
+        content: const Text(
+            'Bu topluluğu silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('İptal'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              final success = await ref
+                  .read(communityProvider.notifier)
+                  .deleteCommunity(communityId);
+              if (mounted) {
+                if (success) {
+                  Navigator.pop(context);
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Topluluk silinemedi.')),
+                  );
+                }
+              }
+            },
+            child: const Text('Sil',
+                style: TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildTab(String text, int index, bool isDark) {
@@ -67,7 +194,7 @@ class _CommunityHubPageState extends State<CommunityHubPage>
               text,
               style: TextStyle(
                 color: isSelected
-                    ? (isDark ? AppColors.brandPrimary : AppColors.brandPrimary)
+                    ? AppColors.brandPrimary
                     : (isDark ? AppColors.white.withOpacity(0.5) : Colors.grey),
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),
@@ -82,6 +209,10 @@ class _CommunityHubPageState extends State<CommunityHubPage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final state = ref.watch(communityProvider);
+    final community = state.selectedCommunity;
+    final userId = ref.watch(authProvider).user?.appUserId;
+    final isOwner = community != null && community.ownerId == userId;
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.white,
@@ -93,12 +224,25 @@ class _CommunityHubPageState extends State<CommunityHubPage>
           return [
             SliverToBoxAdapter(
               child: CommunityHeader(
-                name: widget.communityName.isEmpty ? 'Topluluk' : widget.communityName,
-                image: widget.communityImage ?? '',
-                description: 'Kuantum mekaniğinin temellerini keşfediyoruz.',
+                name: community?.name ?? widget.communityName,
+                image: community?.avatarUrl ?? widget.communityImage ?? '',
+                coverImage: community?.bannerUrl,
+                storyUrl: community?.storyUrl,
+                description: community?.description ?? 'Yükleniyor...',
+                memberCount: '${community?.memberCount ?? 0} Üye',
+                visibility: community?.visibility ?? '...',
+                isJoined: community?.isJoined ?? false,
                 onBack: () => Navigator.pop(context),
-                onMore: () {},
-                onJoinTap: () {},
+                onMore: () => _showMoreMenu(context, isDark),
+                onJoinTap: () {
+                  if (community != null) {
+                    if (community.isJoined) {
+                      ref.read(communityProvider.notifier).leaveCommunity(community.id);
+                    } else {
+                      ref.read(communityProvider.notifier).joinCommunity(community.id);
+                    }
+                  }
+                },
               ),
             ),
             SliverPersistentHeader(
@@ -113,7 +257,7 @@ class _CommunityHubPageState extends State<CommunityHubPage>
                   isScrollable: true,
                   overlayColor: WidgetStateProperty.all(AppColors.transparent),
                   splashFactory: NoSplash.splashFactory,
-                  indicatorColor: isDark ? AppColors.brandPrimary : AppColors.brandPrimary,
+                  indicatorColor: AppColors.brandPrimary,
                   indicatorWeight: 2,
                   dividerColor: AppColors.transparent,
                   tabAlignment: TabAlignment.start,
@@ -145,11 +289,15 @@ class _CommunityHubPageState extends State<CommunityHubPage>
         currentIndex: 3,
         isHubOpen: false,
         onTap: (index) {
-          Navigator.popUntil(context, (route) => route.isFirst);
+          if (Navigator.of(context).canPop()) {
+            Navigator.popUntil(context, (route) => route.isFirst);
+          }
           MainWrapper.globalKey.currentState?.switchToTab(index);
         },
         onAddTap: () {
-          Navigator.popUntil(context, (route) => route.isFirst);
+          if (Navigator.of(context).canPop()) {
+            Navigator.popUntil(context, (route) => route.isFirst);
+          }
           MainWrapper.globalKey.currentState?.openHub();
         },
       ),
@@ -204,11 +352,3 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
     return true;
   }
 }
-
-
-
-
-
-
-
-

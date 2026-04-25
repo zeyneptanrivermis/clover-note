@@ -7,7 +7,8 @@ import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 
 class AcademicCalendarPage extends StatefulWidget {
-  const AcademicCalendarPage({super.key});
+  final bool isSubPage;
+  const AcademicCalendarPage({super.key, this.isSubPage = false});
 
   @override
   State<AcademicCalendarPage> createState() => _AcademicCalendarPageState();
@@ -49,63 +50,78 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
                 ),
               ),
               Expanded(
-                child: IndexedStack(
-                  index: _viewIndex,
-                  children: [
-                    WeekView(isDark: isDark),
-                    MonthView(isDark: isDark),
-                    YearView(isDark: isDark),
-                  ],
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: widget.isSubPage
+                        ? MediaQuery.of(context).padding.bottom + 80
+                        : 0,
+                  ),
+                  child: IndexedStack(
+                    index: _viewIndex,
+                    children: [
+                      WeekView(isDark: isDark),
+                      MonthView(isDark: isDark),
+                      YearView(isDark: isDark),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
-          // Floating App Bar
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: CustomAppBar(
-              selectedAction: AppBarAction.calendar,
-              leading: IconButton(
-                icon: Icon(
-                  Icons.arrow_back,
-                  color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                  size: 20,
+          if (!widget.isSubPage) ...[
+            // Floating App Bar
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: CustomAppBar(
+                selectedAction: AppBarAction.calendar,
+                leading: IconButton(
+                  icon: Icon(
+                    Icons.arrow_back,
+                    color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                    size: 20,
+                  ),
+                  onPressed: () => Navigator.pop(context),
                 ),
-                onPressed: () => Navigator.pop(context),
               ),
             ),
-          ),
-          // Custom Bottom Nav Bar
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: CustomBottomNavBar(
-              currentIndex: -1,
-              isHubOpen: false,
-              onTap: (index) {
-                Navigator.popUntil(context, (route) => route.isFirst);
-                MainWrapper.globalKey.currentState?.switchToTab(index);
-              },
-              onAddTap: () {
-                Navigator.popUntil(context, (route) => route.isFirst);
-              },
+            // Custom Bottom Nav Bar
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: CustomBottomNavBar(
+                currentIndex: -1,
+                isHubOpen: false,
+                onTap: (index) {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  }
+                  MainWrapper.globalKey.currentState?.switchToTab(index);
+                },
+                onAddTap: () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  }
+                },
+              ),
             ),
-          ),
+          ],
         ],
       ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 100),
-        child: FloatingActionButton(
-          onPressed: () {},
-          backgroundColor: AppColors.lightPrimary,
-          elevation: 10,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          child: const Icon(Icons.add, size: 28, color: AppColors.white),
-        ),
-      ),
+      floatingActionButton: widget.isSubPage
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 100),
+              child: FloatingActionButton(
+                onPressed: () {},
+                backgroundColor: AppColors.lightPrimary,
+                elevation: 10,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                child: const Icon(Icons.add, size: 28, color: AppColors.white),
+              ),
+            ),
     );
   }
 
@@ -148,13 +164,3 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
     );
   }
 }
-
-
-
-
-
-
-
-
-
-

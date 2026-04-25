@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -44,7 +44,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
     final bool isLoggedIn = result.fold((_) => false, (valid) => valid);
 
     if (isLoggedIn) {
-      // Başarılı ise SignalR bağlantısını başlat
+      await ref.read(authProvider.notifier).loadUserFromStorage();
       SignalRService.instance.connect();
     }
 
@@ -61,7 +61,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
     // Hem animasyon bitmiş olmalı hem de veri kontrolü tamamlanmış olmalı
     if (_isAnimationFinished && !_isChecking) {
       final targetRoute = _isAuthenticated ? AppRouter.home : AppRouter.auth;
-      Navigator.pushReplacementNamed(context, targetRoute);
+      Navigator.pushNamedAndRemoveUntil(context, targetRoute, (route) => false);
     }
   }
 

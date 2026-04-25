@@ -11,20 +11,6 @@ class HubQATab extends StatelessWidget {
 
     return Column(
       children: [
-        // Filter Chips
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Row(
-            children: [
-              _buildFilterChip('All Questions', active: true),
-              _buildFilterChip('Unsolved'),
-              _buildFilterChip('Solved'),
-              _buildFilterChip('Most Recent'),
-            ],
-          ),
-        ),
-
         // Q&A List
         Expanded(
           child: ListView(
@@ -62,34 +48,6 @@ class HubQATab extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildFilterChip(String label, {bool active = false}) {
-    return Container(
-      margin: const EdgeInsets.only(right: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: active
-            ? AppColors.lightPrimary
-            : (isDark ? AppColors.darkSurface : AppColors.n0),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: active
-              ? AppColors.lightPrimary
-              : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
-        ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color: active
-              ? AppColors.n0
-              : (isDark ? AppColors.darkBody : AppColors.lightBody),
-        ),
-      ),
     );
   }
 
