@@ -278,11 +278,15 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   }
 
   getMemberName(member: any): string {
-    return member.user?.userName || member.user?.email || member.userId;
+    if (member.user?.name) {
+      const full = `${member.user.name} ${member.user.surname || ''}`.trim();
+      return full;
+    }
+    return member.user?.userName || member.userId;
   }
 
   getMemberAvatar(member: any): string | null {
-    return member.user?.profilePictureUrl ?? member.user?.avatarUrl ?? null;
+    return member.user?.profile?.avatarUrl ?? member.user?.avatarUrl ?? null;
   }
 
   hasStory(): boolean {
