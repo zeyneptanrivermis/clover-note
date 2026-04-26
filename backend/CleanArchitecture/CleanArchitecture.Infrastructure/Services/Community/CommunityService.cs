@@ -129,7 +129,11 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                     MemberCount = c.MemberCount,
                     OwnerId = c.OwnerId,
                     OwnerName = (c.Owner != null) ? c.Owner.Name + " " + c.Owner.Surname : null,
-                    IsJoined = _dbContext.CommunityMembers.Any(m => m.CommunityId == c.Id && m.UserId == userId)
+                    IsJoined = _dbContext.CommunityMembers.Any(m => m.CommunityId == c.Id && m.UserId == userId),
+                    UserRole = (int?)_dbContext.CommunityMembers
+                        .Where(m => m.CommunityId == c.Id && m.UserId == userId)
+                        .Select(m => m.Role)
+                        .FirstOrDefault()
                 })
                 .ToListAsync();
 
