@@ -21,95 +21,143 @@ class VisibilitySelector extends StatelessWidget {
     final headingColor = isDark ? AppColors.darkHeading : AppColors.lightHeading;
     final primaryAccent = activeColor ?? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary);
 
-    return Container(
-      height: 54,
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder.withOpacity(0.3) : AppColors.lightBorder.withOpacity(0.5),
+    return Column(
+      children: [
+        _buildCard(
+          context: context,
+          label: 'Halka Açık',
+          subtitle: 'Herkes tarafından bulunabilir ve görüntülenebilir',
+          value: VisibilityType.public,
+          icon: Icons.public_rounded,
+          primaryAccent: primaryAccent,
+          headingColor: headingColor,
+          isDark: isDark,
+          cardColor: cardColor,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.1 : 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          AnimatedAlign(
-            duration: const Duration(milliseconds: 400),
-            curve: Curves.easeInOutCubic,
-            alignment: _getAlignment(currentVisibility),
-            child: FractionallySizedBox(
-              widthFactor: 1 / 3,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: primaryAccent,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: primaryAccent.withOpacity(0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Row(
-            children: [
-              _buildOption(context, 'Açık', VisibilityType.public, primaryAccent, headingColor, isDark),
-              _buildOption(context, 'Gizli', VisibilityType.private, primaryAccent, headingColor, isDark),
-              _buildOption(context, 'Takipçi', VisibilityType.followersOnly, primaryAccent, headingColor, isDark),
-            ],
-          ),
-        ],
-      ),
+        const SizedBox(height: 12),
+        _buildCard(
+          context: context,
+          label: 'Özel',
+          subtitle: 'Sadece davet edilenler veya onaylananlar görebilir',
+          value: VisibilityType.private,
+          icon: Icons.lock_rounded,
+          primaryAccent: primaryAccent,
+          headingColor: headingColor,
+          isDark: isDark,
+          cardColor: cardColor,
+        ),
+        const SizedBox(height: 12),
+        _buildCard(
+          context: context,
+          label: 'Sadece Takipçiler',
+          subtitle: 'Sadece sizi takip eden kullanıcılar erişebilir',
+          value: VisibilityType.followersOnly,
+          icon: Icons.people_alt_rounded,
+          primaryAccent: primaryAccent,
+          headingColor: headingColor,
+          isDark: isDark,
+          cardColor: cardColor,
+        ),
+      ],
     );
   }
 
-  Alignment _getAlignment(VisibilityType type) {
-    switch (type) {
-      case VisibilityType.public:
-      case VisibilityType.shared: // Added to handle the new shared type
-        return Alignment.centerLeft;
-      case VisibilityType.private:
-        return Alignment.center;
-      case VisibilityType.followersOnly:
-        return Alignment.centerRight;
-    }
-  }
-
-  Widget _buildOption(
-    BuildContext context,
-    String label,
-    VisibilityType value,
-    Color primaryAccent,
-    Color headingColor,
-    bool isDark,
-  ) {
+  Widget _buildCard({
+    required BuildContext context,
+    required String label,
+    required String subtitle,
+    required VisibilityType value,
+    required IconData icon,
+    required Color primaryAccent,
+    required Color headingColor,
+    required bool isDark,
+    required Color cardColor,
+  }) {
     final isSelected = currentVisibility == value;
-    return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => onVisibilityChanged(value),
-        child: Center(
-          child: AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 200),
-            style: TextStyle(
-              color: isSelected
-                  ? (isDark ? AppColors.black : AppColors.white)
-                  : headingColor.withOpacity(0.4),
-              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-              fontSize: 13,
-            ),
-            child: Text(label),
+    final borderColor = isSelected ? primaryAccent : (isDark ? AppColors.darkBorder.withOpacity(0.3) : AppColors.lightBorder.withOpacity(0.5));
+
+    return InkWell(
+      onTap: () => onVisibilityChanged(value),
+      borderRadius: BorderRadius.circular(20),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        decoration: BoxDecoration(
+          color: isSelected ? primaryAccent.withOpacity(isDark ? 0.15 : 0.08) : cardColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: borderColor,
+            width: isSelected ? 2 : 1,
           ),
+          boxShadow: [
+            if (isSelected)
+              BoxShadow(
+                color: primaryAccent.withOpacity(0.2),
+                blurRadius: 15,
+                offset: const Offset(0, 8),
+              ),
+            if (!isSelected)
+              BoxShadow(
+                color: Colors.black.withOpacity(isDark ? 0.1 : 0.02),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: isSelected ? primaryAccent : (isDark ? AppColors.n800 : AppColors.n100),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                color: isSelected ? Colors.white : (isDark ? AppColors.n400 : AppColors.n600),
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: headingColor,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: (isDark ? AppColors.darkSubtle : AppColors.lightBody).withOpacity(0.7),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
+                  color: AppColors.successPrimary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.check_rounded,
+                  color: Colors.white,
+                  size: 14,
+                ),
+              ),
+          ],
         ),
       ),
     );

@@ -7,7 +7,7 @@ import '../repositories/i_community_repository.dart';
 class CreateCommunityParams {
   final String name;
   final String description;
-  final String category;
+  final int category;
   final int visibility;
   final String? avatarUrl;
   final String? bannerUrl;
@@ -16,7 +16,7 @@ class CreateCommunityParams {
   CreateCommunityParams({
     required this.name,
     required this.description,
-    required this.category,
+    required this.category,  // enum int değeri
     required this.visibility,
     this.avatarUrl,
     this.bannerUrl,

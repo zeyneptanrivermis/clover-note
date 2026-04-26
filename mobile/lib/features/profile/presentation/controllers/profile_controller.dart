@@ -78,6 +78,7 @@ class ProfileController extends ChangeNotifier {
       _state = _state.copyWith(
         profile: ProfileModel(
           avatarUrl: _state.profile?.avatarUrl,
+          bannerUrl: _state.profile?.bannerUrl,
           bio: bio,
           universite: _state.profile?.universite,
           departman: _state.profile?.departman,
@@ -97,6 +98,7 @@ class ProfileController extends ChangeNotifier {
       _state = _state.copyWith(
         profile: ProfileModel(
           avatarUrl: _state.profile?.avatarUrl,
+          bannerUrl: _state.profile?.bannerUrl,
           bio: _state.profile?.bio,
           universite: _state.profile?.universite,
           departman: _state.profile?.departman,
@@ -116,6 +118,27 @@ class ProfileController extends ChangeNotifier {
       _state = _state.copyWith(
         profile: ProfileModel(
           avatarUrl: url,
+          bannerUrl: _state.profile?.bannerUrl,
+          bio: _state.profile?.bio,
+          universite: _state.profile?.universite,
+          departman: _state.profile?.departman,
+          interests: _state.profile?.interests,
+        ),
+      );
+      notifyListeners();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> uploadBanner(XFile file) async {
+    try {
+      final url = await _repository.uploadBanner(file);
+      _state = _state.copyWith(
+        profile: ProfileModel(
+          avatarUrl: _state.profile?.avatarUrl,
+          bannerUrl: url,
           bio: _state.profile?.bio,
           universite: _state.profile?.universite,
           departman: _state.profile?.departman,

@@ -12,6 +12,7 @@ import '../widgets/hub_tabs/hub_about_tab.dart';
 import '../widgets/community_header.dart';
 import '../providers/community_provider.dart';
 import 'community_members_page.dart';
+import 'community_management_page.dart';
 
 class CommunityHubPage extends ConsumerStatefulWidget {
   final String communityId;
@@ -61,8 +62,11 @@ class _CommunityHubPageState extends ConsumerState<CommunityHubPage>
     if (community == null) return;
 
     final userId = ref.read(authProvider).user?.appUserId;
+    final members = ref.read(communityProvider).members;
+    final currentMember = members.where((m) => m.userId == userId).firstOrNull;
     final isOwner = community.ownerId == userId;
-    final canPostStory = isOwner;
+    final isAdminOrOwner = isOwner || (currentMember?.isAdminOrOwner ?? false);
+    final canPostStory = isAdminOrOwner;
 
     showModalBottomSheet(
       context: context,
@@ -101,6 +105,25 @@ class _CommunityHubPageState extends ConsumerState<CommunityHubPage>
                   );
                 },
               ),
+              if (isAdminOrOwner) ...[
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.settings_outlined),
+                  title: const Text('Topluluğu Düzenle'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CommunityManagementPage(
+                          communityId: community.id,
+                          community: community,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
               if (isOwner) ...[
                 const Divider(height: 1),
                 ListTile(
@@ -172,31 +195,34 @@ class _CommunityHubPageState extends ConsumerState<CommunityHubPage>
     );
   }
 
-  Widget _buildTab(String text, int index, bool isDark) {
+  Widget _buildTab(String text, int index) {
     return AnimatedBuilder(
       animation: _tabController,
       builder: (context, _) {
         final isSelected = _tabController.index == index;
+        final isDark = Theme.of(context).brightness == Brightness.dark;
 
         return Tab(
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: const Duration(milliseconds: 250),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: isSelected
-                  ? (isDark
-                      ? AppColors.brandPrimary.withOpacity(0.15)
-                      : AppColors.brandPrimary.withOpacity(0.1))
+                  ? AppColors.brandPrimary.withOpacity(isDark ? 0.2 : 0.1)
                   : AppColors.transparent,
               borderRadius: BorderRadius.circular(24),
+              border: isSelected
+                  ? Border.all(color: AppColors.brandPrimary.withOpacity(0.2), width: 1)
+                  : null,
             ),
             child: Text(
               text,
               style: TextStyle(
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 color: isSelected
                     ? AppColors.brandPrimary
-                    : (isDark ? AppColors.white.withOpacity(0.5) : Colors.grey),
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    : (isDark ? AppColors.white.withOpacity(0.5) : Colors.grey.shade600),
               ),
             ),
           ),
@@ -250,26 +276,39 @@ class _CommunityHubPageState extends ConsumerState<CommunityHubPage>
               delegate: _SliverAppBarDelegate(
                 isDark: isDark,
                 child: Container(
-                  color: isDark ? AppColors.darkBackground : AppColors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: TabBar(
-                  controller: _tabController,
-                  isScrollable: true,
-                  overlayColor: WidgetStateProperty.all(AppColors.transparent),
-                  splashFactory: NoSplash.splashFactory,
-                  indicatorColor: AppColors.brandPrimary,
-                  indicatorWeight: 2,
-                  dividerColor: AppColors.transparent,
-                  tabAlignment: TabAlignment.start,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                  tabs: [
-                    _buildTab('Notlar', 0, isDark),
-                    _buildTab('Soru-Cevap', 1, isDark),
-                    _buildTab('Anketler', 2, isDark),
-                    _buildTab('Hakkında', 3, isDark),
-                  ],
-                ),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+                    border: Border(
+                      bottom: BorderSide(
+                        color: isDark
+                            ? AppColors.white.withOpacity(0.05)
+                            : AppColors.lightBorder.withOpacity(0.5),
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                  child: TabBar(
+                    controller: _tabController,
+                    isScrollable: true,
+                    dividerColor: Colors.transparent,
+                    overlayColor: WidgetStateProperty.all(Colors.transparent),
+                    indicator: UnderlineTabIndicator(
+                      borderSide: const BorderSide(
+                        color: AppColors.brandPrimary,
+                        width: 2.0,
+                      ),
+                      insets: const EdgeInsets.symmetric(horizontal: 16),
+                    ),
+                    tabAlignment: TabAlignment.start,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    tabs: [
+                      _buildTab('Notlar', 0),
+                      _buildTab('Soru-Cevap', 1),
+                      _buildTab('Anketler', 2),
+                      _buildTab('Hakkında', 3),
+                    ],
+                  ),
                 ),
               ),
             ),

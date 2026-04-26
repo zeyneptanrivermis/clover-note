@@ -45,7 +45,7 @@ class CommunityRepositoryImpl implements ICommunityRepository {
   Future<Either<Failure, CommunityEntity>> createCommunity({
     required String name,
     required String description,
-    required String category,
+    required int category,
     required int visibility,
     String? avatarUrl,
     String? bannerUrl,
@@ -71,6 +71,32 @@ class CommunityRepositoryImpl implements ICommunityRepository {
   Future<Either<Failure, bool>> deleteCommunity(String id) async {
     try {
       final result = await _remoteDataSource.deleteCommunity(id);
+      return Right(result);
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> updateCommunity({
+    required String id,
+    String? name,
+    String? description,
+    int? category,
+    int? visibility,
+    String? avatarUrl,
+    String? bannerUrl,
+  }) async {
+    try {
+      final result = await _remoteDataSource.updateCommunity(
+        id: id,
+        name: name,
+        description: description,
+        category: category,
+        visibility: visibility,
+        avatarUrl: avatarUrl,
+        bannerUrl: bannerUrl,
+      );
       return Right(result);
     } catch (e) {
       return Left(_handleError(e));

@@ -524,56 +524,66 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
     return Container(
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: _enablePricing
-              ? AppColors.warningPrimary.withOpacity(0.4)
-              : borderColor.withOpacity(0.5),
+              ? AppColors.warningPrimary.withOpacity(0.5)
+              : borderColor.withOpacity(0.3),
+          width: _enablePricing ? 2 : 1,
         ),
+        boxShadow: [
+          if (_enablePricing)
+            BoxShadow(
+              color: AppColors.warningPrimary.withOpacity(0.1),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+        ],
       ),
       child: Column(
         children: [
           InkWell(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(24),
             onTap: () => setState(() {
               _enablePricing = !_enablePricing;
               if (_enablePricing) _visibility = VisibilityType.public;
             }),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
               child: Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
-                      color: AppColors.warningPrimary.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(10),
+                      color: _enablePricing ? AppColors.warningPrimary : AppColors.warningPrimary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(
-                      Icons.sell_rounded,
-                      size: 18,
-                      color: AppColors.warningPrimary,
+                      Icons.payments_rounded,
+                      size: 22,
+                      color: _enablePricing ? Colors.white : AppColors.warningPrimary,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Ücretli İçerik',
+                          'Satışa Çıkar',
                           style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
                             color: headingColor,
                           ),
                         ),
                         Text(
-                          'Not için ücret belirle',
+                          'Bu not için bir fiyat belirleyin',
                           style: TextStyle(
-                            fontSize: 12,
-                            color: subtleColor,
+                            fontSize: 13,
+                            color: subtleColor.withOpacity(0.7),
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
@@ -583,8 +593,6 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
                     value: _enablePricing,
                     onChanged: (v) => setState(() {
                       _enablePricing = v;
-                      // When enabling pricing, it's better to default to Public 
-                      // so others can see it and buy it.
                       if (v) _visibility = VisibilityType.public;
                     }),
                     activeColor: AppColors.warningPrimary,
@@ -594,62 +602,77 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
             ),
           ),
           if (_enablePricing) ...[
-            Divider(
-              color: borderColor.withOpacity(0.5),
-              height: 1,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              decoration: BoxDecoration(
+                color: isDark ? Colors.black.withOpacity(0.2) : AppColors.n50.withOpacity(0.5),
+                borderRadius: BorderRadius.circular(20),
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildLabel('FIYAT (TRY)', headingColor),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.n900 : AppColors.n50,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                  Text(
+                    'SATIŞ FİYATI',
+                    style: TextStyle(
+                      color: AppColors.warningPrimary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 2.0,
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  IntrinsicWidth(
                     child: TextField(
                       controller: _priceController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: TextStyle(color: headingColor, fontWeight: FontWeight.w600),
-                      cursorColor: AppColors.brandPrimary,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: headingColor,
+                        fontSize: 48,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1,
+                      ),
+                      cursorColor: AppColors.warningPrimary,
                       decoration: InputDecoration(
-                        hintText: '',
-                        prefixText: '₺ ',
+                        hintText: '0.00',
+                        hintStyle: TextStyle(color: headingColor.withOpacity(0.1)),
+                        prefixText: '₺',
                         prefixStyle: TextStyle(
-                            color: AppColors.brandPrimary,
-                            fontWeight: FontWeight.bold),
-                        filled: true,
-                        fillColor: Colors.transparent,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(color: AppColors.brandPrimary.withOpacity(0.4)),
+                          color: AppColors.warningPrimary.withOpacity(0.5),
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(color: AppColors.brandPrimary.withOpacity(0.4)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
-                        ),
-                        contentPadding: const EdgeInsets.all(16),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        contentPadding: EdgeInsets.zero,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+              child: ExpansionTile(
+                title: Text(
+                  'Gelişmiş Ödeme Ayarları',
+                  style: TextStyle(
+                    color: subtleColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                iconColor: subtleColor,
+                collapsedIconColor: subtleColor,
+                children: [
+                  const SizedBox(height: 12),
                   _buildLabel('STRIPE PRICE ID', headingColor),
                   _buildTextField(
                     controller: _stripePriceIdCtrl,
-                    hint: '',
+                    hint: 'price_...',
                     cardColor: isDark ? AppColors.n900 : AppColors.n50,
                     headingColor: headingColor,
                     borderColor: borderColor,
@@ -659,7 +682,7 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
                   _buildLabel('STRIPE PRODUCT ID', headingColor),
                   _buildTextField(
                     controller: _stripeProductIdCtrl,
-                    hint: '',
+                    hint: 'prod_...',
                     cardColor: isDark ? AppColors.n900 : AppColors.n50,
                     headingColor: headingColor,
                     borderColor: borderColor,

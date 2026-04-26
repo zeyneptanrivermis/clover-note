@@ -11,7 +11,7 @@ abstract class ICommunityRepository {
   Future<Either<Failure, CommunityEntity>> createCommunity({
     required String name,
     required String description,
-    required String category,
+    required int category,
     required int visibility,
     String? avatarUrl,
     String? bannerUrl,
@@ -20,6 +20,15 @@ abstract class ICommunityRepository {
   Future<Either<Failure, bool>> deleteCommunity(String id);
   Future<Either<Failure, bool>> joinCommunity(String id);
   Future<Either<Failure, bool>> leaveCommunity(String id);
+  Future<Either<Failure, bool>> updateCommunity({
+    required String id,
+    String? name,
+    String? description,
+    int? category,
+    int? visibility,
+    String? avatarUrl,
+    String? bannerUrl,
+  });
   Future<Either<Failure, String>> uploadImage(String filePath);
   Future<Either<Failure, bool>> updateCommunityStory(String communityId, String storyUrl);
 

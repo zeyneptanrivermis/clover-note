@@ -77,7 +77,33 @@ public class EnumController : ControllerBase
             { "Iktisat", "İktisat" },
             { "UluslararasiIliskiler", "Uluslararası İlişkiler" },
             { "DisHekimligi", "Diş Hekimliği" },
-            { "Diger", "Diğer" }
+
+            // Interests
+            { "Yazilim", "Yazılım" },
+            { "Yazarlik", "Yazarlık" },
+            { "Fotograf", "Fotoğraf" },
+            { "Balikcilik", "Balıkçılık" },
+            { "Gonulluluk", "Gönüllülük" },
+            { "KendinYap", "Kendin Yap" },
+            { "Marangozluk", "Marangozluk" },
+            { "Orgu", "Örgü" },
+            { "Sihirbazlik", "Sihirbazlık" },
+            { "Muhendislik", "Mühendislik" },
+            { "YabanciDil", "Yabancı Dil" },
+            { "Kaligrafi", "Kaligrafi" },
+            { "Siir", "Şiir" },
+            { "MasaOyunlari", "Masa Oyunları" },
+            { "KagitOyunlari", "Kağıt Oyunları" },
+            { "ModelYapimi", "Model Yapımı" },
+            { "Satranc", "Satranç" },
+            { "Bahce", "Bahçe" },
+            { "Yuzme", "Yüzme" },
+            { "Kosu", "Koşu" },
+            { "Koleksiyon", "Koleksiyon" },
+            { "Pastaci", "Pastacılık" },
+            { "Yatirim", "Yatırım" },
+            { "KuşGozlemi", "Kuş Gözlemi" },
+            { "Bisiklet", "Bisiklet" },
         };
 
         if (mappings.TryGetValue(name, out var formatted)) return formatted;

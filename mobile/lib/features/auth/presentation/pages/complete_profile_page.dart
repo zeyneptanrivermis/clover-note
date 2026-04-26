@@ -403,7 +403,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
                       return GestureDetector(
                         onTap: () {
                           setState(() {
-                            if (isSelected) {
+                            if (_selectedInterests.contains(interest.id)) {
                               _selectedInterests.remove(interest.id);
                             } else {
                               _selectedInterests.add(interest.id);

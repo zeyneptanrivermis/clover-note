@@ -14,6 +14,7 @@ import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../notifications/presentation/pages/notifications_page.dart';
 import '../../../community/presentation/pages/community_discovery_page.dart';
 import '../../../calendar/presentation/pages/academic_calendar_page.dart';
+import '../../../messaging/presentation/pages/conversations_page.dart';
 
 import 'package:mobile/core/network/api/api_endpoints.dart';
 import 'package:mobile/core/network/network.dart';
@@ -246,9 +247,38 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
                           )
                         : null,
                     avatarUrl: _avatarUrl,
-                    actions: _currentIndex == 4
-                        ? [
-                            // Calendar — no splash, green when active
+                    actions: [
+                            // DM
+                            GestureDetector(
+                              onTap: () {
+                                if (_subPage is ConversationsPage) {
+                                  closeSubPage();
+                                } else {
+                                  pushPage(
+                                    const ConversationsPage(isSubPage: true),
+                                    showBack: false,
+                                  );
+                                }
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeInOut,
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: (_subPage is ConversationsPage)
+                                      ? primaryColor.withOpacity(0.15)
+                                      : AppColors.transparent,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.forum_outlined,
+                                  color: primaryColor,
+                                  size: 22,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            // Takvim
                             GestureDetector(
                               onTap: () {
                                 if (_subPage is AcademicCalendarPage) {
@@ -277,8 +307,8 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            // Notifications — no splash, green when active
+                            const SizedBox(width: 2),
+                            // Bildirimler
                             GestureDetector(
                               onTap: () {
                                 if (_subPage is NotificationsPage) {
@@ -335,32 +365,34 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 4),
-                            GestureDetector(
-                              onTap: () {
-                                MainWrapper.globalKey.currentState
-                                    ?.pushPage(const SettingsPage());
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                curve: Curves.easeInOut,
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: (_subPage is SettingsPage)
-                                      ? primaryColor.withOpacity(0.15)
-                                      : AppColors.transparent,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.settings_outlined,
-                                  color: primaryColor,
-                                  size: 22,
+                            if (_currentIndex == 4) ...[
+                              const SizedBox(width: 2),
+                              // Ayarlar — sadece profil sekmesinde
+                              GestureDetector(
+                                onTap: () {
+                                  MainWrapper.globalKey.currentState
+                                      ?.pushPage(const SettingsPage());
+                                },
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeInOut,
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: (_subPage is SettingsPage)
+                                        ? primaryColor.withOpacity(0.15)
+                                        : AppColors.transparent,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.settings_outlined,
+                                    color: primaryColor,
+                                    size: 22,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                          ]
-                        : null,
+                            ],
+                            const SizedBox(width: 6),
+                          ],
                   ),
                 ),
               ),

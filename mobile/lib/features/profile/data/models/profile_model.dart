@@ -4,6 +4,7 @@ class ProfileModel {
   final String? surname;
   final String? username;
   final String? avatarUrl;
+  final String? bannerUrl;
   final String? bio;
   final int? universite;
   final int? departman;
@@ -24,6 +25,7 @@ class ProfileModel {
     this.surname,
     this.username,
     this.avatarUrl,
+    this.bannerUrl,
     this.bio,
     this.universite,
     this.departman,
@@ -44,6 +46,7 @@ class ProfileModel {
       surname: json['surname'] as String? ?? json['lastName'] as String? ?? json['LastName'] as String?,
       username: json['username'] as String? ?? json['userName'] as String? ?? json['UserName'] as String? ?? json['Username'] as String?,
       avatarUrl: (json['avatarUrl'] ?? json['imageUrl'] ?? json['profileImage'] ?? json['photoUrl'] ?? json['photo'] ?? json['AvatarUrl']) as String?,
+      bannerUrl: (json['bannerUrl'] ?? json['BannerUrl']) as String?,
       bio: (json['bio'] ?? json['Bio']) as String?,
       universite: _parseInt(json['universite'] ?? json['university'] ?? json['University']),
       departman: _parseInt(json['departman'] ?? json['department'] ?? json['Department']),
@@ -78,6 +81,7 @@ class ProfileModel {
       'surname': surname,
       'username': username,
       'avatarUrl': avatarUrl,
+      'bannerUrl': bannerUrl,
       'bio': bio,
       'universite': universite,
       'departman': departman,

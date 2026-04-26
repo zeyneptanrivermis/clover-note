@@ -4,6 +4,7 @@ import 'package:mobile/core/enums/visibility_type.dart';
 import 'package:mobile/features/notes/data/repositories/note_repository_impl.dart';
 import '../../../../notes/data/models/note_list_item.dart';
 import '../../../../notes/presentation/pages/note_detail_page.dart';
+import '../../../../navigation/presentation/pages/main_wrapper.dart';
 
 class NotesTab extends StatefulWidget {
   final bool isDark;
@@ -210,14 +211,9 @@ class _NoteCard extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => NoteDetailPage(
-              noteItem: note,
-              title: note.title,
-            ),
-          ),
+        MainWrapper.globalKey.currentState?.pushPage(
+          NoteDetailPage(noteItem: note, title: note.title, isSubPage: true),
+          title: note.title,
         );
       },
       borderRadius: BorderRadius.circular(24),

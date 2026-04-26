@@ -65,6 +65,27 @@ class ProfileRepository {
     throw ApiException(message: 'Avatar yükleme başarısız oldu.');
   }
 
+  Future<String> uploadBanner(XFile file) async {
+    final fileName = file.name;
+    final bytes = await file.readAsBytes();
+
+    final mimeType = lookupMimeType(fileName) ?? 'image/jpeg';
+    final formData = FormData.fromMap({
+      'file': MultipartFile.fromBytes(
+        bytes,
+        filename: fileName,
+        contentType: MediaType.parse(mimeType),
+      ),
+    });
+
+    final response = await _dio.post(ApiEndpoints.uploadBanner, data: formData);
+    final data = response.data as Map<String, dynamic>;
+
+    final url = (data['data'] ?? data['Data'] ?? data['message'] ?? data['Message']) as String?;
+    if (url != null && url.startsWith('http')) return url;
+    throw ApiException(message: 'Banner yükleme başarısız oldu.');
+  }
+
   Future<List<String>> getDefaultAvatars() async {
     final response = await _dio.get(ApiEndpoints.defaultAvatars);
     final data = response.data;

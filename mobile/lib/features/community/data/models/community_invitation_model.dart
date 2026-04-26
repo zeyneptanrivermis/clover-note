@@ -8,6 +8,7 @@ class CommunityInvitationModel extends CommunityInvitationEntity {
     required super.invitedUserId,
     required super.invitedBy,
     required super.invitedByName,
+    super.invitedRole = 1,
     required super.status,
     required super.expiresAt,
     required super.createdAt,
@@ -21,6 +22,7 @@ class CommunityInvitationModel extends CommunityInvitationEntity {
       invitedUserId: json['invitedUserId'] as String,
       invitedBy: json['invitedBy'] as String,
       invitedByName: json['invitedByName'] as String? ?? '',
+      invitedRole: json['invitedRole'] as int? ?? 1,
       status: json['status'] as int? ?? 1,
       expiresAt: json['expiresAt'] != null
           ? DateTime.parse(json['expiresAt'] as String)
@@ -38,6 +40,7 @@ class CommunityInvitationModel extends CommunityInvitationEntity {
         'invitedUserId': invitedUserId,
         'invitedBy': invitedBy,
         'invitedByName': invitedByName,
+        'invitedRole': invitedRole,
         'status': status,
         'expiresAt': expiresAt.toIso8601String(),
         'createdAt': createdAt.toIso8601String(),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../features/notes/presentation/pages/note_detail_page.dart';
+import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 
 class CompactNoteCard extends StatelessWidget {
   final String noteId;
@@ -24,18 +25,9 @@ class CompactNoteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => NoteDetailPage(
-              noteId: noteId,
-              title: title,
-              author: 'Ben', // Usually current user or mock
-              date: '1 gün önce',
-              description: 'Profilimden bu nota eriştim. $subtitle',
-              likeCount: likes,
-            ),
-          ),
+        MainWrapper.globalKey.currentState?.pushPage(
+          NoteDetailPage(noteId: noteId, title: title, isSubPage: true),
+          title: title,
         );
       },
       child: Container(

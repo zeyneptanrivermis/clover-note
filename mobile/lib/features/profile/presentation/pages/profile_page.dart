@@ -162,7 +162,12 @@ class _ProfilePageState extends State<ProfilePage>
       }
     } catch (e) {
       debugPrint('Profil yükleme hatası: $e');
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Profil yüklenemedi: ${e.toString()}')),
+        );
+      }
     }
   }
 

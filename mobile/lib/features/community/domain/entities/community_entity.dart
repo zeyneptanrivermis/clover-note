@@ -7,12 +7,14 @@ class CommunityEntity extends Equatable {
   final String? avatarUrl;
   final String? bannerUrl;
   final String? storyUrl;
+  final int categoryId;
   final String category;
   final int memberCount;
   final String visibility;
   final String ownerId;
   final String ownerName;
   final bool isJoined;
+  final int? userRole; // 1=Member, 2=Moderator, 3=Admin, 4=Owner
 
   const CommunityEntity({
     required this.id,
@@ -21,12 +23,14 @@ class CommunityEntity extends Equatable {
     this.avatarUrl,
     this.bannerUrl,
     this.storyUrl,
+    required this.categoryId,
     required this.category,
     required this.memberCount,
     required this.visibility,
     required this.ownerId,
     required this.ownerName,
     required this.isJoined,
+    this.userRole,
   });
 
   @override
@@ -37,11 +41,13 @@ class CommunityEntity extends Equatable {
         avatarUrl,
         bannerUrl,
         storyUrl,
+        categoryId,
         category,
         memberCount,
         visibility,
         ownerId,
         ownerName,
         isJoined,
+        userRole,
       ];
 }

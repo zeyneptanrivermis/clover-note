@@ -8,12 +8,14 @@ class CommunityModel extends CommunityEntity {
     super.avatarUrl,
     super.bannerUrl,
     super.storyUrl,
+    required super.categoryId,
     required super.category,
     required super.memberCount,
     required super.visibility,
     required super.ownerId,
     required super.ownerName,
     required super.isJoined,
+    super.userRole,
   });
 
   factory CommunityModel.fromJson(Map<String, dynamic> json) {
@@ -24,12 +26,14 @@ class CommunityModel extends CommunityEntity {
       avatarUrl: json['avatarUrl'] as String?,
       bannerUrl: json['bannerUrl'] as String?,
       storyUrl: json['storyUrl'] as String?,
+      categoryId: json['categoryId'] as int? ?? 0,
       category: json['category'] as String? ?? '',
       memberCount: json['memberCount'] as int? ?? 0,
       visibility: json['visibility'] as String? ?? 'Public',
       ownerId: json['ownerId'] as String? ?? '',
       ownerName: json['ownerName'] as String? ?? '',
       isJoined: json['isJoined'] as bool? ?? false,
+      userRole: json['userRole'] as int?,
     );
   }
 
@@ -40,11 +44,13 @@ class CommunityModel extends CommunityEntity {
         'avatarUrl': avatarUrl,
         'bannerUrl': bannerUrl,
         'storyUrl': storyUrl,
+        'categoryId': categoryId,
         'category': category,
         'memberCount': memberCount,
         'visibility': visibility,
         'ownerId': ownerId,
         'ownerName': ownerName,
         'isJoined': isJoined,
+        'userRole': userRole,
       };
 }

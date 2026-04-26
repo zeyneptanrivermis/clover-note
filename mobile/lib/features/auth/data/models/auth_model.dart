@@ -24,8 +24,8 @@ class AuthModel extends UserEntity {
       jwToken: json['jwToken'] as String? ?? json['JWToken'] as String? ?? '',
       email: json['email'] as String? ?? '',
       userName: json['userName'] as String? ?? '',
-      firstName: json['firstName'] as String? ?? '',
-      lastName: json['lastName'] as String? ?? '',
+      firstName: json['firstName'] as String? ?? json['FirstName'] as String? ?? '',
+      lastName: json['lastName'] as String? ?? json['LastName'] as String? ?? '',
       roles: (json['roles'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??

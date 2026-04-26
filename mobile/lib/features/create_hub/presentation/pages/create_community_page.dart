@@ -19,8 +19,29 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
   final _avatarUrlController = TextEditingController();
   final _bannerUrlController = TextEditingController();
   bool _isPublic = true;
-  String _selectedCategory = 'Genel';
+  int _selectedCategory = 1;
   bool _isCreating = false;
+
+  static const Map<int, String> _categoryLabels = {
+    1: 'Teknoloji',
+    2: 'Bilim',
+    3: 'Matematik',
+    4: 'Edebiyat',
+    5: 'Tarih',
+    6: 'Sanat',
+    7: 'Ekonomi',
+    8: 'Hukuk',
+    9: 'Tıp',
+    10: 'Eğitim',
+    11: 'Spor',
+    12: 'Müzik',
+    13: 'Sinema',
+    14: 'Oyun',
+    15: 'Dil',
+    16: 'Felsefe',
+    17: 'Psikoloji',
+    18: 'Diğer',
+  };
 
   @override
   void dispose() {
@@ -194,7 +215,7 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
 
                 _buildLabel('KATEGORİ', headingColor),
                 _buildDropdown(
-                  ['Genel', 'Mühendislik', 'Tıp', 'Sanat', 'Sosyal Bilimler'],
+                  _categoryLabels,
                   _selectedCategory,
                   (val) => setState(() => _selectedCategory = val!),
                   cardColor,
@@ -228,7 +249,7 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
                 ),
                 const SizedBox(height: 24),
 
-                _buildToggleCard(cardColor, headingColor, primaryAccent, subtleColor, borderColor, isDark),
+                _buildVisibilitySelector(cardColor, headingColor, primaryAccent, subtleColor, borderColor, isDark),
               ],
             ),
             const SizedBox(height: 32),
@@ -349,9 +370,9 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
   }
 
   Widget _buildDropdown(
-    List<String> items,
-    String selected,
-    Function(String?) onChanged,
+    Map<int, String> items,
+    int selected,
+    Function(int?) onChanged,
     Color cardColor,
     Color headingColor,
     Color borderColor,
@@ -371,7 +392,7 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
       ),
       child: Theme(
         data: Theme.of(context).copyWith(canvasColor: cardColor),
-        child: DropdownButtonFormField<String>(
+        child: DropdownButtonFormField<int>(
           value: selected,
           dropdownColor: cardColor,
           borderRadius: BorderRadius.circular(20),
@@ -395,10 +416,10 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           ),
           onChanged: onChanged,
-          items: items.map<DropdownMenuItem<String>>((String value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Text(value),
+          items: items.entries.map<DropdownMenuItem<int>>((entry) {
+            return DropdownMenuItem<int>(
+              value: entry.key,
+              child: Text(entry.value),
             );
           }).toList(),
         ),
@@ -406,44 +427,103 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
     );
   }
 
-  Widget _buildToggleCard(Color cardColor, Color headingColor, Color primaryAccent, Color subtleColor, Color borderColor, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.brandPrimary.withOpacity(0.4)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+  Widget _buildVisibilitySelector(Color cardColor, Color headingColor, Color primaryAccent, Color subtleColor, Color borderColor, bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildVisibilityCard(
+          label: 'Açık Topluluk',
+          subtitle: 'Herkes bulabilir, katılabilir ve içerikleri görebilir',
+          icon: Icons.public_rounded,
+          isSelected: _isPublic,
+          onTap: () => setState(() => _isPublic = true),
+          cardColor: cardColor,
+          headingColor: headingColor,
+          primaryAccent: primaryAccent,
+          subtleColor: subtleColor,
+          isDark: isDark,
+        ),
+        const SizedBox(height: 12),
+        _buildVisibilityCard(
+          label: 'Özel Topluluk',
+          subtitle: 'Sadece davet edilenler veya onaylananlar erişebilir',
+          icon: Icons.lock_rounded,
+          isSelected: !_isPublic,
+          onTap: () => setState(() => _isPublic = false),
+          cardColor: cardColor,
+          headingColor: headingColor,
+          primaryAccent: primaryAccent,
+          subtleColor: subtleColor,
+          isDark: isDark,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVisibilityCard({
+    required String label,
+    required String subtitle,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+    required Color cardColor,
+    required Color headingColor,
+    required Color primaryAccent,
+    required Color subtleColor,
+    required bool isDark,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.brandPrimary.withOpacity(isDark ? 0.15 : 0.08) : cardColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? AppColors.brandPrimary : AppColors.brandPrimary.withOpacity(0.3),
+            width: isSelected ? 2 : 1,
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Açık Topluluk',
-                  style: TextStyle(color: headingColor, fontWeight: FontWeight.w800, fontSize: 14),
-                ),
-                Text(
-                  'Herkes bulabilir ve katılabilir',
-                  style: TextStyle(color: subtleColor.withOpacity(0.6), fontSize: 12, fontWeight: FontWeight.w500),
-                ),
-              ],
+          boxShadow: [
+            if (isSelected)
+              BoxShadow(
+                color: AppColors.brandPrimary.withOpacity(0.1),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.brandPrimary : (isDark ? AppColors.n800 : AppColors.n100),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: isSelected ? Colors.white : (isDark ? AppColors.n400 : AppColors.n600), size: 22),
             ),
-          ),
-          Switch(
-            value: _isPublic,
-            activeColor: AppColors.brandPrimary,
-            onChanged: (val) => setState(() => _isPublic = val),
-          ),
-        ],
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(color: headingColor, fontWeight: FontWeight.w800, fontSize: 15),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(color: subtleColor.withOpacity(0.6), fontSize: 12, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              const Icon(Icons.check_circle_rounded, color: AppColors.brandPrimary, size: 24),
+          ],
+        ),
       ),
     );
   }
