@@ -48,6 +48,7 @@ export interface UserProfile {
   email?: string;
   userName?: string;
   avatarUrl?: string;
+  bannerUrl?: string;
   bio?: string;
   university?: string;
   department?: string;
@@ -187,6 +188,25 @@ export class ProfileService {
     }).pipe(
       tap(res => console.log('[ProfileService] Avatar upload response:', res))
     );
+  }
+
+  uploadBanner(file: File): Observable<ProfileResponse<string>> {
+    const formData = new FormData();
+    formData.append('file', file, file.name);
+
+    return this.http.post<ProfileResponse<string>>(`${this.baseUrl}/banner`, formData, {
+      headers: this.getHeaders()
+    }).pipe(
+      tap(res => console.log('[ProfileService] Banner upload response:', res))
+    );
+  }
+
+  getCommunityCategories(): Observable<EnumModel[]> {
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    return this.http.get<EnumModel[]>(`${protocol}//localhost:${port}/api/Enum/community-categories`, {
+      headers: this.getHeaders()
+    });
   }
 
   deleteAccount(): Observable<ProfileResponse<string>> {

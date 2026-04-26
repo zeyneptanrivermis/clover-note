@@ -31,11 +31,23 @@
         <div *ngFor="let inv of pendingInvitations; let last = last"
           class="flex items-center justify-between px-5 py-3"
           [class.border-b]="!last" [class.border-slate-50]="!last">
-          <div>
-            <p class="text-sm font-bold text-slate-800">{{ inv.communityName }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">Invited by {{ inv.invitedByName }}</p>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="text-sm font-bold text-slate-800">{{ inv.communityName }}</p>
+              <span *ngIf="inv.invitedRole && roleLabel(inv.invitedRole)"
+                class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-tight rounded"
+                [ngClass]="{
+                  'bg-amber-50 text-amber-600': inv.invitedRole === 4,
+                  'bg-rose-50 text-rose-600': inv.invitedRole === 3,
+                  'bg-violet-50 text-violet-600': inv.invitedRole === 2,
+                  'bg-slate-100 text-slate-500': inv.invitedRole === 1
+                }">
+                {{ roleLabel(inv.invitedRole) }}
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Invited by {{ inv.invitedByName || 'a member' }}</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-shrink-0">
             <button (click)="acceptInvitation(inv)"
               class="px-3 py-1.5 text-xs font-bold bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
               Accept
@@ -64,9 +76,19 @@
             </div>
             <div class="min-w-0 flex-1">
               <p class="text-sm font-bold text-slate-800 truncate group-hover:text-green-700 transition-colors">{{ c.name }}</p>
-              <p class="text-[10px] text-slate-400">{{ c.category || 'General' }}</p>
+              <p class="text-[10px] text-slate-400">{{ categoryName(c.categoryId ?? c.category) || 'General' }}</p>
             </div>
-            <span *ngIf="isOwner(c)"
+            <span *ngIf="c.userRole && roleLabel(c.userRole)"
+              class="px-1.5 py-0.5 text-[9px] font-bold rounded uppercase tracking-tight flex-shrink-0"
+              [ngClass]="{
+                'bg-amber-50 text-amber-600': c.userRole === 4,
+                'bg-rose-50 text-rose-600': c.userRole === 3,
+                'bg-violet-50 text-violet-600': c.userRole === 2,
+                'bg-slate-100 text-slate-500': c.userRole === 1
+              }">
+              {{ roleLabel(c.userRole) }}
+            </span>
+            <span *ngIf="!c.userRole && isOwner(c)"
               class="px-1.5 py-0.5 bg-amber-50 text-amber-600 text-[9px] font-bold rounded uppercase tracking-tight flex-shrink-0">
               Owner
             </span>
@@ -160,7 +182,7 @@
                 </svg>
                 {{ c.memberCount || 0 }} members
               </span>
-              <span class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-500 font-medium">{{ c.category || 'General' }}</span>
+              <span class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-500 font-medium">{{ categoryName(c.categoryId ?? c.category) || 'General' }}</span>
             </div>
           </div>
         </div>
@@ -204,9 +226,13 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Category (Optional)</label>
-        <input type="text" [(ngModel)]="newCommunity.category" placeholder="e.g. Engineering, Business, Science"
-          class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300 font-medium" />
+        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Category</label>
+        <select [(ngModel)]="newCommunity.category"
+          class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all font-medium appearance-none bg-no-repeat bg-[right_1.25rem_center] bg-[length:1rem]"
+          style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 fill=%22none%22 stroke=%22%2394a3b8%22 stroke-width=%222%22 viewBox=%220 0 24 24%22><path d=%22M19 9l-7 7-7-7%22/></svg>');">
+          <option [ngValue]="null" disabled>Choose a category</option>
+          <option *ngFor="let cat of categories" [ngValue]="cat.id">{{ cat.name }}</option>
+        </select>
       </div>
 
       <div>

@@ -44,7 +44,7 @@
 
             <!-- Invite (admin only) -->
             <button *ngIf="isAdmin" (click)="openInviteModal()"
-              class="flex items-center gap-2 px-4 py-2 text-sm font-bold bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 active:scale-95 transition-all shadow-sm">
+              class="flex items-center gap-2 px-4 py-2 text-sm font-bold bg-green-500 text-white rounded-xl hover:bg-green-600 active:scale-95 transition-all shadow-sm shadow-green-500/20">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
               </svg>
@@ -150,8 +150,8 @@
               </svg>
               {{ community.memberCount || 0 }} members
             </span>
-            <span *ngIf="community.category" class="px-2 py-0.5 bg-slate-100 rounded font-medium text-slate-500">
-              {{ community.category }}
+            <span *ngIf="community.category || community.categoryId" class="px-2 py-0.5 bg-slate-100 rounded font-medium text-slate-500">
+              {{ categoryName(community.categoryId ?? community.category) }}
             </span>
             <span *ngIf="community.ownerName" class="text-slate-400">Owner: <span class="font-semibold text-slate-600">{{ community.ownerName }}</span></span>
           </div>
@@ -202,7 +202,7 @@
             </div>
             <div class="flex items-start gap-3">
               <dt class="text-xs font-semibold text-slate-400 w-24 flex-shrink-0">Category</dt>
-              <dd class="text-sm text-slate-700">{{ community.category || '—' }}</dd>
+              <dd class="text-sm text-slate-700">{{ categoryName(community.categoryId ?? community.category) || '—' }}</dd>
             </div>
             <div class="flex items-start gap-3">
               <dt class="text-xs font-semibold text-slate-400 w-24 flex-shrink-0">Owner</dt>
@@ -341,13 +341,13 @@
         <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Search Users</label>
         <input type="text" [(ngModel)]="inviteSearchQuery" (input)="onInviteSearchInput()"
           placeholder="Search by username or name..."
-          class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-indigo-500/20 focus:bg-white transition-all placeholder:text-slate-300 font-medium" />
+          class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300 font-medium" />
       </div>
 
       <div>
         <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Role</label>
         <select [(ngModel)]="selectedRoleForInvite"
-          class="w-full px-5 py-3 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-indigo-500/20 focus:bg-white transition-all font-medium">
+          class="w-full px-5 py-3 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all font-medium">
           <option [value]="1">Member</option>
           <option [value]="2">Moderator</option>
           <option [value]="3">Admin</option>
@@ -355,7 +355,7 @@
       </div>
 
       <div *ngIf="isSearchingUsers" class="flex justify-center py-4">
-        <div class="w-5 h-5 border-2 border-slate-200 border-t-indigo-500 rounded-full animate-spin"></div>
+        <div class="w-5 h-5 border-2 border-slate-200 border-t-green-500 rounded-full animate-spin"></div>
       </div>
 
       <div *ngIf="inviteSearchResults.length > 0" class="space-y-2 max-h-48 overflow-y-auto">
@@ -371,7 +371,7 @@
             </div>
           </div>
           <button (click)="sendInvite(user)" [disabled]="isSendingInvite"
-            class="px-3 py-1.5 text-xs font-bold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50">
+            class="px-3 py-1.5 text-xs font-bold bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50">
             Invite
           </button>
         </div>
@@ -520,8 +520,12 @@
       <!-- Category -->
       <div>
         <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Category</label>
-        <input type="text" [(ngModel)]="editData.category"
-          class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all font-medium" />
+        <select [(ngModel)]="editData.category"
+          class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all font-medium appearance-none bg-no-repeat bg-[right_1.25rem_center] bg-[length:1rem]"
+          style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 fill=%22none%22 stroke=%22%2394a3b8%22 stroke-width=%222%22 viewBox=%220 0 24 24%22><path d=%22M19 9l-7 7-7-7%22/></svg>');">
+          <option [ngValue]="null" disabled>Choose a category</option>
+          <option *ngFor="let cat of categories" [ngValue]="cat.id">{{ cat.name }}</option>
+        </select>
       </div>
 
       <!-- Visibility -->
