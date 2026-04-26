@@ -89,7 +89,8 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 Id = community.Id,
                 Name = community.Name,
                 Description = community.Description,
-                Category = community.Category,
+                CategoryId = (int)community.Category,
+                Category = community.Category.ToString(),
                 Visibility = community.Visibility.ToString(),
                 AvatarUrl = community.AvatarUrl,
                 BannerUrl = community.BannerUrl,
@@ -122,12 +123,17 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                     AvatarUrl = c.AvatarUrl,
                     BannerUrl = c.BannerUrl,
                     StoryUrl = c.StoryUrl,
-                    Category = c.Category,
+                    CategoryId = (int)c.Category,
+                    Category = c.Category.ToString(),
                     Visibility = c.Visibility.ToString(),
                     MemberCount = c.MemberCount,
                     OwnerId = c.OwnerId,
                     OwnerName = (c.Owner != null) ? c.Owner.Name + " " + c.Owner.Surname : null,
-                    IsJoined = _dbContext.CommunityMembers.Any(m => m.CommunityId == c.Id && m.UserId == userId)
+                    IsJoined = _dbContext.CommunityMembers.Any(m => m.CommunityId == c.Id && m.UserId == userId),
+                    UserRole = (int?)_dbContext.CommunityMembers
+                        .Where(m => m.CommunityId == c.Id && m.UserId == userId)
+                        .Select(m => m.Role)
+                        .FirstOrDefault()
                 })
                 .ToListAsync();
 
@@ -173,7 +179,8 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 AvatarUrl = community.AvatarUrl,
                 BannerUrl = community.BannerUrl,
                 StoryUrl = community.StoryUrl,
-                Category = community.Category,
+                CategoryId = (int)community.Category,
+                Category = community.Category.ToString(),
                 Visibility = community.Visibility.ToString(),
                 MemberCount = community.MemberCount,
                 OwnerId = community.OwnerId,
@@ -338,7 +345,7 @@ namespace CleanArchitecture.Infrastructure.Services.Community
 
             if (request.Name != null) community.Name = request.Name;
             if (request.Description != null) community.Description = request.Description;
-            if (request.Category != null) community.Category = request.Category;
+            if (request.Category.HasValue) community.Category = request.Category.Value;
             if (request.Visibility.HasValue) community.Visibility = request.Visibility.Value;
             if (request.AvatarUrl != null) community.AvatarUrl = request.AvatarUrl;
             if (request.BannerUrl != null) community.BannerUrl = request.BannerUrl;

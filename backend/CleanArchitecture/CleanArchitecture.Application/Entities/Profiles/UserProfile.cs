@@ -11,6 +11,8 @@ public class UserProfile : AuditableEntity
 
     public string? AvatarUrl { get; set; }
 
+    public string? BannerUrl { get; set; }
+
     public string? Bio { get; set; }
 
 

@@ -75,6 +75,7 @@ public class ProfileService : IProfileService
                 universityName = user.Profile?.University?.ToString(),
                 departmentName = user.Profile?.Department != null ? FormatEnumName(user.Profile.Department.ToString()) : null,
                 avatarUrl = user.Profile?.AvatarUrl,
+                bannerUrl = user.Profile?.BannerUrl,
                 isPrivate = user.Profile?.IsPrivate ?? false,
                 interests = user.UserInterests.Select(i => (int)i.Interest).ToList(),
                 interestNames = user.UserInterests.Select(i => FormatEnumName(i.Interest.ToString())).ToList(),
@@ -151,6 +152,7 @@ public class ProfileService : IProfileService
                 surname = user.Surname,
                 userName = appUser?.UserName,
                 avatarUrl = user.Profile?.AvatarUrl,
+                bannerUrl = user.Profile?.BannerUrl,
                 isPrivate = true,
                 followStatus = (int)followStatus,
                 bio = (string)null,
@@ -174,6 +176,7 @@ public class ProfileService : IProfileService
             University = user.Profile?.University?.ToString(),
             Department = user.Profile?.Department?.ToString(),
             user.Profile?.AvatarUrl,
+            BannerUrl = user.Profile?.BannerUrl,
             IsPrivate = user.Profile?.IsPrivate ?? false,
             Interests = user.UserInterests.Select(i => i.Interest.ToString()).Distinct().ToList(),
             InterestNames = user.UserInterests.Select(i => FormatEnumName(i.Interest.ToString())).Distinct().ToList(),
@@ -305,6 +308,26 @@ public class ProfileService : IProfileService
         }
 
         user.Profile.AvatarUrl = url;
+        await _dbContext.SaveChangesAsync();
+
+        return new Response<string>(data: url);
+    }
+
+    public async Task<Response<string>> UploadBannerAsync(IFormFile file)
+    {
+        var user = await GetCurrentUserAsync(tracking: true, includeProfile: true, includeInterests: false);
+
+        if (user == null) return new Response<string>("User not found.");
+
+        var url = await _blobStorage.UploadBannerAsync(user.Id.ToString(), file);
+
+        if (user.Profile == null)
+        {
+            user.Profile = new UserProfile { UserId = user.Id };
+            _dbContext.Profiles.Add(user.Profile);
+        }
+
+        user.Profile.BannerUrl = url;
         await _dbContext.SaveChangesAsync();
 
         return new Response<string>(data: url);

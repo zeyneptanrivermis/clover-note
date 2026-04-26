@@ -29,7 +29,7 @@ public class EnumController : ControllerBase
         return Ok(result);
     }
 
-   [HttpGet("interests")]
+    [HttpGet("interests")]
     public IActionResult GetInterests()
     {
         var result = Enum.GetValues<Interests>()
@@ -37,12 +37,26 @@ public class EnumController : ControllerBase
             .ToList();
 
         return Ok(result);
-    } 
+    }
+
+    [HttpGet("community-categories")]
+    public IActionResult GetCommunityCategories()
+    {
+        var result = Enum.GetValues<CommunityCategory>()
+            .Select(e => new { id = (int)e, name = FormatEnumName(e.ToString()) })
+            .ToList();
+
+        return Ok(result);
+    }
 
     private static string FormatEnumName(string name)
     {
         var mappings = new System.Collections.Generic.Dictionary<string, string>
         {
+            { "Tip", "Tıp" },
+            { "Egitim", "Eğitim" },
+            { "Muzik", "Müzik" },
+            { "Diger", "Diğer" },
             { "BilgisayarMuhendisligi", "Bilgisayar Mühendisliği" },
             { "YazilimMuhendisligi", "Yazılım Mühendisliği" },
             { "ElektrikElektronikMuhendisligi", "Elektrik-Elektronik Mühendisliği" },

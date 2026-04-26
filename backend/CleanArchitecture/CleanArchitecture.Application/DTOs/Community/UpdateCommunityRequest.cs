@@ -6,7 +6,7 @@ namespace CleanArchitecture.Core.DTOs.Community
     {
         public string? Name { get; set; }
         public string? Description { get; set; }
-        public string? Category { get; set; }
+        public CommunityCategory? Category { get; set; }
         public VisibilityType? Visibility { get; set; }
         public string? AvatarUrl { get; set; }
         public string? BannerUrl { get; set; }

@@ -96,6 +96,35 @@ namespace CleanArchitecture.Infrastructure.Services
             return blobClient.Uri.ToString();
         }
 
+        public async Task<string> UploadBannerAsync(string userId, IFormFile file)
+        {
+            var containerClient = _blobServiceClient.GetBlobContainerClient("avatars");
+
+            var blobName = $"banners/{userId}.jpg";
+            var blobClient = containerClient.GetBlobClient(blobName);
+
+            using var image = await Image.LoadAsync(file.OpenReadStream());
+
+            image.Mutate(x => x.Resize(new ResizeOptions
+            {
+                Size = new Size(1200, 400),
+                Mode = ResizeMode.Crop
+            }));
+
+            using var ms = new MemoryStream();
+
+            await image.SaveAsync(ms, new JpegEncoder { Quality = 80 });
+
+            ms.Position = 0;
+
+            await blobClient.UploadAsync(ms, new BlobUploadOptions
+            {
+                HttpHeaders = new BlobHttpHeaders { ContentType = "image/jpeg" }
+            });
+
+            return blobClient.Uri.ToString();
+        }
+
         public async Task<List<string>> GetDefaultAvatarsAsync()
         {
             try {
