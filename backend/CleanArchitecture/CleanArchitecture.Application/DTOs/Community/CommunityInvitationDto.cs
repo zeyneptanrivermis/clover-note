@@ -11,6 +11,7 @@ namespace CleanArchitecture.Core.DTOs.Community
         public Guid InvitedUserId { get; set; }
         public Guid InvitedBy { get; set; }
         public string InvitedByName { get; set; }
+        public CommunityMemberRole InvitedRole { get; set; }
         public InvitationStatus Status { get; set; }
         public DateTime ExpiresAt { get; set; }
     }

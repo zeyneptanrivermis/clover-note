@@ -643,6 +643,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Property<Guid>("InvitedUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("InvitedRole")
+                        .HasColumnType("integer");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 

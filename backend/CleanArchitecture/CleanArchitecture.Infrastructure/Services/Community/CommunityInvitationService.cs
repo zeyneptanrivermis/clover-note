@@ -73,6 +73,7 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 InvitedUserId = invitedUserId,
                 InvitedBy = currentUserId,
                 Status = InvitationStatus.Pending,
+                InvitedRole = role,
                 ExpiresAt = DateTime.UtcNow.AddDays(7)
             };
 
@@ -98,113 +99,60 @@ namespace CleanArchitecture.Infrastructure.Services.Community
 
         public async Task<Response<bool>> AcceptInvitationAsync(Guid invitationId)
         {
-            Console.WriteLine($"=== AcceptInvitationAsync STARTED: {invitationId} ===");
-            
             var userId = _userContext.UserId;
-            Console.WriteLine($"Current User ID: {userId}");
 
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
-            
+
             try
             {
-                // 1. Invitation çek
                 var invitation = await _dbContext.CommunityInvitations.FindAsync(invitationId);
-                Console.WriteLine($"Invitation Found: {invitation != null}");
-                
-                if (invitation != null)
-                {
-                    Console.WriteLine($"Invitation Status: {invitation.Status}");
-                    Console.WriteLine($"Invitation CommunityId: {invitation.CommunityId}");
-                    Console.WriteLine($"Invitation InvitedUserId: {invitation.InvitedUserId}");
-                    Console.WriteLine($"Current UserId: {userId}");
-                    Console.WriteLine($"Match: {invitation.InvitedUserId == userId}");
-                }
 
                 if (invitation == null || invitation.InvitedUserId != userId || invitation.Status != InvitationStatus.Pending)
-                {
-                    Console.WriteLine("❌ VALIDATION FAILED");
-                    Console.WriteLine($"- Invitation null: {invitation == null}");
-                    Console.WriteLine($"- User mismatch: {invitation?.InvitedUserId != userId}");
-                    Console.WriteLine($"- Status not pending: {invitation?.Status != InvitationStatus.Pending}");
-                    
                     return new Response<bool>("Invitation not found or invalid.");
-                }
 
                 if (invitation.ExpiresAt < DateTime.UtcNow)
                 {
-                    Console.WriteLine("❌ INVITATION EXPIRED");
                     invitation.Status = InvitationStatus.Expired;
                     await _dbContext.SaveChangesAsync();
                     await transaction.CommitAsync();
                     return new Response<bool>("Invitation has expired.");
                 }
 
-                // 2. Member kontrolü
-                Console.WriteLine("Checking existing member...");
                 var existingMember = await _dbContext.CommunityMembers
                     .AnyAsync(m => m.CommunityId == invitation.CommunityId && m.UserId == userId);
-                
-                Console.WriteLine($"Existing Member: {existingMember}");
 
                 if (existingMember)
                 {
-                    Console.WriteLine("✅ User is already a member");
                     invitation.Status = InvitationStatus.Accepted;
                     await _dbContext.SaveChangesAsync();
                     await transaction.CommitAsync();
-                    
                     return new Response<bool>(true, "You are already a member of this community.");
                 }
 
-                // 3. Community kontrol et
-                Console.WriteLine("Fetching community...");
                 var community = await _dbContext.Communities.FindAsync(invitation.CommunityId);
-                Console.WriteLine($"Community Found: {community != null}");
-                
                 if (community == null)
-                {
-                    Console.WriteLine("❌ COMMUNITY NOT FOUND");
                     return new Response<bool>("Community not found or deleted.");
-                }
 
-                Console.WriteLine($"Community MemberCount Before: {community.MemberCount}");
-
-                // 4. Invitation durumunu güncelle
-                Console.WriteLine("Updating invitation status...");
                 invitation.Status = InvitationStatus.Accepted;
 
-                // 5. Member ekle
-                Console.WriteLine("Adding member...");
                 var member = new CommunityMember
                 {
                     CommunityId = invitation.CommunityId,
                     UserId = userId,
-                    Role = CommunityMemberRole.Member,
+                    Role = invitation.InvitedRole,
                     JoinedAt = DateTime.UtcNow
                 };
                 await _dbContext.CommunityMembers.AddAsync(member);
-
-                // 6. MemberCount artır
-                Console.WriteLine("Incrementing member count...");
                 community.MemberCount++;
-                Console.WriteLine($"Community MemberCount After: {community.MemberCount}");
 
-                // 7. Tümünü kaydet
-                Console.WriteLine("Saving changes...");
                 await _dbContext.SaveChangesAsync();
-                
-                Console.WriteLine("Committing transaction...");
                 await transaction.CommitAsync();
-                
-                Console.WriteLine("✅ ACCEPT SUCCESSFUL");
 
-                // 8. Bildirim gönder
                 try
                 {
-                    Console.WriteLine("Sending notification...");
                     var acceptedUser = await _dbContext.AppUsers.FindAsync(userId);
-                    var acceptedUserName = acceptedUser != null 
-                        ? $"{acceptedUser.Name} {acceptedUser.Surname}".Trim() 
+                    var acceptedUserName = acceptedUser != null
+                        ? $"{acceptedUser.Name} {acceptedUser.Surname}".Trim()
                         : "Bir kullanıcı";
 
                     await _notificationService.CreateNotificationAsync(
@@ -216,38 +164,27 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                         referenceType: "Community",
                         referenceId: community.Id
                     );
-                    
-                    Console.WriteLine("✅ Notification sent");
                 }
-                catch (Exception notificationEx)
-                {
-                    Console.WriteLine($"⚠️ Notification error: {notificationEx.Message}");
-                }
+                catch { }
 
                 return new Response<bool>(true, "Invitation accepted successfully.");
             }
             catch (DbUpdateException dbEx) when (dbEx.InnerException?.Message.Contains("duplicate key") == true)
             {
-                Console.WriteLine("❌ DUPLICATE KEY ERROR");
                 await transaction.RollbackAsync();
-                
+
                 var inv = await _dbContext.CommunityInvitations.FindAsync(invitationId);
                 if (inv != null && inv.Status == InvitationStatus.Pending)
                 {
                     inv.Status = InvitationStatus.Accepted;
                     await _dbContext.SaveChangesAsync();
                 }
-                
+
                 return new Response<bool>(true, "You are already a member of this community.");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ EXCEPTION: {ex.Message}");
-                Console.WriteLine($"Inner: {ex.InnerException?.Message}");
-                Console.WriteLine($"Stack: {ex.StackTrace}");
-                
                 await transaction.RollbackAsync();
-                
                 return new Response<bool>($"Error accepting invitation: {ex.InnerException?.Message ?? ex.Message}");
             }
         }
@@ -288,6 +225,8 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                     CommunityName = community.Name,
                     InvitedUserId = invitation.InvitedUserId,
                     InvitedBy = invitation.InvitedBy,
+                    InvitedByName = inviter.Name + " " + inviter.Surname,
+                    InvitedRole = invitation.InvitedRole,
                     Status = invitation.Status,
                     ExpiresAt = invitation.ExpiresAt
                 }

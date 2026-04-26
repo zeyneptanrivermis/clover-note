@@ -15,5 +15,7 @@ public class CommunityInvitation : BaseEntity
 
     public InvitationStatus Status { get; set; } = InvitationStatus.Pending;
 
+    public CommunityMemberRole InvitedRole { get; set; } = CommunityMemberRole.Member;
+
     public DateTime ExpiresAt { get; set; }
 }
