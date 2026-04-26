@@ -8,6 +8,7 @@ export type VisibilityType = 'Public' | 'Private' | 'FollowersOnly';
 
 export interface CreateNoteRequest {
   title: string;
+  description?: string;
   file: File;
   repositoryId?: string;
   visibility: VisibilityType;
@@ -15,6 +16,7 @@ export interface CreateNoteRequest {
 
 export interface UpdateNoteRequest {
   title?: string;
+  description?: string;
   file?: File;
   visibility?: VisibilityType;
 }
@@ -22,16 +24,20 @@ export interface UpdateNoteRequest {
 export interface NoteListItem {
   id: string;
   title: string;
+  description?: string;
   fileUrl: string;
   fileType: string;
   visibility: string;
   repositoryId?: string;
   repositoryName?: string;
   creatorId: string;
+  creatorName?: string;
+  creatorAvatarUrl?: string;
   createdAt: string;
   tags?: string[];
   likeCount: number;
   viewCount: number;
+  commentCount?: number;
   isLikedByMe: boolean;
   isPaid?: boolean;
   hasAccess?: boolean;
@@ -84,7 +90,7 @@ export class NoteService {
   }
 
   getNotesByRepository(repositoryId: string): Observable<NoteListResponse> {
-    return this.http.get<NoteListResponse>(`${this.baseUrl}?repositoryId=${repositoryId}`, { headers: this.getHeaders() });
+    return this.http.get<NoteListResponse>(`${this.baseUrl}/repository/${repositoryId}`, { headers: this.getHeaders() });
   }
 
   getNoteById(id: string): Observable<NoteDetailResponse> {
@@ -96,9 +102,8 @@ export class NoteService {
     formData.append('Title', request.title);
     formData.append('File', request.file, request.file.name);
     formData.append('Visibility', request.visibility);
-    if (request.repositoryId) {
-      formData.append('RepositoryId', request.repositoryId);
-    }
+    if (request.description) formData.append('Description', request.description);
+    if (request.repositoryId) formData.append('RepositoryId', request.repositoryId);
 
     return this.http.post<NoteCreateResponse>(this.baseUrl, formData, {
       headers: this.getHeaders()
@@ -108,6 +113,7 @@ export class NoteService {
   updateNote(id: string, request: UpdateNoteRequest): Observable<NoteCreateResponse> {
     const formData = new FormData();
     if (request.title) formData.append('Title', request.title);
+    if (request.description !== undefined) formData.append('Description', request.description);
     if (request.visibility) formData.append('Visibility', request.visibility);
     if (request.file) formData.append('File', request.file, request.file.name);
     return this.http.put<NoteCreateResponse>(`${this.baseUrl}/${id}`, formData, {
@@ -141,6 +147,12 @@ export class NoteService {
 
   getNotesByUser(userId: string): Observable<NoteListResponse> {
     return this.http.get<NoteListResponse>(`${this.baseUrl}/user/${userId}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  getLikedNotes(): Observable<NoteListResponse> {
+    return this.http.get<NoteListResponse>(`${this.baseUrl}/liked`, {
       headers: this.getHeaders()
     });
   }

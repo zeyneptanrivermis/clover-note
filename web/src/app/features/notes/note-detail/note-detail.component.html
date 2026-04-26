@@ -27,6 +27,11 @@
               </span>
             </div>
             <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight truncate">{{ note.title }}</h1>
+            <p *ngIf="note.description" class="text-slate-500 text-sm mt-1 leading-relaxed">{{ note.description }}</p>
+            <div *ngIf="note.creatorName" class="flex items-center gap-2 mt-2">
+              <img *ngIf="note.creatorAvatarUrl" [src]="note.creatorAvatarUrl" class="w-5 h-5 rounded-full object-cover" alt="Creator">
+              <span class="text-xs text-slate-400 font-medium">{{ note.creatorName }}</span>
+            </div>
           </div>
         </div>
 
