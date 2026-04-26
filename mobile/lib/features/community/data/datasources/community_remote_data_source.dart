@@ -12,7 +12,7 @@ abstract class CommunityRemoteDataSource {
   Future<CommunityModel> createCommunity({
     required String name,
     required String description,
-    required String category,
+    required int category,
     required int visibility,
     String? avatarUrl,
     String? bannerUrl,
@@ -21,6 +21,15 @@ abstract class CommunityRemoteDataSource {
   Future<bool> deleteCommunity(String id);
   Future<bool> joinCommunity(String id);
   Future<bool> leaveCommunity(String id);
+  Future<bool> updateCommunity({
+    required String id,
+    String? name,
+    String? description,
+    int? category,
+    int? visibility,
+    String? avatarUrl,
+    String? bannerUrl,
+  });
   Future<String> uploadImage(String filePath);
 
   Future<bool> inviteUser({
@@ -83,7 +92,7 @@ class CommunityRemoteDataSourceImpl implements CommunityRemoteDataSource {
   Future<CommunityModel> createCommunity({
     required String name,
     required String description,
-    required String category,
+    required int category,
     required int visibility,
     String? avatarUrl,
     String? bannerUrl,
@@ -101,12 +110,38 @@ class CommunityRemoteDataSourceImpl implements CommunityRemoteDataSource {
         'storyUrl': storyUrl,
       },
     );
-    return CommunityModel.fromJson(_unwrap(response) as Map<String, dynamic>);
+    // Backend returns Response<Guid> — fetch the full object by the returned ID
+    final id = _unwrap(response).toString();
+    return getCommunityById(id);
   }
 
   @override
   Future<bool> deleteCommunity(String id) async {
     final response = await _dio.delete(ApiEndpoints.communityDetail(id));
+    return response.statusCode == 200;
+  }
+
+  @override
+  Future<bool> updateCommunity({
+    required String id,
+    String? name,
+    String? description,
+    int? category,
+    int? visibility,
+    String? avatarUrl,
+    String? bannerUrl,
+  }) async {
+    final response = await _dio.put(
+      ApiEndpoints.updateCommunity(id),
+      data: {
+        if (name != null) 'name': name,
+        if (description != null) 'description': description,
+        if (category != null) 'category': category,
+        if (visibility != null) 'visibility': visibility,
+        if (avatarUrl != null) 'avatarUrl': avatarUrl,
+        if (bannerUrl != null) 'bannerUrl': bannerUrl,
+      },
+    );
     return response.statusCode == 200;
   }
 

@@ -38,8 +38,9 @@ class _CommunitiesTabState extends ConsumerState<CommunitiesTab>
     final communityState = ref.watch(communityProvider);
     final userId = ref.watch(authProvider).user?.id;
 
+    // Only show communities where the user has a leadership role (Moderator=2, Admin=3, Owner=4)
     final myCommunities = communityState.communities.where((c) {
-      return c.isJoined || c.ownerId == userId;
+      return (c.userRole != null && c.userRole! >= 2) || c.ownerId == userId;
     }).toList();
 
     if (communityState.isLoading && communityState.communities.isEmpty) {
@@ -88,8 +89,12 @@ class _CommunitiesTabState extends ConsumerState<CommunitiesTab>
         itemCount: myCommunities.length,
         itemBuilder: (context, index) {
           final community = myCommunities[index];
-          final isOwner = community.ownerId == userId;
-          final role = isOwner ? 'SAHİP' : 'ÜYE';
+          final role = switch (community.userRole) {
+            4 => 'SAHİP',
+            3 => 'YÖNETİCİ',
+            2 => 'MODERATÖR',
+            _ => community.ownerId == userId ? 'SAHİP' : 'ÜYE',
+          };
 
           const tintColors = [
             Color(0xFFEEF2FF),

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 
@@ -66,46 +66,8 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
             _buildTextField(hint: 'Toplulukta neler oluyor?', maxLines: 5, cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
             const SizedBox(height: 24),
 
-            // Public News Toggle
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: headingColor.withOpacity(0.05)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Herkese Açık Haber',
-                          style: TextStyle(
-                            color: headingColor,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'CloverNote\'daki herkes tarafından görülebilir',
-                          style: TextStyle(
-                            color: subtleColor,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    value: _isPublic,
-                    activeColor: primaryAccent,
-                    onChanged: (val) => setState(() => _isPublic = val),
-                  ),
-                ],
-              ),
-            ),
+            // Visibility Selector
+            _buildVisibilitySelector(cardColor: cardColor, headingColor: headingColor, primaryAccent: primaryAccent, subtleColor: subtleColor, isDark: isDark),
 
             const SizedBox(height: 32),
 
@@ -183,6 +145,106 @@ class _CreateNewsPageState extends State<CreateNewsPage> {
           borderSide: BorderSide(color: borderColor.withOpacity(0.5)),
         ),
         contentPadding: const EdgeInsets.all(18),
+      ),
+    );
+  }
+
+  Widget _buildVisibilitySelector({required Color cardColor, required Color headingColor, required Color primaryAccent, required Color subtleColor, required bool isDark}) {
+    return Column(
+      children: [
+        _buildVisibilityCard(
+          label: 'Halka Açık Haber',
+          subtitle: 'CloverNote\'daki herkes tarafından görülebilir',
+          icon: Icons.public_rounded,
+          isSelected: _isPublic,
+          onTap: () => setState(() => _isPublic = true),
+          cardColor: cardColor,
+          headingColor: headingColor,
+          primaryAccent: primaryAccent,
+          subtleColor: subtleColor,
+          isDark: isDark,
+        ),
+        const SizedBox(height: 12),
+        _buildVisibilityCard(
+          label: 'Sadece Topluluk',
+          subtitle: 'Sadece bu topluluğun üyeleri görebilir',
+          icon: Icons.groups_rounded,
+          isSelected: !_isPublic,
+          onTap: () => setState(() => _isPublic = false),
+          cardColor: cardColor,
+          headingColor: headingColor,
+          primaryAccent: primaryAccent,
+          subtleColor: subtleColor,
+          isDark: isDark,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVisibilityCard({
+    required String label,
+    required String subtitle,
+    required IconData icon,
+    required bool isSelected,
+    required VoidCallback onTap,
+    required Color cardColor,
+    required Color headingColor,
+    required Color primaryAccent,
+    required Color subtleColor,
+    required bool isDark,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isSelected ? primaryAccent.withOpacity(isDark ? 0.15 : 0.08) : cardColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? primaryAccent : primaryAccent.withOpacity(0.3),
+            width: isSelected ? 2 : 1,
+          ),
+          boxShadow: [
+            if (isSelected)
+              BoxShadow(
+                color: primaryAccent.withOpacity(0.1),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: isSelected ? primaryAccent : (isDark ? AppColors.n800 : AppColors.n100),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: isSelected ? (isDark ? AppColors.black : Colors.white) : (isDark ? AppColors.n400 : AppColors.n600), size: 22),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(color: headingColor, fontWeight: FontWeight.w800, fontSize: 15),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(color: subtleColor.withOpacity(0.6), fontSize: 12, fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              Icon(Icons.check_circle_rounded, color: primaryAccent, size: 24),
+          ],
+        ),
       ),
     );
   }

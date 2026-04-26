@@ -25,6 +25,7 @@ import '../../domain/usecases/ban_member_usecase.dart';
 import '../../domain/usecases/unban_member_usecase.dart';
 import '../../domain/usecases/upload_image_usecase.dart';
 import '../../domain/usecases/update_community_story_usecase.dart';
+import '../../domain/usecases/update_community_usecase.dart';
 
 // ─── Dependency Injection ───
 
@@ -110,6 +111,10 @@ final updateCommunityStoryUseCaseProvider = Provider<UpdateCommunityStoryUseCase
   return UpdateCommunityStoryUseCase(ref.read(communityRepositoryProvider));
 });
 
+final updateCommunityUseCaseProvider = Provider<UpdateCommunityUseCase>((ref) {
+  return UpdateCommunityUseCase(ref.read(communityRepositoryProvider));
+});
+
 // ─── State ───
 
 class CommunityState {
@@ -175,6 +180,7 @@ class CommunityNotifier extends StateNotifier<CommunityState> {
   final UnbanMemberUseCase _unbanMember;
   final UploadImageUseCase _uploadImage;
   final UpdateCommunityStoryUseCase _updateCommunityStory;
+  final UpdateCommunityUseCase _updateCommunity;
 
   CommunityNotifier({
     required GetCommunitiesUseCase getCommunities,
@@ -195,8 +201,10 @@ class CommunityNotifier extends StateNotifier<CommunityState> {
     required UnbanMemberUseCase unbanMember,
     required UploadImageUseCase uploadImage,
     required UpdateCommunityStoryUseCase updateCommunityStory,
+    required UpdateCommunityUseCase updateCommunity,
   })  : _uploadImage = uploadImage,
         _updateCommunityStory = updateCommunityStory,
+        _updateCommunity = updateCommunity,
         _getCommunities = getCommunities,
         _getCommunityDetail = getCommunityDetail,
         _createCommunity = createCommunity,
@@ -238,7 +246,7 @@ class CommunityNotifier extends StateNotifier<CommunityState> {
   Future<CommunityEntity?> createCommunity({
     required String name,
     required String description,
-    required String category,
+    required int category,
     required int visibility,
     String? avatarUrl,
     String? bannerUrl,
@@ -523,6 +531,38 @@ class CommunityNotifier extends StateNotifier<CommunityState> {
     );
   }
 
+  Future<bool> updateCommunity({
+    required String id,
+    String? name,
+    String? description,
+    int? category,
+    int? visibility,
+    String? avatarUrl,
+    String? bannerUrl,
+  }) async {
+    state = state.copyWith(isLoading: true);
+    final result = await _updateCommunity(UpdateCommunityParams(
+      id: id,
+      name: name,
+      description: description,
+      category: category,
+      visibility: visibility,
+      avatarUrl: avatarUrl,
+      bannerUrl: bannerUrl,
+    ));
+    return result.fold(
+      (failure) {
+        state = state.copyWith(isLoading: false, actionError: failure.message);
+        return false;
+      },
+      (success) {
+        if (success) fetchCommunityDetail(id);
+        state = state.copyWith(isLoading: false);
+        return success;
+      },
+    );
+  }
+
   void clearErrors() => state = state.copyWith(clearError: true, clearActionError: true);
 }
 
@@ -548,5 +588,6 @@ final communityProvider = StateNotifierProvider<CommunityNotifier, CommunityStat
     unbanMember: ref.read(unbanMemberUseCaseProvider),
     uploadImage: ref.read(uploadImageUseCaseProvider),
     updateCommunityStory: ref.read(updateCommunityStoryUseCaseProvider),
+    updateCommunity: ref.read(updateCommunityUseCaseProvider),
   );
 });

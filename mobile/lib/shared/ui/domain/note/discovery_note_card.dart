@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../features/notes/presentation/pages/note_detail_page.dart';
+import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 
 class DiscoveryNoteCard extends StatelessWidget {
   final String title;
@@ -26,20 +27,9 @@ class DiscoveryNoteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => NoteDetailPage(
-              noteId: noteId,
-              title: title,
-              author: author,
-              date: '2 gün önce', // Mock date since card doesn't have it
-              description:
-                  'Bu notun detaylı açıklaması burada yer alacak...', // Mock description
-              likeCount:
-                  reviews, // Using reviews as proxy for likes in this mock
-            ),
-          ),
+        MainWrapper.globalKey.currentState?.pushPage(
+          NoteDetailPage(noteId: noteId, title: title, isSubPage: true),
+          title: title,
         );
       },
       child: Container(

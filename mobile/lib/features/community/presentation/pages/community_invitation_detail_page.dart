@@ -201,10 +201,10 @@ class _CommunityInvitationDetailPageState extends ConsumerState<CommunityInvitat
           const SizedBox(height: 24),
 
           _infoRow(Icons.person_outline, 'Davet Eden',
-              invitation.invitedByName, isDark),
+              invitation.invitedByName.isNotEmpty ? invitation.invitedByName : 'Bilinmiyor', isDark),
           const SizedBox(height: 12),
           _infoRow(Icons.badge_outlined, 'Size Verilecek Rol',
-              'Üye', isDark), // Backend enum handling can be refined
+              invitation.roleName, isDark),
           const SizedBox(height: 12),
           _infoRow(
             Icons.schedule,

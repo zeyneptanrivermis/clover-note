@@ -7,6 +7,7 @@ class CommunityInvitationEntity extends Equatable {
   final String invitedUserId;
   final String invitedBy;
   final String invitedByName;
+  final int invitedRole; // 1=Member, 2=Moderator, 3=Admin, 4=Owner
   final int status; // 1 = Pending, 2 = Accepted, 3 = Declined, 4 = Expired
   final DateTime expiresAt;
   final DateTime createdAt;
@@ -18,10 +19,24 @@ class CommunityInvitationEntity extends Equatable {
     required this.invitedUserId,
     required this.invitedBy,
     required this.invitedByName,
+    this.invitedRole = 1,
     required this.status,
     required this.expiresAt,
     required this.createdAt,
   });
+
+  String get roleName {
+    switch (invitedRole) {
+      case 2:
+        return 'Moderatör';
+      case 3:
+        return 'Admin';
+      case 4:
+        return 'Sahip';
+      default:
+        return 'Üye';
+    }
+  }
 
   String get statusName {
     switch (status) {
@@ -46,6 +61,7 @@ class CommunityInvitationEntity extends Equatable {
         invitedUserId,
         invitedBy,
         invitedByName,
+        invitedRole,
         status,
         expiresAt,
         createdAt,

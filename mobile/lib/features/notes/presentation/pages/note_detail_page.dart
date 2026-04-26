@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:mobile/core/enums/paid_resource_type.dart';
 import 'package:mobile/core/enums/visibility_type.dart';
 import 'package:file_picker/file_picker.dart';
@@ -30,6 +31,8 @@ class NoteDetailPage extends ConsumerStatefulWidget {
   final bool? isLiked;
   final bool? isSaved;
 
+  final bool isSubPage;
+
   const NoteDetailPage({
     super.key,
     this.noteId,
@@ -38,6 +41,7 @@ class NoteDetailPage extends ConsumerStatefulWidget {
     this.title,
     this.isLiked,
     this.isSaved,
+    this.isSubPage = false,
     // Legacy params kept for backward compatibility with callers
     String? author,
     String? date,
@@ -191,6 +195,20 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
     await _repo.recordView(_noteId);
   }
 
+  void _shareNote(NoteListItem detail) {
+    final text = StringBuffer();
+    text.write('📚 ${detail.title}');
+    if (detail.creatorName != null && detail.creatorName!.isNotEmpty) {
+      text.write('\n👤 ${detail.creatorName}');
+    }
+    if (detail.description != null && detail.description!.isNotEmpty) {
+      text.write('\n\n${detail.description}');
+    }
+    text.write('\n\nCloverNote\'da keşfet 🍀');
+
+    Share.share(text.toString(), subject: detail.title);
+  }
+
   Future<void> _openNoteFile() async {
     if (_detail == null) return;
     final url = Uri.parse(_detail!.fileUrl);
@@ -207,23 +225,26 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
     if (_isLoading) {
       return Scaffold(
         backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-        appBar: CustomAppBar(
+        appBar: widget.isSubPage ? null : CustomAppBar(
           leading: IconButton(
             icon: Icon(Icons.arrow_back, color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
         ),
-        body: const Center(child: CircularProgressIndicator()),
+        body: widget.isSubPage
+            ? Column(children: [SliverPageLayout.box(context), const Expanded(child: Center(child: CircularProgressIndicator()))])
+            : const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (_detail == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: widget.isSubPage ? null : AppBar(),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              if (widget.isSubPage) SliverPageLayout.box(context),
               Text(_error ?? 'Not bilgisi yüklenemedi.'),
               const SizedBox(height: 16),
               ElevatedButton(onPressed: _fetchDetail, child: const Text('Tekrar Dene')),
@@ -247,76 +268,24 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-      appBar: CustomAppBar(
+      appBar: widget.isSubPage ? null : CustomAppBar(
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
-        actions: isOwner ? [
-          PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary),
-            onSelected: (value) async {
-              if (value == 'edit') {
-                _showEditNoteSheet(context, detail);
-              } else if (value == 'delete') {
-                // Confirm and delete
-                final confirm = await showDialog<bool>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('Notu Sil'),
-                    content: const Text('Bu notu silmek istediğinize emin misiniz?'),
-                    actions: [
-                      TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('İptal')),
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, true), 
-                        style: TextButton.styleFrom(foregroundColor: Colors.red),
-                        child: const Text('Sil'),
-                      ),
-                    ],
-                  ),
-                );
-                
-                if (confirm == true) {
-                  final success = await _repo.deleteNote(_noteId);
-                  if (success) {
-                    if (mounted) Navigator.pop(context, true);
-                  }
-                }
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'edit',
-                child: Row(
-                  children: [
-                    Icon(Icons.edit, size: 20),
-                    SizedBox(width: 8),
-                    Text('Düzenle'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(Icons.delete, color: Colors.red, size: 20),
-                    SizedBox(width: 8),
-                    Text('Sil', style: TextStyle(color: Colors.red)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 8),
-        ] : null,
       ),
       body: Stack(
         children: [
           SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 220),
+            padding: EdgeInsets.only(
+              bottom: widget.isSubPage
+                  ? MediaQuery.of(context).padding.bottom + 80
+                  : 220,
+            ),
             child: Column(
               children: [
+                if (widget.isSubPage) SliverPageLayout.box(context),
                 // Note Main Card
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -718,7 +687,10 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                               isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
                             ),
                             const Spacer(),
-                            Icon(Icons.share_outlined, color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle, size: 22),
+                            GestureDetector(
+                              onTap: () => _shareNote(detail),
+                              child: Icon(Icons.share_outlined, color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle, size: 22),
+                            ),
                             const SizedBox(width: 20),
                             Icon(Icons.bookmark_outline, color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle, size: 22),
                           ],
@@ -743,27 +715,28 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
               ],
             ),
           ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: CustomBottomNavBar(
-              currentIndex: 0,
-              isHubOpen: false,
-              onTap: (index) {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.popUntil(context, (route) => route.isFirst);
-                }
-                MainWrapper.globalKey.currentState?.switchToTab(index);
-              },
-              onAddTap: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.popUntil(context, (route) => route.isFirst);
-                }
-                MainWrapper.globalKey.currentState?.openHub();
-              },
+          if (!widget.isSubPage)
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: CustomBottomNavBar(
+                currentIndex: 0,
+                isHubOpen: false,
+                onTap: (index) {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  }
+                  MainWrapper.globalKey.currentState?.switchToTab(index);
+                },
+                onAddTap: () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  }
+                  MainWrapper.globalKey.currentState?.openHub();
+                },
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -1397,7 +1370,7 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
   }
 
   void _showEditNoteSheet(BuildContext context, NoteListItem note) async {
-    final result = await showModalBottomSheet<bool>(
+    final result = await showModalBottomSheet<dynamic>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1405,6 +1378,13 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
     );
     if (result == true) {
       _fetchDetail();
+    } else if (result == 'deleted') {
+      if (!mounted) return;
+      if (widget.isSubPage) {
+        MainWrapper.globalKey.currentState?.closeSubPage();
+      } else {
+        Navigator.pop(context);
+      }
     }
   }
 }
@@ -1424,6 +1404,7 @@ class _EditNoteSheetState extends ConsumerState<EditNoteSheet> {
   late VisibilityType _visibility;
   PlatformFile? _selectedFile;
   bool _isUpdating = false;
+  final NoteRepositoryImpl _deleteRepo = NoteRepositoryImpl();
 
   @override
   void initState() {
@@ -1618,6 +1599,21 @@ class _EditNoteSheetState extends ConsumerState<EditNoteSheet> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton.icon(
+                onPressed: _isUpdating ? null : _deleteNote,
+                icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 18),
+                label: const Text(
+                  'Notu Sil',
+                  style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600, fontSize: 15),
+                ),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -1668,6 +1664,35 @@ class _EditNoteSheetState extends ConsumerState<EditNoteSheet> {
     if (mounted) {
       setState(() => _isUpdating = false);
       if (success) Navigator.pop(context, true);
+    }
+  }
+
+  Future<void> _deleteNote() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Notu Sil'),
+        content: const Text('Bu notu silmek istediğinize emin misiniz? Bu işlem geri alınamaz.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('İptal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Sil'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+
+    setState(() => _isUpdating = true);
+    final success = await _deleteRepo.deleteNote(widget.note.id);
+    if (mounted) {
+      setState(() => _isUpdating = false);
+      if (success) Navigator.pop(context, 'deleted');
     }
   }
 }

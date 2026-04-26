@@ -20,7 +20,11 @@ class _HubNotesTabState extends ConsumerState<HubNotesTab> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(noteProvider.notifier).fetchNotes(repositoryId: widget.repositoryId);
+      if (widget.repositoryId != null) {
+        ref.read(noteProvider.notifier).fetchNotes(repositoryId: widget.repositoryId);
+      } else {
+        ref.read(noteProvider.notifier).clearNotes();
+      }
     });
   }
 
@@ -54,7 +58,11 @@ class _HubNotesTabState extends ConsumerState<HubNotesTab> {
         // Notes Grid
         Expanded(
           child: RefreshIndicator(
-            onRefresh: () async => ref.read(noteProvider.notifier).fetchNotes(repositoryId: widget.repositoryId),
+            onRefresh: () async {
+              if (widget.repositoryId != null) {
+                ref.read(noteProvider.notifier).fetchNotes(repositoryId: widget.repositoryId);
+              }
+            },
             child: GridView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 24),

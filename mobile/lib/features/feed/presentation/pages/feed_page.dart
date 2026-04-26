@@ -97,11 +97,9 @@ class _NoteFeedCard extends StatelessWidget {
     final hasAvatar = note.creatorAvatarUrl != null && note.creatorAvatarUrl!.isNotEmpty;
 
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => NoteDetailPage(noteItem: note, title: note.title),
-        ),
+      onTap: () => MainWrapper.globalKey.currentState?.pushPage(
+        NoteDetailPage(noteItem: note, title: note.title, isSubPage: true),
+        title: note.title,
       ),
       child: Container(
         margin: const EdgeInsets.only(bottom: 20, left: 16, right: 16),

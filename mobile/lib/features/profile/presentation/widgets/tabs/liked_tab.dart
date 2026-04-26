@@ -3,6 +3,7 @@ import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/notes/data/models/note_list_item.dart';
 import 'package:mobile/features/notes/data/repositories/note_repository_impl.dart';
 import 'package:mobile/features/notes/presentation/pages/note_detail_page.dart';
+import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
 
 class LikedTab extends StatefulWidget {
   final bool isDark;
@@ -35,7 +36,13 @@ class _LikedTabState extends State<LikedTab> with AutomaticKeepAliveClientMixin 
     });
     try {
       final notes = await _repo.getLikedNotes();
-      if (mounted) setState(() { _notes = notes; _isLoading = false; });
+      final validNotes = notes.where((n) =>
+        n.id.isNotEmpty &&
+        n.id != '00000000-0000-0000-0000-000000000000' &&
+        n.title != null &&
+        n.title!.isNotEmpty
+      ).toList();
+      if (mounted) setState(() { _notes = validNotes; _isLoading = false; });
     } catch (e) {
       if (mounted) setState(() { _error = 'Beğenilen notlar yüklenemedi.'; _isLoading = false; });
     }
@@ -112,8 +119,10 @@ class _LikedNoteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => Navigator.push(context, MaterialPageRoute(
-          builder: (_) => NoteDetailPage(noteItem: note, title: note.title, isLiked: true))),
+      onTap: () => MainWrapper.globalKey.currentState?.pushPage(
+        NoteDetailPage(noteItem: note, title: note.title, isLiked: true, isSubPage: true),
+        title: note.title,
+      ),
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(

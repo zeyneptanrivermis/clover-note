@@ -28,6 +28,7 @@ class ApiEndpoints {
 
   // Profile
   static const String uploadAvatar = 'Profile/avatar';
+  static const String uploadBanner = 'Profile/banner';
   static const String getProfile = 'Profile';
   static String userProfile(String userId) => 'Profile/$userId';
   static const String updateInterests = 'Profile/interests';
@@ -38,6 +39,7 @@ class ApiEndpoints {
   static const String universities = 'Enum/universities';
   static const String departments = 'Enum/departments';
   static const String interestsEnum = 'Enum/interests';
+  static const String communityCategories = 'Enum/community-categories';
 
   // Follow
   static String follow(String userId) => 'Follow/$userId';
@@ -118,6 +120,7 @@ class ApiEndpoints {
   static const String communities = 'Community';
   static const String communityUpload = 'Community/upload';
   static String communityDetail(String id) => 'Community/$id';
+  static String updateCommunity(String id) => 'Community/$id';
   static String joinCommunity(String id) => 'Community/$id/join';
   static String leaveCommunity(String id) => 'Community/$id/leave';
   static String communityStory(String id) => 'Community/$id/story';
@@ -133,6 +136,12 @@ class ApiEndpoints {
   static String cancelCommunityInvitation(String invitationId) =>
       'community/invitations/$invitationId';
 
+  // Messaging
+  static const String conversations = 'Messaging/conversations';
+  static String conversationMessages(String conversationId) => 'Messaging/conversations/$conversationId/messages';
+  static String sendMessage(String conversationId) => 'Messaging/conversations/$conversationId/messages';
+  static String markConversationRead(String conversationId) => 'Messaging/conversations/$conversationId/read';
+
   // Community Member
   static String communityMembers(String communityId) =>
       'community/$communityId/members';
@@ -145,11 +154,3 @@ class ApiEndpoints {
   static String unbanCommunityMember(String communityId, String userId) =>
       'community/$communityId/members/$userId/unban';
 }
-
-
-
-
-
-
-
-

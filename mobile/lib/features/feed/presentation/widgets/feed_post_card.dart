@@ -3,6 +3,7 @@ import 'package:mobile/shared/ui/layout/layout.dart'; // For icons if needed, or
 import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../features/notes/presentation/pages/note_detail_page.dart';
 import '../../../../features/community/presentation/pages/community_hub_page.dart';
+import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 
 class FeedPostCard extends StatelessWidget {
   final String userName;
@@ -48,19 +49,9 @@ class FeedPostCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => NoteDetailPage(
-              noteId: noteId,
-              title: title,
-              author: userName,
-              date: timeAgo,
-              description: description,
-              likeCount: likes,
-              isHandwritten: isHandwritten,
-            ),
-          ),
+        MainWrapper.globalKey.currentState?.pushPage(
+          NoteDetailPage(noteId: noteId, title: title, isSubPage: true),
+          title: title,
         );
       },
       child: Container(

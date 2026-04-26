@@ -1,36 +1,91 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
+import '../../domain/entities/community_entity.dart';
+import '../providers/community_provider.dart';
+import 'community_members_page.dart';
 
-class CommunityManagementPage extends StatefulWidget {
-  const CommunityManagementPage({super.key});
+class CommunityManagementPage extends ConsumerStatefulWidget {
+  final String communityId;
+  final CommunityEntity community;
+
+  const CommunityManagementPage({
+    super.key,
+    required this.communityId,
+    required this.community,
+  });
 
   @override
-  State<CommunityManagementPage> createState() =>
+  ConsumerState<CommunityManagementPage> createState() =>
       _CommunityManagementPageState();
 }
 
-class _CommunityManagementPageState extends State<CommunityManagementPage> {
-  int _currentTabIndex = 0; // 0: Members, 1: Content, 2: Settings
+class _CommunityManagementPageState extends ConsumerState<CommunityManagementPage> {
+  int _currentTabIndex = 0;
+
+  late final TextEditingController _nameController;
+  late final TextEditingController _descController;
+  late int _selectedVisibility;
+  bool _isSaving = false;
+
+  static const _visibilityLabels = ['Public', 'Private', 'Shared'];
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.community.name);
+    _descController = TextEditingController(text: widget.community.description);
+    _selectedVisibility = _visibilityIndex(widget.community.visibility);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descController.dispose();
+    super.dispose();
+  }
+
+  int _visibilityIndex(String visibility) {
+    switch (visibility.toLowerCase()) {
+      case 'private':
+        return 1;
+      case 'shared':
+        return 2;
+      default:
+        return 0;
+    }
+  }
+
+  Future<void> _saveSettings() async {
+    setState(() => _isSaving = true);
+    final success = await ref.read(communityProvider.notifier).updateCommunity(
+      id: widget.communityId,
+      name: _nameController.text.trim(),
+      description: _descController.text.trim(),
+      visibility: _selectedVisibility,
+    );
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(success ? 'Topluluk güncellendi.' : 'Güncelleme başarısız.'),
+      backgroundColor: success ? Colors.green : Colors.redAccent,
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? AppColors.darkBackground
-          : AppColors.lightBackground,
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: AppBar(
         backgroundColor: AppColors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: isDark ? AppColors.n0 : AppColors.n950,
-          ),
+          icon: Icon(Icons.arrow_back,
+              color: isDark ? AppColors.n0 : AppColors.n950),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -42,155 +97,65 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
             color: isDark ? AppColors.n0 : AppColors.n950,
           ),
         ),
-        actions: [
-          IconButton(
-            icon: Icon(
-              Icons.help_outline,
-              color: isDark ? AppColors.white70 : AppColors.black54,
-            ),
-            onPressed: () {},
-          ),
-        ],
         centerTitle: true,
       ),
       body: Column(
         children: [
           const SizedBox(height: 16),
-          // Tab Switcher
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: CustomTabSwitcher(
-              tabs: const ['Üyeler', 'İçerik', 'Ayarlar'],
-              onTabChanged: (index) {
-                setState(() {
-                  _currentTabIndex = index;
-                });
-              },
+              tabs: const ['Üyeler', 'Ayarlar'],
+              onTabChanged: (index) => setState(() => _currentTabIndex = index),
             ),
           ),
           const SizedBox(height: 24),
-
-          // Content based on Tab
-          Expanded(child: _buildTabContent(isDark)),
+          Expanded(child: _currentTabIndex == 0
+              ? _buildMembersTab(isDark)
+              : _buildSettingsTab(isDark)),
         ],
       ),
     );
   }
 
-  Widget _buildTabContent(bool isDark) {
-    switch (_currentTabIndex) {
-      case 0:
-        return _buildMembersTab(isDark);
-      case 1:
-        return _buildContentTab(isDark);
-      case 2:
-        return _buildSettingsTab(isDark);
-      default:
-        return const SizedBox();
-    }
-  }
-
   Widget _buildMembersTab(bool isDark) {
-    return Column(
-      children: [
-        // Action Buttons
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(
-            children: [
-              Expanded(
-                child: _buildActionButton(
-                  icon: Icons.person_add_outlined,
-                  label: 'Üye Davet Et',
-                  color: AppColors.brandPrimary,
-                  isDark: isDark,
-                  onTap: () {},
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildActionButton(
-                  icon: Icons.gavel_outlined,
-                  label: 'Yasaklı Listesi',
-                  color: AppColors.errorPrimary,
-                  isDark: isDark,
-                  onTap: () {},
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-
-        // Members List Header
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'ÜYELER (1,240)',
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.people_outline, size: 64,
+                color: isDark ? AppColors.white38 : AppColors.black38),
+            const SizedBox(height: 16),
+            Text('Üye yönetimi için ayrı sayfayı kullanın.',
+                textAlign: TextAlign.center,
                 style: GoogleFonts.lexend(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.0,
-                  color: isDark ? AppColors.white38 : AppColors.black38,
+                    fontSize: 14,
+                    color: isDark ? AppColors.white38 : AppColors.black38)),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      CommunityMembersPage(communityId: widget.communityId),
                 ),
               ),
-              Icon(
-                Icons.search,
-                size: 18,
-                color: isDark ? AppColors.white38 : AppColors.black38,
+              icon: const Icon(Icons.people),
+              label: const Text('Üyeleri Yönet'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.brandPrimary,
+                foregroundColor: AppColors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
-
-        // Members List
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            itemCount: 10,
-            itemBuilder: (context, index) {
-              return _buildMemberTile(
-                name: index == 0 ? 'Dr. Sarah Chen' : 'Öğrenci $index',
-                role: index == 0 ? 'Moderatör' : 'Üye',
-                isDark: isDark,
-                showMenu:
-                    index !=
-                    0, // Don't show menu for self (assuming Sarah is admin)
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildContentTab(bool isDark) {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      children: [
-        _buildSectionHeader('ONAY BEKLEYENLER', isDark),
-        const SizedBox(height: 12),
-        _buildContentItem(
-          title: 'Yeni Not: Kuantum Dolanıklığı',
-          author: 'Alex Rivera',
-          type: 'Not',
-          isDark: isDark,
-        ),
-        const SizedBox(height: 32),
-        _buildSectionHeader('SON SABİTLENENLER', isDark),
-        const SizedBox(height: 12),
-        _buildContentItem(
-          title: 'Sınav Hazırlığı: Schrödinger Denklemi',
-          author: 'Moderatör',
-          type: 'Duyuru',
-          isPinned: true,
-          isDark: isDark,
-        ),
-      ],
+      ),
     );
   }
 
@@ -198,336 +163,126 @@ class _CommunityManagementPageState extends State<CommunityManagementPage> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       children: [
-        _buildSectionHeader('TOPLULUK GÖRÜNÜRLÜÄÜ', isDark),
-        _buildSettingToggle(
-          title: 'Açık Topluluk',
-          subtitle: 'Herkes bulabilir ve katılabilir',
-          value: true,
-          isDark: isDark,
-        ),
+        _sectionHeader('TOPLULUK BİLGİLERİ', isDark),
+        _inputField('Topluluk Adı', _nameController, isDark),
+        const SizedBox(height: 12),
+        _inputField('Açıklama', _descController, isDark, maxLines: 3),
         const SizedBox(height: 24),
-        _buildSectionHeader('YETKİLER', isDark),
-        _buildSettingToggle(
-          title: 'Üyeler paylaşım yapabilir',
-          subtitle: 'Normal üyelerin gönderi oluşturmasına izin ver',
-          value: true,
-          isDark: isDark,
-        ),
-        _buildSettingToggle(
-          title: 'Moderatör Onayı',
-          subtitle: 'Yeni gönderiler onay gerektirir',
-          value: false,
-          isDark: isDark,
-        ),
+        _sectionHeader('GÖRÜNÜRLÜK', isDark),
+        ..._visibilityLabels.asMap().entries.map((e) => _visibilityTile(
+              e.key,
+              e.value,
+              isDark,
+            )),
+        const SizedBox(height: 32),
+        _isSaving
+            ? const Center(child: CircularProgressIndicator())
+            : ElevatedButton(
+                onPressed: _saveSettings,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.brandPrimary,
+                  foregroundColor: AppColors.white,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                  elevation: 0,
+                ),
+                child: Text('Kaydet',
+                    style: GoogleFonts.lexend(fontWeight: FontWeight.bold)),
+              ),
+        const SizedBox(height: 32),
       ],
     );
   }
 
-  Widget _buildSectionHeader(String title, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
-        title,
-        style: GoogleFonts.lexend(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 1.0,
-          color: isDark ? AppColors.white38 : AppColors.black38,
+  Widget _sectionHeader(String title, bool isDark) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(
+          title,
+          style: GoogleFonts.lexend(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.0,
+            color: isDark ? AppColors.white38 : AppColors.black38,
+          ),
+        ),
+      );
+
+  Widget _inputField(String label, TextEditingController ctrl, bool isDark,
+      {int maxLines = 1}) {
+    return TextField(
+      controller: ctrl,
+      maxLines: maxLines,
+      style: GoogleFonts.lexend(
+          color: isDark ? AppColors.white : AppColors.black),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: GoogleFonts.lexend(
+            color: isDark ? AppColors.white38 : AppColors.black38),
+        filled: true,
+        fillColor: isDark
+            ? AppColors.white.withOpacity(0.04)
+            : AppColors.black.withOpacity(0.03),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.brandPrimary),
         ),
       ),
     );
   }
 
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required bool isDark,
-    required VoidCallback onTap,
-  }) {
+  Widget _visibilityTile(int index, String label, bool isDark) {
+    final selected = _selectedVisibility == index;
     return GestureDetector(
-      onTap: onTap,
+      onTap: () => setState(() => _selectedVisibility = index),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withOpacity(0.2)),
+          color: selected
+              ? AppColors.brandPrimary.withOpacity(0.1)
+              : (isDark
+                  ? AppColors.white.withOpacity(0.03)
+                  : AppColors.white),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected
+                ? AppColors.brandPrimary.withOpacity(0.4)
+                : (isDark
+                    ? AppColors.white.withOpacity(0.06)
+                    : AppColors.black.withOpacity(0.06)),
+          ),
         ),
-        child: Column(
+        child: Row(
           children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 8),
+            Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              color: selected
+                  ? AppColors.brandPrimary
+                  : (isDark ? AppColors.white38 : AppColors.black38),
+              size: 20,
+            ),
+            const SizedBox(width: 12),
             Text(
               label,
               style: GoogleFonts.lexend(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: color,
+                fontSize: 14,
+                fontWeight:
+                    selected ? FontWeight.bold : FontWeight.normal,
+                color: selected
+                    ? AppColors.brandPrimary
+                    : (isDark ? AppColors.white : AppColors.black),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildMemberTile({
-    required String name,
-    required String role,
-    required bool isDark,
-    bool showMenu = true,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.n0.withOpacity(0.02) : AppColors.n0,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark
-              ? AppColors.white.withOpacity(0.05)
-              : AppColors.black.withOpacity(0.05),
-        ),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=$name'),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: GoogleFonts.lexend(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.white : AppColors.black,
-                  ),
-                ),
-                Text(
-                  role,
-                  style: GoogleFonts.lexend(
-                    fontSize: 12,
-                    color: role == 'Moderatör'
-                        ? AppColors.brandPrimary
-                        : (isDark ? AppColors.n400 : AppColors.n400),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (showMenu)
-            PopupMenuButton<String>(
-              icon: Icon(
-                Icons.more_vert,
-                size: 20,
-                color: isDark ? AppColors.white38 : AppColors.black38,
-              ),
-              itemBuilder: (context) => <PopupMenuEntry<String>>[
-                const PopupMenuItem(
-                  value: 'promote',
-                  child: Text('Moderatörlüğe Yükselt'),
-                ),
-                const PopupMenuItem(
-                  value: 'ban',
-                  child: Text(
-                    'Topluluktan Yasakla',
-                    style: TextStyle(color: AppColors.errorPrimary),
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContentItem({
-    required String title,
-    required String author,
-    required String type,
-    bool isPinned = false,
-    required bool isDark,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.n0.withOpacity(0.02) : AppColors.n0,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark
-              ? AppColors.white.withOpacity(0.05)
-              : AppColors.black.withOpacity(0.05),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: (isPinned ? AppColors.warningPrimary : AppColors.brandPrimary)
-                      .withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  type.toUpperCase(),
-                  style: GoogleFonts.lexend(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: isPinned ? AppColors.warningPrimary : AppColors.brandPrimary,
-                  ),
-                ),
-              ),
-              Row(
-                children: [
-                  IconButton(
-                    icon: Icon(
-                      isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                      size: 18,
-                      color: isPinned
-                          ? AppColors.warningPrimary
-                          : (isDark ? AppColors.n400 : AppColors.n400),
-                    ),
-                    onPressed: () {},
-                  ),
-                  IconButton(
-                    icon: Icon(
-                      Icons.delete_outline,
-                      size: 18,
-                      color: AppColors.errorPrimary.withOpacity(0.7),
-                    ),
-                    onPressed: () {},
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: GoogleFonts.lexend(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: isDark ? AppColors.white : AppColors.black,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'tarafından $author',
-            style: GoogleFonts.lexend(
-              fontSize: 12,
-              color: isDark ? AppColors.white38 : AppColors.black38,
-            ),
-          ),
-          if (!isPinned) ...[
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.errorPrimary,
-                      side: const BorderSide(color: AppColors.errorPrimary),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      'Reddet',
-                      style: GoogleFonts.lexend(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.successPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      'Onayla',
-                      style: GoogleFonts.lexend(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.n0,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSettingToggle({
-    required String title,
-    required String subtitle,
-    required bool value,
-    required bool isDark,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.lexend(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.white : AppColors.black,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: GoogleFonts.lexend(
-                    fontSize: 12,
-                    color: isDark ? AppColors.white38 : AppColors.black38,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Switch.adaptive(
-            value: value,
-            onChanged: (v) {},
-            activeColor: AppColors.brandPrimary,
-          ),
-        ],
       ),
     );
   }
 }
-
-
-
-
-
-
-
-
-

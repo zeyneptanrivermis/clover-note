@@ -785,9 +785,25 @@ public class NoteService : INoteService
             .OrderByDescending(n => n.Created)
             .Select(n => new NoteListDto
             {
-                // ... aynı projection
+                Id = n.Id,
+                Title = n.Title,
+                Description = n.Description,
+                FileUrl = n.FileUrl,
+                FileType = n.FileType,
+                Visibility = n.Visibility.ToString(),
+                RepositoryId = n.RepositoryId,
+                RepositoryName = n.Repository != null ? n.Repository.Name : null,
+                CreatorId = n.CreatorId,
+                CreatorName = $"{n.Creator.Name} {n.Creator.Surname}".Trim(),
+                CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
+                CreatedAt = n.Created,
+                Tags = new List<string>(),
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                CommentCount = n.Comments.Count(c => c.DeletedAt == null),
                 IsLikedByMe = true,
-                // ...
+                IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
+                HasAccess = n.CreatorId == userId || _dbContext.PaidResourceAccesses.Any(a => a.UserId == userId && a.ResourceType == PaidResourceType.Note && a.ResourceId == n.Id && a.Status != PaidAccessStatus.Refunded),
             })
             .ToListAsync();
 

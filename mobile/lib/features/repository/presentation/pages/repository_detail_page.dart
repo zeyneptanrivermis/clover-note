@@ -635,43 +635,77 @@ class _PremiumTabBar extends StatelessWidget {
   final bool isOwner;
   const _PremiumTabBar({required this.controller, required this.isDark, required this.isOwner});
 
+  Widget _buildTab(String text, int index) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final isSelected = controller.index == index;
+        final isDarkCtx = Theme.of(context).brightness == Brightness.dark;
+
+        return Tab(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? AppColors.brandPrimary.withOpacity(isDarkCtx ? 0.2 : 0.1)
+                  : AppColors.transparent,
+              borderRadius: BorderRadius.circular(24),
+              border: isSelected
+                  ? Border.all(color: AppColors.brandPrimary.withOpacity(0.2), width: 1)
+                  : null,
+            ),
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                color: isSelected
+                    ? AppColors.brandPrimary
+                    : (isDarkCtx ? AppColors.white.withOpacity(0.5) : Colors.grey.shade600),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-      child: Container(
-        height: 44,
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.n800 : AppColors.n100,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: TabBar(
-          controller: controller,
-          indicator: BoxDecoration(
-            gradient: AppColors.primaryGradient,
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                  color: AppColors.brandPrimary.withOpacity(0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3))
-            ],
+    final isDarkCtx = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      decoration: BoxDecoration(
+        color: isDarkCtx ? AppColors.darkBackground : AppColors.lightBackground,
+        border: Border(
+          bottom: BorderSide(
+            color: isDarkCtx
+                ? AppColors.white.withOpacity(0.05)
+                : AppColors.lightBorder.withOpacity(0.5),
+            width: 1,
           ),
-          indicatorSize: TabBarIndicatorSize.tab,
-          dividerColor: Colors.transparent,
-          labelColor: AppColors.white,
-          unselectedLabelColor: isDark ? AppColors.n500 : AppColors.n400,
-          labelStyle:
-              GoogleFonts.lexend(fontSize: 13, fontWeight: FontWeight.bold),
-          unselectedLabelStyle:
-              GoogleFonts.lexend(fontSize: 13, fontWeight: FontWeight.w500),
-          tabs: [
-            const Tab(text: 'Notlar'),
-            const Tab(text: 'Üyeler'),
-            if (isOwner) const Tab(text: 'Ayarlar'),
-          ],
         ),
+      ),
+      child: TabBar(
+        controller: controller,
+        isScrollable: true,
+        dividerColor: Colors.transparent,
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
+        indicator: UnderlineTabIndicator(
+          borderSide: const BorderSide(
+            color: AppColors.brandPrimary,
+            width: 2.0,
+          ),
+          insets: const EdgeInsets.symmetric(horizontal: 16),
+        ),
+        tabAlignment: TabAlignment.start,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+        tabs: [
+          _buildTab('Notlar', 0),
+          _buildTab('Üyeler', 1),
+          if (isOwner) _buildTab('Ayarlar', 2),
+        ],
       ),
     );
   }

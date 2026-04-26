@@ -590,7 +590,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                           return GestureDetector(
                             onTap: () {
                               setModalState(() {
-                                if (isSelected) {
+                                if (_selectedInterests.contains(interest.id)) {
                                   _selectedInterests.remove(interest.id);
                                 } else {
                                   _selectedInterests.add(interest.id);

@@ -151,4 +151,6 @@ class NoteNotifier extends StateNotifier<NoteState> {
   }
 
   void clearError() => state = state.copyWith(errorMessage: null);
+
+  void clearNotes() => state = state.copyWith(notes: []);
 }
