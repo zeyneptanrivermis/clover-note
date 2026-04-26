@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
-import { CommunityService } from '../community.service';
+import { CommunityService, CommunityCategoryOption } from '../community.service';
 import { AuthService } from '../../auth/auth.service';
 import { FollowService, UserSearchResultDto } from '../../../core/services/follow.service';
 
@@ -44,11 +44,15 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
 
   // Edit modal
   showEditModal = false;
-  editData = { name: '', description: '', category: '', visibility: 1, avatarUrl: '', bannerUrl: '' };
+  editData: { name: string; description: string; category: number | null; visibility: number; avatarUrl: string; bannerUrl: string } = {
+    name: '', description: '', category: null, visibility: 1, avatarUrl: '', bannerUrl: ''
+  };
   isUploadingAvatar = false;
   isUploadingBanner = false;
   isUpdating = false;
   editError = '';
+
+  categories: CommunityCategoryOption[] = [];
 
   // Leave/Delete
   isLeaving = false;
@@ -86,6 +90,27 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
       debounceTime(350),
       distinctUntilChanged()
     ).subscribe(q => this.performInviteSearch(q));
+
+    this.communityService.getCategories().subscribe({
+      next: (res: any) => {
+        this.categories = Array.isArray(res) ? res : (res?.data ?? []);
+      },
+      error: () => { this.categories = []; }
+    });
+  }
+
+  categoryName(idOrName: number | string | null | undefined): string {
+    if (idOrName == null || idOrName === '') return '';
+    if (typeof idOrName === 'number') {
+      return this.categories.find(c => c.id === idOrName)?.name ?? '';
+    }
+    const asNum = parseInt(idOrName, 10);
+    if (!isNaN(asNum)) {
+      const match = this.categories.find(c => c.id === asNum);
+      if (match) return match.name;
+    }
+    const matchByName = this.categories.find(c => c.name === idOrName || c.name.replace(/\s+/g, '') === idOrName);
+    return matchByName ? matchByName.name : String(idOrName);
   }
 
   ngOnDestroy(): void {
@@ -183,10 +208,22 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
 
   // Edit
   openEditModal() {
+    let categoryId: number | null = null;
+    if (typeof this.community?.categoryId === 'number') {
+      categoryId = this.community.categoryId;
+    } else if (typeof this.community?.category === 'number') {
+      categoryId = this.community.category;
+    } else if (this.community?.category) {
+      const fromName = this.categories.find(
+        c => c.name === this.community.category || c.name.replace(/\s+/g, '') === this.community.category
+      );
+      categoryId = fromName?.id ?? null;
+    }
+
     this.editData = {
       name: this.community?.name ?? '',
       description: this.community?.description ?? '',
-      category: this.community?.category ?? '',
+      category: categoryId,
       visibility: this.community?.visibility === 'Private' || this.community?.visibility === 2 ? 2 : 1,
       avatarUrl: this.community?.avatarUrl ?? '',
       bannerUrl: this.community?.bannerUrl ?? ''

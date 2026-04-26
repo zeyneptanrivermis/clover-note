@@ -47,6 +47,10 @@ export class ProfileComponent implements OnInit {
   avatarPreviewUrl: string | null = null;
   hasAvatarError = false;
 
+  isUploadingBanner = false;
+  hasBannerError = false;
+  bannerErrorMessage = '';
+
   defaultAvatars: string[] = [];
   showDefaultAvatarPicker = false;
   selectedDefaultAvatar: string | null = null;
@@ -116,6 +120,47 @@ export class ProfileComponent implements OnInit {
 
   onAvatarError(): void {
     this.hasAvatarError = true;
+  }
+
+  onBannerError(): void {
+    this.hasBannerError = true;
+  }
+
+  triggerBannerUpload(): void {
+    if (!this.isOwnProfile || this.isUploadingBanner) return;
+    document.getElementById('bannerFileInput')?.click();
+  }
+
+  onBannerFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      this.bannerErrorMessage = 'Please select an image file.';
+      return;
+    }
+
+    this.isUploadingBanner = true;
+    this.bannerErrorMessage = '';
+    this.hasBannerError = false;
+
+    this.profileService.uploadBanner(file).subscribe({
+      next: (res) => {
+        this.isUploadingBanner = false;
+        if (res.succeeded && res.data && this.profile) {
+          this.profile = { ...this.profile, bannerUrl: res.data };
+        } else {
+          this.bannerErrorMessage = res.message || 'Failed to upload banner.';
+        }
+        input.value = '';
+      },
+      error: () => {
+        this.isUploadingBanner = false;
+        this.bannerErrorMessage = 'Failed to upload banner.';
+        input.value = '';
+      }
+    });
   }
 
   constructor(

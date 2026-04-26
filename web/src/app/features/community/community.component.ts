@@ -1,7 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { CommunityService } from './community.service';
+import { CommunityService, CommunityCategoryOption } from './community.service';
 import { AuthService } from '../auth/auth.service';
+
+const ROLE_LABELS: Record<number, string> = {
+  1: 'Member',
+  2: 'Moderator',
+  3: 'Admin',
+  4: 'Owner'
+};
 
 @Component({
   selector: 'app-community',
@@ -17,10 +24,21 @@ export class CommunityComponent implements OnInit {
   showCreateModal = false;
   isCreating = false;
   createError = '';
-  newCommunity = { name: '', description: '', category: '', visibility: 1 };
+  newCommunity: { name: string; description: string; category: number | null; visibility: number } = {
+    name: '',
+    description: '',
+    category: null,
+    visibility: 1
+  };
+
+  categories: CommunityCategoryOption[] = [];
 
   pendingInvitations: any[] = [];
   searchQuery = '';
+
+  roleLabel(role?: number | null): string {
+    return role && ROLE_LABELS[role] ? ROLE_LABELS[role] : '';
+  }
 
   constructor(
     private communityService: CommunityService,
@@ -32,6 +50,32 @@ export class CommunityComponent implements OnInit {
     this.currentUserId = this.authService.getUserId();
     this.loadCommunities();
     this.loadMyInvitations();
+    this.loadCategories();
+  }
+
+  loadCategories() {
+    this.communityService.getCategories().subscribe({
+      next: (res: any) => {
+        this.categories = Array.isArray(res) ? res : (res?.data ?? []);
+      },
+      error: () => {
+        this.categories = [];
+      }
+    });
+  }
+
+  categoryName(idOrName: number | string | null | undefined): string {
+    if (idOrName == null || idOrName === '') return '';
+    if (typeof idOrName === 'number') {
+      return this.categories.find(c => c.id === idOrName)?.name ?? '';
+    }
+    const asNum = parseInt(idOrName, 10);
+    if (!isNaN(asNum)) {
+      const match = this.categories.find(c => c.id === asNum);
+      if (match) return match.name;
+    }
+    const matchByName = this.categories.find(c => c.name === idOrName || c.name.replace(/\s+/g, '') === idOrName);
+    return matchByName ? matchByName.name : String(idOrName);
   }
 
   loadCommunities() {
@@ -64,7 +108,7 @@ export class CommunityComponent implements OnInit {
     return this.communities.filter(c =>
       c.name?.toLowerCase().includes(q) ||
       c.description?.toLowerCase().includes(q) ||
-      c.category?.toLowerCase().includes(q)
+      this.categoryName(c.categoryId ?? c.category).toLowerCase().includes(q)
     );
   }
 
@@ -94,7 +138,7 @@ export class CommunityComponent implements OnInit {
   openCreateModal() {
     this.showCreateModal = true;
     this.createError = '';
-    this.newCommunity = { name: '', description: '', category: '', visibility: 1 };
+    this.newCommunity = { name: '', description: '', category: null, visibility: 1 };
   }
 
   closeCreateModal() {
@@ -103,6 +147,10 @@ export class CommunityComponent implements OnInit {
 
   submitCreate() {
     if (!this.newCommunity.name.trim()) return;
+    if (this.newCommunity.category == null) {
+      this.createError = 'Please pick a category.';
+      return;
+    }
     this.isCreating = true;
     this.createError = '';
     this.communityService.create(this.newCommunity).subscribe({

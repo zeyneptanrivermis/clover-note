@@ -2,12 +2,23 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 
+export interface CommunityCategoryOption {
+  id: number;
+  name: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CommunityService {
   private get baseUrl(): string {
     const protocol = window.location.protocol;
     const port = protocol === 'https:' ? '9001' : '5000';
     return `${protocol}//localhost:${port}/api/community`;
+  }
+
+  private get enumUrl(): string {
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    return `${protocol}//localhost:${port}/api/Enum`;
   }
 
   constructor(private http: HttpClient, private authService: AuthService) {}
@@ -55,8 +66,12 @@ export class CommunityService {
     return this.http.post<any>(`${this.baseUrl}/${id}/story`, JSON.stringify(storyUrl), this.getJsonHeaders());
   }
 
-  update(id: string, data: { name?: string; description?: string; category?: string; visibility?: number; avatarUrl?: string; bannerUrl?: string }) {
+  update(id: string, data: { name?: string; description?: string; category?: number | string | null; visibility?: number; avatarUrl?: string; bannerUrl?: string }) {
     return this.http.put<any>(`${this.baseUrl}/${id}`, data, this.getJsonHeaders());
+  }
+
+  getCategories() {
+    return this.http.get<CommunityCategoryOption[]>(`${this.enumUrl}/community-categories`, this.getHeaders());
   }
 
   uploadImage(file: File) {

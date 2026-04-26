@@ -1,12 +1,42 @@
 <div class="flex-1 w-full min-w-0">
 
     <!-- Hero Banner -->
-    <div class="relative">
+    <div class="relative group">
       <div class="h-44 md:h-52 w-full overflow-hidden relative bg-gradient-to-br from-green-400 via-emerald-500 to-teal-600">
-        <div class="absolute -top-16 -right-16 w-64 h-64 bg-white/10 rounded-full blur-2xl"></div>
-        <div class="absolute -bottom-8 -left-8 w-48 h-48 bg-white/10 rounded-full blur-2xl"></div>
-        <div class="absolute top-8 left-1/3 w-32 h-32 bg-white/5 rounded-full"></div>
+        <img *ngIf="profile?.bannerUrl && !hasBannerError"
+          [src]="profile?.bannerUrl"
+          (error)="onBannerError()"
+          alt="Profile banner"
+          class="absolute inset-0 w-full h-full object-cover" />
+        <ng-container *ngIf="!profile?.bannerUrl || hasBannerError">
+          <div class="absolute -top-16 -right-16 w-64 h-64 bg-white/10 rounded-full blur-2xl"></div>
+          <div class="absolute -bottom-8 -left-8 w-48 h-48 bg-white/10 rounded-full blur-2xl"></div>
+          <div class="absolute top-8 left-1/3 w-32 h-32 bg-white/5 rounded-full"></div>
+        </ng-container>
+        <div *ngIf="profile?.bannerUrl && !hasBannerError" class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
+
+        <!-- Banner edit button (own profile only) -->
+        <button *ngIf="isOwnProfile && !isLoading"
+          (click)="triggerBannerUpload()"
+          [disabled]="isUploadingBanner"
+          class="absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 bg-black/40 hover:bg-black/60 backdrop-blur-sm text-white text-xs font-bold rounded-lg transition-all opacity-0 group-hover:opacity-100 disabled:opacity-100">
+          <svg *ngIf="!isUploadingBanner" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <svg *ngIf="isUploadingBanner" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+            <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+          </svg>
+          {{ isUploadingBanner ? 'Uploading...' : (profile?.bannerUrl ? 'Change banner' : 'Add banner') }}
+        </button>
+
+        <input id="bannerFileInput" type="file" accept="image/*" class="hidden" (change)="onBannerFileSelected($event)" />
       </div>
+
+      <p *ngIf="bannerErrorMessage" class="absolute -bottom-6 right-3 text-xs font-bold text-rose-500 bg-white/90 px-2 py-0.5 rounded-md shadow-sm">
+        {{ bannerErrorMessage }}
+      </p>
 
       <div class="max-w-5xl mx-auto px-4 sm:px-6">
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-end -mt-14 sm:-mt-16 gap-4 sm:gap-6 pb-4">
