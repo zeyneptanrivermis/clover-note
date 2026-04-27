@@ -99,7 +99,7 @@
                 ? 'bg-slate-100 text-slate-700 hover:bg-red-50 hover:text-red-600 border border-slate-200'
                 : (followStatus === 'Pending'
                   ? 'bg-amber-50 text-amber-600 border border-amber-200 cursor-default'
-                  : 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-md shadow-green-500/25 hover:shadow-lg border border-transparent')"
+                  : 'bg-green-500 hover:bg-green-600 text-white shadow-md shadow-green-500/25 hover:shadow-lg border border-transparent')"
               class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95 focus:outline-none">
               <ng-container *ngIf="followStatus === 'None'">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -980,7 +980,7 @@
             Cancel
           </button>
           <button type="submit" [disabled]="isSaving"
-            class="flex-[2] px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-bold rounded-xl shadow-md shadow-green-500/20 hover:shadow-lg hover:from-green-600 hover:to-emerald-700 transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2">
+            class="flex-[2] px-4 py-3 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-md shadow-green-500/20 hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2">
             <span *ngIf="isSaving" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
             {{ isSaving ? 'Saving...' : 'Update Profile' }}
           </button>
