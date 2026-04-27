@@ -259,7 +259,7 @@
                 <div class="flex items-center gap-2">
                   <p class="text-sm font-semibold text-slate-800 hover:text-green-600 transition-colors">{{ getMemberName(m) }}</p>
                   <span *ngIf="m.userId === currentUserId"
-                    class="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 text-[8px] font-bold rounded-md">YOU</span>
+                    class="px-1.5 py-0.5 bg-green-50 text-green-600 text-[8px] font-bold rounded-md">YOU</span>
                   <span *ngIf="m.isBanned"
                     class="px-1.5 py-0.5 bg-rose-50 text-rose-600 text-[8px] font-bold rounded-md">BANNED</span>
                 </div>
@@ -271,7 +271,7 @@
             <div *ngIf="isAdmin && m.userId !== currentUserId && m.role < 4"
               class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
               <select *ngIf="isOwner"
-                class="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:border-indigo-300"
+                class="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:border-green-300"
                 [value]="m.role"
                 (change)="changeMemberRole(m, +$any($event.target).value)">
                 <option value="1">Member</option>
