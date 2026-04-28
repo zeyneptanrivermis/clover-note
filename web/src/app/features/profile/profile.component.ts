@@ -97,6 +97,10 @@ export class ProfileComponent implements OnInit {
   get interestNames(): string[] {
     if (!this.profile?.interests?.length) return [];
     return this.profile.interests.map(interest => {
+      // If already a formatted name (non-numeric string), use as-is
+      if (typeof interest === 'string' && !/^\d+$/.test(interest)) {
+        return interest;
+      }
       const id = typeof interest === 'number' ? interest : parseInt(interest as any, 10);
       if (!isNaN(id)) {
         const found = this.availableInterests.find(i => i.id === id);

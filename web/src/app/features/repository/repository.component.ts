@@ -35,7 +35,7 @@ export class RepositoryComponent implements OnInit {
 
   readonly colorOptions = [
     { value: '', label: 'Default', bg: 'bg-green-500' },
-    { value: '#6366f1', label: 'Indigo', bg: 'bg-indigo-500' },
+    { value: '#6366f1', label: 'Indigo', bg: 'bg-green-500' },
     { value: '#8b5cf6', label: 'Violet', bg: 'bg-violet-500' },
     { value: '#ec4899', label: 'Pink', bg: 'bg-pink-500' },
     { value: '#f59e0b', label: 'Amber', bg: 'bg-amber-500' },
