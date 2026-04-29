@@ -19,6 +19,8 @@ using CleanArchitecture.Core.Interfaces.Notes;
 using CleanArchitecture.Core.Interfaces.Service;
 using CleanArchitecture.Core.Interfaces.Community;
 using CleanArchitecture.Infrastructure.Services.Community;
+using CleanArchitecture.Core.Interfaces.DirectMessages;
+using CleanArchitecture.Infrastructure.Services.DirectMessages;
 using CleanArchitecture.Infrastructure.Services.Note;
 using CleanArchitecture.Application.Services;
 using System;
@@ -83,6 +85,19 @@ namespace CleanArchitecture.Infrastructure
                     };
                     o.Events = new JwtBearerEvents()
                     {
+                        OnMessageReceived = context =>
+                        {
+                            var accessToken = context.Request.Query["access_token"];
+                            var path = context.HttpContext.Request.Path;
+
+                            if (!string.IsNullOrEmpty(accessToken) &&
+                                path.StartsWithSegments("/hubs/notification"))
+                            {
+                                context.Token = accessToken;
+                            }
+
+                            return System.Threading.Tasks.Task.CompletedTask;
+                        },
                         OnAuthenticationFailed = c =>
                         {
                             c.NoResult();
@@ -125,6 +140,7 @@ namespace CleanArchitecture.Infrastructure
             services.AddScoped<ICommunityMemberService, CommunityMemberService>();
             services.AddScoped<ICommunityInvitationService, CommunityInvitationService>();
             services.AddScoped<IBlobService, BlobStorageService>();
+            services.AddScoped<IDirectMessageService, DirectMessageService>();
             services.AddHostedService<CommunityStoryCleanupService>();
 
             #region Repositories

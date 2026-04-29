@@ -18,6 +18,7 @@ using CleanArchitecture.Core.Entities.Calendar;
 using CleanArchitecture.Core.Entities.Notifications;
 using CleanArchitecture.Core.Entities.Interactions;
 using CleanArchitecture.Core.Entities.Payments;
+using CleanArchitecture.Core.Entities.DirectMessages;
 using CleanArchitecture.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -125,6 +126,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     // PAYMENTS
     public DbSet<PaidResourceAccess> PaidResourceAccesses => Set<PaidResourceAccess>();
     public DbSet<ResourcePricing>    ResourcePricings     => Set<ResourcePricing>();
+
+    // DIRECT MESSAGES
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<ConversationParticipant> ConversationParticipants => Set<ConversationParticipant>();
+    public DbSet<Message> Messages => Set<Message>();
+    public DbSet<MessageRequest> MessageRequests => Set<MessageRequest>();
 
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
