@@ -74,6 +74,12 @@
             Cancel a sent invitation.
             </summary>
         </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.DirectMessages.ConversationController.GetOrCreateDirect(System.Guid)">
+            <summary>
+            Gets or creates a direct (1-on-1) conversation with targetUserId.
+            If not mutually following, a MessageRequest is created automatically.
+            </summary>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.SetPricing(CleanArchitecture.Core.DTOs.Payment.CreatePricingDto)">
             <summary>
             Kaynak sahibi (Note veya Repository) tarafından fiyatlandırma oluşturulur veya güncellenir.
