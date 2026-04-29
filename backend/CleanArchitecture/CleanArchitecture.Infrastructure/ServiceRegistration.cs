@@ -21,6 +21,8 @@ using CleanArchitecture.Core.Interfaces.Community;
 using CleanArchitecture.Infrastructure.Services.Community;
 using CleanArchitecture.Core.Interfaces.Feed;
 using CleanArchitecture.Infrastructure.Services.Feed;
+using CleanArchitecture.Core.Interfaces.Posts;
+using CleanArchitecture.Infrastructure.Services.Posts;
 using CleanArchitecture.Core.Interfaces.DirectMessages;
 using CleanArchitecture.Infrastructure.Services.DirectMessages;
 using CleanArchitecture.Infrastructure.Services.Note;
@@ -134,6 +136,9 @@ namespace CleanArchitecture.Infrastructure
 
             services.AddScoped<INoteService, NoteService>();
             services.AddScoped<INoteStorage, NoteStorage>();
+            services.AddScoped<IFeedService, FeedService>();
+            services.AddScoped<IPostService, PostService>();
+            services.AddScoped<IPollService, PollService>();
             services.AddScoped<IUserContext, UserContext>();
             services.AddScoped<IRepositoryService, RepositoryService>();
             services.AddScoped<IRepositoryMemberService, RepositoryMemberService>();

@@ -25,7 +25,8 @@ public class PostConfiguration : IEntityTypeConfiguration<Post>
             .HasOne(x => x.Community)
             .WithMany()
             .HasForeignKey(x => x.CommunityId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder
             .HasOne(x => x.User)

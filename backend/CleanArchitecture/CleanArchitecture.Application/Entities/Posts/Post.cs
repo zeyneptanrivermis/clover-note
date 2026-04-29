@@ -10,7 +10,8 @@ namespace CleanArchitecture.Core.Entities.Posts;
 
 public class Post : AuditableEntity, ISoftDeletable
 {
-    public Guid CommunityId { get; set; }
+    /// <summary>null ise post bir community'ye değil kullanıcıya aittir.</summary>
+    public Guid? CommunityId { get; set; }
 
     public Guid UserId { get; set; }
 
@@ -34,7 +35,7 @@ public class Post : AuditableEntity, ISoftDeletable
 
     public int ViewCount { get; set; }
 
-    public Community Community { get; set; } = null!;
+    public Community? Community { get; set; }
 
     public User User { get; set; } = null!;
 
