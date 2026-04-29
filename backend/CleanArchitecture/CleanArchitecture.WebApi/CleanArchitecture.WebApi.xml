@@ -80,6 +80,25 @@
             If not mutually following, a MessageRequest is created automatically.
             </summary>
         </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.FeedController.GetFeed(System.String,System.Int32)">
+            <summary>
+            Takip edilen kullanıcıların notlarını en yeniden eskiye, sayfalı olarak döner.
+            </summary>
+            <param name="cursor">
+            Önceki yanıttan gelen NextCursor değeri.
+            İlk istek için boş bırakın.
+            </param>
+            <param name="pageSize">Batch boyutu (varsayılan: 15, maks: 50).</param>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.FeedController.GetTrending(CleanArchitecture.Core.Enums.FeedSortBy,System.Nullable{System.Int32},System.Int32,System.Int32)">
+            <summary>
+            Global trending feed: son N günün en popüler herkese açık notlarını döner.
+            </summary>
+            <param name="sortBy">Sıralama türü: Trending (varsayılan), MostLiked, MostViewed.</param>
+            <param name="withinDays">Kaç günlük veri dahil edilsin (varsayılan: 7, maks: 3650). Boş bırakılırsa tüm zamanlar gösterilir.</param>
+            <param name="page">Sayfa numarası, 1'den başlar.</param>
+            <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.SetPricing(CleanArchitecture.Core.DTOs.Payment.CreatePricingDto)">
             <summary>
             Kaynak sahibi (Note veya Repository) tarafından fiyatlandırma oluşturulur veya güncellenir.

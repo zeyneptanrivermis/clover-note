@@ -19,6 +19,8 @@ using CleanArchitecture.Core.Interfaces.Notes;
 using CleanArchitecture.Core.Interfaces.Service;
 using CleanArchitecture.Core.Interfaces.Community;
 using CleanArchitecture.Infrastructure.Services.Community;
+using CleanArchitecture.Core.Interfaces.Feed;
+using CleanArchitecture.Infrastructure.Services.Feed;
 using CleanArchitecture.Core.Interfaces.DirectMessages;
 using CleanArchitecture.Infrastructure.Services.DirectMessages;
 using CleanArchitecture.Infrastructure.Services.Note;
@@ -141,6 +143,7 @@ namespace CleanArchitecture.Infrastructure
             services.AddScoped<ICommunityInvitationService, CommunityInvitationService>();
             services.AddScoped<IBlobService, BlobStorageService>();
             services.AddScoped<IDirectMessageService, DirectMessageService>();
+            services.AddScoped<IFeedService, FeedService>();
             services.AddHostedService<CommunityStoryCleanupService>();
 
             #region Repositories
