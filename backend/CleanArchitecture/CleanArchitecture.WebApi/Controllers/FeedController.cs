@@ -52,4 +52,20 @@ public class FeedController : ControllerBase
         var result = await _feedService.GetTrendingFeedAsync(sortBy, withinDays, page, pageSize);
         return Ok(result);
     }
+
+    /// <summary>
+    /// "For You" feed: kullanıcının geçmiş beğenilerine dayalı kişisel öneriler.
+    /// Tag benzerliği, sevilen creator'lar ve co-liker sinyalleri birleştirilerek skorlanır.
+    /// Hiç beğeni yoksa son 30 günün trending notlarına fallback yapar.
+    /// </summary>
+    /// <param name="page">Sayfa numarası, 1'den başlar.</param>
+    /// <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>
+    [HttpGet("for-you")]
+    public async Task<IActionResult> GetForYou(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var result = await _feedService.GetForYouFeedAsync(page, pageSize);
+        return Ok(result);
+    }
 }

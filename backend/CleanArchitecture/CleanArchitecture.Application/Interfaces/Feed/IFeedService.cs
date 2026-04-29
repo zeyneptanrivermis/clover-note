@@ -26,4 +26,12 @@ public interface IFeedService
         int? withinDays = 7,
         int page = 1,
         int pageSize = 20);
+
+    /// <summary>
+    /// "For You" feed: kullanıcının geçmiş beğenilerine dayalı kişisel öneriler.
+    /// Üç sinyal: ortak tag'ler, sevilen creator'lar, co-liker'ların beğenileri.
+    /// </summary>
+    Task<Response<TrendingFeedResponseDto>> GetForYouFeedAsync(
+        int page = 1,
+        int pageSize = 20);
 }

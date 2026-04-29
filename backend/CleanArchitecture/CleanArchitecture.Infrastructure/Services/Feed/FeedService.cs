@@ -311,8 +311,218 @@ public class FeedService : IFeedService
     }
 
     // ─────────────────────────────────────────────────────────────────────────
+    //  FOR YOU FEED
+    // ─────────────────────────────────────────────────────────────────────────
+
+    public async Task<Response<TrendingFeedResponseDto>> GetForYouFeedAsync(
+        int page = 1,
+        int pageSize = 20)
+    {
+        pageSize = Math.Clamp(pageSize, 1, 50);
+        page     = Math.Max(page, 1);
+
+        var userId = _userContext.UserId;
+
+        // ── 1. Kullanıcının son 100 beğenisini çek ────────────────────────────
+        var likedNoteIds = await _db.NoteLikes
+            .Where(l => l.UserId == userId)
+            .OrderByDescending(l => l.CreatedAt)
+            .Take(100)
+            .Select(l => l.NoteId)
+            .ToListAsync();
+
+        // Hiç beğeni yoksa trending'e fallback et
+        if (likedNoteIds.Count == 0)
+            return await GetTrendingFeedAsync(FeedSortBy.Trending, 30, page, pageSize);
+
+        // ── 2. İlgi sinyallerini çıkar ────────────────────────────────────────
+
+        // 2a. Tag sinyali — beğenilen notlardaki tüm tag ID'leri
+        var likedTagIds = await _db.NoteTags
+            .Where(nt => likedNoteIds.Contains(nt.NoteId))
+            .Select(nt => nt.TagId)
+            .Distinct()
+            .ToListAsync();
+
+        // 2b. Creator sinyali — beğenilen notların yaratıcıları
+        var likedCreatorIds = await _db.Notes
+            .Where(n => likedNoteIds.Contains(n.Id))
+            .Select(n => n.CreatorId)
+            .Distinct()
+            .ToListAsync();
+
+        // 2c. Co-liker sinyali — aynı notları beğenen diğer kullanıcılar (maks 300)
+        var coLikerIds = await _db.NoteLikes
+            .Where(l => likedNoteIds.Contains(l.NoteId) && l.UserId != userId)
+            .Select(l => l.UserId)
+            .Distinct()
+            .Take(300)
+            .ToListAsync();
+
+        // 2d. Co-liker'ların beğendiği notlar (henüz beğenilmemişler, maks 600)
+        var coLikerLikedNoteIds = await _db.NoteLikes
+            .Where(l => coLikerIds.Contains(l.UserId) && !likedNoteIds.Contains(l.NoteId))
+            .Select(l => l.NoteId)
+            .Distinct()
+            .Take(600)
+            .ToListAsync();
+
+        // ── 3. Aday notları çek + ham skoru hesapla (DB'de) ──────────────────
+        //    Public, silinmemiş, kendi notları değil, zaten beğenilmemiş
+        var candidates = await _db.Notes
+            .Where(n =>
+                n.DeletedAt == null &&
+                n.Visibility == VisibilityType.Public &&
+                n.CreatorId != userId &&
+                !likedNoteIds.Contains(n.Id) &&
+                (
+                    _db.NoteTags.Any(nt => nt.NoteId == n.Id && likedTagIds.Contains(nt.TagId)) ||
+                    likedCreatorIds.Contains(n.CreatorId) ||
+                    coLikerLikedNoteIds.Contains(n.Id)
+                ))
+            .Select(n => new
+            {
+                n.Id,
+                CreatedAt    = n.Created,
+                TagScore     = _db.NoteTags.Count(nt => nt.NoteId == n.Id && likedTagIds.Contains(nt.TagId)),
+                CreatorBonus = likedCreatorIds.Contains(n.CreatorId) ? 2 : 0,
+                CoLikerBonus = coLikerLikedNoteIds.Contains(n.Id)   ? 1 : 0,
+            })
+            .Take(800) // upper bound — sonrası memory'de sıralanacak
+            .ToListAsync();
+
+        // ── 4. Memory'de ağırlıklı skor hesapla & sırala ─────────────────────
+        //    tagScore × 3  +  creatorBonus × 2  +  coLikerBonus × 1
+        //    Eşitlikte en yeni not önce gelir
+        var totalCount = candidates.Count;
+
+        var pagedIds = candidates
+            .Select(c => new
+            {
+                c.Id,
+                c.CreatedAt,
+                Score = c.TagScore * 3 + c.CreatorBonus + c.CoLikerBonus
+            })
+            .OrderByDescending(c => c.Score)
+            .ThenByDescending(c => c.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(c => c.Id)
+            .ToList();
+
+        if (pagedIds.Count == 0)
+        {
+            return new Response<TrendingFeedResponseDto>(new TrendingFeedResponseDto
+            {
+                Items      = new List<FeedNoteDto>(),
+                TotalCount = 0,
+                Page       = page,
+                PageSize   = pageSize
+            });
+        }
+
+        // ── 5. Seçilen ID'ler için tam not detaylarını çek ───────────────────
+        var noteDetails = await _db.Notes
+            .Where(n => pagedIds.Contains(n.Id))
+            .Select(n => new
+            {
+                n.Id,
+                n.Title,
+                n.Description,
+                n.FileUrl,
+                n.FileType,
+                n.Visibility,
+                n.RepositoryId,
+                RepositoryName   = n.Repository != null ? n.Repository.Name : null,
+                n.CreatorId,
+                CreatorName      = n.Creator.Name + " " + n.Creator.Surname,
+                CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
+                CreatedAt        = n.Created,
+                LikeCount        = n.Likes.Count(),
+                ViewCount        = n.Views.Count(),
+                CommentCount     = n.Comments.Count(c => c.DeletedAt == null),
+                IsLikedByMe      = n.Likes.Any(l => l.UserId == userId),
+                IsPaid = _db.ResourcePricings.Any(p =>
+                    p.ResourceType == PaidResourceType.Note &&
+                    p.ResourceId == n.Id &&
+                    p.IsActive),
+                HasAccess = _db.PaidResourceAccesses.Any(a =>
+                    a.UserId == userId &&
+                    a.ResourceType == PaidResourceType.Note &&
+                    a.ResourceId == n.Id &&
+                    a.Status != PaidAccessStatus.Refunded),
+                Pricing = _db.ResourcePricings
+                    .Where(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive)
+                    .Select(p => new ResourcePricingDto
+                    {
+                        Id           = p.Id,
+                        ResourceType = p.ResourceType,
+                        ResourceId   = p.ResourceId,
+                        UnitAmount   = p.UnitAmount,
+                        Currency     = p.Currency,
+                        IsActive     = p.IsActive
+                    })
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
+
+        // ID sırasını koru (skor sırası)
+        var detailMap = noteDetails.ToDictionary(n => n.Id);
+
+        // Creator username'leri toplu çek
+        var creatorIds  = noteDetails.Select(n => n.CreatorId).Distinct().ToList();
+        var usernameMap = await (
+            from appUser in _db.AppUsers
+            join identity in _db.Users on appUser.IdentityId equals identity.Id
+            where creatorIds.Contains(appUser.Id)
+            select new { appUser.Id, identity.UserName }
+        ).ToDictionaryAsync(x => x.Id, x => x.UserName);
+
+        // Skor sırasına göre DTO'ya dönüştür
+        var items = pagedIds
+            .Where(id => detailMap.ContainsKey(id))
+            .Select(id =>
+            {
+                var n = detailMap[id];
+                return new FeedNoteDto
+                {
+                    Id               = n.Id,
+                    Title            = n.Title,
+                    Description      = n.Description,
+                    FileUrl          = n.FileUrl,
+                    FileType         = n.FileType,
+                    Visibility       = n.Visibility.ToString(),
+                    RepositoryId     = n.RepositoryId,
+                    RepositoryName   = n.RepositoryName,
+                    CreatorId        = n.CreatorId,
+                    CreatorName      = n.CreatorName?.Trim(),
+                    CreatorUsername  = usernameMap.TryGetValue(n.CreatorId, out var uname) ? uname : null,
+                    CreatorAvatarUrl = n.CreatorAvatarUrl,
+                    CreatedAt        = n.CreatedAt,
+                    LikeCount        = n.LikeCount,
+                    ViewCount        = n.ViewCount,
+                    CommentCount     = n.CommentCount,
+                    IsLikedByMe      = n.IsLikedByMe,
+                    IsPaid           = n.IsPaid,
+                    HasAccess        = !n.IsPaid || n.HasAccess,
+                    Pricing          = n.IsPaid ? n.Pricing : null,
+                };
+            })
+            .ToList();
+
+        return new Response<TrendingFeedResponseDto>(new TrendingFeedResponseDto
+        {
+            Items      = items,
+            TotalCount = totalCount,
+            Page       = page,
+            PageSize   = pageSize
+        });
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
     //  CURSOR HELPERS
     // ─────────────────────────────────────────────────────────────────────────
+
 
     /// <summary>
     /// Cursor formatı: Base64( "yyyy-MM-ddTHH:mm:ss.fffffffZ|guid" )
