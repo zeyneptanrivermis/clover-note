@@ -80,6 +80,16 @@
             If not mutually following, a MessageRequest is created automatically.
             </summary>
         </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.FeedController.GetFeed(System.String,System.Int32)">
+            <summary>
+            Takip edilen kullanıcıların notlarını en yeniden eskiye, sayfalı olarak döner.
+            </summary>
+            <param name="cursor">
+            Önceki yanıttan gelen NextCursor değeri.
+            İlk istek için boş bırakın.
+            </param>
+            <param name="pageSize">Batch boyutu (varsayılan: 15, maks: 50).</param>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.SetPricing(CleanArchitecture.Core.DTOs.Payment.CreatePricingDto)">
             <summary>
             Kaynak sahibi (Note veya Repository) tarafından fiyatlandırma oluşturulur veya güncellenir.
