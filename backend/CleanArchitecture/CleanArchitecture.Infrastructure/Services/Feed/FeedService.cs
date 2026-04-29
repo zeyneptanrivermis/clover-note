@@ -177,6 +177,140 @@ public class FeedService : IFeedService
     }
 
     // ─────────────────────────────────────────────────────────────────────────
+    //  TRENDING FEED
+    // ─────────────────────────────────────────────────────────────────────────
+
+    public async Task<Response<TrendingFeedResponseDto>> GetTrendingFeedAsync(
+        FeedSortBy sortBy = FeedSortBy.Trending,
+        int? withinDays = 7,
+        int page = 1,
+        int pageSize = 20)
+    {
+        pageSize = Math.Clamp(pageSize, 1, 50);
+        if (withinDays.HasValue)
+            withinDays = Math.Clamp(withinDays.Value, 1, 3650);
+        page = Math.Max(page, 1);
+
+        var userId = _userContext.UserId;
+
+        // Sadece herkese açık, silinmemiş notlar
+        var baseQuery = _db.Notes
+            .Where(n =>
+                n.DeletedAt == null &&
+                n.Visibility == VisibilityType.Public);
+
+        // Zaman penceresi — null ise tüm zamanlar
+        if (withinDays.HasValue)
+        {
+            var cutoff = DateTime.UtcNow.AddDays(-withinDays.Value);
+            baseQuery = baseQuery.Where(n => n.Created >= cutoff);
+        }
+
+        // Toplam sayıyı çek (TotalPages için)
+        var totalCount = await baseQuery.CountAsync();
+
+        // Skor hesabını projection içinde yapıyoruz
+        // EF bunu SQL'e çevirir: ORDER BY (likes*2 + views) DESC
+        var scoredQuery = baseQuery.Select(n => new
+        {
+            n.Id,
+            n.Title,
+            n.Description,
+            n.FileUrl,
+            n.FileType,
+            n.Visibility,
+            n.RepositoryId,
+            RepositoryName    = n.Repository != null ? n.Repository.Name : null,
+            n.CreatorId,
+            CreatorName       = n.Creator.Name + " " + n.Creator.Surname,
+            CreatorAvatarUrl  = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
+            CreatedAt         = n.Created,
+            LikeCount         = n.Likes.Count(),
+            ViewCount         = n.Views.Count(),
+            CommentCount      = n.Comments.Count(c => c.DeletedAt == null),
+            IsLikedByMe       = n.Likes.Any(l => l.UserId == userId),
+            IsPaid = _db.ResourcePricings.Any(p =>
+                p.ResourceType == PaidResourceType.Note &&
+                p.ResourceId == n.Id &&
+                p.IsActive),
+            HasAccess = _db.PaidResourceAccesses.Any(a =>
+                a.UserId == userId &&
+                a.ResourceType == PaidResourceType.Note &&
+                a.ResourceId == n.Id &&
+                a.Status != PaidAccessStatus.Refunded),
+            Pricing = _db.ResourcePricings
+                .Where(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive)
+                .Select(p => new ResourcePricingDto
+                {
+                    Id            = p.Id,
+                    ResourceType  = p.ResourceType,
+                    ResourceId    = p.ResourceId,
+                    UnitAmount    = p.UnitAmount,
+                    Currency      = p.Currency,
+                    IsActive      = p.IsActive
+                })
+                .FirstOrDefault()
+        });
+
+        // Sıralama
+        var orderedQuery = sortBy switch
+        {
+            FeedSortBy.MostLiked  => scoredQuery.OrderByDescending(n => n.LikeCount)
+                                                 .ThenByDescending(n => n.CreatedAt),
+            FeedSortBy.MostViewed => scoredQuery.OrderByDescending(n => n.ViewCount)
+                                                 .ThenByDescending(n => n.CreatedAt),
+            _                     => scoredQuery.OrderByDescending(n => n.LikeCount * 2 + n.ViewCount)
+                                                 .ThenByDescending(n => n.CreatedAt)
+        };
+
+        var rawNotes = await orderedQuery
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        // Creator username'lerini toplu çek
+        var creatorIds   = rawNotes.Select(n => n.CreatorId).Distinct().ToList();
+        var usernameMap  = await (
+            from appUser in _db.AppUsers
+            join identity in _db.Users on appUser.IdentityId equals identity.Id
+            where creatorIds.Contains(appUser.Id)
+            select new { appUser.Id, identity.UserName }
+        ).ToDictionaryAsync(x => x.Id, x => x.UserName);
+
+        var items = rawNotes.Select(n => new FeedNoteDto
+        {
+            Id               = n.Id,
+            Title            = n.Title,
+            Description      = n.Description,
+            FileUrl          = n.FileUrl,
+            FileType         = n.FileType,
+            Visibility       = n.Visibility.ToString(),
+            RepositoryId     = n.RepositoryId,
+            RepositoryName   = n.RepositoryName,
+            CreatorId        = n.CreatorId,
+            CreatorName      = n.CreatorName?.Trim(),
+            CreatorUsername  = usernameMap.TryGetValue(n.CreatorId, out var uname) ? uname : null,
+            CreatorAvatarUrl = n.CreatorAvatarUrl,
+            CreatedAt        = n.CreatedAt,
+            LikeCount        = n.LikeCount,
+            ViewCount        = n.ViewCount,
+            CommentCount     = n.CommentCount,
+            IsLikedByMe      = n.IsLikedByMe,
+            IsPaid           = n.IsPaid,
+            HasAccess        = !n.IsPaid || n.HasAccess,
+            Pricing          = n.IsPaid ? n.Pricing : null,
+        }).ToList();
+
+        return new Response<TrendingFeedResponseDto>(new TrendingFeedResponseDto
+        {
+            Items      = items,
+            TotalCount = totalCount,
+            Page       = page,
+            PageSize   = pageSize
+        });
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
     //  CURSOR HELPERS
     // ─────────────────────────────────────────────────────────────────────────
 

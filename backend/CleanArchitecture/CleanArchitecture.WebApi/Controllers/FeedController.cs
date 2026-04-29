@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using CleanArchitecture.Core.Enums;
 using CleanArchitecture.Core.Interfaces.Feed;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -31,6 +32,24 @@ public class FeedController : ControllerBase
         [FromQuery] int pageSize = 15)
     {
         var result = await _feedService.GetFollowingFeedAsync(cursor, pageSize);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Global trending feed: son N günün en popüler herkese açık notlarını döner.
+    /// </summary>
+    /// <param name="sortBy">Sıralama türü: Trending (varsayılan), MostLiked, MostViewed.</param>
+    /// <param name="withinDays">Kaç günlük veri dahil edilsin (varsayılan: 7, maks: 3650). Boş bırakılırsa tüm zamanlar gösterilir.</param>
+    /// <param name="page">Sayfa numarası, 1'den başlar.</param>
+    /// <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>
+    [HttpGet("trending")]
+    public async Task<IActionResult> GetTrending(
+        [FromQuery] FeedSortBy sortBy = FeedSortBy.Trending,
+        [FromQuery] int? withinDays = 7,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var result = await _feedService.GetTrendingFeedAsync(sortBy, withinDays, page, pageSize);
         return Ok(result);
     }
 }

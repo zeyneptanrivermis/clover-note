@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using CleanArchitecture.Core.DTOs.Feed;
+using CleanArchitecture.Core.Enums;
 using CleanArchitecture.Core.Wrappers;
 
 namespace CleanArchitecture.Core.Interfaces.Feed;
@@ -15,4 +16,14 @@ public interface IFeedService
     /// </param>
     /// <param name="pageSize">Bir batch'te kaç not döneceği (varsayılan: 15, maks: 50).</param>
     Task<Response<FeedResponseDto>> GetFollowingFeedAsync(string? cursor, int pageSize = 15);
+
+    /// <summary>
+    /// Son <paramref name="withinDays"/> gün içindeki herkese açık notları,
+    /// seçilen sıralamaya göre sayfalı olarak döner.
+    /// </summary>
+    Task<Response<TrendingFeedResponseDto>> GetTrendingFeedAsync(
+        FeedSortBy sortBy = FeedSortBy.Trending,
+        int? withinDays = 7,
+        int page = 1,
+        int pageSize = 20);
 }
