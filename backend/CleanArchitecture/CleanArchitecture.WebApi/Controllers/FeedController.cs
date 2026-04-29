@@ -40,16 +40,20 @@ public class FeedController : ControllerBase
     /// </summary>
     /// <param name="sortBy">Sıralama türü: Trending (varsayılan), MostLiked, MostViewed.</param>
     /// <param name="withinDays">Kaç günlük veri dahil edilsin (varsayılan: 7, maks: 3650). Boş bırakılırsa tüm zamanlar gösterilir.</param>
+    /// <param name="minLikeCount">Minimum beğeni sayısı filtresi. Boş bırakılırsa filtre uygulanmaz.</param>
+    /// <param name="minViewCount">Minimum görüntüleme sayısı filtresi. Boş bırakılırsa filtre uygulanmaz.</param>
     /// <param name="page">Sayfa numarası, 1'den başlar.</param>
     /// <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>
     [HttpGet("trending")]
     public async Task<IActionResult> GetTrending(
         [FromQuery] FeedSortBy sortBy = FeedSortBy.Trending,
         [FromQuery] int? withinDays = 7,
+        [FromQuery] int? minLikeCount = null,
+        [FromQuery] int? minViewCount = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20)
     {
-        var result = await _feedService.GetTrendingFeedAsync(sortBy, withinDays, page, pageSize);
+        var result = await _feedService.GetTrendingFeedAsync(sortBy, withinDays, minLikeCount, minViewCount, page, pageSize);
         return Ok(result);
     }
 

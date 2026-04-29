@@ -24,6 +24,8 @@ public interface IFeedService
     Task<Response<TrendingFeedResponseDto>> GetTrendingFeedAsync(
         FeedSortBy sortBy = FeedSortBy.Trending,
         int? withinDays = 7,
+        int? minLikeCount = null,
+        int? minViewCount = null,
         int page = 1,
         int pageSize = 20);
 

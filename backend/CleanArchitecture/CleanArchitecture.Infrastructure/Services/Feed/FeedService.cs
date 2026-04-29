@@ -183,12 +183,18 @@ public class FeedService : IFeedService
     public async Task<Response<TrendingFeedResponseDto>> GetTrendingFeedAsync(
         FeedSortBy sortBy = FeedSortBy.Trending,
         int? withinDays = 7,
+        int? minLikeCount = null,
+        int? minViewCount = null,
         int page = 1,
         int pageSize = 20)
     {
         pageSize = Math.Clamp(pageSize, 1, 50);
         if (withinDays.HasValue)
             withinDays = Math.Clamp(withinDays.Value, 1, 3650);
+        if (minLikeCount.HasValue)
+            minLikeCount = Math.Max(minLikeCount.Value, 0);
+        if (minViewCount.HasValue)
+            minViewCount = Math.Max(minViewCount.Value, 0);
         page = Math.Max(page, 1);
 
         var userId = _userContext.UserId;
@@ -205,6 +211,14 @@ public class FeedService : IFeedService
             var cutoff = DateTime.UtcNow.AddDays(-withinDays.Value);
             baseQuery = baseQuery.Where(n => n.Created >= cutoff);
         }
+
+        // Minimum beğeni / görüntüleme filtreleri
+        // EF bunları SQL'e correlated subquery olarak çevirir:
+        //   WHERE (SELECT COUNT(*) FROM NoteLikes WHERE NoteId = n.Id) >= @minLikeCount
+        if (minLikeCount.HasValue)
+            baseQuery = baseQuery.Where(n => n.Likes.Count() >= minLikeCount.Value);
+        if (minViewCount.HasValue)
+            baseQuery = baseQuery.Where(n => n.Views.Count() >= minViewCount.Value);
 
         // Toplam sayıyı çek (TotalPages için)
         var totalCount = await baseQuery.CountAsync();
