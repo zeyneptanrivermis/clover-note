@@ -4,6 +4,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { CommunityService, CommunityCategoryOption } from '../community.service';
 import { AuthService } from '../../auth/auth.service';
 import { FollowService, UserSearchResultDto } from '../../../core/services/follow.service';
+import { PostService, PostDto, PostCommentDto, CreatePostDto, PostType } from '../../../core/services/post.service';
 
 @Component({
   selector: 'app-community-detail',
@@ -18,7 +19,32 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   isLoadingMembers = false;
   currentUserId = '';
 
-  activeTab: 'about' | 'members' | 'story' = 'about';
+  activeTab: 'posts' | 'about' | 'members' | 'story' = 'posts';
+
+  // Posts
+  posts: PostDto[] = [];
+  postsLoading = false;
+  postsPage = 1;
+  postsHasMore = false;
+  postsLoadingMore = false;
+
+  // Post compose
+  showPostCompose = false;
+  newPostTitle = '';
+  newPostContent = '';
+  newPostType: PostType = 0;
+  newPollQuestion = '';
+  newPollOptions: string[] = ['', ''];
+  newPollMultiple = false;
+  isCreatingPost = false;
+
+  // Post detail / comments
+  activePost: PostDto | null = null;
+  postComments: PostCommentDto[] = [];
+  commentsLoading = false;
+  commentDraft = '';
+  replyToComment: PostCommentDto | null = null;
+  submittingComment = false;
 
   // Story modal
   showStoryModal = false;
@@ -73,7 +99,8 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     public router: Router,
     private communityService: CommunityService,
     private authService: AuthService,
-    private followService: FollowService
+    private followService: FollowService,
+    private postService: PostService
   ) {
     this.currentUserId = this.authService.getUserId() || '';
   }
@@ -124,11 +151,204 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
         this.isLoading = false;
         this.community = res?.data ?? res;
         this.loadMembers();
+        this.loadPosts();
       },
       error: () => {
         this.isLoading = false;
       }
     });
+  }
+
+  // ── Posts ──────────────────────────────────────────────────────────────────
+
+  loadPosts(loadMore = false): void {
+    if (loadMore) {
+      if (this.postsLoadingMore || !this.postsHasMore) return;
+      this.postsPage++;
+      this.postsLoadingMore = true;
+    } else {
+      this.postsPage = 1;
+      this.postsLoading = true;
+    }
+
+    this.postService.getCommunityPosts(this.communityId, this.postsPage).subscribe({
+      next: (items) => {
+        this.posts = loadMore ? [...this.posts, ...items] : items;
+        this.postsHasMore = items.length >= 20;
+        this.postsLoading = false;
+        this.postsLoadingMore = false;
+      },
+      error: () => {
+        this.postsLoading = false;
+        this.postsLoadingMore = false;
+      }
+    });
+  }
+
+  openPostCompose(): void {
+    this.showPostCompose = true;
+    this.newPostTitle = '';
+    this.newPostContent = '';
+    this.newPostType = 0;
+    this.newPollQuestion = '';
+    this.newPollOptions = ['', ''];
+    this.newPollMultiple = false;
+  }
+
+  closePostCompose(): void {
+    this.showPostCompose = false;
+  }
+
+  addPollOption(): void {
+    if (this.newPollOptions.length < 6) this.newPollOptions.push('');
+  }
+
+  removePollOption(i: number): void {
+    if (this.newPollOptions.length > 2) this.newPollOptions.splice(i, 1);
+  }
+
+  submitPost(): void {
+    if (!this.newPostTitle.trim() || this.isCreatingPost) return;
+    if (this.newPostType === 0 && !this.newPostContent.trim()) return;
+    if (this.newPostType === 1) {
+      if (!this.newPollQuestion.trim()) return;
+      if (this.newPollOptions.filter(o => o.trim()).length < 2) return;
+    }
+
+    const dto: CreatePostDto = {
+      title: this.newPostTitle.trim(),
+      content: this.newPostType === 0 ? this.newPostContent.trim() : undefined,
+      communityId: this.communityId,
+      postType: this.newPostType,
+      poll: this.newPostType === 1 ? {
+        question: this.newPollQuestion.trim(),
+        isMultipleChoice: this.newPollMultiple,
+        options: this.newPollOptions.filter(o => o.trim())
+      } : undefined
+    };
+
+    this.isCreatingPost = true;
+    this.postService.create(dto).subscribe({
+      next: (post) => {
+        this.posts.unshift(post);
+        this.isCreatingPost = false;
+        this.showPostCompose = false;
+      },
+      error: () => { this.isCreatingPost = false; }
+    });
+  }
+
+  togglePostLike(post: PostDto): void {
+    this.postService.toggleLike(post.id).subscribe({
+      next: () => {
+        post.isLikedByMe = !post.isLikedByMe;
+        post.likeCount += post.isLikedByMe ? 1 : -1;
+      }
+    });
+  }
+
+  deletePost(post: PostDto): void {
+    this.postService.delete(post.id).subscribe({
+      next: () => {
+        this.posts = this.posts.filter(p => p.id !== post.id);
+        if (this.activePost?.id === post.id) this.activePost = null;
+      }
+    });
+  }
+
+  pinPost(post: PostDto): void {
+    const action = post.isPinned ? this.postService.unpin(post.id) : this.postService.pin(post.id);
+    action.subscribe({ next: () => { post.isPinned = !post.isPinned; } });
+  }
+
+  openPost(post: PostDto): void {
+    this.activePost = post;
+    this.commentDraft = '';
+    this.replyToComment = null;
+    this.loadComments(post.id);
+  }
+
+  closePost(): void {
+    this.activePost = null;
+    this.postComments = [];
+  }
+
+  loadComments(postId: string): void {
+    this.commentsLoading = true;
+    this.postService.getComments(postId).subscribe({
+      next: (comments) => {
+        this.postComments = comments;
+        this.commentsLoading = false;
+      },
+      error: () => { this.commentsLoading = false; }
+    });
+  }
+
+  submitComment(): void {
+    if (!this.activePost || !this.commentDraft.trim() || this.submittingComment) return;
+    this.submittingComment = true;
+    this.postService.addComment(this.activePost.id, {
+      content: this.commentDraft.trim(),
+      parentCommentId: this.replyToComment?.id
+    }).subscribe({
+      next: (comment) => {
+        if (this.replyToComment) {
+          const parent = this.postComments.find(c => c.id === this.replyToComment!.id);
+          if (parent) parent.replies = [...(parent.replies || []), comment];
+        } else {
+          this.postComments.push(comment);
+        }
+        this.activePost!.commentCount++;
+        this.commentDraft = '';
+        this.replyToComment = null;
+        this.submittingComment = false;
+      },
+      error: () => { this.submittingComment = false; }
+    });
+  }
+
+  setReplyTo(comment: PostCommentDto): void {
+    this.replyToComment = comment;
+  }
+
+  cancelReply(): void {
+    this.replyToComment = null;
+  }
+
+  toggleCommentLike(comment: PostCommentDto): void {
+    this.postService.toggleCommentLike(comment.id).subscribe({
+      next: () => {
+        comment.isLikedByMe = !comment.isLikedByMe;
+        comment.likeCount += comment.isLikedByMe ? 1 : -1;
+      }
+    });
+  }
+
+  voteOnPoll(post: PostDto, optionId: string): void {
+    if (!post.poll || post.poll.isExpired) return;
+    const dto = { optionIds: [optionId] };
+    this.postService.vote(post.id, dto).subscribe({
+      next: (updated) => {
+        const idx = this.posts.findIndex(p => p.id === updated.id);
+        if (idx !== -1) this.posts[idx] = updated;
+        if (this.activePost?.id === updated.id) this.activePost = updated;
+      }
+    });
+  }
+
+  getAuthorAvatar(authorName?: string, authorAvatarUrl?: string): string {
+    if (authorAvatarUrl) return authorAvatarUrl;
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName || 'U')}&background=10B981&color=fff&size=40`;
+  }
+
+  formatPostDate(dateStr: string): string {
+    const d = new Date(dateStr);
+    const diff = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
 
   loadMembers() {
