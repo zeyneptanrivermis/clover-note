@@ -89,6 +89,10 @@ export class SearchService {
       .set('pageSize', pageSize.toString());
     return this.http
       .get<ApiResponse<UserSearchResultDto[]>>(`${this.baseUrl}/users/search`, { headers: this.getHeaders(), params })
-      .pipe(map(res => res.data ?? []));
+      .pipe(map(res => (res.data ?? []).map(u => {
+        const s = u.followStatus as any;
+        const followStatus = s === 0 ? 'None' : s === 1 ? 'Pending' : s === 2 ? 'Following' : s === 3 ? 'Blocked' : s;
+        return { ...u, followStatus };
+      })));
   }
 }

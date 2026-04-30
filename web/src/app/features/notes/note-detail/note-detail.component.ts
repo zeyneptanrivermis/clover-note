@@ -207,11 +207,35 @@ export class NoteDetailComponent implements OnInit {
     this.isLoadingComments = true;
     this.http.get<any[]>(this.commentUrl, this.getHeaders()).subscribe({
       next: (res) => {
-        this.comments = res;
+        this.comments = this.buildCommentTree(res);
         this.isLoadingComments = false;
       },
       error: () => this.isLoadingComments = false
     });
+  }
+
+  private findTopLevelParent(commentId: string): any {
+    for (const c of this.comments) {
+      if (c.id === commentId) return c;
+      if (c.replies?.some((r: any) => r.id === commentId)) return c;
+    }
+    return null;
+  }
+
+  private buildCommentTree(flat: any[]): any[] {
+    const map = new Map<string, any>();
+    flat.forEach(c => map.set(c.id, { ...c, replies: [] }));
+    const roots: any[] = [];
+    map.forEach(c => {
+      if (c.parentCommentId) {
+        const parent = map.get(c.parentCommentId);
+        if (parent) parent.replies.push(c);
+        else roots.push(c);
+      } else {
+        roots.push(c);
+      }
+    });
+    return roots;
   }
 
   submitComment() {
@@ -223,13 +247,13 @@ export class NoteDetailComponent implements OnInit {
     this.http.post(this.commentUrl, body, this.getHeaders()).subscribe({
       next: (res: any) => {
         if (this.replyToComment) {
-          const parent = this.comments.find(c => c.id === this.replyToComment!.id);
-          if (parent) {
-            parent.replies = parent.replies ? [...parent.replies, res] : [res];
+          const topLevelParent = this.findTopLevelParent(this.replyToComment.id);
+          if (topLevelParent) {
+            topLevelParent.replies = [...(topLevelParent.replies ?? []), { ...res, replies: [] }];
           }
           this.replyToComment = null;
         } else {
-          this.comments.push(res);
+          this.comments.push({ ...res, replies: [] });
         }
         this.newCommentContent = '';
         this.isSubmittingComment = false;

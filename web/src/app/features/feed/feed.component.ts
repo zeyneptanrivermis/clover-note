@@ -57,6 +57,7 @@ export class FeedComponent implements OnInit {
   newPollOptions: string[] = ['', ''];
   newPollMultiple = false;
   isCreatingPost = false;
+  postComposeError = '';
 
   constructor(
     private feedService: FeedService,
@@ -236,6 +237,7 @@ export class FeedComponent implements OnInit {
     this.newPollQuestion = '';
     this.newPollOptions = ['', ''];
     this.newPollMultiple = false;
+    this.postComposeError = '';
   }
 
   closePostCompose(): void {
@@ -251,11 +253,21 @@ export class FeedComponent implements OnInit {
   }
 
   submitPost(): void {
+    this.postComposeError = '';
     if (!this.newPostTitle.trim() || this.isCreatingPost) return;
-    if (this.newPostType === 1 && !this.newPostContent.trim()) return;
+    if (this.newPostType === 1 && !this.newPostContent.trim()) {
+      this.postComposeError = 'Post content is required.';
+      return;
+    }
     if (this.newPostType === 2) {
-      if (!this.newPollQuestion.trim()) return;
-      if (this.newPollOptions.filter(o => o.trim()).length < 2) return;
+      if (!this.newPollQuestion.trim()) {
+        this.postComposeError = 'Poll question is required.';
+        return;
+      }
+      if (this.newPollOptions.filter(o => o.trim()).length < 2) {
+        this.postComposeError = 'At least 2 poll options are required.';
+        return;
+      }
     }
 
     this.isCreatingPost = true;
@@ -272,9 +284,11 @@ export class FeedComponent implements OnInit {
       next: () => {
         this.isCreatingPost = false;
         this.showPostCompose = false;
-        if (this.activeTab === 'following') this.loadFollowingFeed();
       },
-      error: () => { this.isCreatingPost = false; }
+      error: (err) => {
+        this.isCreatingPost = false;
+        this.postComposeError = err?.error?.message || 'Failed to create post. Please try again.';
+      }
     });
   }
 }

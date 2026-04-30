@@ -236,6 +236,7 @@
                     <span class="text-[9px] text-slate-300 uppercase">{{ formatDate(reply.created) }}</span>
                   </div>
                   <p class="text-slate-600 text-xs leading-relaxed">{{ reply.content }}</p>
+                  <button (click)="setReplyTo(reply)" class="text-[10px] font-bold text-green-600 hover:underline mt-0.5">Reply</button>
                 </div>
               </div>
             </div>

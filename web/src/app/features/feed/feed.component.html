@@ -275,6 +275,9 @@
       </div>
     </div>
 
+    <div *ngIf="postComposeError" class="px-8 pb-2">
+      <p class="text-xs font-medium text-rose-500 bg-rose-50 px-4 py-2.5 rounded-xl">{{ postComposeError }}</p>
+    </div>
     <div class="flex gap-3 px-8 pb-8">
       <button (click)="closePostCompose()"
         class="flex-1 py-3 border border-slate-200 text-slate-500 text-sm font-bold rounded-2xl hover:bg-slate-50 transition-colors">

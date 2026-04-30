@@ -82,12 +82,20 @@ export class DiscoveryComponent implements OnInit, OnDestroy {
     this.resetResults();
     this.router.navigate([], { queryParams: { q: query }, replaceUrl: true });
 
-    this.searchService.globalSearch(query).subscribe({
-      next: (res) => {
-        this.globalResult = res;
-        this.isLoadingGlobal = false;
-      },
-      error: () => { this.isLoadingGlobal = false; }
+    let pending = 3;
+    const done = () => { if (--pending === 0) this.isLoadingGlobal = false; };
+
+    this.searchService.searchUsers(query, 1, 5).subscribe({
+      next: (users) => { this.globalResult.users = users; done(); },
+      error: () => done()
+    });
+    this.searchService.searchNotes(query, 1, 5).subscribe({
+      next: (notes) => { this.globalResult.notes = notes; done(); },
+      error: () => done()
+    });
+    this.searchService.searchCommunities(query, 1, 5).subscribe({
+      next: (communities) => { this.globalResult.communities = communities; done(); },
+      error: () => done()
     });
   }
 
