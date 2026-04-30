@@ -28,6 +28,7 @@ const routes: Routes = [
         { path: 'profile', loadChildren: () => import('./features/profile/profile.module').then(m => m.ProfileModule) },
         { path: 'discovery', loadChildren: () => import('./features/discovery/discovery.module').then(m => m.DiscoveryModule) },
         { path: 'create-hub', loadChildren: () => import('./features/create-hub/create-hub.module').then(m => m.CreateHubModule) },
+        { path: 'messages', loadChildren: () => import('./features/messages/messages.module').then(m => m.MessagesModule) },
       ]
     }
 ];
