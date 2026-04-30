@@ -59,7 +59,7 @@ export class FeedComponent implements OnInit {
 
   selectTab(tab: string): void {
     if (this.activeTab === tab) return;
-    this.activeTab = tab;
+    this.activeTab = tab as FeedTab;
     if (tab === 'trending' && this.trendingNotes.length === 0) this.loadTrendingFeed();
     if (tab === 'for-you' && this.forYouNotes.length === 0) this.loadForYouFeed();
   }
