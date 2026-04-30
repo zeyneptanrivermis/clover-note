@@ -112,6 +112,16 @@ namespace CleanArchitecture.WebApi.Controllers.Community
         }
 
         /// <summary>
+        /// Search communities by name, description or tags.
+        /// </summary>
+        [HttpGet("search")]
+        public async Task<IActionResult> Search([FromQuery] string query, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+        {
+            var result = await _communityService.SearchCommunitiesAsync(query, pageNumber, pageSize);
+            return Ok(result);
+        }
+
+        /// <summary>
         /// Upload an image for a community (PP or Banner).
         /// </summary>
         [HttpPost("upload")]

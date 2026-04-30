@@ -143,4 +143,11 @@ public class NotesController : ControllerBase
             return BadRequest(result);
         return Ok(result);
     }
+
+    [HttpGet("search")]
+    public async Task<IActionResult> Search([FromQuery] string query, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+    {
+        var result = await _noteService.SearchNotesAsync(query, pageNumber, pageSize);
+        return Ok(result);
+    }
 }

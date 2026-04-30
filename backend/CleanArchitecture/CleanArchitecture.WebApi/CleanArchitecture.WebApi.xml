@@ -44,6 +44,11 @@
             Post or update the community story (owner/admin/moderator only). Story expires after 24h automatically.
             </summary>
         </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.Search(System.String,System.Int32,System.Int32)">
+            <summary>
+            Search communities by name, description or tags.
+            </summary>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.UploadImage(Microsoft.AspNetCore.Http.IFormFile)">
             <summary>
             Upload an image for a community (PP or Banner).
@@ -90,14 +95,50 @@
             </param>
             <param name="pageSize">Batch boyutu (varsayılan: 15, maks: 50).</param>
         </member>
-        <member name="M:CleanArchitecture.WebApi.Controllers.FeedController.GetTrending(CleanArchitecture.Core.Enums.FeedSortBy,System.Nullable{System.Int32},System.Int32,System.Int32)">
+        <member name="M:CleanArchitecture.WebApi.Controllers.FeedController.GetTrending(CleanArchitecture.Core.Enums.FeedSortBy,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Nullable{System.Int32},System.Int32,System.Int32)">
             <summary>
             Global trending feed: son N günün en popüler herkese açık notlarını döner.
             </summary>
             <param name="sortBy">Sıralama türü: Trending (varsayılan), MostLiked, MostViewed.</param>
             <param name="withinDays">Kaç günlük veri dahil edilsin (varsayılan: 7, maks: 3650). Boş bırakılırsa tüm zamanlar gösterilir.</param>
+            <param name="minLikeCount">Minimum beğeni sayısı filtresi. Boş bırakılırsa filtre uygulanmaz.</param>
+            <param name="minViewCount">Minimum görüntüleme sayısı filtresi. Boş bırakılırsa filtre uygulanmaz.</param>
             <param name="page">Sayfa numarası, 1'den başlar.</param>
             <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.FeedController.GetForYou(System.Int32,System.Int32)">
+            <summary>
+            "For You" feed: kullanıcının geçmiş beğenilerine dayalı kişisel öneriler.
+            Tag benzerliği, sevilen creator'lar ve co-liker sinyalleri birleştirilerek skorlanır.
+            Hiç beğeni yoksa son 30 günün trending notlarına fallback yapar.
+            </summary>
+            <param name="page">Sayfa numarası, 1'den başlar.</param>
+            <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Notes.NoteBookmarkController.BookmarkNote(System.Guid)">
+            <summary>
+            Bookmark a note
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Notes.NoteBookmarkController.RemoveBookmark(System.Guid)">
+            <summary>
+            Remove bookmark from a note
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Notes.NoteBookmarkController.IsBookmarked(System.Guid)">
+            <summary>
+            Check if a note is bookmarked by current user
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Notes.NoteBookmarkController.GetMyBookmarks(System.Int32,System.Int32)">
+            <summary>
+            Get user's bookmarked notes
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Notes.NoteBookmarkController.GetBookmarkCount(System.Guid)">
+            <summary>
+            Get bookmark count for a note
+            </summary>
         </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.SetPricing(CleanArchitecture.Core.DTOs.Payment.CreatePricingDto)">
             <summary>
@@ -132,6 +173,92 @@
         <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.GetAccessListForResource(CleanArchitecture.Core.Enums.PaidResourceType,System.Guid)">
             <summary>
             Sadece kaynak sahibinin görebileceği, o kaynağa erişim yetkisi olan kişileri listeler.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.Create(CleanArchitecture.Core.Interfaces.Posts.CreatePollStandaloneDto)">
+            <summary>
+            Yeni bir anket oluşturur.
+            CommunityId null bırakılırsa kişisel anket olur.
+            EndsAt null bırakılırsa anket süresiz açık kalır.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.GetById(System.Guid)">
+            <summary>Tek bir anketi tüm seçenek ve oy bilgileriyle döner.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.GetCommunityPolls(System.Guid,System.Int32,System.Int32)">
+            <summary>Bir community'nin anketlerini sayfalı döner.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.GetUserPolls(System.Guid,System.Int32,System.Int32)">
+            <summary>Bir kullanıcının oluşturduğu kişisel anketleri döner.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.Vote(System.Guid,CleanArchitecture.Core.DTOs.Posts.VotePollDto)">
+            <summary>
+            Ankete oy kullan ya da mevcut oyunu geri al (toggle).
+            IsMultipleChoice = false ise OptionIds tek eleman içermeli.
+            Kapalı (EndsAt geçmiş) ankete oy verilemez.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.Close(System.Guid)">
+            <summary>
+            Anketi erken kapat (EndsAt = şimdi).
+            Sadece anket sahibi veya community admin/moderatör yapabilir.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.Delete(System.Guid)">
+            <summary>Anketi ve bağlı postunu siler.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.Create(CleanArchitecture.Core.DTOs.Posts.CreatePostDto)">
+            <summary>
+            Yeni bir post oluşturur. PostType=Poll ise Poll alanı doldurulmalıdır.
+            CommunityId null bırakılırsa kişisel post olur.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.Update(System.Guid,CleanArchitecture.Core.DTOs.Posts.UpdatePostDto)">
+            <summary>Mevcut postu günceller (sadece sahip).</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.Delete(System.Guid)">
+            <summary>Postu siler (sahip veya community admin/moderatör).</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.GetById(System.Guid)">
+            <summary>Tek bir postu döner.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.GetCommunityPosts(System.Guid,System.Int32,System.Int32)">
+            <summary>Bir community'nin postlarını sayfalı döner (sabitlenmiş önce).</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.GetUserPosts(System.Guid,System.Int32,System.Int32)">
+            <summary>Bir kullanıcının kişisel postlarını döner.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.Like(System.Guid)">
+            <summary>Beğen / beğeniyi kaldır (toggle).</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.Pin(System.Guid)">
+            <summary>Postu sabitle (admin/moderatör).</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.Unpin(System.Guid)">
+            <summary>Pini kaldır (admin/moderatör).</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.AddComment(System.Guid,CleanArchitecture.Core.DTOs.Posts.CreatePostCommentDto)">
+            <summary>Posta yorum ekler. ParentCommentId ile reply yapılır.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.GetComments(System.Guid)">
+            <summary>Posttaki tüm yorumları (replies dahil) döner.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.DeleteComment(System.Guid)">
+            <summary>Yorumu siler.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.LikeComment(System.Guid)">
+            <summary>Yorumu beğen / beğeniyi kaldır.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.Vote(System.Guid,CleanArchitecture.Core.DTOs.Posts.VotePollDto)">
+            <summary>
+            Ankete oy kullanır. Aynı seçeneğe tekrar oy vermek iptal eder (toggle).
+            IsMultipleChoice=false ise OptionIds tek eleman içermeli.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Search.SearchController.GlobalSearch(System.String)">
+            <summary>
+            Perform a global search across Users, Communities, and Notes.
+            Returns up to 5 results per category.
             </summary>
         </member>
         <member name="T:CleanArchitecture.WebApi.Services.SignalRNotifier">

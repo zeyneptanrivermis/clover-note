@@ -51,4 +51,7 @@ public class Note : AuditableEntity, ISoftDeletable
 
     public ICollection<Comment> Comments { get; set; }
         = new List<Comment>();
+
+    public ICollection<NoteBookmark> Bookmarks { get; set; }
+        = new List<NoteBookmark>();
 }

@@ -20,5 +20,6 @@ namespace CleanArchitecture.Core.Interfaces.Notes
         Task<Response<List<NoteListDto>>> GetUserNotesAsync(Guid targetUserId);
         Task<Response<List<NoteListDto>>> GetLikedNotesAsync();
         Task<Response<List<NoteListDto>>> GetRepositoryNotesAsync(Guid repositoryId);
+        Task<PagedResponse<NoteListDto>> SearchNotesAsync(string query, int pageNumber, int pageSize);
     }
 }
