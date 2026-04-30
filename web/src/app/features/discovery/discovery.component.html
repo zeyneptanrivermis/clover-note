@@ -1,180 +1,208 @@
 <div class="flex-1 flex flex-col bg-slate-50/40">
 
-    <!-- Sticky top bar -->
-    <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
-      <div class="max-w-5xl mx-auto px-6 h-[52px] flex items-center">
-        <h1 class="text-sm font-bold text-slate-900">Discover People</h1>
-      </div>
+  <!-- Sticky top bar -->
+  <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
+    <div class="max-w-3xl mx-auto px-6 h-[52px] flex items-center">
+      <h1 class="text-sm font-bold text-slate-900">Discover</h1>
+    </div>
+  </div>
+
+  <div class="max-w-3xl mx-auto px-6 py-5 w-full space-y-4">
+
+    <!-- Search input -->
+    <div class="relative">
+      <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="onQueryChange()"
+        placeholder="Search notes, people, communities..."
+        class="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-500/10 transition-all placeholder:text-slate-300 shadow-sm" />
+      <button *ngIf="searchQuery" (click)="searchQuery = ''; onQueryChange()"
+        class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
     </div>
 
-    <div class="max-w-5xl mx-auto px-6 py-5 flex gap-6 items-start w-full">
+    <!-- Tabs (shown after first search) -->
+    <div *ngIf="hasSearched" class="flex gap-1 border-b border-slate-100">
+      <button (click)="selectTab('all')"
+        class="px-4 py-2.5 text-xs font-bold transition-colors border-b-2 -mb-px"
+        [ngClass]="activeTab === 'all' ? 'border-green-500 text-green-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
+        All
+      </button>
+      <button (click)="selectTab('notes')"
+        class="px-4 py-2.5 text-xs font-bold transition-colors border-b-2 -mb-px"
+        [ngClass]="activeTab === 'notes' ? 'border-green-500 text-green-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
+        Notes
+      </button>
+      <button (click)="selectTab('people')"
+        class="px-4 py-2.5 text-xs font-bold transition-colors border-b-2 -mb-px"
+        [ngClass]="activeTab === 'people' ? 'border-green-500 text-green-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
+        People
+      </button>
+      <button (click)="selectTab('communities')"
+        class="px-4 py-2.5 text-xs font-bold transition-colors border-b-2 -mb-px"
+        [ngClass]="activeTab === 'communities' ? 'border-green-500 text-green-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
+        Communities
+      </button>
+    </div>
 
-      <!-- LEFT: Search + Results -->
-      <div class="flex-1 min-w-0">
+    <!-- Loading -->
+    <div *ngIf="isLoadingGlobal || isLoadingTab" class="flex justify-center py-12">
+      <div class="w-6 h-6 border-2 border-slate-200 border-t-green-500 rounded-full animate-spin"></div>
+    </div>
 
-        <!-- Search box -->
-        <div class="relative mb-4">
-          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-          <input
-            type="text"
-            [(ngModel)]="searchQuery"
-            (ngModelChange)="onQueryChange()"
-            placeholder="Search by name or username..."
-            class="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-sm
-                   focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-400 transition-all
-                   placeholder:text-slate-400 shadow-[0_1px_4px_rgba(0,0,0,0.04)]" />
-          <div *ngIf="isLoading" class="absolute inset-y-0 right-0 pr-3.5 flex items-center">
-            <div class="w-3.5 h-3.5 border-2 border-green-500 border-t-transparent rounded-full animate-spin"></div>
-          </div>
-          <button *ngIf="searchQuery && !isLoading" (click)="searchQuery = ''; results = []; hasSearched = false"
-            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-300 hover:text-slate-500 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+    <!-- Empty state -->
+    <div *ngIf="!hasSearched && !isLoadingGlobal" class="text-center py-16">
+      <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </div>
+      <p class="text-sm font-semibold text-slate-400">Search for notes, people, or communities</p>
+      <p class="text-xs text-slate-300 mt-1">Type at least 2 characters to start</p>
+    </div>
+
+    <div *ngIf="hasSearched && !isLoadingGlobal && !isLoadingTab" class="space-y-6">
+
+      <!-- No results -->
+      <div *ngIf="totalResults === 0 && activeTab === 'all'"
+        class="text-center py-12">
+        <p class="text-sm font-semibold text-slate-400">No results for "{{ searchQuery }}"</p>
+        <p class="text-xs text-slate-300 mt-1">Try a different keyword</p>
+      </div>
+
+      <!-- NOTES section -->
+      <div *ngIf="displayNotes.length > 0" class="space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Notes</p>
+          <button *ngIf="activeTab === 'all'" (click)="selectTab('notes')"
+            class="text-xs font-semibold text-green-600 hover:underline">
+            See all
           </button>
         </div>
 
-        <!-- Error -->
-        <div *ngIf="errorMessage" class="mb-3 px-4 py-2.5 bg-red-50 text-red-600 text-xs font-medium rounded-xl border border-red-100">
-          {{ errorMessage }}
-        </div>
-
-        <!-- Initial state -->
-        <div *ngIf="!hasSearched && !isLoading"
-          class="bg-white rounded-xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] overflow-hidden">
-          <div class="py-14 px-8 text-center">
-            <div class="w-12 h-12 bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
-              <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-            </div>
-            <p class="text-sm font-semibold text-slate-700">Find people you know</p>
-            <p class="text-xs text-slate-400 mt-1.5 max-w-[220px] mx-auto leading-relaxed">Search by name or username to find classmates and follow their notes.</p>
-          </div>
-        </div>
-
-        <!-- No results -->
-        <div *ngIf="hasSearched && !isLoading && results.length === 0"
-          class="bg-white rounded-xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] py-12 text-center">
-          <div class="w-10 h-10 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-3">
-            <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-          <p class="text-sm font-semibold text-slate-600">No one found for "<span class="text-green-600">{{ searchQuery }}</span>"</p>
-          <p class="text-xs text-slate-400 mt-1">Try a different name or username.</p>
-        </div>
-
-        <!-- Results -->
-        <div *ngIf="results.length > 0">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">
-            {{ results.length }} result{{ results.length !== 1 ? 's' : '' }}
-          </p>
-          <div class="bg-white rounded-xl border border-slate-100/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] overflow-hidden">
-            <div *ngFor="let user of results; let last = last"
-              (click)="goToProfile(user)"
-              class="group flex items-center gap-3.5 px-4 py-3 cursor-pointer transition-colors hover:bg-slate-50/80"
-              [class.border-b]="!last"
-              [class.border-slate-100]="!last">
-
-              <!-- Avatar -->
-              <div class="relative flex-shrink-0">
-                <img [src]="getAvatarUrl(user)" [alt]="user.fullName"
-                  class="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-100 group-hover:ring-green-100 transition-all" />
-                <div *ngIf="user.followStatus === 'Following'"
-                  class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
-                  <svg class="w-2 h-2 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                  </svg>
+        <div class="space-y-2">
+          <div *ngFor="let note of displayNotes"
+            (click)="goToNote(note)"
+            class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm cursor-pointer hover:border-green-200 hover:shadow-md transition-all">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="px-1.5 py-0.5 bg-slate-100 text-slate-500 text-[9px] font-bold rounded uppercase">
+                    {{ getFileTypeLabel(note.fileType) }}
+                  </span>
+                  <h3 class="text-sm font-semibold text-slate-800 truncate">{{ note.title }}</h3>
+                </div>
+                <p *ngIf="note.description" class="text-xs text-slate-500 line-clamp-2 mb-2">{{ note.description }}</p>
+                <div class="flex items-center gap-3">
+                  <div class="flex items-center gap-1.5 cursor-pointer" (click)="$event.stopPropagation(); goToProfile({ id: note.creatorId, fullName: note.creatorName || '', userName: note.creatorUsername || '', followStatus: 'None', avatarUrl: note.creatorAvatarUrl })">
+                    <img [src]="getAvatarUrl(note.creatorName, note.creatorAvatarUrl)"
+                      class="w-4 h-4 rounded-full object-cover" />
+                    <span class="text-[11px] text-slate-400">{{ note.creatorUsername || note.creatorName }}</span>
+                  </div>
+                  <span class="text-[11px] text-slate-300">·</span>
+                  <span class="text-[11px] text-slate-400 flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                    {{ note.likeCount }}
+                  </span>
+                  <span class="text-[11px] text-slate-400 flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                    {{ note.viewCount }}
+                  </span>
+                </div>
+                <div *ngIf="note.tags?.length" class="flex flex-wrap gap-1 mt-2">
+                  <span *ngFor="let tag of note.tags.slice(0, 4)"
+                    class="px-2 py-0.5 bg-slate-50 text-slate-500 text-[10px] font-medium rounded-full border border-slate-100">
+                    #{{ tag }}
+                  </span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-              <!-- Info -->
-              <div class="flex-1 min-w-0">
-                <p class="text-sm font-semibold text-slate-800 truncate group-hover:text-slate-900">{{ user.fullName }}</p>
-                <p class="text-[11px] text-slate-400 truncate mt-0.5">{{ user.userName ? '@' + user.userName : '' }}</p>
+      <!-- PEOPLE section -->
+      <div *ngIf="displayUsers.length > 0" class="space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">People</p>
+          <button *ngIf="activeTab === 'all'" (click)="selectTab('people')"
+            class="text-xs font-semibold text-green-600 hover:underline">
+            See all
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+          <div *ngFor="let user of displayUsers; let last = last"
+            class="flex items-center justify-between px-5 py-3.5 cursor-pointer hover:bg-slate-50 transition-colors"
+            [class.border-b]="!last" [class.border-slate-50]="!last"
+            (click)="goToProfile(user)">
+            <div class="flex items-center gap-3 min-w-0">
+              <img [src]="getAvatarUrl(user.fullName, user.avatarUrl)"
+                class="w-9 h-9 rounded-full object-cover flex-shrink-0" />
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-800 truncate">{{ user.fullName }}</p>
+                <p class="text-xs text-slate-400 truncate">&#64;{{ user.userName }}</p>
               </div>
-
-              <!-- Follow button -->
-              <button
-                (click)="toggleFollow($event, user)"
-                [disabled]="user.followStatus === 'Pending'"
-                [ngClass]="getFollowClasses(user)"
-                class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all flex-shrink-0 active:scale-95">
-                {{ getFollowLabel(user) }}
-              </button>
-
-              <!-- Chevron -->
-              <svg class="w-3.5 h-3.5 text-slate-200 group-hover:text-slate-400 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-
             </div>
+            <button *ngIf="user.id !== currentUser?.id"
+              (click)="toggleFollow($event, user)"
+              class="ml-3 flex-shrink-0 px-3 py-1.5 text-xs font-bold rounded-xl transition-all"
+              [ngClass]="getFollowClasses(user)">
+              {{ getFollowLabel(user) }}
+            </button>
           </div>
         </div>
-
       </div>
 
-      <!-- RIGHT: Sidebar -->
-      <div class="w-60 flex-shrink-0 space-y-3 hidden lg:block">
-
-        <!-- How it works -->
-        <div class="bg-white rounded-2xl border border-slate-100/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] p-4">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3.5">How it works</p>
-          <ol class="space-y-2.5">
-            <li class="flex items-start gap-2.5">
-              <span class="w-4 h-4 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[9px] font-black">1</span>
-              <p class="text-xs text-slate-500 leading-relaxed">Search by name or username</p>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-4 h-4 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[9px] font-black">2</span>
-              <p class="text-xs text-slate-500 leading-relaxed">Click a result to view their profile</p>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-4 h-4 bg-green-500/10 text-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[9px] font-black">3</span>
-              <p class="text-xs text-slate-500 leading-relaxed">Follow to see their notes in your feed</p>
-            </li>
-          </ol>
+      <!-- COMMUNITIES section -->
+      <div *ngIf="displayCommunities.length > 0" class="space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Communities</p>
+          <button *ngIf="activeTab === 'all'" (click)="selectTab('communities')"
+            class="text-xs font-semibold text-green-600 hover:underline">
+            See all
+          </button>
         </div>
 
-        <!-- Follow status -->
-        <div class="bg-white rounded-2xl border border-slate-100/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] p-4">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3.5">Follow Status</p>
-          <div class="space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-gradient-to-r from-green-500 to-emerald-500 text-white">Follow</span>
-              <span class="text-[11px] text-slate-400">Not yet following</span>
+        <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+          <div *ngFor="let community of displayCommunities; let last = last"
+            class="flex items-center justify-between px-5 py-3.5 cursor-pointer hover:bg-slate-50 transition-colors"
+            [class.border-b]="!last" [class.border-slate-50]="!last"
+            (click)="goToCommunity(community)">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center overflow-hidden flex-shrink-0">
+                <img *ngIf="community.avatarUrl" [src]="community.avatarUrl" class="w-full h-full object-cover" />
+                <span *ngIf="!community.avatarUrl" class="text-white text-sm font-bold">{{ community.name?.charAt(0) }}</span>
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-800 truncate">{{ community.name }}</p>
+                <p class="text-xs text-slate-400">{{ community.memberCount }} members</p>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-amber-50 text-amber-600 border border-amber-200">Requested</span>
-              <span class="text-[11px] text-slate-400">Pending approval</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-slate-100 text-slate-500 border border-slate-200">Unfollow</span>
-              <span class="text-[11px] text-slate-400">Currently following</span>
-            </div>
+            <span class="ml-3 flex-shrink-0 px-2 py-0.5 text-[10px] font-bold rounded-full uppercase"
+              [ngClass]="(community.visibility === 'Private' || community.visibility === 2) ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600'">
+              {{ (community.visibility === 'Private' || community.visibility === 2) ? 'Private' : 'Public' }}
+            </span>
           </div>
         </div>
-
-        <!-- Private profiles note -->
-        <div class="bg-slate-900 rounded-2xl p-4 text-white">
-          <div class="flex items-center gap-2 mb-2">
-            <svg class="w-3.5 h-3.5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            <p class="text-xs font-bold">Private accounts</p>
-          </div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            Some profiles are private. Send a follow request — they'll approve you to see their notes.
-          </p>
-        </div>
-
       </div>
+
+      <!-- Tab-specific empty state -->
+      <div *ngIf="activeTab !== 'all' && displayNotes.length === 0 && displayUsers.length === 0 && displayCommunities.length === 0"
+        class="text-center py-10">
+        <p class="text-sm text-slate-400">No {{ activeTab }} found for "{{ searchQuery }}"</p>
+      </div>
+
     </div>
 
+  </div>
 </div>
