@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { ProfileService, UserProfile } from '../../core/services/profile.service';
 import { AuthService } from '../../features/auth/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { MessagingService } from '../../core/services/messaging.service';
 import { FollowService } from '../../core/services/follow.service';
 import { CommunityService } from '../../features/community/community.service';
 
@@ -15,6 +16,7 @@ import { CommunityService } from '../../features/community/community.service';
 export class SidebarComponent implements OnInit {
   profile: UserProfile | null = null;
   unreadCount = 0;
+  unreadMessageCount = 0;
   pendingCount = 0;
   communityInviteCount = 0;
 
@@ -22,6 +24,7 @@ export class SidebarComponent implements OnInit {
     private profileService: ProfileService,
     private authService: AuthService,
     private notificationService: NotificationService,
+    private messagingService: MessagingService,
     private followService: FollowService,
     private communityService: CommunityService,
     private router: Router
@@ -32,6 +35,8 @@ export class SidebarComponent implements OnInit {
       this.profileService.userProfile$.subscribe(p => { this.profile = p; });
       this.notificationService.unreadCount$.subscribe(c => { this.unreadCount = c; });
       this.notificationService.getUnreadCount().subscribe();
+      this.messagingService.unreadCount$.subscribe(c => { this.unreadMessageCount = c; });
+      this.messagingService.getConversations().subscribe();
       this.followService.getPendingRequests().subscribe({
         next: (res) => { this.pendingCount = res.data?.length ?? 0; }
       });
