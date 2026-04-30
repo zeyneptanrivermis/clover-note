@@ -44,6 +44,11 @@
             Post or update the community story (owner/admin/moderator only). Story expires after 24h automatically.
             </summary>
         </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.Search(System.String,System.Int32,System.Int32)">
+            <summary>
+            Search communities by name, description or tags.
+            </summary>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.UploadImage(Microsoft.AspNetCore.Http.IFormFile)">
             <summary>
             Upload an image for a community (PP or Banner).
@@ -145,6 +150,38 @@
             Sadece kaynak sahibinin görebileceği, o kaynağa erişim yetkisi olan kişileri listeler.
             </summary>
         </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.Create(CleanArchitecture.Core.Interfaces.Posts.CreatePollStandaloneDto)">
+            <summary>
+            Yeni bir anket oluşturur.
+            CommunityId null bırakılırsa kişisel anket olur.
+            EndsAt null bırakılırsa anket süresiz açık kalır.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.GetById(System.Guid)">
+            <summary>Tek bir anketi tüm seçenek ve oy bilgileriyle döner.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.GetCommunityPolls(System.Guid,System.Int32,System.Int32)">
+            <summary>Bir community'nin anketlerini sayfalı döner.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.GetUserPolls(System.Guid,System.Int32,System.Int32)">
+            <summary>Bir kullanıcının oluşturduğu kişisel anketleri döner.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.Vote(System.Guid,CleanArchitecture.Core.DTOs.Posts.VotePollDto)">
+            <summary>
+            Ankete oy kullan ya da mevcut oyunu geri al (toggle).
+            IsMultipleChoice = false ise OptionIds tek eleman içermeli.
+            Kapalı (EndsAt geçmiş) ankete oy verilemez.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.Close(System.Guid)">
+            <summary>
+            Anketi erken kapat (EndsAt = şimdi).
+            Sadece anket sahibi veya community admin/moderatör yapabilir.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PollsController.Delete(System.Guid)">
+            <summary>Anketi ve bağlı postunu siler.</summary>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Posts.PostsController.Create(CleanArchitecture.Core.DTOs.Posts.CreatePostDto)">
             <summary>
             Yeni bir post oluşturur. PostType=Poll ise Poll alanı doldurulmalıdır.
@@ -191,6 +228,12 @@
             <summary>
             Ankete oy kullanır. Aynı seçeneğe tekrar oy vermek iptal eder (toggle).
             IsMultipleChoice=false ise OptionIds tek eleman içermeli.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Search.SearchController.GlobalSearch(System.String)">
+            <summary>
+            Perform a global search across Users, Communities, and Notes.
+            Returns up to 5 results per category.
             </summary>
         </member>
         <member name="T:CleanArchitecture.WebApi.Services.SignalRNotifier">

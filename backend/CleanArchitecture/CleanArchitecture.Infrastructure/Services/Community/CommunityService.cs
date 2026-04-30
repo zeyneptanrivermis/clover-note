@@ -357,6 +357,59 @@ namespace CleanArchitecture.Infrastructure.Services.Community
             return new Response<bool>(true);
         }
 
+        public async Task<PagedResponse<CommunityDto>> SearchCommunitiesAsync(string query, int pageNumber, int pageSize)
+        {
+            var userId = _userContext.UserId;
+
+            if (string.IsNullOrWhiteSpace(query))
+                return new PagedResponse<CommunityDto>(new List<CommunityDto>(), pageNumber, pageSize);
+
+            var searchTerm = query.Trim();
+
+            var baseQuery = _dbContext.Communities
+                .Where(c => c.IsActive && c.DeletedAt == null)
+                .Where(c => c.Visibility != VisibilityType.Private)
+                .Where(c => EF.Functions.ILike(c.Name, $"%{searchTerm}%") || 
+                            EF.Functions.ILike(c.Description, $"%{searchTerm}%") ||
+                            _dbContext.CommunityTags.Any(ct => ct.CommunityId == c.Id && EF.Functions.ILike(ct.Tag.Name, $"%{searchTerm}%")));
+
+            var communities = await baseQuery
+                .OrderByDescending(c => c.Created)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .Select(c => new CommunityDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Description = c.Description,
+                    AvatarUrl = c.AvatarUrl,
+                    BannerUrl = c.BannerUrl,
+                    StoryUrl = c.StoryUrl,
+                    CategoryId = (int)c.Category,
+                    Category = c.Category.ToString(),
+                    Visibility = c.Visibility.ToString(),
+                    MemberCount = c.MemberCount,
+                    OwnerId = c.OwnerId,
+                    OwnerName = (c.Owner != null) ? c.Owner.Name + " " + c.Owner.Surname : null,
+                    IsJoined = _dbContext.CommunityMembers.Any(m => m.CommunityId == c.Id && m.UserId == userId),
+                    UserRole = (int?)_dbContext.CommunityMembers
+                        .Where(m => m.CommunityId == c.Id && m.UserId == userId)
+                        .Select(m => m.Role)
+                        .FirstOrDefault()
+                })
+                .ToListAsync();
+
+            var dtos = communities.ToList();
+            foreach (var d in dtos)
+            {
+                d.AvatarUrl = await SignUrl(d.AvatarUrl);
+                d.BannerUrl = await SignUrl(d.BannerUrl);
+                d.StoryUrl = await SignUrl(d.StoryUrl);
+            }
+
+            return new PagedResponse<CommunityDto>(dtos, pageNumber, pageSize);
+        }
+
         public async Task<Response<string>> UploadImageAsync(IFormFile file)
         {
             try

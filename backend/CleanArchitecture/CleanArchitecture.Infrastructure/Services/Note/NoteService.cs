@@ -809,4 +809,78 @@ public class NoteService : INoteService
 
         return new Response<List<NoteListDto>>(notes);
     }
+
+    public async Task<PagedResponse<NoteListDto>> SearchNotesAsync(string query, int pageNumber, int pageSize)
+    {
+        var currentUserId = _userContext.UserId;
+
+        if (string.IsNullOrWhiteSpace(query))
+            return new PagedResponse<NoteListDto>(new List<NoteListDto>(), pageNumber, pageSize);
+
+        var searchTerm = query.Trim();
+
+        var sharedNoteIds = await _dbContext.NotePermissions
+            .Where(np => np.InvitedUserId == currentUserId)
+            .Select(np => np.NoteId)
+            .ToListAsync();
+
+        var followingUserIds = await _dbContext.Follows
+            .Where(f => f.FollowerId == currentUserId && f.Status == FollowStatus.Following)
+            .Select(f => f.FollowingId)
+            .ToListAsync();
+
+        var accessibleRepositoryIds = await _dbContext.RepositoryMembers
+            .Where(m => m.UserId == currentUserId)
+            .Select(m => m.RepositoryId)
+            .ToListAsync();
+
+        var baseQuery = _dbContext.Notes
+            .Where(n => n.DeletedAt == null)
+            .Where(n =>
+                (n.Visibility == VisibilityType.Public ||
+                n.CreatorId == currentUserId ||
+                (n.Visibility == VisibilityType.FollowersOnly && followingUserIds.Contains(n.CreatorId)) ||
+                (n.Visibility == VisibilityType.Shared && sharedNoteIds.Contains(n.Id)))
+                &&
+                (n.RepositoryId == null ||
+                n.Repository.Visibility == VisibilityType.Public ||
+                accessibleRepositoryIds.Contains(n.RepositoryId.Value))
+            )
+            .Where(n => EF.Functions.ILike(n.Title, $"%{searchTerm}%") ||
+                        (n.Description != null && EF.Functions.ILike(n.Description, $"%{searchTerm}%")) ||
+                        n.Tags.Any(nt => EF.Functions.ILike(nt.Tag.Name, $"%{searchTerm}%")));
+
+        var notes = await baseQuery
+            .Include(n => n.Repository)
+            .Include(n => n.Creator)
+                .ThenInclude(u => u.Profile)
+            .OrderByDescending(n => n.Created)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(n => new NoteListDto
+            {
+                Id = n.Id,
+                Title = n.Title,
+                Description = n.Description,
+                FileUrl = n.FileUrl,
+                FileType = n.FileType,
+                Visibility = n.Visibility.ToString(),
+                RepositoryId = n.RepositoryId,
+                RepositoryName = n.Repository != null ? n.Repository.Name : null,
+                CreatorId = n.CreatorId,
+                CreatorName = $"{n.Creator.Name} {n.Creator.Surname}".Trim(),
+                CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
+                CreatedAt = n.Created,
+                Tags = new List<string>(),
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                CommentCount = n.Comments.Count(c => c.DeletedAt == null),
+                IsLikedByMe = n.Likes.Any(l => l.UserId == currentUserId),
+                IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
+                HasAccess = n.CreatorId == currentUserId || _dbContext.PaidResourceAccesses.Any(a => a.UserId == currentUserId && a.ResourceType == PaidResourceType.Note && a.ResourceId == n.Id && a.Status != PaidAccessStatus.Refunded),
+            })
+            .ToListAsync();
+
+        return new PagedResponse<NoteListDto>(notes, pageNumber, pageSize);
+    }
 }
