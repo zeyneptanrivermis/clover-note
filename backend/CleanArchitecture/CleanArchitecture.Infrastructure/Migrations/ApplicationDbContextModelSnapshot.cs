@@ -896,6 +896,26 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.ToTable("MessageRequests", (string)null);
                 });
 
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Interactions.NoteBookmark", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("NoteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("SavedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.HasKey("UserId", "NoteId");
+
+                    b.HasIndex("NoteId");
+
+                    b.ToTable("NoteBookmarks", (string)null);
+                });
+
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Interactions.NoteDailyStat", b =>
                 {
                     b.Property<Guid>("NoteId")
@@ -1488,7 +1508,7 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Property<int>("CommentCount")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("CommunityId")
+                    b.Property<Guid?>("CommunityId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Content")
@@ -2557,6 +2577,25 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Navigation("Sender");
                 });
 
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Interactions.NoteBookmark", b =>
+                {
+                    b.HasOne("CleanArchitecture.Core.Entities.Notes.Note", "Note")
+                        .WithMany("Bookmarks")
+                        .HasForeignKey("NoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Note");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Interactions.NoteLike", b =>
                 {
                     b.HasOne("CleanArchitecture.Core.Entities.Notes.Note", "Note")
@@ -2779,8 +2818,7 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.HasOne("CleanArchitecture.Core.Entities.Communities.Community", "Community")
                         .WithMany()
                         .HasForeignKey("CommunityId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("CleanArchitecture.Core.Entities.Notes.Note", "LinkedNote")
                         .WithMany()
@@ -3120,6 +3158,8 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Notes.Note", b =>
                 {
+                    b.Navigation("Bookmarks");
+
                     b.Navigation("Comments");
 
                     b.Navigation("Likes");

@@ -25,6 +25,7 @@ public class NoteListDto
     public int ViewCount { get; set; }
     public int CommentCount { get; set; }
     public bool IsLikedByMe { get; set; }
+    public bool IsBookmarkedByMe { get; set; }
 
     // ── Ücretli Erişim ────────────────────────────────────────────────
 

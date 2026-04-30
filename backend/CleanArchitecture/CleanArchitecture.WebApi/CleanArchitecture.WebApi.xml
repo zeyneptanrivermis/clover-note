@@ -115,6 +115,31 @@
             <param name="page">Sayfa numarası, 1'den başlar.</param>
             <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>
         </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Notes.NoteBookmarkController.BookmarkNote(System.Guid)">
+            <summary>
+            Bookmark a note
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Notes.NoteBookmarkController.RemoveBookmark(System.Guid)">
+            <summary>
+            Remove bookmark from a note
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Notes.NoteBookmarkController.IsBookmarked(System.Guid)">
+            <summary>
+            Check if a note is bookmarked by current user
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Notes.NoteBookmarkController.GetMyBookmarks(System.Int32,System.Int32)">
+            <summary>
+            Get user's bookmarked notes
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Notes.NoteBookmarkController.GetBookmarkCount(System.Guid)">
+            <summary>
+            Get bookmark count for a note
+            </summary>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Payment.PaymentController.SetPricing(CleanArchitecture.Core.DTOs.Payment.CreatePricingDto)">
             <summary>
             Kaynak sahibi (Note veya Repository) tarafından fiyatlandırma oluşturulur veya güncellenir.
