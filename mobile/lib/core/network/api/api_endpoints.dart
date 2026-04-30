@@ -136,11 +136,28 @@ class ApiEndpoints {
   static String cancelCommunityInvitation(String invitationId) =>
       'community/invitations/$invitationId';
 
+  // Feed
+  static String feedFollowing({int page = 1, int pageSize = 20}) =>
+      'Feed?page=$page&pageSize=$pageSize';
+  static const String feedTrending = 'Feed/trending';
+  static const String feedForYou = 'Feed/for-you';
+
   // Messaging
-  static const String conversations = 'Messaging/conversations';
-  static String conversationMessages(String conversationId) => 'Messaging/conversations/$conversationId/messages';
-  static String sendMessage(String conversationId) => 'Messaging/conversations/$conversationId/messages';
-  static String markConversationRead(String conversationId) => 'Messaging/conversations/$conversationId/read';
+  static const String conversations = 'conversations';
+  static String openDirectConversation(String userId) => 'conversations/direct/$userId';
+  static const String createGroup = 'conversations/groups';
+  static String conversationById(String id) => 'conversations/$id';
+  static String conversationMessages(String id) => 'conversations/$id/messages';
+  static String sendMessage(String id) => 'conversations/$id/messages';
+  static String editMessage(String id, String msgId) => 'conversations/$id/messages/$msgId';
+  static String deleteMessage(String id, String msgId) => 'conversations/$id/messages/$msgId';
+  static String markConversationRead(String id) => 'conversations/$id/read';
+  static String addGroupMember(String id, String userId) => 'conversations/$id/members/$userId';
+  static String removeGroupMember(String id, String userId) => 'conversations/$id/members/$userId';
+  static String leaveConversation(String id) => 'conversations/$id/leave';
+  static const String messageRequests = 'message-requests';
+  static String acceptMessageRequest(String id) => 'message-requests/$id/accept';
+  static String rejectMessageRequest(String id) => 'message-requests/$id/reject';
 
   // Community Member
   static String communityMembers(String communityId) =>
