@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { FeedService, FeedNoteItem, FeedSortBy } from '../../core/services/feed.service';
 import { NoteService } from '../../core/services/note.service';
+import { PostService, PostDto, PostType } from '../../core/services/post.service';
 
 type FeedTab = 'following' | 'trending' | 'for-you';
 
@@ -47,9 +48,20 @@ export class FeedComponent implements OnInit {
     { label: 'All time', value: null },
   ];
 
+  // Post compose
+  showPostCompose = false;
+  newPostTitle = '';
+  newPostContent = '';
+  newPostType: PostType = 0;
+  newPollQuestion = '';
+  newPollOptions: string[] = ['', ''];
+  newPollMultiple = false;
+  isCreatingPost = false;
+
   constructor(
     private feedService: FeedService,
     private noteService: NoteService,
+    private postService: PostService,
     private router: Router
   ) {}
 
@@ -214,5 +226,55 @@ export class FeedComponent implements OnInit {
     if (this.activeTab === 'following') this.loadFollowingFeed(true);
     else if (this.activeTab === 'trending') this.loadTrendingFeed(true);
     else this.loadForYouFeed(true);
+  }
+
+  openPostCompose(): void {
+    this.showPostCompose = true;
+    this.newPostTitle = '';
+    this.newPostContent = '';
+    this.newPostType = 0;
+    this.newPollQuestion = '';
+    this.newPollOptions = ['', ''];
+    this.newPollMultiple = false;
+  }
+
+  closePostCompose(): void {
+    this.showPostCompose = false;
+  }
+
+  addPollOption(): void {
+    if (this.newPollOptions.length < 6) this.newPollOptions.push('');
+  }
+
+  removePollOption(i: number): void {
+    if (this.newPollOptions.length > 2) this.newPollOptions.splice(i, 1);
+  }
+
+  submitPost(): void {
+    if (!this.newPostTitle.trim() || this.isCreatingPost) return;
+    if (this.newPostType === 0 && !this.newPostContent.trim()) return;
+    if (this.newPostType === 1) {
+      if (!this.newPollQuestion.trim()) return;
+      if (this.newPollOptions.filter(o => o.trim()).length < 2) return;
+    }
+
+    this.isCreatingPost = true;
+    this.postService.create({
+      title: this.newPostTitle.trim(),
+      content: this.newPostType === 0 ? this.newPostContent.trim() : undefined,
+      postType: this.newPostType,
+      poll: this.newPostType === 1 ? {
+        question: this.newPollQuestion.trim(),
+        isMultipleChoice: this.newPollMultiple,
+        options: this.newPollOptions.filter(o => o.trim())
+      } : undefined
+    }).subscribe({
+      next: () => {
+        this.isCreatingPost = false;
+        this.showPostCompose = false;
+        if (this.activeTab === 'following') this.loadFollowingFeed();
+      },
+      error: () => { this.isCreatingPost = false; }
+    });
   }
 }
