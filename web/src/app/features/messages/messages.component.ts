@@ -153,10 +153,10 @@ export class MessagesComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
 
     this.messagingService.getMessages(id, this.messagesPage).subscribe({
-      next: (res) => {
-        const incoming = (res.items ?? (res as any)).reverse?.() ?? [];
+      next: (incoming) => {
         this.messages = loadMore ? [...incoming, ...this.messages] : incoming;
-        this.messagesHasMore = this.messagesPage < Math.ceil((res.totalCount ?? 0) / 30);
+        // If a full page came back, there's likely an older page to fetch.
+        this.messagesHasMore = incoming.length >= 30;
         this.messagesLoading = false;
         this.loadingMore = false;
         if (!loadMore) {
@@ -253,11 +253,18 @@ export class MessagesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   acceptRequest(req: MessageRequestDto): void {
     this.messagingService.acceptMessageRequest(req.id).subscribe({
-      next: (conv) => {
+      next: () => {
         this.messageRequests = this.messageRequests.filter(r => r.id !== req.id);
-        this.conversations.unshift(conv);
-        this.openConversation(conv);
         this.activePanel = 'conversations';
+        // Reload conversations to pick up the newly accepted one, then open it.
+        this.messagingService.getConversation(req.conversationId).subscribe({
+          next: (conv) => {
+            const existing = this.conversations.findIndex(c => c.id === conv.id);
+            if (existing === -1) this.conversations.unshift(conv);
+            else this.conversations[existing] = conv;
+            this.openConversation(conv);
+          }
+        });
       }
     });
   }

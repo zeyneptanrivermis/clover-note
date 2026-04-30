@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { AuthService } from '../../features/auth/auth.service';
 
 export type ConversationType = 0 | 1; // 0 = Direct, 1 = Group
@@ -91,11 +91,10 @@ export interface CreateGroupDto {
   avatarUrl?: string;
 }
 
-export interface PagedMessages {
-  items: MessageDto[];
-  totalCount: number;
-  page: number;
-  pageSize: number;
+interface ApiResponse<T> {
+  succeeded: boolean;
+  message?: string;
+  data?: T;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -119,24 +118,33 @@ export class MessagingService {
   // ── Conversations ──────────────────────────────────────────────────────────
 
   getConversations(): Observable<ConversationDto[]> {
-    return this.http.get<ConversationDto[]>(`${this.baseUrl}/conversations`, { headers: this.getHeaders() }).pipe(
-      tap(conversations => {
-        const total = conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
-        this.unreadCountSubject.next(total);
-      })
-    );
+    return this.http
+      .get<ApiResponse<ConversationDto[]>>(`${this.baseUrl}/conversations`, { headers: this.getHeaders() })
+      .pipe(
+        map(res => res.data ?? []),
+        tap(conversations => {
+          const total = conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
+          this.unreadCountSubject.next(total);
+        })
+      );
   }
 
   getConversation(conversationId: string): Observable<ConversationDto> {
-    return this.http.get<ConversationDto>(`${this.baseUrl}/conversations/${conversationId}`, { headers: this.getHeaders() });
+    return this.http
+      .get<ApiResponse<ConversationDto>>(`${this.baseUrl}/conversations/${conversationId}`, { headers: this.getHeaders() })
+      .pipe(map(res => res.data!));
   }
 
   getOrCreateDirect(targetUserId: string): Observable<ConversationDto> {
-    return this.http.post<ConversationDto>(`${this.baseUrl}/conversations/direct/${targetUserId}`, {}, { headers: this.getHeaders() });
+    return this.http
+      .post<ApiResponse<ConversationDto>>(`${this.baseUrl}/conversations/direct/${targetUserId}`, {}, { headers: this.getHeaders() })
+      .pipe(map(res => res.data!));
   }
 
   createGroup(dto: CreateGroupDto): Observable<ConversationDto> {
-    return this.http.post<ConversationDto>(`${this.baseUrl}/conversations/groups`, dto, { headers: this.getHeaders() });
+    return this.http
+      .post<ApiResponse<ConversationDto>>(`${this.baseUrl}/conversations/groups`, dto, { headers: this.getHeaders() })
+      .pipe(map(res => res.data!));
   }
 
   addMember(conversationId: string, userId: string): Observable<any> {
@@ -153,17 +161,24 @@ export class MessagingService {
 
   // ── Messages ───────────────────────────────────────────────────────────────
 
-  getMessages(conversationId: string, page = 1, pageSize = 30): Observable<PagedMessages> {
+  // Returns messages oldest-first for display; backend returns newest-first (page 1 = latest).
+  getMessages(conversationId: string, page = 1, pageSize = 30): Observable<MessageDto[]> {
     const params = new HttpParams().set('page', page.toString()).set('pageSize', pageSize.toString());
-    return this.http.get<PagedMessages>(`${this.baseUrl}/conversations/${conversationId}/messages`, { headers: this.getHeaders(), params });
+    return this.http
+      .get<ApiResponse<MessageDto[]>>(`${this.baseUrl}/conversations/${conversationId}/messages`, { headers: this.getHeaders(), params })
+      .pipe(map(res => (res.data ?? []).slice().reverse()));
   }
 
   sendMessage(conversationId: string, dto: SendMessageDto): Observable<MessageDto> {
-    return this.http.post<MessageDto>(`${this.baseUrl}/conversations/${conversationId}/messages`, dto, { headers: this.getHeaders() });
+    return this.http
+      .post<ApiResponse<MessageDto>>(`${this.baseUrl}/conversations/${conversationId}/messages`, dto, { headers: this.getHeaders() })
+      .pipe(map(res => res.data!));
   }
 
   editMessage(conversationId: string, messageId: string, dto: EditMessageDto): Observable<MessageDto> {
-    return this.http.put<MessageDto>(`${this.baseUrl}/conversations/${conversationId}/messages/${messageId}`, dto, { headers: this.getHeaders() });
+    return this.http
+      .put<ApiResponse<MessageDto>>(`${this.baseUrl}/conversations/${conversationId}/messages/${messageId}`, dto, { headers: this.getHeaders() })
+      .pipe(map(res => res.data!));
   }
 
   deleteMessage(conversationId: string, messageId: string): Observable<any> {
@@ -171,22 +186,19 @@ export class MessagingService {
   }
 
   markAsRead(conversationId: string): Observable<any> {
-    return this.http.put(`${this.baseUrl}/conversations/${conversationId}/read`, {}, { headers: this.getHeaders() }).pipe(
-      tap(() => {
-        const current = this.unreadCountSubject.value;
-        if (current > 0) this.unreadCountSubject.next(Math.max(0, current - 1));
-      })
-    );
+    return this.http.put(`${this.baseUrl}/conversations/${conversationId}/read`, {}, { headers: this.getHeaders() });
   }
 
   // ── Message Requests ───────────────────────────────────────────────────────
 
   getMessageRequests(): Observable<MessageRequestDto[]> {
-    return this.http.get<MessageRequestDto[]>(`${this.baseUrl}/message-requests`, { headers: this.getHeaders() });
+    return this.http
+      .get<ApiResponse<MessageRequestDto[]>>(`${this.baseUrl}/message-requests`, { headers: this.getHeaders() })
+      .pipe(map(res => res.data ?? []));
   }
 
-  acceptMessageRequest(requestId: string): Observable<ConversationDto> {
-    return this.http.put<ConversationDto>(`${this.baseUrl}/message-requests/${requestId}/accept`, {}, { headers: this.getHeaders() });
+  acceptMessageRequest(requestId: string): Observable<any> {
+    return this.http.put(`${this.baseUrl}/message-requests/${requestId}/accept`, {}, { headers: this.getHeaders() });
   }
 
   rejectMessageRequest(requestId: string): Observable<any> {
