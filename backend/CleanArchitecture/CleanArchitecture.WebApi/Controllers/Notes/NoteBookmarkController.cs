@@ -20,16 +20,17 @@ namespace CleanArchitecture.WebApi.Controllers.Notes
     public class NoteBookmarkController : ControllerBase
     {
         private readonly INoteBookmarkService _bookmarkService;
+        private readonly IUserContext _userContext;
 
-        public NoteBookmarkController(INoteBookmarkService bookmarkService)
+        public NoteBookmarkController(INoteBookmarkService bookmarkService, IUserContext userContext)
         {
             _bookmarkService = bookmarkService;
+            _userContext = userContext;
         }
 
         private Guid GetUserId()
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            return Guid.Parse(userIdClaim!);
+            return _userContext.UserId;
         }
 
         /// <summary>

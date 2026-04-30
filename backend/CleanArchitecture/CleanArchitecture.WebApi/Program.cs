@@ -44,10 +44,6 @@ builder.Services.AddSwaggerExtension();
 builder.Services.AddControllers(options =>
 {
     options.ModelBinderProviders.Insert(0, new CleanArchitecture.WebApi.Binders.JsonModelBinderProvider());
-})
-.AddJsonOptions(options =>
-{
-    options.JsonSerializerOptions.Converters.Add(new CleanArchitecture.WebApi.Converters.EmptyStringToNullGuidConverter());
 });
 builder.Services.AddApiVersioningExtension();
 builder.Services.AddHealthChecks();

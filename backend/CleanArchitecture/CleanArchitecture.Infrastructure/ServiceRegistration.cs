@@ -149,6 +149,8 @@ namespace CleanArchitecture.Infrastructure
             services.AddScoped<IBlobService, BlobStorageService>();
             services.AddScoped<IDirectMessageService, DirectMessageService>();
             services.AddScoped<IFeedService, FeedService>();
+            services.AddScoped<INoteBookmarkService, NoteBookmarkService>();
+            services.AddScoped<ICollectionService, CollectionService>();
             services.AddHostedService<CommunityStoryCleanupService>();
 
             #region Repositories
