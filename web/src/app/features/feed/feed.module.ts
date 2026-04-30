@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
 import { FeedRoutingModule } from './feed-routing.module';
@@ -15,6 +16,7 @@ import { LayoutsModule } from '../../layouts/layouts.module';
   ],
   imports: [
     CommonModule,
+    FormsModule,
     RouterModule,
     FeedRoutingModule,
     LayoutsModule
