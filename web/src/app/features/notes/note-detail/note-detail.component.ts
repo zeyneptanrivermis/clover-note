@@ -34,7 +34,12 @@ export class NoteDetailComponent implements OnInit {
   isLoadingComments = false;
   newCommentContent = '';
   isSubmittingComment = false;
+  replyToComment: any = null;
   currentUserId: string | null = null;
+
+  // Bookmark
+  isBookmarked = false;
+  isTogglingBookmark = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -53,6 +58,7 @@ export class NoteDetailComponent implements OnInit {
       if (this.noteId) {
         this.loadNote();
         this.loadComments();
+        this.loadBookmarkStatus();
       }
     });
   }
@@ -203,15 +209,34 @@ export class NoteDetailComponent implements OnInit {
   submitComment() {
     if (!this.newCommentContent.trim()) return;
     this.isSubmittingComment = true;
-    
-    this.http.post(this.commentUrl, { content: this.newCommentContent }, this.getHeaders()).subscribe({
+    const body: any = { content: this.newCommentContent };
+    if (this.replyToComment) body.parentCommentId = this.replyToComment.id;
+
+    this.http.post(this.commentUrl, body, this.getHeaders()).subscribe({
       next: (res: any) => {
-        this.comments.push(res);
+        if (this.replyToComment) {
+          const parent = this.comments.find(c => c.id === this.replyToComment!.id);
+          if (parent) {
+            parent.replies = parent.replies ? [...parent.replies, res] : [res];
+          }
+          this.replyToComment = null;
+        } else {
+          this.comments.push(res);
+        }
         this.newCommentContent = '';
         this.isSubmittingComment = false;
       },
       error: () => this.isSubmittingComment = false
     });
+  }
+
+  setReplyTo(comment: any): void {
+    this.replyToComment = comment;
+    this.newCommentContent = '';
+  }
+
+  cancelReply(): void {
+    this.replyToComment = null;
   }
 
   deleteComment(commentId: string) {
@@ -220,6 +245,39 @@ export class NoteDetailComponent implements OnInit {
       next: () => {
         this.comments = this.comments.filter(c => c.id !== commentId);
       }
+    });
+  }
+
+  // =========================
+  // 🔹 BOOKMARK LOGIC
+  // =========================
+
+  private get bookmarkUrl(): string {
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    return `${protocol}//localhost:${port}/api/notebookmark`;
+  }
+
+  loadBookmarkStatus(): void {
+    this.http.get<{ isBookmarked: boolean }>(`${this.bookmarkUrl}/${this.noteId}/status`, this.getHeaders()).subscribe({
+      next: (res) => { this.isBookmarked = res.isBookmarked; },
+      error: () => {}
+    });
+  }
+
+  toggleBookmark(): void {
+    if (this.isTogglingBookmark) return;
+    this.isTogglingBookmark = true;
+    const req$ = this.isBookmarked
+      ? this.http.delete(`${this.bookmarkUrl}/${this.noteId}`, this.getHeaders())
+      : this.http.post(`${this.bookmarkUrl}/${this.noteId}`, {}, this.getHeaders());
+
+    req$.subscribe({
+      next: () => {
+        this.isBookmarked = !this.isBookmarked;
+        this.isTogglingBookmark = false;
+      },
+      error: () => { this.isTogglingBookmark = false; }
     });
   }
 
