@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs grep *)",
+      "Bash(dotnet build *)",
+      "Bash(dotnet ef *)",
+      "Bash(xargs wc *)",
+      "Bash(flutter analyze *)",
+      "Bash(git add *)"
+    ]
+  }
+}

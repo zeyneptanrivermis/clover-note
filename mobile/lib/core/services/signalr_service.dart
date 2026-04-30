@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 import 'package:mobile/core/network/api/api_endpoints.dart';
-import 'package:mobile/core/network/api/dio_client.dart';
 import 'package:mobile/core/services/storage_service.dart';
 
 class SignalRService {
@@ -14,14 +13,33 @@ class SignalRService {
   bool _isConnected = false;
   bool get isConnected => _isConnected;
 
-  // Event stream controllers
+  // Existing streams
   final _notificationController = StreamController<Map<String, dynamic>>.broadcast();
   final _followStatusController = StreamController<Map<String, dynamic>>.broadcast();
   final _unreadCountController = StreamController<int>.broadcast();
 
+  // DM streams
+  final _receiveMessageController = StreamController<Map<String, dynamic>>.broadcast();
+  final _messageEditedController = StreamController<Map<String, dynamic>>.broadcast();
+  final _messageDeletedController = StreamController<Map<String, dynamic>>.broadcast();
+  final _messageReadController = StreamController<Map<String, dynamic>>.broadcast();
+  final _directUnreadCountController = StreamController<Map<String, dynamic>>.broadcast();
+  final _addedToGroupController = StreamController<Map<String, dynamic>>.broadcast();
+  final _messageRequestAcceptedController = StreamController<Map<String, dynamic>>.broadcast();
+  final _messageRequestRejectedController = StreamController<Map<String, dynamic>>.broadcast();
+
   Stream<Map<String, dynamic>> get onNotification => _notificationController.stream;
   Stream<Map<String, dynamic>> get onFollowStatusChanged => _followStatusController.stream;
   Stream<int> get onUnreadCountUpdated => _unreadCountController.stream;
+
+  Stream<Map<String, dynamic>> get onReceiveMessage => _receiveMessageController.stream;
+  Stream<Map<String, dynamic>> get onMessageEdited => _messageEditedController.stream;
+  Stream<Map<String, dynamic>> get onMessageDeleted => _messageDeletedController.stream;
+  Stream<Map<String, dynamic>> get onMessageRead => _messageReadController.stream;
+  Stream<Map<String, dynamic>> get onDirectUnreadCountUpdated => _directUnreadCountController.stream;
+  Stream<Map<String, dynamic>> get onAddedToGroup => _addedToGroupController.stream;
+  Stream<Map<String, dynamic>> get onMessageRequestAccepted => _messageRequestAcceptedController.stream;
+  Stream<Map<String, dynamic>> get onMessageRequestRejected => _messageRequestRejectedController.stream;
 
   Future<void> connect() async {
     if (_isConnected) return;
@@ -40,19 +58,26 @@ class SignalRService {
             hubUrl,
             options: HttpConnectionOptions(
               accessTokenFactory: () async => token,
-              skipNegotiation: true,
-              transport: HttpTransportType.WebSockets,
             ),
           )
           .withAutomaticReconnect()
           .build();
 
-      // Event handlers
+      // Existing event handlers
       _hubConnection!.on('ReceiveNotification', _onReceiveNotification);
       _hubConnection!.on('FollowStatusChanged', _onFollowStatusChanged);
       _hubConnection!.on('UnreadCountUpdated', _onUnreadCountUpdated);
 
-      // Connection state handlers
+      // DM event handlers
+      _hubConnection!.on('ReceiveMessage', _onReceiveMessage);
+      _hubConnection!.on('MessageEdited', _onMessageEdited);
+      _hubConnection!.on('MessageDeleted', _onMessageDeleted);
+      _hubConnection!.on('MessageRead', _onMessageRead);
+      _hubConnection!.on('DirectUnreadCountUpdated', _onDirectUnreadCountUpdated);
+      _hubConnection!.on('AddedToGroup', _onAddedToGroup);
+      _hubConnection!.on('MessageRequestAccepted', _onMessageRequestAccepted);
+      _hubConnection!.on('MessageRequestRejected', _onMessageRequestRejected);
+
       _hubConnection!.onclose(({error}) {
         _isConnected = false;
         debugPrint('[SignalR] Connection closed: $error');
@@ -86,27 +111,74 @@ class SignalRService {
     }
   }
 
+  // ── Existing handlers ─────────────────────────────────────────────────
+
   void _onReceiveNotification(List<Object?>? args) {
     if (args != null && args.isNotEmpty && args[0] is Map) {
-      final data = Map<String, dynamic>.from(args[0] as Map);
-      _notificationController.add(data);
-      debugPrint('[SignalR] Notification received: ${data['title']}');
+      _notificationController.add(Map<String, dynamic>.from(args[0] as Map));
     }
   }
 
   void _onFollowStatusChanged(List<Object?>? args) {
     if (args != null && args.isNotEmpty && args[0] is Map) {
-      final data = Map<String, dynamic>.from(args[0] as Map);
-      _followStatusController.add(data);
-      debugPrint('[SignalR] Follow status changed: $data');
+      _followStatusController.add(Map<String, dynamic>.from(args[0] as Map));
     }
   }
 
   void _onUnreadCountUpdated(List<Object?>? args) {
     if (args != null && args.isNotEmpty) {
-      final count = args[0] as int? ?? 0;
-      _unreadCountController.add(count);
-      debugPrint('[SignalR] Unread count updated: $count');
+      _unreadCountController.add(args[0] as int? ?? 0);
+    }
+  }
+
+  // ── DM handlers ───────────────────────────────────────────────────────
+
+  void _onReceiveMessage(List<Object?>? args) {
+    if (args != null && args.isNotEmpty && args[0] is Map) {
+      _receiveMessageController.add(Map<String, dynamic>.from(args[0] as Map));
+      debugPrint('[SignalR] ReceiveMessage');
+    }
+  }
+
+  void _onMessageDeleted(List<Object?>? args) {
+    if (args != null && args.isNotEmpty && args[0] is Map) {
+      _messageDeletedController.add(Map<String, dynamic>.from(args[0] as Map));
+    }
+  }
+
+  void _onMessageEdited(List<Object?>? args) {
+    if (args != null && args.isNotEmpty && args[0] is Map) {
+      _messageEditedController.add(Map<String, dynamic>.from(args[0] as Map));
+    }
+  }
+
+  void _onMessageRead(List<Object?>? args) {
+    if (args != null && args.isNotEmpty && args[0] is Map) {
+      _messageReadController.add(Map<String, dynamic>.from(args[0] as Map));
+    }
+  }
+
+  void _onDirectUnreadCountUpdated(List<Object?>? args) {
+    if (args != null && args.isNotEmpty && args[0] is Map) {
+      _directUnreadCountController.add(Map<String, dynamic>.from(args[0] as Map));
+    }
+  }
+
+  void _onAddedToGroup(List<Object?>? args) {
+    if (args != null && args.isNotEmpty && args[0] is Map) {
+      _addedToGroupController.add(Map<String, dynamic>.from(args[0] as Map));
+    }
+  }
+
+  void _onMessageRequestAccepted(List<Object?>? args) {
+    if (args != null && args.isNotEmpty && args[0] is Map) {
+      _messageRequestAcceptedController.add(Map<String, dynamic>.from(args[0] as Map));
+    }
+  }
+
+  void _onMessageRequestRejected(List<Object?>? args) {
+    if (args != null && args.isNotEmpty && args[0] is Map) {
+      _messageRequestRejectedController.add(Map<String, dynamic>.from(args[0] as Map));
     }
   }
 
@@ -114,13 +186,13 @@ class SignalRService {
     _notificationController.close();
     _followStatusController.close();
     _unreadCountController.close();
+    _receiveMessageController.close();
+    _messageEditedController.close();
+    _messageDeletedController.close();
+    _messageReadController.close();
+    _directUnreadCountController.close();
+    _addedToGroupController.close();
+    _messageRequestAcceptedController.close();
+    _messageRequestRejectedController.close();
   }
 }
-
-
-
-
-
-
-
-

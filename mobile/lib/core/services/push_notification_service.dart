@@ -2,6 +2,11 @@ import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import '../network/network.dart';
+import '../../shared/ui/widgets/top_notification.dart';
+import '../../features/navigation/presentation/pages/main_wrapper.dart';
+import '../../features/notifications/presentation/pages/notifications_page.dart';
+import '../../features/notes/presentation/pages/note_detail_page.dart';
+import '../../features/messaging/presentation/pages/chat_page.dart';
 
 class PushNotificationService {
   static final PushNotificationService instance = PushNotificationService._internal();
@@ -34,7 +39,7 @@ class PushNotificationService {
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         print('Got a message whilst in the foreground!');
         if (message.notification != null) {
-          _showForegroundNotification(context, message.notification!);
+          _showForegroundNotification(context, message);
         }
       });
 
@@ -55,35 +60,40 @@ class PushNotificationService {
     }
   }
 
-  void _showForegroundNotification(BuildContext context, RemoteNotification notification) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              notification.title ?? 'Bildirim',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            Text(notification.body ?? ''),
-          ],
-        ),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 4),
-        action: SnackBarAction(
-          label: 'Tamam',
-          onPressed: () {},
-        ),
-      ),
+  void _showForegroundNotification(BuildContext context, RemoteMessage message) {
+    final notification = message.notification!;
+    final data = message.data;
+    
+    TopNotification.show(
+      context: context,
+      title: notification.title ?? 'Bildirim',
+      message: notification.body ?? '',
+      onTap: () {
+        final referenceType = data['referenceType']?.toString();
+        final referenceId = data['referenceId']?.toString();
+        final displayName = data['actorName']?.toString() ?? notification.title ?? 'Sohbet';
+        
+        if (referenceId != null && referenceId.isNotEmpty) {
+          if (referenceType == 'Note') {
+             MainWrapper.globalKey.currentState?.pushPage(
+              NoteDetailPage(noteId: referenceId),
+              title: 'Not Detayı',
+            );
+            return;
+          } else if (referenceType == 'Conversation' || referenceType == 'Message') {
+            MainWrapper.globalKey.currentState?.pushPage(
+              ChatPage(conversationId: referenceId, displayName: displayName),
+              title: 'Mesajlar',
+            );
+            return;
+          }
+        }
+
+        MainWrapper.globalKey.currentState?.pushPage(
+          const NotificationsPage(isSubPage: true),
+          title: 'Bildirimler',
+        );
+      },
     );
   }
 }
-
-
-
-
-
-
-
-

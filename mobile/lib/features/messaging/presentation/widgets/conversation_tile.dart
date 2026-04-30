@@ -4,11 +4,13 @@ import '../../domain/entities/conversation_entity.dart';
 
 class ConversationTile extends StatelessWidget {
   final ConversationEntity conversation;
+  final String currentUserId;
   final VoidCallback onTap;
 
   const ConversationTile({
     super.key,
     required this.conversation,
+    required this.currentUserId,
     required this.onTap,
   });
 
@@ -16,6 +18,10 @@ class ConversationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final hasUnread = conversation.unreadCount > 0;
+    final isPending = conversation.isPendingRequest;
+    final name = conversation.displayName(currentUserId);
+    final avatarUrl = conversation.displayAvatar(currentUserId);
+    final isGroup = conversation.type == ConvType.group;
 
     return InkWell(
       onTap: onTap,
@@ -28,14 +34,10 @@ class ConversationTile extends StatelessWidget {
                 CircleAvatar(
                   radius: 26,
                   backgroundColor: AppColors.brandPrimary.withOpacity(0.15),
-                  backgroundImage: conversation.otherUserAvatarUrl != null
-                      ? NetworkImage(conversation.otherUserAvatarUrl!)
-                      : null,
-                  child: conversation.otherUserAvatarUrl == null
+                  backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                  child: avatarUrl == null
                       ? Text(
-                          conversation.otherUserName.isNotEmpty
-                              ? conversation.otherUserName[0].toUpperCase()
-                              : '?',
+                          name.isNotEmpty ? name[0].toUpperCase() : (isGroup ? '#' : '?'),
                           style: const TextStyle(
                             color: AppColors.brandPrimary,
                             fontWeight: FontWeight.bold,
@@ -45,15 +47,44 @@ class ConversationTile extends StatelessWidget {
                 ),
                 if (hasUnread)
                   Positioned(
-                    right: 0,
-                    top: 0,
+                    right: -2,
+                    top: -2,
                     child: Container(
-                      width: 14,
-                      height: 14,
-                      decoration: const BoxDecoration(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
                         color: AppColors.brandPrimary,
                         shape: BoxShape.circle,
+                        border: Border.all(color: isDark ? AppColors.darkBackground : Colors.white, width: 2),
                       ),
+                      constraints: const BoxConstraints(
+                        minWidth: 18,
+                        minHeight: 18,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '${conversation.unreadCount}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (isGroup)
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: AppColors.brandPrimary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: isDark ? AppColors.darkBackground : AppColors.white, width: 1.5),
+                      ),
+                      child: const Icon(Icons.group, size: 10, color: Colors.white),
                     ),
                   ),
               ],
@@ -66,24 +97,44 @@ class ConversationTile extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        conversation.otherUserName,
-                        style: TextStyle(
-                          fontWeight: hasUnread ? FontWeight.bold : FontWeight.w500,
-                          fontSize: 15,
-                          color: isDark ? AppColors.white : AppColors.n900,
-                        ),
-                      ),
-                      if (conversation.lastMessageAt != null)
-                        Text(
-                          _formatTime(conversation.lastMessageAt!),
+                      Flexible(
+                        child: Text(
+                          name,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11,
-                            color: hasUnread
-                                ? AppColors.brandPrimary
-                                : (isDark ? AppColors.n400 : AppColors.n500),
+                            fontWeight: hasUnread ? FontWeight.bold : FontWeight.w500,
+                            fontSize: 15,
+                            color: isDark ? AppColors.white : AppColors.n900,
                           ),
                         ),
+                      ),
+                      Row(
+                        children: [
+                          if (isPending)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Colors.orange.shade100,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'İstek',
+                                style: TextStyle(fontSize: 10, color: Colors.orange.shade800, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          if (isPending) const SizedBox(width: 4),
+                          if (conversation.lastMessageAt != null)
+                            Text(
+                              _formatTime(conversation.lastMessageAt!),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: hasUnread
+                                    ? AppColors.brandPrimary
+                                    : (isDark ? AppColors.n400 : AppColors.n500),
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                   const SizedBox(height: 2),

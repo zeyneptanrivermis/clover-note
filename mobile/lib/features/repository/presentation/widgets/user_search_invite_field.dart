@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/models/user_search_result.dart';
 import 'package:mobile/features/discovery/data/user_search_repository.dart';
+import 'package:mobile/shared/ui/base/search_input.dart';
 
 class UserSearchInviteField extends StatefulWidget {
   final ValueChanged<String> onUserNameChanged;
@@ -77,28 +78,10 @@ class _UserSearchInviteFieldState extends State<UserSearchInviteField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        TextField(
+        SearchInput(
           controller: _ctrl,
-          focusNode: _focusNode,
           onChanged: _onChanged,
-          style: GoogleFonts.lexend(
-            color: isDark ? AppColors.white : AppColors.black,
-            fontSize: 14,
-          ),
-          decoration: InputDecoration(
-            labelText: 'Kullanıcı Adı',
-            hintText: 'Aramak için yazın...',
-            suffixIcon: _isSearching
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: Padding(
-                      padding: EdgeInsets.all(12),
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
-                : null,
-          ),
+          hintText: 'Aramak için yazın...',
         ),
         if (_results.isNotEmpty)
           Container(

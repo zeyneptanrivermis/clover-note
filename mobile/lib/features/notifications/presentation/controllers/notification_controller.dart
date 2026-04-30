@@ -77,6 +77,7 @@ class NotificationController extends ChangeNotifier {
 
   void _listenToSignalR() {
     _notificationSub = SignalRService.instance.onNotification.listen((data) {
+      if (data['type']?.toString() == 'direct_message') return;
       final newNotification = NotificationModel.fromJson(data);
       _state = _state.copyWith(
         notifications: [newNotification, ..._state.notifications],
@@ -96,7 +97,9 @@ class NotificationController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final notifications = await _repository.getNotifications();
+      final notifications = (await _repository.getNotifications())
+          .where((n) => n.type != 'direct_message')
+          .toList();
       final unreadCount = await _repository.getUnreadCount();
 
       _state = _state.copyWith(

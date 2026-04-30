@@ -15,6 +15,10 @@ import '../../../notifications/presentation/pages/notifications_page.dart';
 import '../../../community/presentation/pages/community_discovery_page.dart';
 import '../../../calendar/presentation/pages/academic_calendar_page.dart';
 import '../../../messaging/presentation/pages/conversations_page.dart';
+import '../../../messaging/presentation/providers/messaging_provider.dart';
+import '../../../notes/presentation/pages/note_detail_page.dart';
+import '../../../messaging/presentation/pages/chat_page.dart';
+
 
 import 'package:mobile/core/network/api/api_endpoints.dart';
 import 'package:mobile/core/network/network.dart';
@@ -44,28 +48,72 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
     super.initState();
     _loadAvatar();
     _listenToNotifications();
+    Future.microtask(() => SignalRService.instance.connect());
     Future.microtask(() => ref.read(notificationControllerProvider.notifier).loadNotifications());
+    Future.microtask(() => ref.read(messagingProvider.notifier).fetchConversations());
   }
 
   void _listenToNotifications() {
     _notificationSub = SignalRService.instance.onNotification.listen((data) {
       if (!mounted) return;
+      
+      final type = data['type']?.toString();
+      if (type == 'direct_message') return;
+      
       final title = data['title'] ?? 'Yeni Bildirim';
       final message = data['message'] ?? '';
+      final referenceType = data['referenceType']?.toString();
+      final referenceId = data['referenceId']?.toString();
+      final actorName = data['actorName']?.toString() ?? 'Sohbet';
 
       TopNotification.show(
         context: context,
         title: title,
         message: message,
+        icon: _getIconForType(type),
         onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const NotificationsPage()),
-          );
+          _handleNotificationNavigation(referenceType, referenceId, actorName);
         },
       );
     });
   }
+
+
+  IconData _getIconForType(String? type) {
+    switch (type) {
+      case 'like':
+        return Icons.favorite_rounded;
+      case 'comment':
+        return Icons.comment_rounded;
+      case 'follow':
+        return Icons.person_add_rounded;
+      case 'message':
+        return Icons.message_rounded;
+      default:
+        return Icons.notifications_active_rounded;
+    }
+  }
+
+  void _handleNotificationNavigation(String? referenceType, String? referenceId, String displayName) {
+    if (referenceId == null || referenceId.isEmpty) {
+      pushPage(const NotificationsPage(isSubPage: true), title: 'Bildirimler');
+      return;
+    }
+
+    switch (referenceType) {
+      case 'Note':
+        pushPage(NoteDetailPage(noteId: referenceId), title: 'Not Detayı');
+        break;
+      case 'Conversation':
+      case 'Message':
+        pushPage(ChatPage(conversationId: referenceId, displayName: displayName), title: 'Mesajlar');
+        break;
+      default:
+        pushPage(const NotificationsPage(isSubPage: true), title: 'Bildirimler');
+    }
+  }
+
+
 
   Future<void> _loadAvatar() async {
     final avatar = await DioClient.instance.storage.read('user_avatar');
@@ -160,6 +208,7 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final unreadCount = ref.watch(notificationControllerProvider).state.unreadCount;
+    final directUnreadCount = ref.watch(messagingProvider).totalUnread;
     final primaryColor = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
 
     return PopScope(
@@ -270,10 +319,38 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
                                       : AppColors.transparent,
                                   shape: BoxShape.circle,
                                 ),
-                                child: Icon(
-                                  Icons.forum_outlined,
-                                  color: primaryColor,
-                                  size: 22,
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Icon(
+                                      Icons.forum_outlined,
+                                      color: primaryColor,
+                                      size: 22,
+                                    ),
+                                    if (directUnreadCount > 0)
+                                      Positioned(
+                                        top: -5,
+                                        right: -6,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                          decoration: BoxDecoration(
+                                            color: Colors.red,
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          constraints: const BoxConstraints(minWidth: 16, minHeight: 14),
+                                          child: Text(
+                                            directUnreadCount > 99 ? '99+' : '+$directUnreadCount',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 8,
+                                              fontWeight: FontWeight.bold,
+                                              height: 1.2,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                             ),

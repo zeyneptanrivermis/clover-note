@@ -6,19 +6,17 @@ import '../repositories/i_messaging_repository.dart';
 
 class SendMessageParams {
   final String conversationId;
-  final String? text;
-  final String? attachmentType;
-  final String? attachmentId;
-  final String? attachmentTitle;
-  final String? attachmentThumb;
+  final String? content;
+  final int type;
+  final String? sharedReferenceId;
+  final String? replyToMessageId;
 
   SendMessageParams({
     required this.conversationId,
-    this.text,
-    this.attachmentType,
-    this.attachmentId,
-    this.attachmentTitle,
-    this.attachmentThumb,
+    this.content,
+    this.type = 1,
+    this.sharedReferenceId,
+    this.replyToMessageId,
   });
 }
 
@@ -30,10 +28,9 @@ class SendMessageUseCase implements UseCase<MessageEntity, SendMessageParams> {
   Future<Either<Failure, MessageEntity>> call(SendMessageParams params) =>
       repository.sendMessage(
         conversationId: params.conversationId,
-        text: params.text,
-        attachmentType: params.attachmentType,
-        attachmentId: params.attachmentId,
-        attachmentTitle: params.attachmentTitle,
-        attachmentThumb: params.attachmentThumb,
+        content: params.content,
+        type: params.type,
+        sharedReferenceId: params.sharedReferenceId,
+        replyToMessageId: params.replyToMessageId,
       );
 }

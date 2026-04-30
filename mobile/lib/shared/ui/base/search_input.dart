@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 
 class SearchInput extends StatelessWidget {
@@ -6,19 +6,21 @@ class SearchInput extends StatelessWidget {
   final TextEditingController? controller;
   final Function(String)? onChanged;
   final VoidCallback? onFilterTap;
+  final bool showFilter;
 
   const SearchInput({
     super.key,
-    this.hintText = 'Ders notlarÄ±, kurslar ara...',
+    this.hintText = 'Ara...',
     this.controller,
     this.onChanged,
     this.onFilterTap,
+    this.showFilter = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = AppColors.brandPrimary;
 
     return Row(
       children: [
@@ -26,45 +28,40 @@ class SearchInput extends StatelessWidget {
           child: Container(
             height: 52,
             decoration: BoxDecoration(
-              color: isDark 
-                ? AppColors.darkSurface.withOpacity(0.8) 
-                : AppColors.n0.withOpacity(0.9),
+              color: isDark ? AppColors.n800 : AppColors.n100,
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.n950.withOpacity(isDark ? 0.2 : 0.03),
-                  blurRadius: 15,
-                  offset: const Offset(0, 4),
-                ),
-              ],
               border: Border.all(
-                color: isDark 
-                  ? AppColors.darkBorder.withOpacity(0.5) 
-                  : AppColors.lightBorder.withOpacity(0.5),
-                width: 1,
+                color: primaryColor.withOpacity(0.4),
+                width: 1.5,
               ),
+              boxShadow: [
+                if (!isDark)
+                  BoxShadow(
+                    color: primaryColor.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+              ],
             ),
             child: TextField(
               controller: controller,
               onChanged: onChanged,
-              cursorColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+              cursorColor: primaryColor,
               textAlignVertical: TextAlignVertical.center,
               style: TextStyle(
-                color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
+                color: isDark ? AppColors.white : AppColors.n900,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: TextStyle(
-                  color: isDark 
-                    ? AppColors.darkSubtle.withOpacity(0.6) 
-                    : AppColors.lightSubtle.withOpacity(0.6),
-                  fontSize: 15,
+                  color: isDark ? AppColors.n500 : AppColors.n400,
+                  fontSize: 14,
                 ),
                 prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                  color: isDark ? AppColors.n400 : AppColors.n500,
                   size: 22,
                 ),
                 border: InputBorder.none,
@@ -73,54 +70,42 @@ class SearchInput extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 12),
-        Material(
-          color: AppColors.transparent,
-          child: InkWell(
-            onTap: onFilterTap,
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: isDark 
-                  ? AppColors.darkSurface.withOpacity(0.8) 
-                  : AppColors.n0.withOpacity(0.9),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark 
-                    ? AppColors.darkBorder.withOpacity(0.5) 
-                    : AppColors.lightBorder.withOpacity(0.5),
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.n950.withOpacity(isDark ? 0.2 : 0.03),
-                    blurRadius: 15,
-                    offset: const Offset(0, 4),
+        if (showFilter || onFilterTap != null) ...[
+          const SizedBox(width: 12),
+          Material(
+            color: AppColors.transparent,
+            child: InkWell(
+              onTap: onFilterTap,
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.n800 : AppColors.n100,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: primaryColor.withOpacity(0.4),
+                    width: 1.5,
                   ),
-                ],
-              ),
-              child: Icon(
-                Icons.tune_rounded,
-                color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                size: 22,
+                  boxShadow: [
+                    if (!isDark)
+                      BoxShadow(
+                        color: primaryColor.withOpacity(0.05),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                  ],
+                ),
+                child: Icon(
+                  Icons.tune_rounded,
+                  color: primaryColor,
+                  size: 22,
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-

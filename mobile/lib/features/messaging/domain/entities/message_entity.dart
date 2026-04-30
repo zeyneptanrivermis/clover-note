@@ -1,6 +1,31 @@
 import 'package:equatable/equatable.dart';
 
-enum MessageAttachmentType { note, post }
+enum MessageType { 
+  text, 
+  sharedPost, 
+  sharedNote, 
+  sharedRepository, 
+  system;
+
+  String get name => toString().split('.').last;
+}
+
+class ReplyPreviewEntity extends Equatable {
+  final String messageId;
+  final String senderName;
+  final String? content;
+  final MessageType type;
+
+  const ReplyPreviewEntity({
+    required this.messageId,
+    required this.senderName,
+    this.content,
+    required this.type,
+  });
+
+  @override
+  List<Object?> get props => [messageId];
+}
 
 class MessageEntity extends Equatable {
   final String id;
@@ -8,12 +33,13 @@ class MessageEntity extends Equatable {
   final String senderId;
   final String senderName;
   final String? senderAvatarUrl;
-  final String? text;
-  final MessageAttachmentType? attachmentType;
-  final String? attachmentId;
-  final String? attachmentTitle;
-  final String? attachmentThumb;
-  final DateTime createdAt;
+  final String? content;
+  final MessageType type;
+  final String? sharedReferenceId;
+  final ReplyPreviewEntity? replyTo;
+  final DateTime sentAt;
+  final DateTime? editedAt;
+  final bool isDeleted;
   final bool isRead;
 
   const MessageEntity({
@@ -22,15 +48,16 @@ class MessageEntity extends Equatable {
     required this.senderId,
     required this.senderName,
     this.senderAvatarUrl,
-    this.text,
-    this.attachmentType,
-    this.attachmentId,
-    this.attachmentTitle,
-    this.attachmentThumb,
-    required this.createdAt,
+    this.content,
+    required this.type,
+    this.sharedReferenceId,
+    this.replyTo,
+    required this.sentAt,
+    this.editedAt,
+    this.isDeleted = false,
     required this.isRead,
   });
 
   @override
-  List<Object?> get props => [id, conversationId, senderId, createdAt];
+  List<Object?> get props => [id, conversationId, senderId, sentAt, editedAt, content, isDeleted];
 }
