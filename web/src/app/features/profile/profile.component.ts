@@ -8,7 +8,8 @@ import { MessagingService } from '../../core/services/messaging.service';
 import { RepositoryService } from '../repository/repository.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
 import { CommunityService } from '../community/community.service';
-import { PostService, PostDto } from '../../core/services/post.service';
+import { PostService, PostDto, PostType } from '../../core/services/post.service';
+import { CollectionService, CollectionDto, CollectionNoteDto } from '../../core/services/collection.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 
@@ -31,13 +32,32 @@ export class ProfileComponent implements OnInit {
   successMessage = '';
   heatmapCells: { classes: string }[] = [];
 
-  activeTab: 'overview' | 'repositories' | 'notes' | 'liked' | 'communities' | 'posts' | 'saved' = 'overview';
+  activeTab: 'overview' | 'repositories' | 'notes' | 'liked' | 'communities' | 'posts' | 'saved' | 'collections' = 'overview';
 
   userPosts: PostDto[] = [];
   isLoadingPosts = false;
 
+  showPostCompose = false;
+  newPostTitle = '';
+  newPostContent = '';
+  newPostType: PostType = 0;
+  newPollQuestion = '';
+  newPollOptions: string[] = ['', ''];
+  newPollMultiple = false;
+  isCreatingPost = false;
+
   savedNotes: any[] = [];
   isLoadingSaved = false;
+
+  collections: CollectionDto[] = [];
+  isLoadingCollections = false;
+  activeCollection: CollectionDto | null = null;
+  collectionNotes: CollectionNoteDto[] = [];
+  isLoadingCollectionNotes = false;
+  showCreateCollection = false;
+  newCollectionName = '';
+  newCollectionPublic = false;
+  isCreatingCollection = false;
   activityLog: { type: string; title: string; timestamp: string }[] = [];
 
   userRepos: any[] = [];
@@ -187,6 +207,7 @@ export class ProfileComponent implements OnInit {
     private noteService: NoteService,
     private communityService: CommunityService,
     private postService: PostService,
+    private collectionService: CollectionService,
     private authService: AuthService,
     private http: HttpClient,
     private sanitizer: DomSanitizer,
@@ -229,6 +250,7 @@ export class ProfileComponent implements OnInit {
         this.loadLikedNotes();
         this.loadJoinedCommunities();
         this.loadSavedNotes();
+        this.loadCollections();
       }
     });
   }
@@ -724,6 +746,67 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  loadCollections(): void {
+    this.isLoadingCollections = true;
+    this.collectionService.getMyCollections().subscribe({
+      next: (res) => { this.collections = res; this.isLoadingCollections = false; },
+      error: () => { this.isLoadingCollections = false; }
+    });
+  }
+
+  openCollection(col: CollectionDto): void {
+    if (this.activeCollection?.id === col.id) {
+      this.activeCollection = null;
+      this.collectionNotes = [];
+      return;
+    }
+    this.activeCollection = col;
+    this.isLoadingCollectionNotes = true;
+    this.collectionService.getNotes(col.id).subscribe({
+      next: (notes) => { this.collectionNotes = notes; this.isLoadingCollectionNotes = false; },
+      error: () => { this.isLoadingCollectionNotes = false; }
+    });
+  }
+
+  createCollection(): void {
+    if (!this.newCollectionName.trim() || this.isCreatingCollection) return;
+    this.isCreatingCollection = true;
+    this.collectionService.create(this.newCollectionName.trim(), this.newCollectionPublic).subscribe({
+      next: () => {
+        this.isCreatingCollection = false;
+        this.showCreateCollection = false;
+        this.newCollectionName = '';
+        this.newCollectionPublic = false;
+        this.loadCollections();
+      },
+      error: () => { this.isCreatingCollection = false; }
+    });
+  }
+
+  deleteCollection(col: CollectionDto): void {
+    if (!confirm(`Delete collection "${col.name}"?`)) return;
+    this.collectionService.delete(col.id).subscribe({
+      next: () => {
+        this.collections = this.collections.filter(c => c.id !== col.id);
+        if (this.activeCollection?.id === col.id) {
+          this.activeCollection = null;
+          this.collectionNotes = [];
+        }
+      }
+    });
+  }
+
+  removeFromCollection(noteId: string): void {
+    if (!this.activeCollection) return;
+    this.collectionService.removeNote(this.activeCollection.id, noteId).subscribe({
+      next: () => {
+        this.collectionNotes = this.collectionNotes.filter(n => n.id !== noteId);
+        const col = this.collections.find(c => c.id === this.activeCollection!.id);
+        if (col) col.noteCount--;
+      }
+    });
+  }
+
   openNotePreview(noteId: string): void {
     this.router.navigate(['/notes', noteId]);
   }
@@ -752,6 +835,54 @@ export class ProfileComponent implements OnInit {
 
   formatNoteDate(dateStr: string): string {
     return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  openPostCompose(): void {
+    this.showPostCompose = true;
+    this.newPostTitle = '';
+    this.newPostContent = '';
+    this.newPostType = 0;
+    this.newPollQuestion = '';
+    this.newPollOptions = ['', ''];
+    this.newPollMultiple = false;
+  }
+
+  closePostCompose(): void { this.showPostCompose = false; }
+
+  addPollOption(): void {
+    if (this.newPollOptions.length < 6) this.newPollOptions.push('');
+  }
+
+  removePollOption(i: number): void {
+    if (this.newPollOptions.length > 2) this.newPollOptions.splice(i, 1);
+  }
+
+  submitPost(): void {
+    if (!this.newPostTitle.trim() || this.isCreatingPost) return;
+    if (this.newPostType === 0 && !this.newPostContent.trim()) return;
+    if (this.newPostType === 1) {
+      if (!this.newPollQuestion.trim()) return;
+      if (this.newPollOptions.filter(o => o.trim()).length < 2) return;
+    }
+
+    this.isCreatingPost = true;
+    this.postService.create({
+      title: this.newPostTitle.trim(),
+      content: this.newPostType === 0 ? this.newPostContent.trim() : undefined,
+      postType: this.newPostType,
+      poll: this.newPostType === 1 ? {
+        question: this.newPollQuestion.trim(),
+        isMultipleChoice: this.newPollMultiple,
+        options: this.newPollOptions.filter(o => o.trim())
+      } : undefined
+    }).subscribe({
+      next: () => {
+        this.isCreatingPost = false;
+        this.showPostCompose = false;
+        if (this.targetUserId) this.loadUserPosts(this.targetUserId);
+      },
+      error: () => { this.isCreatingPost = false; }
+    });
   }
 
   private logActivity(type: string, title: string): void {

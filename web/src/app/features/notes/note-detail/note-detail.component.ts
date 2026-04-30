@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { NoteService, NoteListItem } from '../../../core/services/note.service';
 import { PaymentService, ResourcePricing, RESOURCE_TYPE } from '../../../core/services/payment.service';
+import { CollectionService, CollectionDto } from '../../../core/services/collection.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../../auth/auth.service';
 
@@ -41,11 +42,18 @@ export class NoteDetailComponent implements OnInit {
   isBookmarked = false;
   isTogglingBookmark = false;
 
+  // Collections
+  showCollectionPicker = false;
+  collections: CollectionDto[] = [];
+  isLoadingCollections = false;
+  addingToCollection: string | null = null;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private noteService: NoteService,
     private paymentService: PaymentService,
+    private collectionService: CollectionService,
     private sanitizer: DomSanitizer,
     private http: HttpClient,
     private authService: AuthService
@@ -278,6 +286,34 @@ export class NoteDetailComponent implements OnInit {
         this.isTogglingBookmark = false;
       },
       error: () => { this.isTogglingBookmark = false; }
+    });
+  }
+
+  // =========================
+  // 🔹 COLLECTIONS
+  // =========================
+
+  openCollectionPicker(): void {
+    this.showCollectionPicker = true;
+    if (this.collections.length === 0) {
+      this.isLoadingCollections = true;
+      this.collectionService.getMyCollections().subscribe({
+        next: (res) => { this.collections = res; this.isLoadingCollections = false; },
+        error: () => { this.isLoadingCollections = false; }
+      });
+    }
+  }
+
+  addToCollection(col: CollectionDto): void {
+    if (this.addingToCollection) return;
+    this.addingToCollection = col.id;
+    this.collectionService.addNote(col.id, this.noteId).subscribe({
+      next: () => {
+        this.addingToCollection = null;
+        this.showCollectionPicker = false;
+        col.noteCount++;
+      },
+      error: () => { this.addingToCollection = null; }
     });
   }
 
