@@ -62,33 +62,44 @@ class _EditNotePageState extends ConsumerState<EditNotePage> {
     }
 
     setState(() => _isUpdating = true);
-
-    final request = UpdateNoteRequest(
-      title: _titleController.text,
-      description: _descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim(),
-      visibility: _visibility,
-      file: _selectedFile,
-    );
-
-    final success = await _controller.updateNote(widget.note.id, request);
-
-    setState(() => _isUpdating = false);
-
-    if (success && mounted) {
-      TopNotification.show(
-        context: context,
-        title: 'Başarılı',
-        message: 'Not başarıyla güncellendi',
-        onTap: () {},
+    try {
+      final request = UpdateNoteRequest(
+        title: _titleController.text,
+        description: _descriptionController.text.trim().isEmpty ? null : _descriptionController.text.trim(),
+        visibility: _visibility,
+        file: _selectedFile,
       );
-      Navigator.pop(context, true);
-    } else if (mounted) {
-      TopNotification.show(
-        context: context,
-        title: 'Hata',
-        message: 'Not güncellenirken bir hata oluştu',
-        onTap: () {},
-      );
+
+      final success = await _controller.updateNote(widget.note.id, request);
+
+      if (success && mounted) {
+        TopNotification.show(
+          context: context,
+          title: 'Başarılı',
+          message: 'Not başarıyla güncellendi',
+          onTap: () {},
+        );
+        Navigator.pop(context, true);
+      } else if (mounted) {
+        TopNotification.show(
+          context: context,
+          title: 'Hata',
+          message: 'Not güncellenirken bir hata oluştu',
+          onTap: () {},
+        );
+      }
+    } catch (e) {
+      debugPrint('Update note error: $e');
+      if (mounted) {
+        TopNotification.show(
+          context: context,
+          title: 'Hata',
+          message: 'Not güncellenirken bir istisna oluştu',
+          onTap: () {},
+        );
+      }
+    } finally {
+      setState(() => _isUpdating = false);
     }
   }
 
@@ -205,7 +216,10 @@ class _EditNotePageState extends ConsumerState<EditNotePage> {
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                onPressed: _isUpdating ? null : _updateNote,
+                onPressed: _isUpdating ? null : () async {
+                  debugPrint('Güncellemeleri Kaydet button pressed');
+                  await _updateNote();
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryAccent,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/shared/ui/layout/layout.dart'; // For icons if needed, or just material
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile/shared/ui/layout/layout.dart'; 
 import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../features/notes/presentation/pages/note_detail_page.dart';
 import '../../../../features/community/presentation/pages/community_hub_page.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
+import '../../../../features/notes/presentation/providers/bookmark_provider.dart';
+import '../../../../features/notes/presentation/providers/collection_provider.dart';
+import '../widgets/save_note_sheet.dart';
 
-class FeedPostCard extends StatelessWidget {
+class FeedPostCard extends ConsumerWidget {
   final String userName;
   final String userUniversity;
   final String title;
@@ -20,6 +24,7 @@ class FeedPostCard extends StatelessWidget {
   final String? tag;
   final bool isHandwritten;
   final Color? tagColor;
+  final String noteId;
 
   const FeedPostCard({
     super.key,
@@ -40,12 +45,23 @@ class FeedPostCard extends StatelessWidget {
     required this.noteId,
   });
 
-  final String noteId;
+  void _showCollectionSelector(BuildContext context, WidgetRef ref, String noteId) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => SaveNoteSheet(
+        noteId: noteId,
+        noteTitle: '', // Optional: pass title if available
+      ),
+    );
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isBookmarked = ref.watch(bookmarkProvider.select((s) => s.bookmarkStatus[noteId] ?? false));
 
     return GestureDetector(
       onTap: () {
@@ -344,12 +360,17 @@ class FeedPostCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   // Bookmark
-                  Icon(
-                    Icons.bookmark_border_rounded,
-                    color: isDark
-                        ? AppColors.darkSubtle
-                        : AppColors.lightSubtle,
-                    size: 22,
+                  GestureDetector(
+                    onTap: () {
+                      _showCollectionSelector(context, ref, noteId);
+                    },
+                    child: Icon(
+                      isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_outline,
+                      color: isBookmarked 
+                          ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
+                          : (isDark ? AppColors.darkSubtle : AppColors.lightSubtle),
+                      size: 22,
+                    ),
                   ),
                 ],
               ),

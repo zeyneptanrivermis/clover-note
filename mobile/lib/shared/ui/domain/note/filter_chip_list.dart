@@ -1,14 +1,17 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 
 class FilterChipList extends StatefulWidget {
   final List<String> filters;
   final Function(String) onSelected;
 
+  final String? initialValue;
+
   const FilterChipList({
     super.key,
     required this.filters,
     required this.onSelected,
+    this.initialValue,
   });
 
   @override
@@ -16,7 +19,29 @@ class FilterChipList extends StatefulWidget {
 }
 
 class _FilterChipListState extends State<FilterChipList> {
-  int _selectedIndex = 0;
+  late int _selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialValue != null 
+        ? widget.filters.indexOf(widget.initialValue!) 
+        : 0;
+    if (_selectedIndex == -1) _selectedIndex = 0;
+  }
+
+  @override
+  void didUpdateWidget(FilterChipList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialValue != oldWidget.initialValue && widget.initialValue != null) {
+      final index = widget.filters.indexOf(widget.initialValue!);
+      if (index != -1) {
+        setState(() {
+          _selectedIndex = index;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,12 +72,14 @@ class _FilterChipListState extends State<FilterChipList> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.lightPrimary : AppColors.white,
+                  color: isSelected 
+                      ? AppColors.lightPrimary 
+                      : (isDark ? AppColors.darkSurface : AppColors.white),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isSelected
                         ? AppColors.lightPrimary
-                        : AppColors.lightBorder, // slate-200
+                        : (isDark ? AppColors.darkBorder.withOpacity(0.5) : AppColors.lightBorder),
                     width: 1,
                   ),
                   boxShadow: isSelected

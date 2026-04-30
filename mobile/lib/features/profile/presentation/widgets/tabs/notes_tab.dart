@@ -126,7 +126,7 @@ class _NotesTabState extends State<NotesTab>
           note: _notes[index],
           isDark: widget.isDark,
           authorName: widget.authorName,
-          onDelete: () async {
+          onDelete: widget.userId == null ? () async {
             final confirm = await showDialog<bool>(
               context: context,
               builder: (_) => AlertDialog(
@@ -160,7 +160,7 @@ class _NotesTabState extends State<NotesTab>
                 );
               }
             }
-          },
+          } : null,
         ),
       ),
     );

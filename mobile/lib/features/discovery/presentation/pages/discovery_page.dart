@@ -144,55 +144,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
           const SliverToBoxAdapter(
               child: Divider(height: 48, indent: 24, endIndent: 24)),
 
-        // Universities Section
-        const SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: 24),
-          sliver: SliverToBoxAdapter(
-            child: SectionHeader(title: 'ÜNİVERSİTELER'),
-          ),
-        ),
         const SliverToBoxAdapter(child: SizedBox(height: 12)),
-        SliverToBoxAdapter(
-          child: FilterChipList(
-            filters: const [
-              'Stanford University',
-              'MIT',
-              'Harvard',
-              'UCLA',
-              'Oxford',
-            ],
-            onSelected: (val) {},
-          ),
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: 32)),
-
-        // Departments Section
-        const SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: 24),
-          sliver: SliverToBoxAdapter(
-            child: SectionHeader(title: 'BÖLÜMLER'),
-          ),
-        ),
-        SliverPageLayout(),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 44,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              children: [
-                _buildDepartmentChip(Icons.computer, 'Bilgisayar Bilimleri'),
-                const SizedBox(width: 8),
-                _buildDepartmentChip(Icons.science, 'Biyoloji'),
-                const SizedBox(width: 8),
-                _buildDepartmentChip(Icons.attach_money, 'Ekonomi'),
-                const SizedBox(width: 8),
-                _buildDepartmentChip(Icons.calculate, 'Matematik'),
-              ],
-            ),
-          ),
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: 32)),
 
         // Info Banner
         SliverPadding(

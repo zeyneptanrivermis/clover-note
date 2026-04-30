@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../../../../features/notes/presentation/pages/note_detail_page.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
+import '../../../../features/notes/presentation/providers/bookmark_provider.dart';
+import '../../../../features/notes/presentation/providers/collection_provider.dart';
+import '../../../../features/notes/presentation/widgets/save_note_sheet.dart';
 
-class DiscoveryNoteCard extends StatelessWidget {
+class DiscoveryNoteCard extends ConsumerWidget {
   final String title;
   final String author;
   final String rating;
@@ -23,8 +27,21 @@ class DiscoveryNoteCard extends StatelessWidget {
     required this.noteId,
   });
 
+  void _showCollectionSelector(BuildContext context, WidgetRef ref, String noteId) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => SaveNoteSheet(
+        noteId: noteId,
+        noteTitle: title,
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isBookmarked = ref.watch(bookmarkProvider.select((s) => s.bookmarkStatus[noteId] ?? false));
     return GestureDetector(
       onTap: () {
         MainWrapper.globalKey.currentState?.pushPage(
@@ -80,16 +97,23 @@ class DiscoveryNoteCard extends StatelessWidget {
                     Positioned(
                       top: 0,
                       right: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: AppColors.n0.withOpacity(0.2),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.bookmark,
-                          size: 14,
-                          color: AppColors.n0,
+                      child: GestureDetector(
+                        onTap: () {
+                          _showCollectionSelector(context, ref, noteId);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: isBookmarked 
+                                ? AppColors.lightPrimary.withOpacity(0.9)
+                                : AppColors.n0.withOpacity(0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_outline,
+                            size: 14,
+                            color: AppColors.n0,
+                          ),
                         ),
                       ),
                     ),
