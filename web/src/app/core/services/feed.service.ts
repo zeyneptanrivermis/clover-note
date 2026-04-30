@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { AuthService } from '../../features/auth/auth.service';
 import { ResourcePricing } from './payment.service';
 
@@ -46,6 +47,11 @@ export interface PagedFeedResponse {
   hasMore: boolean;
 }
 
+interface ApiResponse<T> {
+  succeeded: boolean;
+  data?: T;
+}
+
 @Injectable({ providedIn: 'root' })
 export class FeedService {
   private get baseUrl(): string {
@@ -64,7 +70,9 @@ export class FeedService {
   getFollowingFeed(cursor?: string, pageSize = 15): Observable<FollowingFeedResponse> {
     let params = new HttpParams().set('pageSize', pageSize.toString());
     if (cursor) params = params.set('cursor', cursor);
-    return this.http.get<FollowingFeedResponse>(this.baseUrl, { headers: this.getHeaders(), params });
+    return this.http
+      .get<ApiResponse<FollowingFeedResponse>>(this.baseUrl, { headers: this.getHeaders(), params })
+      .pipe(map(res => res.data ?? { items: [], nextCursor: null, count: 0, hasMore: false }));
   }
 
   getTrendingFeed(
@@ -82,13 +90,17 @@ export class FeedService {
     if (withinDays !== null) params = params.set('withinDays', withinDays.toString());
     if (minLikeCount !== undefined) params = params.set('minLikeCount', minLikeCount.toString());
     if (minViewCount !== undefined) params = params.set('minViewCount', minViewCount.toString());
-    return this.http.get<PagedFeedResponse>(`${this.baseUrl}/trending`, { headers: this.getHeaders(), params });
+    return this.http
+      .get<ApiResponse<PagedFeedResponse>>(`${this.baseUrl}/trending`, { headers: this.getHeaders(), params })
+      .pipe(map(res => res.data ?? { items: [], totalCount: 0, page, pageSize, totalPages: 0, hasMore: false }));
   }
 
   getForYouFeed(page = 1, pageSize = 20): Observable<PagedFeedResponse> {
     const params = new HttpParams()
       .set('page', page.toString())
       .set('pageSize', pageSize.toString());
-    return this.http.get<PagedFeedResponse>(`${this.baseUrl}/for-you`, { headers: this.getHeaders(), params });
+    return this.http
+      .get<ApiResponse<PagedFeedResponse>>(`${this.baseUrl}/for-you`, { headers: this.getHeaders(), params })
+      .pipe(map(res => res.data ?? { items: [], totalCount: 0, page, pageSize, totalPages: 0, hasMore: false }));
   }
 }
