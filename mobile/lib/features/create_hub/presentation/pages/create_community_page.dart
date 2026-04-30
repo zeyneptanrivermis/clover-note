@@ -57,7 +57,6 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
   Future<void> _pickImage(TextEditingController controller) async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
     if (image != null) {
-      // Gösterge amaçlı geçici bir metin
       setState(() {
         controller.text = "Yükleniyor...";
       });
@@ -95,7 +94,7 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
       name: _nameController.text,
       description: _descriptionController.text,
       category: _selectedCategory,
-      visibility: _isPublic ? 1 : 2, // 1: Public, 2: Private
+      visibility: _isPublic ? 1 : 2,
       avatarUrl: _avatarUrlController.text.isNotEmpty ? _avatarUrlController.text : null,
       bannerUrl: _bannerUrlController.text.isNotEmpty ? _bannerUrlController.text : null,
     );

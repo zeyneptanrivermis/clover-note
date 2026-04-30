@@ -9,6 +9,8 @@ import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../../../repository/presentation/pages/invitation_detail_page.dart';
 import '../../../community/presentation/pages/community_invitation_detail_page.dart';
+import '../../../messaging/presentation/pages/chat_page.dart';
+import '../../../messaging/presentation/providers/messaging_provider.dart';
 
 class NotificationsPage extends ConsumerStatefulWidget {
   final bool isSubPage;
@@ -201,6 +203,42 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     );
   }
 
+  Widget _buildDmGroupInviteActions(NotificationModel n) {
+    return _FollowRequestActions(
+      onAccept: () async {
+        final conv = await ref
+            .read(messagingProvider.notifier)
+            .refreshConversation(n.referenceId);
+        await ref.read(notificationControllerProvider).markAsRead(n.id);
+        if (!mounted || conv == null) return;
+        final currentUserId = ref.read(messagingProvider).currentAppUserId;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ChatPage(
+              conversationId: conv.id,
+              displayName: conv.displayName(currentUserId),
+              displayAvatarUrl: conv.displayAvatar(currentUserId),
+              isGroup: true,
+              requestStatus: conv.requestStatus,
+            ),
+          ),
+        );
+      },
+      onReject: () async {
+        final ok = await ref
+            .read(messagingProvider.notifier)
+            .leaveConversation(n.referenceId);
+        await ref.read(notificationControllerProvider).markAsRead(n.id);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(ok ? 'Grup daveti reddedildi.' : 'Islem basarisiz.')),
+          );
+        }
+      },
+    );
+  }
+
   Widget _buildNotificationItem(NotificationModel n) {
     NotificationType type;
     switch (n.type) {
@@ -217,6 +255,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       case 'invite':
       case 'RepositoryInvitation':
       case 'CommunityInvitation':
+      case 'dm_group_invite':
+      case 'paid_dm_group_invite':
       case 'NoteShared':
         type = NotificationType.invite;
         break;
@@ -245,6 +285,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       case 'invite':
       case 'RepositoryInvitation':
       case 'CommunityInvitation':
+      case 'dm_group_invite':
+      case 'paid_dm_group_invite':
       case 'NoteShared':
         category = 'Davet';
         break;
@@ -266,6 +308,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       isUnread: !n.isRead,
       trailingAction: n.type == 'follow_request'
           ? _buildFollowRequestActions(n)
+          : (n.type == 'dm_group_invite' || n.type == 'paid_dm_group_invite')
+            ? _buildDmGroupInviteActions(n)
           : (n.type == 'follow_request_accepted' || n.type == 'follow_request_rejected')
             ? Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -287,7 +331,24 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         if (!n.isRead) {
           ref.read(notificationControllerProvider).markAsRead(n.id);
         }
-        if (n.type == 'RepositoryInvitation' && n.referenceId.isNotEmpty) {
+        if ((n.type == 'dm_group_invite' || n.type == 'paid_dm_group_invite') && n.referenceId.isNotEmpty) {
+          ref.read(messagingProvider.notifier).refreshConversation(n.referenceId).then((conv) {
+            if (!mounted || conv == null) return;
+            final currentUserId = ref.read(messagingProvider).currentAppUserId;
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ChatPage(
+                  conversationId: conv.id,
+                  displayName: conv.displayName(currentUserId),
+                  displayAvatarUrl: conv.displayAvatar(currentUserId),
+                  isGroup: true,
+                  requestStatus: conv.requestStatus,
+                ),
+              ),
+            );
+          });
+        } else if (n.type == 'RepositoryInvitation' && n.referenceId.isNotEmpty) {
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -394,8 +455,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 }
 
 class _FollowRequestActions extends StatefulWidget {
-  final VoidCallback onAccept;
-  final VoidCallback onReject;
+  final Future<void> Function() onAccept;
+  final Future<void> Function() onReject;
   const _FollowRequestActions({required this.onAccept, required this.onReject});
 
   @override
@@ -405,10 +466,11 @@ class _FollowRequestActions extends StatefulWidget {
 class _FollowRequestActionsState extends State<_FollowRequestActions> {
   bool _loading = false;
 
-  Future<void> _handle(VoidCallback action) async {
+  Future<void> _handle(Future<void> Function() action) async {
     if (_loading) return;
     setState(() => _loading = true);
-    action();
+    await action();
+    if (mounted) setState(() => _loading = false);
   }
 
   @override

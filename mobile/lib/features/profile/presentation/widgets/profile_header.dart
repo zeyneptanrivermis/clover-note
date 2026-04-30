@@ -18,6 +18,7 @@ class ProfileHeader extends StatelessWidget {
   final VoidCallback? onFollowTap;
   final VoidCallback? onFollowersTap;
   final VoidCallback? onFollowingTap;
+  final VoidCallback? onMessageTap;
 
   const ProfileHeader({
     super.key,
@@ -37,6 +38,7 @@ class ProfileHeader extends StatelessWidget {
     this.onFollowTap,
     this.onFollowersTap,
     this.onFollowingTap,
+    this.onMessageTap,
   });
 
   @override
@@ -164,38 +166,65 @@ class ProfileHeader extends StatelessWidget {
     final bool isPending = followStatus == 1;
     final bool showLightButton = isFollowing || isPending;
 
+    final followBtn = ElevatedButton(
+      onPressed: isFollowLoading ? null : onFollowTap,
+      style: ElevatedButton.styleFrom(
+        backgroundColor:
+            showLightButton ? AppColors.lightSurface : AppColors.darkSurface,
+        foregroundColor:
+            showLightButton ? AppColors.lightHeading : AppColors.n0,
+        elevation: showLightButton ? 0 : 4,
+        shadowColor: showLightButton
+            ? AppColors.transparent
+            : AppColors.darkSurface.withOpacity(0.3),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30),
+          side: showLightButton
+              ? BorderSide(color: AppColors.lightBorder)
+              : BorderSide.none,
+        ),
+      ),
+      child: isFollowLoading
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: AppColors.lightSubtle),
+            )
+          : Text(
+              isFollowing ? 'Takiptesin' : (isPending ? 'İstek Gönderildi' : 'Takip Et'),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            ),
+    );
+
+    if (onMessageTap == null) {
+      return AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        child: followBtn,
+      );
+    }
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      child: ElevatedButton(
-        onPressed: isFollowLoading ? null : onFollowTap,
-        style: ElevatedButton.styleFrom(
-          backgroundColor:
-              showLightButton ? AppColors.lightSurface : AppColors.darkSurface,
-          foregroundColor:
-              showLightButton ? AppColors.lightHeading : AppColors.n0,
-          elevation: showLightButton ? 0 : 4,
-          shadowColor: showLightButton
-              ? AppColors.transparent
-              : AppColors.darkSurface.withOpacity(0.3),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(30),
-            side: showLightButton
-                ? BorderSide(color: AppColors.lightBorder)
-                : BorderSide.none,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          OutlinedButton.icon(
+            onPressed: onMessageTap,
+            icon: const Icon(Icons.chat_bubble_outline, size: 15),
+            label: const Text('Mesaj',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+            style: OutlinedButton.styleFrom(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30)),
+            ),
           ),
-        ),
-        child: isFollowLoading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: AppColors.lightSubtle),
-              )
-            : Text(
-                isFollowing ? 'Takiptesin' : (isPending ? 'İstek Gönderildi' : 'Takip Et'),
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-              ),
+          const SizedBox(width: 8),
+          followBtn,
+        ],
       ),
     );
   }

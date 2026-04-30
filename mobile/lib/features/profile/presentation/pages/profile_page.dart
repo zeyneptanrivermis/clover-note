@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
 import 'package:mobile/core/network/api/dio_client.dart';
 import 'package:mobile/core/network/api/api_endpoints.dart';
+import 'package:mobile/features/messaging/presentation/providers/messaging_provider.dart';
+import 'package:mobile/features/messaging/presentation/pages/chat_page.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/tabs/overview_tab.dart';
 import '../widgets/tabs/notes_tab.dart';
@@ -30,15 +33,15 @@ import 'package:mobile/core/enums/follow_status.dart';
 import 'follow_list_page.dart';
 import 'package:mobile/core/models/user_search_result.dart';
 
-class ProfilePage extends StatefulWidget {
+class ProfilePage extends ConsumerStatefulWidget {
   final String? userId;
   const ProfilePage({super.key, this.userId});
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
+  ConsumerState<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage>
+class _ProfilePageState extends ConsumerState<ProfilePage>
     with TickerProviderStateMixin {
   late TabController _tabController;
   final ProfileRepository _profileRepository = ProfileRepository();
@@ -61,6 +64,7 @@ class _ProfilePageState extends State<ProfilePage>
   int _followingCount = 0;
   bool _isFollowing = false;
   bool _isFollowLoading = false;
+  bool _isStartingDm = false;
   bool _isPrivate = false;
   int _followStatus = 0;
   StreamSubscription? _followSubscription;
@@ -205,6 +209,41 @@ class _ProfilePageState extends State<ProfilePage>
       }
     } finally {
       if (mounted) setState(() => _isFollowLoading = false);
+    }
+  }
+
+  Future<void> _handleMessageTap() async {
+    if (widget.userId == null || _isStartingDm) return;
+    setState(() => _isStartingDm = true);
+    try {
+      final conv = await ref.read(messagingProvider.notifier).openDirect(widget.userId!);
+      if (!mounted) return;
+      if (conv == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Konuşma başlatılamadı.')),
+        );
+        return;
+      }
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ChatPage(
+            conversationId: conv.id,
+            displayName: '${_firstName ?? ""} ${_lastName ?? ""}'.trim(),
+            displayAvatarUrl: _avatarUrl,
+            isGroup: false,
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('openDirect error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Konuşma başlatılamadı.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isStartingDm = false);
     }
   }
 
@@ -634,6 +673,7 @@ class _ProfilePageState extends State<ProfilePage>
                     onAvatarTap: isOwnProfile ? _showImageSourceDialog : null,
                     onFollowersTap: _openFollowersList,
                     onFollowingTap: _openFollowingList,
+                    onMessageTap: isOwnProfile ? null : _handleMessageTap,
                   ),
                 ),
                 SliverPersistentHeader(

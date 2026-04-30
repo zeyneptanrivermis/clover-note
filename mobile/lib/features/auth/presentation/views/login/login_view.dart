@@ -6,6 +6,7 @@ import 'package:mobile/features/auth/presentation/views/forgot_password/forgot_p
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
 import 'package:mobile/shared/ui/base/base.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:mobile/core/services/signalr_service.dart';
 
 class LoginView extends ConsumerStatefulWidget {
   final VoidCallback onSignUp;
@@ -48,6 +49,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
     if (!mounted) return;
 
     if (success) {
+      await SignalRService.instance.connect();
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => MainWrapper()),
       );
