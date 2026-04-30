@@ -1,10 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { AuthService } from '../auth/auth.service';
-import { FollowService } from '../../core/services/follow.service';
-import { NoteService, NoteListItem } from '../../core/services/note.service';
+import { FeedService, FeedNoteItem, FeedSortBy } from '../../core/services/feed.service';
+import { NoteService } from '../../core/services/note.service';
+
+type FeedTab = 'following' | 'trending' | 'for-you';
 
 @Component({
   selector: 'app-feed',
@@ -13,55 +12,149 @@ import { NoteService, NoteListItem } from '../../core/services/note.service';
   styleUrl: './feed.component.css'
 })
 export class FeedComponent implements OnInit {
-  notes: NoteListItem[] = [];
-  isLoading = true;
-  followingCount = 0;
+  activeTab: FeedTab = 'following';
+
+  followingNotes: FeedNoteItem[] = [];
+  followingCursor: string | null = null;
+  followingHasMore = false;
+  followingLoading = false;
+  followingLoadingMore = false;
+
+  trendingNotes: FeedNoteItem[] = [];
+  trendingSortBy: FeedSortBy = 'Trending';
+  trendingWithinDays: number | null = 7;
+  trendingPage = 1;
+  trendingHasMore = false;
+  trendingLoading = false;
+  trendingLoadingMore = false;
+
+  forYouNotes: FeedNoteItem[] = [];
+  forYouPage = 1;
+  forYouHasMore = false;
+  forYouLoading = false;
+  forYouLoadingMore = false;
+
+  readonly sortOptions: { label: string; value: FeedSortBy }[] = [
+    { label: 'Trending', value: 'Trending' },
+    { label: 'Most Liked', value: 'MostLiked' },
+    { label: 'Most Viewed', value: 'MostViewed' },
+  ];
+
+  readonly timeOptions: { label: string; value: number | null }[] = [
+    { label: '7 days', value: 7 },
+    { label: '30 days', value: 30 },
+    { label: '3 months', value: 90 },
+    { label: 'All time', value: null },
+  ];
 
   constructor(
-    private authService: AuthService,
-    private followService: FollowService,
+    private feedService: FeedService,
     private noteService: NoteService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
-    const userId = this.authService.getUserId();
-    if (!userId) { this.isLoading = false; return; }
+    this.loadFollowingFeed();
+  }
 
-    this.followService.getFollowing(userId).subscribe({
+  selectTab(tab: FeedTab): void {
+    if (this.activeTab === tab) return;
+    this.activeTab = tab;
+    if (tab === 'trending' && this.trendingNotes.length === 0) this.loadTrendingFeed();
+    if (tab === 'for-you' && this.forYouNotes.length === 0) this.loadForYouFeed();
+  }
+
+  loadFollowingFeed(loadMore = false): void {
+    if (loadMore) {
+      if (this.followingLoadingMore || !this.followingHasMore) return;
+      this.followingLoadingMore = true;
+    } else {
+      this.followingLoading = true;
+      this.followingNotes = [];
+      this.followingCursor = null;
+    }
+
+    const cursor = loadMore ? (this.followingCursor ?? undefined) : undefined;
+    this.feedService.getFollowingFeed(cursor).subscribe({
       next: (res) => {
-        const following = res.data ?? [];
-        this.followingCount = following.length;
-
-        if (following.length === 0) { this.isLoading = false; return; }
-
-        const requests = following.map(u =>
-          this.noteService.getNotesByUser(u.userId).pipe(catchError(() => of(null)))
-        );
-
-        forkJoin(requests).subscribe({
-          next: (results) => {
-            const all: NoteListItem[] = [];
-            results.forEach(res => {
-              if (res?.succeeded && res.data) all.push(...res.data);
-            });
-            this.notes = all.sort((a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-            );
-            this.isLoading = false;
-          },
-          error: () => { this.isLoading = false; }
-        });
+        this.followingNotes = loadMore ? [...this.followingNotes, ...res.items] : res.items;
+        this.followingCursor = res.nextCursor;
+        this.followingHasMore = res.hasMore;
+        this.followingLoading = false;
+        this.followingLoadingMore = false;
       },
-      error: () => { this.isLoading = false; }
+      error: () => {
+        this.followingLoading = false;
+        this.followingLoadingMore = false;
+      }
     });
   }
 
-  openNote(note: NoteListItem): void {
+  loadTrendingFeed(loadMore = false): void {
+    if (loadMore) {
+      if (this.trendingLoadingMore || !this.trendingHasMore) return;
+      this.trendingPage++;
+      this.trendingLoadingMore = true;
+    } else {
+      this.trendingPage = 1;
+      this.trendingNotes = [];
+      this.trendingLoading = true;
+    }
+
+    this.feedService.getTrendingFeed(this.trendingSortBy, this.trendingWithinDays, undefined, undefined, this.trendingPage).subscribe({
+      next: (res) => {
+        this.trendingNotes = loadMore ? [...this.trendingNotes, ...res.items] : res.items;
+        this.trendingHasMore = res.hasMore;
+        this.trendingLoading = false;
+        this.trendingLoadingMore = false;
+      },
+      error: () => {
+        this.trendingLoading = false;
+        this.trendingLoadingMore = false;
+      }
+    });
+  }
+
+  loadForYouFeed(loadMore = false): void {
+    if (loadMore) {
+      if (this.forYouLoadingMore || !this.forYouHasMore) return;
+      this.forYouPage++;
+      this.forYouLoadingMore = true;
+    } else {
+      this.forYouPage = 1;
+      this.forYouNotes = [];
+      this.forYouLoading = true;
+    }
+
+    this.feedService.getForYouFeed(this.forYouPage).subscribe({
+      next: (res) => {
+        this.forYouNotes = loadMore ? [...this.forYouNotes, ...res.items] : res.items;
+        this.forYouHasMore = res.hasMore;
+        this.forYouLoading = false;
+        this.forYouLoadingMore = false;
+      },
+      error: () => {
+        this.forYouLoading = false;
+        this.forYouLoadingMore = false;
+      }
+    });
+  }
+
+  onSortChange(sortBy: FeedSortBy): void {
+    this.trendingSortBy = sortBy;
+    this.loadTrendingFeed();
+  }
+
+  onTimeChange(withinDays: number | null): void {
+    this.trendingWithinDays = withinDays;
+    this.loadTrendingFeed();
+  }
+
+  openNote(note: FeedNoteItem): void {
     this.router.navigate(['/notes', note.id]);
   }
 
-  toggleLike(event: Event, note: NoteListItem): void {
+  toggleLike(event: Event, note: FeedNoteItem): void {
     event.stopPropagation();
     this.noteService.toggleLike(note.id).subscribe({
       next: () => {
@@ -71,15 +164,14 @@ export class FeedComponent implements OnInit {
     });
   }
 
-  getCreatorAvatar(note: NoteListItem): string {
+  getCreatorAvatar(note: FeedNoteItem): string {
     if (note.creatorAvatarUrl) return note.creatorAvatarUrl;
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(note.creatorName || 'U')}&background=10B981&color=fff&size=40`;
   }
 
   formatDate(dateStr: string): string {
     const d = new Date(dateStr);
-    const now = new Date();
-    const diff = Math.floor((now.getTime() - d.getTime()) / 1000);
+    const diff = Math.floor((Date.now() - d.getTime()) / 1000);
     if (diff < 60) return 'just now';
     if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
     if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
@@ -87,10 +179,40 @@ export class FeedComponent implements OnInit {
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
 
-  getFileTypeLabel(note: NoteListItem): string {
+  getFileTypeLabel(note: FeedNoteItem): string {
     const type = note.fileType || '';
     if (type.includes('pdf')) return 'PDF';
     if (type.startsWith('image/')) return type.split('/')[1].toUpperCase();
     return type.split('/')[1]?.toUpperCase() || 'FILE';
+  }
+
+  get activeNotes(): FeedNoteItem[] {
+    if (this.activeTab === 'following') return this.followingNotes;
+    if (this.activeTab === 'trending') return this.trendingNotes;
+    return this.forYouNotes;
+  }
+
+  get isLoading(): boolean {
+    if (this.activeTab === 'following') return this.followingLoading;
+    if (this.activeTab === 'trending') return this.trendingLoading;
+    return this.forYouLoading;
+  }
+
+  get isLoadingMore(): boolean {
+    if (this.activeTab === 'following') return this.followingLoadingMore;
+    if (this.activeTab === 'trending') return this.trendingLoadingMore;
+    return this.forYouLoadingMore;
+  }
+
+  get hasMore(): boolean {
+    if (this.activeTab === 'following') return this.followingHasMore;
+    if (this.activeTab === 'trending') return this.trendingHasMore;
+    return this.forYouHasMore;
+  }
+
+  loadMore(): void {
+    if (this.activeTab === 'following') this.loadFollowingFeed(true);
+    else if (this.activeTab === 'trending') this.loadTrendingFeed(true);
+    else this.loadForYouFeed(true);
   }
 }
