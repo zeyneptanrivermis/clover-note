@@ -5,6 +5,7 @@ import { ProfileService, UserProfile } from '../../core/services/profile.service
 import { NotificationService, NotificationDto } from '../../core/services/notification.service';
 import { FollowService } from '../../core/services/follow.service';
 import { RepositoryService } from '../../features/repository/repository.service';
+import { CommunityService } from '../../features/community/community.service';
 
 @Component({
   selector: 'app-navbar',
@@ -37,6 +38,7 @@ export class NavbarComponent implements OnInit {
     private notificationService: NotificationService,
     private followService: FollowService,
     private repositoryService: RepositoryService,
+    private communityService: CommunityService,
     private router: Router
   ) {}
 
@@ -142,6 +144,44 @@ export class NavbarComponent implements OnInit {
         if (notification.actorId) {
           this.router.navigate(['/repository', notification.actorId]);
         }
+      }
+    });
+  }
+
+  acceptCommunityInvite(notification: NotificationDto, event: Event): void {
+    event.stopPropagation();
+    if (!notification.referenceId) return;
+    this.communityService.getMyInvitations().subscribe({
+      next: (res: any) => {
+        const invitations: any[] = Array.isArray(res) ? res : (res?.data ?? []);
+        const invite = invitations.find((i: any) => i.communityId === notification.referenceId);
+        if (!invite) return;
+        this.communityService.acceptInvitation(invite.id).subscribe({
+          next: () => {
+            notification.isRead = true;
+            this.notificationService.markAsRead(notification.id).subscribe();
+            if (this.unreadCount > 0) this.unreadCount--;
+            this.router.navigate(['/community', notification.referenceId]);
+          }
+        });
+      }
+    });
+  }
+
+  rejectCommunityInvite(notification: NotificationDto, event: Event): void {
+    event.stopPropagation();
+    if (!notification.referenceId) return;
+    this.communityService.getMyInvitations().subscribe({
+      next: (res: any) => {
+        const invitations: any[] = Array.isArray(res) ? res : (res?.data ?? []);
+        const invite = invitations.find((i: any) => i.communityId === notification.referenceId);
+        if (!invite) return;
+        this.communityService.declineInvitation(invite.id).subscribe({
+          next: () => {
+            this.notifications = this.notifications.filter(n => n.id !== notification.id);
+            if (this.unreadCount > 0) this.unreadCount--;
+          }
+        });
       }
     });
   }

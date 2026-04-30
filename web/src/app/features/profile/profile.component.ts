@@ -8,6 +8,9 @@ import { MessagingService } from '../../core/services/messaging.service';
 import { RepositoryService } from '../repository/repository.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
 import { CommunityService } from '../community/community.service';
+import { PostService, PostDto } from '../../core/services/post.service';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { AuthService } from '../auth/auth.service';
 
 @Component({
   selector: 'app-profile',
@@ -28,7 +31,13 @@ export class ProfileComponent implements OnInit {
   successMessage = '';
   heatmapCells: { classes: string }[] = [];
 
-  activeTab: 'overview' | 'repositories' | 'notes' | 'liked' | 'communities' = 'overview';
+  activeTab: 'overview' | 'repositories' | 'notes' | 'liked' | 'communities' | 'posts' | 'saved' = 'overview';
+
+  userPosts: PostDto[] = [];
+  isLoadingPosts = false;
+
+  savedNotes: any[] = [];
+  isLoadingSaved = false;
   activityLog: { type: string; title: string; timestamp: string }[] = [];
 
   userRepos: any[] = [];
@@ -177,6 +186,9 @@ export class ProfileComponent implements OnInit {
     private repoService: RepositoryService,
     private noteService: NoteService,
     private communityService: CommunityService,
+    private postService: PostService,
+    private authService: AuthService,
+    private http: HttpClient,
     private sanitizer: DomSanitizer,
     private route: ActivatedRoute,
     private router: Router,
@@ -216,6 +228,7 @@ export class ProfileComponent implements OnInit {
         this.loadMyRepos();
         this.loadLikedNotes();
         this.loadJoinedCommunities();
+        this.loadSavedNotes();
       }
     });
   }
@@ -293,6 +306,7 @@ export class ProfileComponent implements OnInit {
                 // Now that we have the GUID from the public profile, load the notes
                 this.loadUserNotes(res.data.id);
                 this.loadUserRepos(res.data.id);
+                this.loadUserPosts(res.data.id);
               }
             }
             
@@ -684,6 +698,29 @@ export class ProfileComponent implements OnInit {
         this.joinedCommunities = all.filter((c: any) => c.isJoined);
       },
       error: () => { this.isLoadingCommunities = false; }
+    });
+  }
+
+  loadUserPosts(userId: string): void {
+    this.isLoadingPosts = true;
+    this.postService.getUserPosts(userId).subscribe({
+      next: (posts) => { this.userPosts = posts; this.isLoadingPosts = false; },
+      error: () => { this.isLoadingPosts = false; }
+    });
+  }
+
+  loadSavedNotes(): void {
+    this.isLoadingSaved = true;
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    const url = `${protocol}//localhost:${port}/api/notebookmark/my-bookmarks`;
+    const token = this.authService.getToken() ?? '';
+    this.http.get<any>(url, { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) }).subscribe({
+      next: (res: any) => {
+        this.savedNotes = Array.isArray(res) ? res : (res?.data ?? []);
+        this.isLoadingSaved = false;
+      },
+      error: () => { this.isLoadingSaved = false; }
     });
   }
 
