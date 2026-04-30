@@ -170,4 +170,36 @@ class ApiEndpoints {
       'community/$communityId/members/$userId/ban';
   static String unbanCommunityMember(String communityId, String userId) =>
       'community/$communityId/members/$userId/unban';
+
+  // NoteBookmark
+  static String bookmarkNote(String noteId) => 'NoteBookmark/$noteId';
+  static String removeBookmark(String noteId) => 'NoteBookmark/$noteId';
+  static String isNoteBookmarked(String noteId) => 'NoteBookmark/$noteId/status';
+  static const String myBookmarks = 'NoteBookmark/my-bookmarks';
+  static String noteBookmarkCount(String noteId) => 'NoteBookmark/$noteId/count';
+
+  // Search
+  static const String globalSearch = 'Search/global';
+  static const String searchNotes = 'Notes/search';
+  static const String searchCommunities = 'Community/search';
+
+  // Posts
+  static const String posts = 'Posts';
+  static String postById(String id) => 'Posts/$id';
+  static String communityPosts(String communityId) => 'Posts/community/$communityId';
+  static String userPosts(String userId) => 'Posts/user/$userId';
+  static String likePost(String id) => 'Posts/$id/like';
+  static String pinPost(String id) => 'Posts/$id/pin';
+  static String postComments(String id) => 'Posts/$id/comments';
+  static String deletePostComment(String commentId) => 'Posts/comments/$commentId';
+  static String likePostComment(String commentId) => 'Posts/comments/$commentId/like';
+  static String voteOnPost(String id) => 'Posts/$id/vote';
+
+  // Polls
+  static const String polls = 'Polls';
+  static String pollById(String postId) => 'Polls/$postId';
+  static String communityPolls(String communityId) => 'Polls/community/$communityId';
+  static String userPolls(String userId) => 'Polls/user/$userId';
+  static String voteOnPoll(String postId) => 'Polls/$postId/vote';
+  static String closePoll(String postId) => 'Polls/$postId/close';
 }

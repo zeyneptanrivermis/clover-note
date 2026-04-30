@@ -15,6 +15,41 @@ class NoteRepositoryImpl implements INoteRepository {
   final NoteRemoteDataSource? _remoteDataSource;
   final _dio = DioClient.instance.dio;
 
+  Future<List<NoteListItem>> getFollowingFeed({String? cursor}) async {
+    try {
+      final response = await _dio.get('Feed', queryParameters: {
+        if (cursor != null) 'cursor': cursor,
+      });
+      final data = response.data['data'] ?? response.data;
+      final items = data['items'] as List;
+      return items.map((e) => NoteListItem.fromJson(e)).toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<List<NoteListItem>> getTrendingFeed() async {
+    try {
+      final response = await _dio.get('Feed/trending');
+      final data = response.data['data'] ?? response.data;
+      final items = data['items'] as List;
+      return items.map((e) => NoteListItem.fromJson(e)).toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<List<NoteListItem>> getForYouFeed() async {
+    try {
+      final response = await _dio.get('Feed/for-you');
+      final data = response.data['data'] ?? response.data;
+      final items = data['items'] as List;
+      return items.map((e) => NoteListItem.fromJson(e)).toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
   NoteRepositoryImpl({NoteRemoteDataSource? remoteDataSource})
       : _remoteDataSource = remoteDataSource;
 

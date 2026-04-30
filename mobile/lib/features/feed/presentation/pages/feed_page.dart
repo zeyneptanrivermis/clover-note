@@ -60,6 +60,10 @@ class _FeedPageState extends ConsumerState<FeedPage> {
     final feed = ref.watch(feedProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final currentFilter = _feedTypes.entries
+        .firstWhere((e) => e.value == feed.type, orElse: () => _feedTypes.entries.first)
+        .key;
+
     return RefreshIndicator(
       onRefresh: () => ref.read(feedProvider.notifier).refresh(),
       child: CustomScrollView(
@@ -73,6 +77,7 @@ class _FeedPageState extends ConsumerState<FeedPage> {
           SliverToBoxAdapter(
             child: FilterChipList(
               filters: _filters,
+              initialValue: currentFilter,
               onSelected: _onFilterSelected,
             ),
           ),

@@ -22,6 +22,9 @@ import 'edit_note_page.dart';
 import '../controllers/note_controller.dart';
 import '../../domain/models/update_note_request.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
+import '../providers/bookmark_provider.dart';
+import '../providers/collection_provider.dart';
+import '../widgets/save_note_sheet.dart';
 
 class NoteDetailPage extends ConsumerStatefulWidget {
   final String? noteId;
@@ -89,6 +92,11 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
     } else {
       _fetchDetail();
     }
+    Future.microtask(() {
+      if (_noteId.isNotEmpty) {
+        ref.read(bookmarkProvider.notifier).checkBookmarkStatus(_noteId);
+      }
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _fetchPricing();
       _fetchMyProfileId();
@@ -173,6 +181,18 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
       _isCommenting = false;
       _commentController.clear();
     });
+  }
+
+  void _showCollectionSelector(String noteId) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => SaveNoteSheet(
+        noteId: noteId,
+        noteTitle: widget.title ?? '',
+      ),
+    );
   }
 
   Future<void> _toggleLike() async {
@@ -692,7 +712,20 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                               child: Icon(Icons.share_outlined, color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle, size: 22),
                             ),
                             const SizedBox(width: 20),
-                            Icon(Icons.bookmark_outline, color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle, size: 22),
+                            GestureDetector(
+                              onTap: () {
+                                _showCollectionSelector(detail.id);
+                              },
+                              child: Icon(
+                                ref.watch(bookmarkProvider.select((s) => s.bookmarkStatus[detail.id] ?? false))
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_outline,
+                                color: (ref.watch(bookmarkProvider.select((s) => s.bookmarkStatus[detail.id] ?? false)))
+                                    ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
+                                    : (isDark ? AppColors.darkSubtle : AppColors.lightSubtle),
+                                size: 22,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -1410,6 +1443,7 @@ class _EditNoteSheetState extends ConsumerState<EditNoteSheet> {
   void initState() {
     super.initState();
     _controller = NoteController(ref);
+    ref.read(bookmarkProvider.notifier).checkBookmarkStatus(widget.note.id);
     _titleController = TextEditingController(text: widget.note.title);
     _descriptionController = TextEditingController(text: widget.note.description);
     _visibility = widget.note.visibility;

@@ -1,27 +1,41 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import '../../../notes/presentation/providers/collection_provider.dart';
 
-class CollectionDetailPage extends StatelessWidget {
+class CollectionDetailPage extends ConsumerStatefulWidget {
+  final String collectionId;
   final String title;
-  final List<Map<String, String>> notes;
 
   const CollectionDetailPage({
     super.key,
+    required this.collectionId,
     required this.title,
-    required this.notes,
   });
+
+  @override
+  ConsumerState<CollectionDetailPage> createState() => _CollectionDetailPageState();
+}
+
+class _CollectionDetailPageState extends ConsumerState<CollectionDetailPage> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(collectionProvider.notifier).fetchCollectionNotes(widget.collectionId));
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final notes = ref.watch(collectionProvider).collectionNotes[widget.collectionId] ?? [];
 
     return Scaffold(
       backgroundColor: isDark
           ? AppColors.darkBackground
           : AppColors.lightBackground,
       appBar: AppBar(
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: AppColors.transparent,
         elevation: 0,
         foregroundColor: isDark
@@ -30,25 +44,27 @@ class CollectionDetailPage extends StatelessWidget {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: GridView.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 0.68,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-          ),
-          itemCount: notes.length,
-          itemBuilder: (context, index) {
-            final note = notes[index];
-            return _buildSavedNoteCard(
-              context,
-              isDark: isDark,
-              title: note['title'] ?? '',
-              stats: note['stats'] ?? '',
-              imageUrl: note['imageUrl'] ?? '',
-            );
-          },
-        ),
+        child: notes.isEmpty 
+          ? const Center(child: Text('No notes in this collection'))
+          : GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.68,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+              ),
+              itemCount: notes.length,
+              itemBuilder: (context, index) {
+                final note = notes[index];
+                return _buildSavedNoteCard(
+                  context,
+                  isDark: isDark,
+                  title: note.title,
+                  stats: 'Note',
+                  imageUrl: note.fileUrl,
+                );
+              },
+            ),
       ),
     );
   }

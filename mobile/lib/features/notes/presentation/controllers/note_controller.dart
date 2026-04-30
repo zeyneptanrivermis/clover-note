@@ -1,7 +1,7 @@
 import 'package:mobile/core/enums/visibility_type.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart';
 import '../../domain/models/create_note_request.dart';
 import '../../domain/entities/note_entity.dart';
 import '../../domain/models/update_note_request.dart';
@@ -62,6 +62,9 @@ class NoteController {
   }
 
   Future<bool> updateNote(String id, UpdateNoteRequest request) async {
-    return await _ref.read(noteProvider.notifier).updateNote(id, request);
+    debugPrint('NoteController.updateNote called with id: $id');
+    final result = await _ref.read(noteProvider.notifier).updateNote(id, request);
+    debugPrint('NoteController.updateNote result: $result');
+    return result;
   }
 }
