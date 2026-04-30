@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AuthService } from '../../features/auth/auth.service';
 
-export type PostType = 0 | 1; // 0 = Standard, 1 = Poll
+export type PostType = 1 | 2; // 1 = Standard, 2 = Poll (matches backend enum)
 
 export interface CreatePollOptionDto {
   optionText: string;
@@ -118,6 +118,12 @@ export class PostService {
     return `${protocol}//localhost:${port}/api/posts`;
   }
 
+  private get pollsUrl(): string {
+    const protocol = window.location.protocol;
+    const port = protocol === 'https:' ? '9001' : '5000';
+    return `${protocol}//localhost:${port}/api/polls`;
+  }
+
   constructor(private http: HttpClient, private authService: AuthService) {}
 
   private getHeaders(): HttpHeaders {
@@ -193,9 +199,9 @@ export class PostService {
     return this.http.post(`${this.baseUrl}/comments/${commentId}/like`, {}, { headers: this.getHeaders() });
   }
 
-  vote(postId: string, dto: VotePollDto): Observable<PostDto> {
+  vote(postId: string, dto: VotePollDto): Observable<PollDto> {
     return this.http
-      .post<ApiResponse<PostDto>>(`${this.baseUrl}/${postId}/vote`, dto, { headers: this.getHeaders() })
+      .post<ApiResponse<PollDto>>(`${this.pollsUrl}/${postId}/vote`, dto, { headers: this.getHeaders() })
       .pipe(map(res => res.data!));
   }
 }

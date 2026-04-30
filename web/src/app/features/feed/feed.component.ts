@@ -52,7 +52,7 @@ export class FeedComponent implements OnInit {
   showPostCompose = false;
   newPostTitle = '';
   newPostContent = '';
-  newPostType: PostType = 0;
+  newPostType: PostType = 1;
   newPollQuestion = '';
   newPollOptions: string[] = ['', ''];
   newPollMultiple = false;
@@ -232,7 +232,7 @@ export class FeedComponent implements OnInit {
     this.showPostCompose = true;
     this.newPostTitle = '';
     this.newPostContent = '';
-    this.newPostType = 0;
+    this.newPostType = 1;
     this.newPollQuestion = '';
     this.newPollOptions = ['', ''];
     this.newPollMultiple = false;
@@ -252,8 +252,8 @@ export class FeedComponent implements OnInit {
 
   submitPost(): void {
     if (!this.newPostTitle.trim() || this.isCreatingPost) return;
-    if (this.newPostType === 0 && !this.newPostContent.trim()) return;
-    if (this.newPostType === 1) {
+    if (this.newPostType === 1 && !this.newPostContent.trim()) return;
+    if (this.newPostType === 2) {
       if (!this.newPollQuestion.trim()) return;
       if (this.newPollOptions.filter(o => o.trim()).length < 2) return;
     }
@@ -261,9 +261,9 @@ export class FeedComponent implements OnInit {
     this.isCreatingPost = true;
     this.postService.create({
       title: this.newPostTitle.trim(),
-      content: this.newPostType === 0 ? this.newPostContent.trim() : undefined,
+      content: this.newPostType === 1 ? this.newPostContent.trim() : undefined,
       postType: this.newPostType,
-      poll: this.newPostType === 1 ? {
+      poll: this.newPostType === 2 ? {
         question: this.newPollQuestion.trim(),
         isMultipleChoice: this.newPollMultiple,
         options: this.newPollOptions.filter(o => o.trim())

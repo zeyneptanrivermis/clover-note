@@ -32,7 +32,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   showPostCompose = false;
   newPostTitle = '';
   newPostContent = '';
-  newPostType: PostType = 0;
+  newPostType: PostType = 1;
   newPollQuestion = '';
   newPollOptions: string[] = ['', ''];
   newPollMultiple = false;
@@ -189,7 +189,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     this.showPostCompose = true;
     this.newPostTitle = '';
     this.newPostContent = '';
-    this.newPostType = 0;
+    this.newPostType = 1;
     this.newPollQuestion = '';
     this.newPollOptions = ['', ''];
     this.newPollMultiple = false;
@@ -209,18 +209,18 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
 
   submitPost(): void {
     if (!this.newPostTitle.trim() || this.isCreatingPost) return;
-    if (this.newPostType === 0 && !this.newPostContent.trim()) return;
-    if (this.newPostType === 1) {
+    if (this.newPostType === 1 && !this.newPostContent.trim()) return;
+    if (this.newPostType === 2) {
       if (!this.newPollQuestion.trim()) return;
       if (this.newPollOptions.filter(o => o.trim()).length < 2) return;
     }
 
     const dto: CreatePostDto = {
       title: this.newPostTitle.trim(),
-      content: this.newPostType === 0 ? this.newPostContent.trim() : undefined,
+      content: this.newPostType === 1 ? this.newPostContent.trim() : undefined,
       communityId: this.communityId,
       postType: this.newPostType,
-      poll: this.newPostType === 1 ? {
+      poll: this.newPostType === 2 ? {
         question: this.newPollQuestion.trim(),
         isMultipleChoice: this.newPollMultiple,
         options: this.newPollOptions.filter(o => o.trim())
@@ -328,10 +328,9 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     if (!post.poll || post.poll.isExpired) return;
     const dto = { optionIds: [optionId] };
     this.postService.vote(post.id, dto).subscribe({
-      next: (updated) => {
-        const idx = this.posts.findIndex(p => p.id === updated.id);
-        if (idx !== -1) this.posts[idx] = updated;
-        if (this.activePost?.id === updated.id) this.activePost = updated;
+      next: (updatedPoll) => {
+        post.poll = updatedPoll;
+        if (this.activePost?.id === post.id) this.activePost = { ...this.activePost, poll: updatedPoll };
       }
     });
   }
