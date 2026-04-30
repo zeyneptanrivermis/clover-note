@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ProfileService, UserProfile, EnumModel } from '../../core/services/profile.service';
 import { FollowService } from '../../core/services/follow.service';
+import { MessagingService } from '../../core/services/messaging.service';
 import { RepositoryService } from '../repository/repository.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
 import { CommunityService } from '../community/community.service';
@@ -167,9 +168,12 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  openingDm = false;
+
   constructor(
     private profileService: ProfileService,
     private followService: FollowService,
+    private messagingService: MessagingService,
     private repoService: RepositoryService,
     private noteService: NoteService,
     private communityService: CommunityService,
@@ -178,6 +182,18 @@ export class ProfileComponent implements OnInit {
     private router: Router,
     private fb: FormBuilder
   ) {}
+
+  openDirectMessage(): void {
+    if (!this.targetUserId || this.openingDm) return;
+    this.openingDm = true;
+    this.messagingService.getOrCreateDirect(this.targetUserId).subscribe({
+      next: (conv) => {
+        this.openingDm = false;
+        this.router.navigate(['/messages', conv.id]);
+      },
+      error: () => { this.openingDm = false; }
+    });
+  }
 
   ngOnInit(): void {
     this.heatmapCells = Array(364).fill(0).map(() => ({ classes: 'bg-slate-100' }));
