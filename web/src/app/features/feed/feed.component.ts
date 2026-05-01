@@ -99,17 +99,33 @@ export class FeedComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
+      if (params['tab']) {
+        this.activeTab = params['tab'] as FeedTab;
+        if (this.activeTab === 'trending' && this.trendingNotes.length === 0) this.loadTrendingFeed();
+        if (this.activeTab === 'for-you' && this.forYouNotes.length === 0) this.loadForYouFeed();
+        if (this.activeTab === 'posts' && this.myPosts.length === 0) this.loadMyPosts();
+      } else {
+        this.loadFollowingFeed();
+      }
+
       if (params['action'] === 'post') {
         this.activeTab = 'posts';
         setTimeout(() => this.openPostCompose(), 100);
       }
     });
-    this.loadFollowingFeed();
   }
 
   selectTab(tab: string): void {
     if (this.activeTab === tab) return;
     this.activeTab = tab as FeedTab;
+    
+    // Update URL without reloading
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: tab },
+      queryParamsHandling: 'merge'
+    });
+
     if (tab === 'trending' && this.trendingNotes.length === 0) this.loadTrendingFeed();
     if (tab === 'for-you' && this.forYouNotes.length === 0) this.loadForYouFeed();
     if (tab === 'posts' && this.myPosts.length === 0) this.loadMyPosts();
@@ -262,9 +278,10 @@ export class FeedComponent implements OnInit {
     return type.split('/')[1]?.toUpperCase() || 'FILE';
   }
 
-  get activeNotes(): FeedNoteItem[] {
+  get activeNotes(): any[] {
     if (this.activeTab === 'following') return this.followingNotes;
     if (this.activeTab === 'trending') return this.trendingNotes;
+    if (this.activeTab === 'posts') return this.myPosts;
     return this.forYouNotes;
   }
 

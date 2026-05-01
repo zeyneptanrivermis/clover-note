@@ -16,18 +16,18 @@ import { catchError } from 'rxjs/operators';
       <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm animate-fade" (click)="close()"></div>
       
       <!-- Search Modal -->
-      <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-scale relative z-10">
+      <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-scale relative z-10">
         
         <!-- Header -->
-        <div class="flex items-center gap-4 px-6 py-5 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-4 px-6 py-5 border-b border-slate-100">
           <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input #searchInput type="text" [(ngModel)]="query" (ngModelChange)="onQueryChange()"
             placeholder="Search notes, communities, or people..."
-            class="flex-1 bg-transparent border-none text-lg font-medium text-slate-800 dark:text-slate-100 focus:ring-0 placeholder:text-slate-400" />
+            class="flex-1 bg-transparent border-none text-lg font-medium text-slate-800 focus:ring-0 placeholder:text-slate-400" />
           <div class="flex items-center gap-2">
-            <span class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded text-[10px] font-bold uppercase">ESC</span>
+            <span class="px-2 py-1 bg-slate-100 text-slate-500 rounded text-[10px] font-bold uppercase">ESC</span>
           </div>
         </div>
 
@@ -38,14 +38,14 @@ import { catchError } from 'rxjs/operators';
           <div *ngIf="!query && !isSearching" class="py-12 text-center">
             <p class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Quick Links</p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 px-8">
-              <button (click)="navigateTo('/feed')" class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl hover:bg-green-50 dark:hover:bg-green-500/10 transition-colors group">
-                <p class="text-xs font-bold text-slate-600 dark:text-slate-400 group-hover:text-green-600">Home</p>
+              <button (click)="navigateTo('/feed')" class="p-4 bg-slate-50 rounded-2xl hover:bg-green-50 transition-colors group">
+                <p class="text-xs font-bold text-slate-600 group-hover:text-green-600">Home</p>
               </button>
-              <button (click)="navigateTo('/discovery')" class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl hover:bg-green-50 dark:hover:bg-green-500/10 transition-colors group">
-                <p class="text-xs font-bold text-slate-600 dark:text-slate-400 group-hover:text-green-600">Explore</p>
+              <button (click)="navigateTo('/discovery')" class="p-4 bg-slate-50 rounded-2xl hover:bg-green-50 transition-colors group">
+                <p class="text-xs font-bold text-slate-600 group-hover:text-green-600">Explore</p>
               </button>
-              <button (click)="navigateTo('/notes')" class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl hover:bg-green-50 dark:hover:bg-green-500/10 transition-colors group">
-                <p class="text-xs font-bold text-slate-600 dark:text-slate-400 group-hover:text-green-600">Notes</p>
+              <button (click)="navigateTo('/notes')" class="p-4 bg-slate-50 rounded-2xl hover:bg-green-50 transition-colors group">
+                <p class="text-xs font-bold text-slate-600 group-hover:text-green-600">Notes</p>
               </button>
             </div>
           </div>
@@ -64,10 +64,10 @@ import { catchError } from 'rxjs/operators';
               <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 px-2">People</p>
               <div class="grid gap-2">
                 <button *ngFor="let p of results.people" (click)="navigateTo('/profile/' + p.id)"
-                  class="w-full flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left group">
-                  <img [src]="p.avatarUrl" class="w-10 h-10 rounded-full border-2 border-white dark:border-slate-800 shadow-sm" />
+                  class="w-full flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-50 transition-colors text-left group">
+                  <img [src]="p.avatarUrl" class="w-10 h-10 rounded-full border-2 border-white shadow-sm" />
                   <div class="flex-1 min-w-0">
-                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-green-600 transition-colors truncate">{{ p.firstName }} {{ p.lastName }}</p>
+                    <p class="text-sm font-bold text-slate-800 group-hover:text-green-600 transition-colors truncate">{{ p.firstName }} {{ p.lastName }}</p>
                     <p class="text-xs text-slate-400 truncate">&#64;{{ p.userName }}</p>
                   </div>
                 </button>
@@ -79,14 +79,14 @@ import { catchError } from 'rxjs/operators';
               <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 px-2">Notes</p>
               <div class="grid gap-2">
                 <button *ngFor="let n of results.notes" (click)="navigateTo('/notes/' + n.id)"
-                  class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left group">
-                  <div class="w-10 h-10 bg-green-50 dark:bg-green-500/10 rounded-xl flex items-center justify-center text-green-600">
+                  class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 transition-colors text-left group">
+                  <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                   </div>
                   <div class="flex-1 min-w-0">
-                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-green-600 transition-colors truncate">{{ n.title }}</p>
+                    <p class="text-sm font-bold text-slate-800 group-hover:text-green-600 transition-colors truncate">{{ n.title }}</p>
                     <p class="text-xs text-slate-400 truncate">{{ n.courseName }} • {{ n.creatorName }}</p>
                   </div>
                 </button>
@@ -98,14 +98,14 @@ import { catchError } from 'rxjs/operators';
               <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 px-2">Communities</p>
               <div class="grid gap-2">
                 <button *ngFor="let c of results.communities" (click)="navigateTo('/community/' + c.id)"
-                  class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-left group">
-                  <div class="w-10 h-10 bg-blue-50 dark:bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-600">
+                  class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 transition-colors text-left group">
+                  <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                   </div>
                   <div class="flex-1 min-w-0">
-                    <p class="text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-green-600 transition-colors truncate">{{ c.name }}</p>
+                    <p class="text-sm font-bold text-slate-800 group-hover:text-green-600 transition-colors truncate">{{ c.name }}</p>
                     <p class="text-xs text-slate-400 truncate">{{ c.memberCount }} members • {{ c.category }}</p>
                   </div>
                 </button>
@@ -120,14 +120,14 @@ import { catchError } from 'rxjs/operators';
         </div>
 
         <!-- Footer -->
-        <div class="bg-slate-50 dark:bg-slate-800/50 px-6 py-3 flex items-center justify-between">
+        <div class="bg-slate-50 px-6 py-3 flex items-center justify-between">
           <div class="flex items-center gap-4">
             <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
-              <span class="px-1.5 py-0.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded">↵</span>
+              <span class="px-1.5 py-0.5 bg-white border border-slate-200 rounded">↵</span>
               <span>Select</span>
             </div>
             <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
-              <span class="px-1.5 py-0.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded">↑↓</span>
+              <span class="px-1.5 py-0.5 bg-white border border-slate-200 rounded">↑↓</span>
               <span>Navigate</span>
             </div>
           </div>
