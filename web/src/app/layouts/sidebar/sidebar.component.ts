@@ -6,6 +6,7 @@ import { NotificationService } from '../../core/services/notification.service';
 import { MessagingService } from '../../core/services/messaging.service';
 import { FollowService } from '../../core/services/follow.service';
 import { CommunityService } from '../../features/community/community.service';
+import { ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -19,6 +20,7 @@ export class SidebarComponent implements OnInit {
   unreadMessageCount = 0;
   pendingCount = 0;
   communityInviteCount = 0;
+  isDarkMode$: any;
 
   constructor(
     private profileService: ProfileService,
@@ -27,8 +29,11 @@ export class SidebarComponent implements OnInit {
     private messagingService: MessagingService,
     private followService: FollowService,
     private communityService: CommunityService,
+    private themeService: ThemeService,
     private router: Router
-  ) {}
+  ) {
+    this.isDarkMode$ = this.themeService.isDarkMode$;
+  }
 
   ngOnInit(): void {
     if (this.authService.isLoggedIn()) {
@@ -69,5 +74,9 @@ export class SidebarComponent implements OnInit {
 
   goToProfile(): void {
     this.router.navigate(['/profile']);
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
   }
 }
