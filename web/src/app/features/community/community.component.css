@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+
+/* Premium Card Effects */
+.group:hover .h-16 img,
+.group:hover .h-20 img {
+  transform: scale(1.05);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.group img {
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Dark Mode Overrides */
+:host-context(body.dark-mode) .bg-white {
+  background-color: var(--bg-dark-surface) !important;
+}
+
+:host-context(body.dark-mode) .border-slate-100 {
+  border-color: var(--border-dark) !important;
+}
+
+:host-context(body.dark-mode) .bg-slate-50\/40,
+:host-context(body.dark-mode) .bg-slate-50\/50,
+:host-context(body.dark-mode) .bg-slate-100 {
+  background-color: var(--bg-dark-base) !important;
+}
+
+:host-context(body.dark-mode) .text-slate-900,
+:host-context(body.dark-mode) .text-slate-800 {
+  color: var(--text-dark-strong) !important;
+}
+
+:host-context(body.dark-mode) .text-slate-500,
+:host-context(body.dark-mode) .text-slate-400 {
+  color: var(--text-dark-muted) !important;
+}
+
+:host-context(body.dark-mode) .border-t {
+  border-top-color: var(--border-dark) !important;
+}
+
+:host-context(body.dark-mode) .bg-slate-50 {
+  background-color: var(--bg-dark-card) !important;
+}
+
+/* Modal Dark Mode */
+:host-context(body.dark-mode) .bg-white.rounded-\[2\.5rem\] {
+  background-color: var(--bg-dark-surface) !important;
+  border: 1px solid var(--border-dark);
+}
+
+:host-context(body.dark-mode) input,
+:host-context(body.dark-mode) textarea,
+:host-context(body.dark-mode) select {
+  background-color: var(--bg-dark-base) !important;
+  color: var(--text-dark-strong) !important;
+  border: 1px solid var(--border-dark) !important;
+}

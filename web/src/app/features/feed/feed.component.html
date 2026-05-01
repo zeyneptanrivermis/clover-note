@@ -125,8 +125,8 @@
       <p class="text-slate-400 text-sm max-w-xs">Check back later as more notes are shared.</p>
     </div>
 
-    <!-- Notes list -->
-    <div *ngIf="!isLoading && activeNotes.length > 0" class="space-y-4">
+    <!-- Notes list (exclude posts) -->
+    <div *ngIf="!isLoading && activeTab !== 'posts' && activeNotes.length > 0" class="space-y-4">
       <div *ngFor="let note of activeNotes; let i = index"
         (click)="openNote(note)"
         [class]="'bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all cursor-pointer group p-5 animate-fade stagger-' + (i % 5 + 1)">

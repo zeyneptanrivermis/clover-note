@@ -108,6 +108,11 @@ export class FeedComponent implements OnInit {
         this.loadFollowingFeed();
       }
 
+      // Ensure posts are loaded if we start on the posts tab
+      if (this.activeTab === 'posts' && this.myPosts.length === 0) {
+        this.loadMyPosts();
+      }
+
       if (params['action'] === 'post') {
         this.activeTab = 'posts';
         setTimeout(() => this.openPostCompose(), 100);
@@ -136,8 +141,15 @@ export class FeedComponent implements OnInit {
     if (!userId) return;
     this.myPostsLoading = true;
     this.postService.getUserPosts(userId).subscribe({
-      next: (posts) => { this.myPosts = posts; this.myPostsLoading = false; },
-      error: () => { this.myPostsLoading = false; }
+      next: (posts) => { 
+        console.log('Loaded my posts:', posts);
+        this.myPosts = posts; 
+        this.myPostsLoading = false; 
+      },
+      error: (err) => { 
+        console.error('Error loading my posts:', err);
+        this.myPostsLoading = false; 
+      }
     });
   }
 
@@ -281,7 +293,6 @@ export class FeedComponent implements OnInit {
   get activeNotes(): any[] {
     if (this.activeTab === 'following') return this.followingNotes;
     if (this.activeTab === 'trending') return this.trendingNotes;
-    if (this.activeTab === 'posts') return this.myPosts;
     return this.forYouNotes;
   }
 

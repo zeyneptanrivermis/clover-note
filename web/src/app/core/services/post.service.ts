@@ -115,7 +115,7 @@ export class PostService {
   private get baseUrl(): string {
     const protocol = window.location.protocol;
     const port = protocol === 'https:' ? '9001' : '5000';
-    return `${protocol}//localhost:${port}/api/posts`;
+    return `${protocol}//localhost:${port}/api/Posts`;
   }
 
   private get pollsUrl(): string {

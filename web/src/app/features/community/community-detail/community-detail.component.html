@@ -117,15 +117,23 @@
     </div>
 
     <!-- COMMUNITY HERO -->
-    <div class="bg-white border-b border-slate-100">
-      <div class="max-w-5xl mx-auto px-6 py-6">
-        <div class="flex items-start gap-5">
-          <div class="w-20 h-20 rounded-2xl overflow-hidden bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center flex-shrink-0 shadow-md">
+    <div class="bg-white border-b border-slate-100 overflow-hidden">
+      <!-- Banner Section -->
+      <div class="h-32 sm:h-48 bg-gradient-to-br from-green-600/20 via-emerald-700/10 to-transparent relative overflow-hidden">
+        <img *ngIf="community.bannerUrl" [src]="community.bannerUrl" [alt]="community.name" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-white dark:from-black/40 to-transparent"></div>
+        <!-- Subtle Pattern Overlay -->
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(at_top_right,_var(--brand-soft)_0%,_transparent_60%),_radial-gradient(at_bottom_left,_var(--brand)_0%,_transparent_60%)]"></div>
+      </div>
+
+      <div class="max-w-5xl mx-auto px-6 pb-6">
+        <div class="flex items-end gap-5 -mt-10 relative z-10">
+          <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-[2rem] overflow-hidden border-4 border-white shadow-xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center flex-shrink-0">
             <img *ngIf="community.avatarUrl" [src]="community.avatarUrl" [alt]="community.name" class="w-full h-full object-cover" />
-            <span *ngIf="!community.avatarUrl" class="text-white text-3xl font-bold">{{ community.name?.charAt(0) }}</span>
+            <span *ngIf="!community.avatarUrl" class="text-white text-4xl font-bold">{{ community.name?.charAt(0) }}</span>
           </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 mb-1">
+          <div class="flex-1 min-w-0 pb-2">
+            <div class="flex items-center gap-2 mb-2">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide"
                 [ngClass]="community.visibility === 'Private' || community.visibility === 2 ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-500'">
                 {{ community.visibility === 'Private' || community.visibility === 2 ? 'Private' : 'Public' }}
@@ -135,49 +143,31 @@
                 {{ categoryName(community.categoryId ?? community.category) }}
               </span>
             </div>
-            <p *ngIf="community.description" class="text-sm text-slate-500 leading-relaxed mb-3 max-w-2xl">{{ community.description }}</p>
-            <div class="flex items-center gap-5 text-xs text-slate-400">
-              <span class="flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-                <span class="font-semibold text-slate-700">{{ community.memberCount || 0 }}</span> members
-              </span>
-              <span *ngIf="community.ownerName">
-                Owner: <span class="font-semibold text-slate-600">{{ community.ownerName }}</span>
-              </span>
-            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-1">{{ community.name }}</h1>
+            <p *ngIf="community.description" class="text-sm text-slate-500 leading-relaxed max-w-2xl">{{ community.description }}</p>
           </div>
-        </div>
-
-        <!-- Story banner -->
-        <div *ngIf="hasStory()" class="mt-4 p-3 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-100 rounded-xl flex items-center gap-3">
-          <div class="w-7 h-7 bg-amber-400 rounded-full flex items-center justify-center flex-shrink-0">
-            <svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10"/>
-            </svg>
-          </div>
-          <div class="min-w-0 flex-1">
-            <p class="text-xs font-bold text-amber-700">Community Story</p>
-            <p class="text-xs text-amber-600 truncate">{{ community.storyUrl }}</p>
-          </div>
-          <span class="text-[9px] font-bold text-amber-500 bg-amber-100 px-2 py-0.5 rounded-full">24h</span>
         </div>
 
         <!-- TABS -->
-        <div class="flex gap-1 border-b border-slate-100 mt-5 -mb-px">
+        <div class="flex gap-1 border-b border-slate-100 mt-8 -mb-px">
           <button (click)="activeTab = 'posts'"
-            class="px-4 py-2.5 text-xs font-bold transition-colors border-b-2 -mb-px"
+            class="px-6 py-3 text-sm font-bold transition-colors border-b-2 -mb-px"
             [ngClass]="activeTab === 'posts' ? 'border-green-500 text-green-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
             Posts
-            <span class="ml-1 text-[9px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full">{{ posts.length }}</span>
+            <span class="ml-1.5 text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{{ posts.length }}</span>
+          </button>
+
+          <button (click)="activeTab = 'about'"
+            class="px-6 py-3 text-sm font-bold transition-colors border-b-2 -mb-px"
+            [ngClass]="activeTab === 'about' ? 'border-green-500 text-green-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
+            About
           </button>
 
           <button (click)="activeTab = 'members'"
-            class="px-4 py-2.5 text-xs font-bold transition-colors border-b-2 -mb-px"
+            class="px-6 py-3 text-sm font-bold transition-colors border-b-2 -mb-px"
             [ngClass]="activeTab === 'members' ? 'border-green-500 text-green-700' : 'border-transparent text-slate-500 hover:text-slate-700'">
             Members
-            <span class="ml-1 text-[9px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full">{{ members.length }}</span>
+            <span class="ml-1.5 text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{{ members.length }}</span>
           </button>
         </div>
       </div>
@@ -341,6 +331,116 @@
 
       </div>
 
+
+      <!-- ABOUT TAB -->
+      <div *ngIf="activeTab === 'about'" class="animate-fade space-y-8 pb-12">
+        
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-[2rem] border border-slate-100 p-6 shadow-sm flex flex-col items-center text-center group hover:border-green-200 transition-all">
+            <div class="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center text-green-600 mb-4 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Created</p>
+            <p class="text-sm font-bold text-slate-800">{{ (community.createdAt || community.created || '2024-01-01T00:00:00Z') | date:'MMMM yyyy' }}</p>
+          </div>
+
+          <div class="bg-white rounded-[2rem] border border-slate-100 p-6 shadow-sm flex flex-col items-center text-center group hover:border-blue-200 transition-all">
+            <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-4 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 01-9-4.354M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+            </div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Members</p>
+            <p class="text-sm font-bold text-slate-800">{{ community.memberCount }} members</p>
+          </div>
+
+          <div class="bg-white rounded-[2rem] border border-slate-100 p-6 shadow-sm flex flex-col items-center text-center group hover:border-amber-200 transition-all">
+            <div class="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-600 mb-4 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+              </svg>
+            </div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Activity</p>
+            <p class="text-sm font-bold text-slate-800">High</p>
+          </div>
+        </div>
+
+        <!-- Rules Section -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-1.5 h-6 bg-green-500 rounded-full"></span>
+            Community Rules
+          </h3>
+          <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+            <div class="divide-y divide-slate-50">
+              <div class="p-6 flex gap-4 hover:bg-slate-50 transition-colors group">
+                <div class="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600 font-bold text-xs flex-shrink-0 group-hover:bg-green-500 group-hover:text-white transition-colors">1</div>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 mb-1">Academic Integrity</p>
+                  <p class="text-xs text-slate-500 leading-relaxed">Always cite original authors in shared notes. No plagiarism allowed.</p>
+                </div>
+              </div>
+              <div class="p-6 flex gap-4 hover:bg-slate-50 transition-colors group">
+                <div class="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600 font-bold text-xs flex-shrink-0 group-hover:bg-green-500 group-hover:text-white transition-colors">2</div>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 mb-1">Respectful Discussion</p>
+                  <p class="text-xs text-slate-500 leading-relaxed">Discuss theories respectfully. Personal attacks or harassment will not be tolerated.</p>
+                </div>
+              </div>
+              <div class="p-6 flex gap-4 hover:bg-slate-50 transition-colors group">
+                <div class="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600 font-bold text-xs flex-shrink-0 group-hover:bg-green-500 group-hover:text-white transition-colors">3</div>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 mb-1">Relevant Content Only</p>
+                  <p class="text-xs text-slate-500 leading-relaxed">Posts must be related to academia or university life. Off-topic content may be removed.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Moderators Grid -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-1.5 h-6 bg-blue-500 rounded-full"></span>
+              Moderators
+            </h3>
+            <button class="text-xs font-bold text-green-600 hover:underline">View All</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Filtered moderators from members list -->
+            <ng-container *ngFor="let m of members">
+              <div *ngIf="m.role > 1" (click)="router.navigate(['/profile', m.userId])"
+                class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm hover:shadow-md hover:border-blue-200 transition-all cursor-pointer flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden flex-shrink-0">
+                  <img [src]="getMemberAvatar(m)" class="w-full h-full object-cover" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-bold text-slate-800 truncate">{{ getMemberName(m) }}</p>
+                  <p class="text-[10px] font-bold text-blue-500 uppercase tracking-tight">{{ roleLabels[m.role] }}</p>
+                </div>
+              </div>
+            </ng-container>
+            
+            <!-- Join team teaser -->
+            <div class="bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 p-4 flex items-center gap-3 group hover:bg-white hover:border-green-200 transition-all cursor-pointer">
+              <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-slate-300 group-hover:text-green-500 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-700">Join the Team</p>
+                <p class="text-[10px] text-slate-400">Apply to moderate</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
 
       <!-- MEMBERS TAB -->
       <div *ngIf="activeTab === 'members'" class="space-y-3">
