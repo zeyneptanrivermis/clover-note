@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, HostListener } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FeedService, FeedNoteItem, FeedSortBy } from '../../core/services/feed.service';
-import { NoteService } from '../../core/services/note.service';
-import { PostService, PostDto, PostType } from '../../core/services/post.service';
+import { NoteService, NoteListItem } from '../../core/services/note.service';
+import { PostService, PostDto, PostType, PostCommentDto } from '../../core/services/post.service';
 import { AuthService } from '../auth/auth.service';
+import { ToastService } from '../../core/services/toast.service';
 
 type FeedTab = 'following' | 'trending' | 'for-you' | 'posts';
 
@@ -24,7 +25,7 @@ export class FeedComponent implements OnInit {
 
   trendingNotes: FeedNoteItem[] = [];
   trendingSortBy: FeedSortBy = 'Trending';
-  trendingWithinDays: number | null = 7;
+  trendingWithinDays: number | null = null;
   trendingPage = 1;
   trendingHasMore = false;
   trendingLoading = false;
@@ -53,6 +54,21 @@ export class FeedComponent implements OnInit {
   myPosts: PostDto[] = [];
   myPostsLoading = false;
 
+  // Post actions
+  activePostMenu: string | null = null;
+  editingPost: PostDto | null = null;
+  editTitle = '';
+  editContent = '';
+  isSavingEdit = false;
+  editError = '';
+
+  // Inline comments
+  expandedPostId: string | null = null;
+  postComments: { [postId: string]: PostCommentDto[] } = {};
+  commentsLoading: { [postId: string]: boolean } = {};
+  newCommentText: { [postId: string]: string } = {};
+  submittingComment: { [postId: string]: boolean } = {};
+
   // Post compose
   showPostCompose = false;
   newPostTitle = '';
@@ -63,21 +79,31 @@ export class FeedComponent implements OnInit {
   newPollMultiple = false;
   isCreatingPost = false;
   postComposeError = '';
+  
+  // Note Attachment
   linkedNoteId: string | null = null;
-  linkedNoteTitle: string | null = null;
-  noteSearchQuery = '';
-  noteSearchResults: any[] = [];
-  isSearchingNotes = false;
+  selectedNote: NoteListItem | null = null;
+  showNotePicker = false;
+  myNotes: NoteListItem[] = [];
+  isLoadingNotesList = false;
 
   constructor(
     private feedService: FeedService,
     private noteService: NoteService,
     private postService: PostService,
     private authService: AuthService,
-    private router: Router
+    private toastService: ToastService,
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      if (params['action'] === 'post') {
+        this.activeTab = 'posts';
+        setTimeout(() => this.openPostCompose(), 100);
+      }
+    });
     this.loadFollowingFeed();
   }
 
@@ -276,35 +302,35 @@ export class FeedComponent implements OnInit {
     this.newPollMultiple = false;
     this.postComposeError = '';
     this.linkedNoteId = null;
-    this.linkedNoteTitle = null;
-    this.noteSearchQuery = '';
-    this.noteSearchResults = [];
   }
 
-  searchNotes(): void {
-    if (!this.noteSearchQuery.trim()) { this.noteSearchResults = []; return; }
-    this.isSearchingNotes = true;
+  toggleNotePicker(): void {
+    this.showNotePicker = !this.showNotePicker;
+    if (this.showNotePicker && this.myNotes.length === 0) {
+      this.loadMyNotesForAttachment();
+    }
+  }
+
+  loadMyNotesForAttachment(): void {
+    this.isLoadingNotesList = true;
     this.noteService.getMyNotes().subscribe({
-      next: (res: any) => {
-        const all: any[] = Array.isArray(res) ? res : (res?.data ?? []);
-        const q = this.noteSearchQuery.toLowerCase();
-        this.noteSearchResults = all.filter((n: any) => n.title?.toLowerCase().includes(q)).slice(0, 8);
-        this.isSearchingNotes = false;
+      next: (res) => {
+        this.myNotes = res.data || [];
+        this.isLoadingNotesList = false;
       },
-      error: () => { this.isSearchingNotes = false; }
+      error: () => { this.isLoadingNotesList = false; }
     });
   }
 
-  attachNote(note: any): void {
+  attachNote(note: NoteListItem): void {
+    this.selectedNote = note;
     this.linkedNoteId = note.id;
-    this.linkedNoteTitle = note.title;
-    this.noteSearchResults = [];
-    this.noteSearchQuery = '';
+    this.showNotePicker = false;
   }
 
-  detachNote(): void {
+  removeAttachedNote(): void {
+    this.selectedNote = null;
     this.linkedNoteId = null;
-    this.linkedNoteTitle = null;
   }
 
   closePostCompose(): void {
@@ -319,11 +345,113 @@ export class FeedComponent implements OnInit {
     if (this.newPollOptions.length > 2) this.newPollOptions.splice(i, 1);
   }
 
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.activePostMenu = null;
+  }
+
+  togglePostMenu(event: Event, postId: string): void {
+    event.stopPropagation();
+    this.activePostMenu = this.activePostMenu === postId ? null : postId;
+  }
+
+  openEditPost(event: Event, post: PostDto): void {
+    event.stopPropagation();
+    this.activePostMenu = null;
+    this.editingPost = post;
+    this.editTitle = post.title;
+    this.editContent = post.content || '';
+    this.editError = '';
+  }
+
+  closeEditPost(): void {
+    this.editingPost = null;
+  }
+
+  saveEditPost(): void {
+    if (!this.editingPost || !this.editTitle.trim() || this.isSavingEdit) return;
+    this.isSavingEdit = true;
+    this.editError = '';
+    this.postService.update(this.editingPost.id, { title: this.editTitle.trim(), content: this.editContent.trim() || undefined }).subscribe({
+      next: (updated) => {
+        const idx = this.myPosts.findIndex(p => p.id === updated.id);
+        if (idx !== -1) { this.myPosts[idx] = { ...this.myPosts[idx], ...updated }; }
+        this.isSavingEdit = false;
+        this.editingPost = null;
+      },
+      error: (err) => {
+        this.isSavingEdit = false;
+        this.editError = err?.error?.message || 'Failed to save changes.';
+      }
+    });
+  }
+
+  deletePost(event: Event, post: PostDto): void {
+    event.stopPropagation();
+    this.activePostMenu = null;
+    if (!confirm('Delete this post?')) return;
+    this.postService.delete(post.id).subscribe({
+      next: () => { this.myPosts = this.myPosts.filter(p => p.id !== post.id); }
+    });
+  }
+
+  toggleComments(event: Event, post: PostDto): void {
+    event.stopPropagation();
+    if (this.expandedPostId === post.id) {
+      this.expandedPostId = null;
+      return;
+    }
+    this.expandedPostId = post.id;
+    if (!this.postComments[post.id]) {
+      this.commentsLoading[post.id] = true;
+      this.postService.getComments(post.id).subscribe({
+        next: (comments) => { this.postComments[post.id] = comments; this.commentsLoading[post.id] = false; },
+        error: () => { this.commentsLoading[post.id] = false; }
+      });
+    }
+  }
+
+  submitPostComment(post: PostDto): void {
+    const text = (this.newCommentText[post.id] || '').trim();
+    if (!text || this.submittingComment[post.id]) return;
+    this.submittingComment[post.id] = true;
+    this.postService.addComment(post.id, { content: text }).subscribe({
+      next: (comment) => {
+        if (!this.postComments[post.id]) this.postComments[post.id] = [];
+        this.postComments[post.id] = [...this.postComments[post.id], comment];
+        post.commentCount++;
+        this.newCommentText[post.id] = '';
+        this.submittingComment[post.id] = false;
+      },
+      error: () => { this.submittingComment[post.id] = false; }
+    });
+  }
+
+  deletePostComment(post: PostDto, commentId: string): void {
+    this.postService.deleteComment(commentId).subscribe({
+      next: () => {
+        this.postComments[post.id] = this.postComments[post.id].filter(c => c.id !== commentId);
+        post.commentCount--;
+      }
+    });
+  }
+
+  getCommentAvatar(comment: PostCommentDto): string {
+    if (comment.authorAvatarUrl) return comment.authorAvatarUrl;
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.authorName || 'U')}&background=10B981&color=fff&size=32`;
+  }
+
+  getCurrentUserId(): string | null {
+    return this.authService.getUserId();
+  }
+
   submitPost(): void {
     this.postComposeError = '';
     if (!this.newPostTitle.trim() || this.isCreatingPost) return;
-    if (this.newPostType === 1 && !this.newPostContent.trim()) {
-      this.postComposeError = 'Post content is required.';
+    
+    // Relaxed validation: allow text post without content if note is attached
+    if (this.newPostType === 1 && !this.newPostContent.trim() && !this.selectedNote) {
+      this.postComposeError = 'Post content or an attached note is required.';
       return;
     }
     if (this.newPostType === 2) {
@@ -349,9 +477,23 @@ export class FeedComponent implements OnInit {
         options: this.newPollOptions.filter(o => o.trim())
       } : undefined
     }).subscribe({
-      next: () => {
+      next: (createdPost) => {
         this.isCreatingPost = false;
         this.showPostCompose = false;
+        
+        // Reset form
+        this.newPostTitle = '';
+        this.newPostContent = '';
+        this.newPollQuestion = '';
+        this.newPollOptions = ['', ''];
+        this.selectedNote = null;
+        this.linkedNoteId = null;
+
+        this.toastService.success('Post shared successfully!');
+
+        // Add to view immediately
+        this.myPosts = [createdPost, ...this.myPosts];
+        this.activeTab = 'posts';
       },
       error: (err) => {
         this.isCreatingPost = false;

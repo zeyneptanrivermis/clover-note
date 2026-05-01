@@ -127,9 +127,9 @@
 
     <!-- Notes list -->
     <div *ngIf="!isLoading && activeNotes.length > 0" class="space-y-4">
-      <div *ngFor="let note of activeNotes"
+      <div *ngFor="let note of activeNotes; let i = index"
         (click)="openNote(note)"
-        class="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all cursor-pointer group p-5">
+        [class]="'bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all cursor-pointer group p-5 animate-fade stagger-' + (i % 5 + 1)">
 
         <!-- Creator row -->
         <div class="flex items-center gap-3 mb-4">
@@ -236,8 +236,8 @@
 
       <!-- Posts list -->
       <div *ngIf="!myPostsLoading && myPosts.length > 0" class="space-y-4">
-        <div *ngFor="let post of myPosts"
-          class="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all p-5">
+        <div *ngFor="let post of myPosts; let i = index"
+          [class]="'bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-slate-200 transition-all p-5 animate-fade stagger-' + (i % 5 + 1)">
 
           <!-- Author row -->
           <div class="flex items-center gap-3 mb-3">
@@ -250,6 +250,33 @@
               class="px-2 py-0.5 bg-purple-50 text-purple-600 text-[10px] font-bold rounded-full border border-purple-100">
               Poll
             </span>
+            <!-- Actions menu -->
+            <div class="relative">
+              <button (click)="togglePostMenu($event, post.id)"
+                class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300 hover:text-slate-500 hover:bg-slate-50 transition-colors">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
+                </svg>
+              </button>
+              <div *ngIf="activePostMenu === post.id"
+                class="absolute right-0 top-8 z-20 bg-white rounded-xl border border-slate-100 shadow-xl overflow-hidden w-36"
+                (click)="$event.stopPropagation()">
+                <button *ngIf="post.postType !== 2" (click)="openEditPost($event, post)"
+                  class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                  <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                  Edit
+                </button>
+                <button (click)="deletePost($event, post)"
+                  class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-rose-500 hover:bg-rose-50 transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                  Delete
+                </button>
+              </div>
+            </div>
           </div>
 
           <h3 class="text-base font-bold text-slate-900 mb-1">{{ post.title }}</h3>
@@ -285,18 +312,108 @@
               </svg>
               {{ post.likeCount }}
             </button>
-            <div class="flex items-center gap-1.5 text-sm text-slate-400">
+            <button (click)="toggleComments($event, post)"
+              class="flex items-center gap-1.5 text-sm transition-colors"
+              [class.text-green-600]="expandedPostId === post.id"
+              [class.font-semibold]="expandedPostId === post.id"
+              [class.text-slate-400]="expandedPostId !== post.id">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
               </svg>
               {{ post.commentCount }}
+            </button>
+          </div>
+
+          <!-- Inline comments -->
+          <div *ngIf="expandedPostId === post.id" class="mt-4 border-t border-slate-50 pt-4 space-y-3">
+            <!-- Loading -->
+            <div *ngIf="commentsLoading[post.id]" class="flex items-center gap-2 text-xs text-slate-400">
+              <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+                <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+              </svg>
+              Loading comments…
+            </div>
+
+            <!-- Empty -->
+            <p *ngIf="!commentsLoading[post.id] && postComments[post.id]?.length === 0"
+              class="text-xs text-slate-400 text-center py-2">No comments yet. Be the first!</p>
+
+            <!-- Comment list -->
+            <div *ngFor="let c of postComments[post.id]" class="flex gap-2.5 group/comment">
+              <img [src]="getCommentAvatar(c)" class="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-0.5" alt="">
+              <div class="flex-1 min-w-0">
+                <div class="bg-slate-50 rounded-xl px-3 py-2">
+                  <p class="text-xs font-bold text-slate-800">{{ c.authorName || 'Unknown' }}</p>
+                  <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">{{ c.content }}</p>
+                </div>
+                <div class="flex items-center gap-2 mt-1 px-1">
+                  <span class="text-[10px] text-slate-400">{{ formatDate(c.createdAt) }}</span>
+                  <button *ngIf="c.authorId === getCurrentUserId()" (click)="deletePostComment(post, c.id)"
+                    class="text-[10px] text-slate-300 hover:text-rose-400 transition-colors opacity-0 group-hover/comment:opacity-100">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add comment -->
+            <div class="flex gap-2 pt-1">
+              <input type="text" [(ngModel)]="newCommentText[post.id]" placeholder="Write a comment…"
+                (keyup.enter)="submitPostComment(post)"
+                class="flex-1 px-3 py-2 bg-slate-50 rounded-xl text-xs font-medium focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300 border-none" />
+              <button (click)="submitPostComment(post)" [disabled]="submittingComment[post.id] || !(newCommentText[post.id] || '').trim()"
+                class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl transition-all disabled:opacity-40 flex-shrink-0">
+                <span *ngIf="!submittingComment[post.id]">Send</span>
+                <svg *ngIf="submittingComment[post.id]" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+                  <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+                </svg>
+              </button>
             </div>
           </div>
+
         </div>
       </div>
 
     </div>
 
+  </div>
+</div>
+
+<!-- EDIT POST MODAL -->
+<div *ngIf="editingPost"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+  <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden">
+    <div class="flex items-center justify-between px-8 py-6 border-b border-slate-50 bg-slate-50/30">
+      <h2 class="text-xl font-bold text-slate-800">Edit Post</h2>
+      <button (click)="closeEditPost()"
+        class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-white transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="p-8 space-y-4">
+      <input type="text" [(ngModel)]="editTitle" placeholder="Post title…"
+        class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm font-medium focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300" />
+      <textarea [(ngModel)]="editContent" placeholder="Post content…" rows="5"
+        class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm font-medium focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300 resize-none"></textarea>
+    </div>
+    <div *ngIf="editError" class="px-8 pb-2">
+      <p class="text-xs font-medium text-rose-500 bg-rose-50 px-4 py-2.5 rounded-xl">{{ editError }}</p>
+    </div>
+    <div class="flex gap-3 px-8 pb-8">
+      <button (click)="closeEditPost()"
+        class="flex-1 py-3 border border-slate-200 text-slate-500 text-sm font-bold rounded-2xl hover:bg-slate-50 transition-colors">
+        Cancel
+      </button>
+      <button (click)="saveEditPost()" [disabled]="isSavingEdit || !editTitle.trim()"
+        class="flex-[2] py-3 bg-green-500 text-white text-sm font-bold rounded-2xl hover:bg-green-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+        <span *ngIf="isSavingEdit" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+        Save Changes
+      </button>
+    </div>
   </div>
 </div>
 
@@ -365,40 +482,59 @@
         </label>
       </div>
 
-      <!-- Attach note -->
-      <div>
-        <div *ngIf="!linkedNoteId" class="relative">
-          <div class="flex gap-2">
-            <input type="text" [(ngModel)]="noteSearchQuery" (ngModelChange)="searchNotes()"
-              placeholder="Attach a note (optional)..."
-              class="flex-1 px-4 py-2.5 bg-slate-50 border-none rounded-xl text-sm font-medium focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300" />
-            <div *ngIf="isSearchingNotes" class="flex items-center px-2 text-slate-300">
-              <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
-                <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
-              </svg>
-            </div>
-          </div>
-          <div *ngIf="noteSearchResults.length > 0"
-            class="absolute z-10 top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden">
-            <button *ngFor="let n of noteSearchResults" (click)="attachNote(n)"
-              class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors text-left">
-              <svg class="w-4 h-4 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <!-- Attachment Area -->
+      <div class="space-y-3 pt-2 border-t border-slate-50">
+        <div class="flex items-center justify-between">
+          <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Attachment</label>
+          <button *ngIf="!selectedNote" (click)="toggleNotePicker()" 
+            class="text-[10px] font-bold text-green-600 hover:text-green-700 uppercase tracking-wider flex items-center gap-1">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+            </svg>
+            Attach Note
+          </button>
+        </div>
+
+        <!-- Attached note preview -->
+        <div *ngIf="selectedNote" class="flex items-center justify-between p-3 bg-green-50 rounded-2xl border border-green-100 group">
+          <div class="flex items-center gap-3 overflow-hidden">
+            <div class="w-8 h-8 bg-white rounded-xl flex items-center justify-center text-green-500 flex-shrink-0 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
               </svg>
-              <span class="text-sm font-medium text-slate-700 truncate">{{ n.title }}</span>
-            </button>
+            </div>
+            <div class="truncate">
+              <p class="text-xs font-bold text-green-900 truncate">{{ selectedNote.title }}</p>
+              <p class="text-[10px] text-green-600/70">{{ selectedNote.fileType }}</p>
+            </div>
           </div>
-        </div>
-        <div *ngIf="linkedNoteId" class="flex items-center gap-2 px-4 py-2.5 bg-green-50 rounded-xl border border-green-100">
-          <svg class="w-4 h-4 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-          </svg>
-          <span class="text-sm font-medium text-green-700 flex-1 truncate">{{ linkedNoteTitle }}</span>
-          <button (click)="detachNote()" class="text-green-400 hover:text-rose-400 transition-colors ml-1">
+          <button (click)="removeAttachedNote()" class="p-1.5 hover:bg-green-100 rounded-lg text-green-400 hover:text-green-600 transition-colors">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
             </svg>
+          </button>
+        </div>
+
+        <!-- Note Picker List -->
+        <div *ngIf="showNotePicker" class="max-h-48 overflow-y-auto space-y-2 p-1 bg-slate-50/50 rounded-2xl border border-slate-100">
+          <div *ngIf="isLoadingNotesList" class="py-6 flex justify-center">
+            <div class="w-4 h-4 border-2 border-slate-200 border-t-green-500 rounded-full animate-spin"></div>
+          </div>
+          <div *ngIf="!isLoadingNotesList && myNotes.length === 0" class="py-6 text-center text-[11px] text-slate-400">
+            You don't have any notes to attach.
+          </div>
+          <button *ngFor="let note of myNotes" 
+            (click)="attachNote(note)"
+            class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white hover:shadow-sm border border-transparent hover:border-slate-100 transition-all text-left">
+            <div class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 flex-shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-bold text-slate-700 truncate">{{ note.title }}</p>
+              <p class="text-[10px] text-slate-400">{{ note.createdAt | date:'shortDate' }}</p>
+            </div>
           </button>
         </div>
       </div>

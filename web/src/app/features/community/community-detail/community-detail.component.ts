@@ -5,6 +5,7 @@ import { CommunityService, CommunityCategoryOption } from '../community.service'
 import { AuthService } from '../../auth/auth.service';
 import { FollowService, UserSearchResultDto } from '../../../core/services/follow.service';
 import { PostService, PostDto, PostCommentDto, CreatePostDto, PostType } from '../../../core/services/post.service';
+import { NoteService, NoteListItem } from '../../../core/services/note.service';
 
 @Component({
   selector: 'app-community-detail',
@@ -19,7 +20,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   isLoadingMembers = false;
   currentUserId = '';
 
-  activeTab: 'posts' | 'about' | 'members' | 'story' = 'posts';
+  activeTab: 'posts' | 'members' | 'story' = 'posts';
 
   // Posts
   posts: PostDto[] = [];
@@ -37,6 +38,12 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   newPollOptions: string[] = ['', ''];
   newPollMultiple = false;
   isCreatingPost = false;
+  
+  // Note attachment
+  myNotes: NoteListItem[] = [];
+  selectedNote: NoteListItem | null = null;
+  showNotePicker = false;
+  isLoadingNotes = false;
 
   // Post detail / comments
   activePost: PostDto | null = null;
@@ -80,6 +87,13 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
 
   categories: CommunityCategoryOption[] = [];
 
+  // Post edit
+  editingPost: PostDto | null = null;
+  editPostTitle = '';
+  editPostContent = '';
+  isSavingPost = false;
+  editPostError = '';
+
   // Leave/Delete
   isLeaving = false;
   isDeleting = false;
@@ -100,7 +114,8 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     private communityService: CommunityService,
     private authService: AuthService,
     private followService: FollowService,
-    private postService: PostService
+    private postService: PostService,
+    private noteService: NoteService
   ) {
     this.currentUserId = this.authService.getUserId() || '';
   }
@@ -193,6 +208,35 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     this.newPollQuestion = '';
     this.newPollOptions = ['', ''];
     this.newPollMultiple = false;
+    this.selectedNote = null;
+    this.showNotePicker = false;
+  }
+
+  toggleNotePicker(): void {
+    this.showNotePicker = !this.showNotePicker;
+    if (this.showNotePicker && this.myNotes.length === 0) {
+      this.loadMyNotes();
+    }
+  }
+
+  loadMyNotes(): void {
+    this.isLoadingNotes = true;
+    this.noteService.getMyNotes().subscribe({
+      next: (res) => {
+        this.myNotes = res.data ?? [];
+        this.isLoadingNotes = false;
+      },
+      error: () => { this.isLoadingNotes = false; }
+    });
+  }
+
+  attachNote(note: NoteListItem): void {
+    this.selectedNote = note;
+    this.showNotePicker = false;
+  }
+
+  removeAttachedNote(): void {
+    this.selectedNote = null;
   }
 
   closePostCompose(): void {
@@ -209,7 +253,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
 
   submitPost(): void {
     if (!this.newPostTitle.trim() || this.isCreatingPost) return;
-    if (this.newPostType === 1 && !this.newPostContent.trim()) return;
+    if (this.newPostType === 1 && !this.newPostContent.trim() && !this.selectedNote) return;
     if (this.newPostType === 2) {
       if (!this.newPollQuestion.trim()) return;
       if (this.newPollOptions.filter(o => o.trim()).length < 2) return;
@@ -220,6 +264,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
       content: this.newPostType === 1 ? this.newPostContent.trim() : undefined,
       communityId: this.communityId,
       postType: this.newPostType,
+      linkedNoteId: this.selectedNote?.id,
       poll: this.newPostType === 2 ? {
         question: this.newPollQuestion.trim(),
         isMultipleChoice: this.newPollMultiple,
@@ -233,6 +278,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
         this.posts.unshift(post);
         this.isCreatingPost = false;
         this.showPostCompose = false;
+        this.selectedNote = null;
       },
       error: () => { this.isCreatingPost = false; }
     });
@@ -252,6 +298,36 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
       next: () => {
         this.posts = this.posts.filter(p => p.id !== post.id);
         if (this.activePost?.id === post.id) this.activePost = null;
+      }
+    });
+  }
+
+  openEditPost(post: PostDto): void {
+    this.editingPost = post;
+    this.editPostTitle = post.title;
+    this.editPostContent = post.content || '';
+    this.editPostError = '';
+  }
+
+  closeEditPost(): void {
+    this.editingPost = null;
+  }
+
+  saveEditPost(): void {
+    if (!this.editingPost || !this.editPostTitle.trim() || this.isSavingPost) return;
+    this.isSavingPost = true;
+    this.editPostError = '';
+    this.postService.update(this.editingPost.id, { title: this.editPostTitle.trim(), content: this.editPostContent.trim() || undefined }).subscribe({
+      next: (updated) => {
+        const idx = this.posts.findIndex(p => p.id === updated.id);
+        if (idx !== -1) this.posts[idx] = { ...this.posts[idx], ...updated };
+        if (this.activePost?.id === updated.id) this.activePost = { ...this.activePost, ...updated };
+        this.isSavingPost = false;
+        this.editingPost = null;
+      },
+      error: (err) => {
+        this.isSavingPost = false;
+        this.editPostError = err?.error?.message || 'Failed to save changes.';
       }
     });
   }

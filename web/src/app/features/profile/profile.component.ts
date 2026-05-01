@@ -32,7 +32,7 @@ export class ProfileComponent implements OnInit {
   successMessage = '';
   heatmapCells: { classes: string }[] = [];
 
-  activeTab: 'overview' | 'repositories' | 'notes' | 'liked' | 'communities' | 'posts' | 'saved' | 'collections' = 'overview';
+  activeTab: 'overview' | 'repositories' | 'notes' | 'liked' | 'communities' | 'posts' = 'overview';
 
   userPosts: PostDto[] = [];
   isLoadingPosts = false;
@@ -45,19 +45,14 @@ export class ProfileComponent implements OnInit {
   newPollOptions: string[] = ['', ''];
   newPollMultiple = false;
   isCreatingPost = false;
+  
+  // Note Attachment
+  linkedNoteId: string | null = null;
+  selectedNote: NoteListItem | null = null;
+  showNotePicker = false;
+  myNotes: NoteListItem[] = [];
+  isLoadingNotesList = false;
 
-  savedNotes: any[] = [];
-  isLoadingSaved = false;
-
-  collections: CollectionDto[] = [];
-  isLoadingCollections = false;
-  activeCollection: CollectionDto | null = null;
-  collectionNotes: CollectionNoteDto[] = [];
-  isLoadingCollectionNotes = false;
-  showCreateCollection = false;
-  newCollectionName = '';
-  newCollectionPublic = false;
-  isCreatingCollection = false;
   activityLog: { type: string; title: string; timestamp: string }[] = [];
 
   userRepos: any[] = [];
@@ -237,7 +232,7 @@ export class ProfileComponent implements OnInit {
 
     this.route.queryParamMap.subscribe(qp => {
       const tab = qp.get('tab');
-      if (tab && ['overview','repositories','notes','liked','communities','posts','saved','collections'].includes(tab)) {
+      if (tab && ['overview','repositories','notes','liked','communities','posts'].includes(tab)) {
         this.activeTab = tab as any;
       }
     });
@@ -255,8 +250,6 @@ export class ProfileComponent implements OnInit {
         this.loadMyRepos();
         this.loadLikedNotes();
         this.loadJoinedCommunities();
-        this.loadSavedNotes();
-        this.loadCollections();
         this.loadMyPosts();
       }
     });
@@ -757,82 +750,6 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  loadSavedNotes(): void {
-    this.isLoadingSaved = true;
-    const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
-    const url = `${protocol}//localhost:${port}/api/notebookmark/my-bookmarks`;
-    const token = this.authService.getToken() ?? '';
-    this.http.get<any>(url, { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) }).subscribe({
-      next: (res: any) => {
-        this.savedNotes = Array.isArray(res) ? res : (res?.data ?? []);
-        this.isLoadingSaved = false;
-      },
-      error: () => { this.isLoadingSaved = false; }
-    });
-  }
-
-  loadCollections(): void {
-    this.isLoadingCollections = true;
-    this.collectionService.getMyCollections().subscribe({
-      next: (res) => { this.collections = res; this.isLoadingCollections = false; },
-      error: () => { this.isLoadingCollections = false; }
-    });
-  }
-
-  openCollection(col: CollectionDto): void {
-    if (this.activeCollection?.id === col.id) {
-      this.activeCollection = null;
-      this.collectionNotes = [];
-      return;
-    }
-    this.activeCollection = col;
-    this.isLoadingCollectionNotes = true;
-    this.collectionService.getNotes(col.id).subscribe({
-      next: (notes) => { this.collectionNotes = notes; this.isLoadingCollectionNotes = false; },
-      error: () => { this.isLoadingCollectionNotes = false; }
-    });
-  }
-
-  createCollection(): void {
-    if (!this.newCollectionName.trim() || this.isCreatingCollection) return;
-    this.isCreatingCollection = true;
-    this.collectionService.create(this.newCollectionName.trim(), this.newCollectionPublic).subscribe({
-      next: () => {
-        this.isCreatingCollection = false;
-        this.showCreateCollection = false;
-        this.newCollectionName = '';
-        this.newCollectionPublic = false;
-        this.loadCollections();
-      },
-      error: () => { this.isCreatingCollection = false; }
-    });
-  }
-
-  deleteCollection(col: CollectionDto): void {
-    if (!confirm(`Delete collection "${col.name}"?`)) return;
-    this.collectionService.delete(col.id).subscribe({
-      next: () => {
-        this.collections = this.collections.filter(c => c.id !== col.id);
-        if (this.activeCollection?.id === col.id) {
-          this.activeCollection = null;
-          this.collectionNotes = [];
-        }
-      }
-    });
-  }
-
-  removeFromCollection(noteId: string): void {
-    if (!this.activeCollection) return;
-    this.collectionService.removeNote(this.activeCollection.id, noteId).subscribe({
-      next: () => {
-        this.collectionNotes = this.collectionNotes.filter(n => n.id !== noteId);
-        const col = this.collections.find(c => c.id === this.activeCollection!.id);
-        if (col) col.noteCount--;
-      }
-    });
-  }
-
   openNotePreview(noteId: string): void {
     this.router.navigate(['/notes', noteId]);
   }
@@ -883,9 +800,40 @@ export class ProfileComponent implements OnInit {
     if (this.newPollOptions.length > 2) this.newPollOptions.splice(i, 1);
   }
 
+  toggleNotePicker(): void {
+    this.showNotePicker = !this.showNotePicker;
+    if (this.showNotePicker && this.myNotes.length === 0) {
+      this.loadMyNotesForAttachment();
+    }
+  }
+
+  loadMyNotesForAttachment(): void {
+    this.isLoadingNotesList = true;
+    this.noteService.getMyNotes().subscribe({
+      next: (res) => {
+        this.myNotes = res.data || [];
+        this.isLoadingNotesList = false;
+      },
+      error: () => { this.isLoadingNotesList = false; }
+    });
+  }
+
+  attachNote(note: NoteListItem): void {
+    this.selectedNote = note;
+    this.linkedNoteId = note.id;
+    this.showNotePicker = false;
+  }
+
+  removeAttachedNote(): void {
+    this.selectedNote = null;
+    this.linkedNoteId = null;
+  }
+
   submitPost(): void {
     if (!this.newPostTitle.trim() || this.isCreatingPost) return;
-    if (this.newPostType === 1 && !this.newPostContent.trim()) return;
+    // Allow text post without content if a note is attached
+    if (this.newPostType === 1 && !this.newPostContent.trim() && !this.selectedNote) return;
+    
     if (this.newPostType === 2) {
       if (!this.newPollQuestion.trim()) return;
       if (this.newPollOptions.filter(o => o.trim()).length < 2) return;
@@ -896,16 +844,30 @@ export class ProfileComponent implements OnInit {
       title: this.newPostTitle.trim(),
       content: this.newPostType === 1 ? this.newPostContent.trim() : undefined,
       postType: this.newPostType,
+      linkedNoteId: this.linkedNoteId ?? undefined,
       poll: this.newPostType === 2 ? {
         question: this.newPollQuestion.trim(),
         isMultipleChoice: this.newPollMultiple,
         options: this.newPollOptions.filter(o => o.trim())
       } : undefined
     }).subscribe({
-      next: () => {
+      next: (createdPost) => {
         this.isCreatingPost = false;
         this.showPostCompose = false;
-        if (this.targetUserId) this.loadUserPosts(this.targetUserId);
+        
+        // Reset
+        this.newPostTitle = '';
+        this.newPostContent = '';
+        this.newPollQuestion = '';
+        this.newPollOptions = ['', ''];
+        this.selectedNote = null;
+        this.linkedNoteId = null;
+
+        if (this.targetUserId && this.targetUserId !== this.currentUserId) {
+          this.loadUserPosts(this.targetUserId);
+        } else {
+          this.userPosts.unshift(createdPost);
+        }
       },
       error: () => { this.isCreatingPost = false; }
     });

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommunityService, CommunityCategoryOption } from './community.service';
 import { AuthService } from '../auth/auth.service';
 
@@ -43,11 +43,17 @@ export class CommunityComponent implements OnInit {
   constructor(
     private communityService: CommunityService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
     this.currentUserId = this.authService.getUserId();
+    this.route.queryParams.subscribe(params => {
+      if (params['action'] === 'create') {
+        setTimeout(() => this.openCreateModal(), 100);
+      }
+    });
     this.loadCommunities();
     this.loadMyInvitations();
     this.loadCategories();
