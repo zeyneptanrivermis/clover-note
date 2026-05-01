@@ -1,4 +1,3 @@
-// DTOs/Communities/CommunityRuleDto.cs
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
