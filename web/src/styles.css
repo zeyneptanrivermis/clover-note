@@ -192,13 +192,32 @@ body.dark-mode .bg-slate-200    { background-color: var(--dm-card) !important; }
 body.dark-mode .bg-gray-50      { background-color: var(--dm-base) !important; }
 body.dark-mode .bg-gray-100     { background-color: var(--dm-card) !important; }
 
-/* ── Backgrounds: opacity variants (navbar, dropdowns, cards) ── */
-body.dark-mode .bg-white\/80    { background-color: rgba(22, 24, 28, 0.85) !important; }
-body.dark-mode .bg-white\/95    { background-color: rgba(22, 24, 28, 0.97) !important; }
-body.dark-mode .bg-slate-50\/50 { background-color: rgba(0, 0, 0, 0.5) !important; }
-body.dark-mode .bg-slate-50\/60 { background-color: rgba(22, 24, 28, 0.6) !important; }
-body.dark-mode .bg-slate-100\/50 { background-color: rgba(32, 35, 39, 0.5) !important; }
+/* ── Backgrounds: opacity variants ── */
+/* bg-white/* → surface with matching opacity */
+body.dark-mode .bg-white\/5   { background-color: rgba(22, 24, 28, 0.05) !important; }
+body.dark-mode .bg-white\/10  { background-color: rgba(22, 24, 28, 0.10) !important; }
+body.dark-mode .bg-white\/20  { background-color: rgba(22, 24, 28, 0.20) !important; }
+body.dark-mode .bg-white\/80  { background-color: rgba(22, 24, 28, 0.85) !important; }
+body.dark-mode .bg-white\/90  { background-color: rgba(22, 24, 28, 0.92) !important; }
+body.dark-mode .bg-white\/95  { background-color: rgba(22, 24, 28, 0.97) !important; }
+
+/* bg-slate-50/* → near-black (page/section wrappers) */
+body.dark-mode .bg-slate-50\/30 { background-color: rgba(0, 0, 0, 0.30) !important; }
+body.dark-mode .bg-slate-50\/40 { background-color: rgba(0, 0, 0, 0.0) !important; }   /* page wrapper → fully transparent over #000 body */
+body.dark-mode .bg-slate-50\/50 { background-color: rgba(22, 24, 28, 0.50) !important; }
+body.dark-mode .bg-slate-50\/60 { background-color: rgba(22, 24, 28, 0.60) !important; }
+body.dark-mode .bg-slate-50\/80 { background-color: rgba(22, 24, 28, 0.80) !important; }
+
+/* bg-slate-100/* → card-level surfaces */
+body.dark-mode .bg-slate-100\/50 { background-color: rgba(32, 35, 39, 0.50) !important; }
+body.dark-mode .bg-slate-100\/60 { background-color: rgba(32, 35, 39, 0.60) !important; }
+body.dark-mode .bg-slate-100\/70 { background-color: rgba(32, 35, 39, 0.70) !important; }
 body.dark-mode .bg-slate-100\/80 { background-color: rgba(32, 35, 39, 0.85) !important; }
+
+/* bg-slate-900/* → modal backdrops (keep dark, just deepen) */
+body.dark-mode .bg-slate-900\/40 { background-color: rgba(0, 0, 0, 0.60) !important; }
+body.dark-mode .bg-slate-900\/60 { background-color: rgba(0, 0, 0, 0.75) !important; }
+body.dark-mode .bg-slate-900\/80 { background-color: rgba(0, 0, 0, 0.85) !important; }
 
 /* ── Hover backgrounds ── */
 body.dark-mode .hover\:bg-white:hover,
