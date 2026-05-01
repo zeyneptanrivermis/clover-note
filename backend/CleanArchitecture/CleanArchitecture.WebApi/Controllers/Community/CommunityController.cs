@@ -135,5 +135,27 @@ namespace CleanArchitecture.WebApi.Controllers.Community
             }
             return Ok(result);
         }
+
+        [HttpGet("{id}/rules")]
+        public async Task<IActionResult> GetCommunityRules(Guid id)
+        {
+            var result = await _communityService.GetCommunityRulesAsync(id);
+            
+            if (!result.Succeeded)
+                return BadRequest(result);
+            
+            return Ok(result);
+            }
+
+        [HttpPut("{id}/rules")]
+        public async Task<IActionResult> UpdateCommunityRules(Guid id, [FromBody] UpdateCommunityRulesDto dto)
+        {
+            var result = await _communityService.UpdateCommunityRulesAsync(id, dto);
+            
+            if (!result.Succeeded)
+                return BadRequest(result);
+            
+            return Ok(result);
+        }
     }
 }
