@@ -12,6 +12,7 @@ import { PostService, PostDto, PostType } from '../../core/services/post.service
 import { CollectionService, CollectionDto, CollectionNoteDto } from '../../core/services/collection.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
+import { ContributionService, ContributionStreakDto } from '../../core/services/contribution.service';
 
 @Component({
   selector: 'app-profile',
@@ -30,7 +31,8 @@ export class ProfileComponent implements OnInit {
   isSaving = false;
   errorMessage = '';
   successMessage = '';
-  heatmapCells: { classes: string }[] = [];
+  heatmapCells: { classes: string; count: number; date: string }[] = [];
+  streakData: ContributionStreakDto | null = null;
 
   activeTab: 'overview' | 'repositories' | 'notes' | 'liked' | 'communities' | 'posts' = 'overview';
 
@@ -208,7 +210,8 @@ export class ProfileComponent implements OnInit {
     private sanitizer: DomSanitizer,
     private route: ActivatedRoute,
     private router: Router,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private contributionService: ContributionService
   ) {}
 
   openDirectMessage(): void {
@@ -224,7 +227,7 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.heatmapCells = Array(364).fill(0).map(() => ({ classes: 'bg-slate-100' }));
+    this.heatmapCells = Array(364).fill(0).map(() => ({ classes: 'bg-slate-100', count: 0, date: '' }));
     this.initForm();
     this.subscribeToProfile();
     this.loadEnums();
@@ -329,7 +332,10 @@ export class ProfileComponent implements OnInit {
                 this.loadUserNotes(res.data.id);
                 this.loadUserRepos(res.data.id);
                 this.loadUserPosts(res.data.id);
+                this.loadStreak(res.data.id);
               }
+            } else {
+              this.loadStreak();
             }
             
             this.generateHeatmap();
@@ -474,14 +480,28 @@ export class ProfileComponent implements OnInit {
   }
 
   get currentStreak(): number {
-    const history = this.profile?.contributionHistory;
-    if (!history?.length) return 0;
-    let streak = 0;
-    for (let i = history.length - 1; i >= 0; i--) {
-      if (history[i].count > 0) streak++;
-      else break;
-    }
-    return streak;
+    return this.streakData?.currentStreak || 0;
+  }
+
+  get bestStreak(): number {
+    return this.streakData?.bestStreak || 0;
+  }
+
+  loadStreak(userId?: string): void {
+    const action$ = userId 
+      ? this.contributionService.getUserStreak(userId, 365)
+      : this.contributionService.getStreak(365);
+    
+    action$.subscribe({
+      next: (data) => {
+        this.streakData = data;
+        this.generateHeatmap();
+      },
+      error: () => {
+        // Fallback to legacy calculation if API fails
+        this.generateHeatmap();
+      }
+    });
   }
 
   get lastWeekBars(): { label: string; height: number }[] {
@@ -590,15 +610,27 @@ export class ProfileComponent implements OnInit {
   }
 
   generateHeatmap(): void {
-    if (this.profile?.contributionHistory?.length) {
-      this.heatmapCells = this.profile.contributionHistory.map(day => {
+    const history = this.streakData?.history || this.profile?.contributionHistory || [];
+    if (history.length) {
+      this.heatmapCells = history.map(day => {
         let level = 'bg-slate-100';
         if (day.count > 0 && day.count <= 2) level = 'bg-green-500/20';
         else if (day.count > 2 && day.count <= 5) level = 'bg-green-500/40';
         else if (day.count > 5 && day.count <= 8) level = 'bg-green-500/60';
         else if (day.count > 8) level = 'bg-green-500';
-        return { classes: level };
+        return { 
+          classes: level,
+          count: day.count,
+          date: day.date
+        };
       });
+    } else {
+      // Fill with empty cells if no history
+      this.heatmapCells = Array(365).fill(0).map((_, i) => ({ 
+        classes: 'bg-slate-100',
+        count: 0,
+        date: ''
+      }));
     }
   }
 
