@@ -26,14 +26,15 @@ class ConversationTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         child: Row(
           children: [
             Stack(
+              clipBehavior: Clip.none,
               children: [
                 CircleAvatar(
-                  radius: 26,
-                  backgroundColor: AppColors.brandPrimary.withOpacity(0.15),
+                  radius: 28,
+                  backgroundColor: isDark ? AppColors.brandPrimary.withOpacity(0.1) : AppColors.n100,
                   backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
                   child: avatarUrl == null
                       ? Text(
@@ -41,6 +42,7 @@ class ConversationTile extends StatelessWidget {
                           style: const TextStyle(
                             color: AppColors.brandPrimary,
                             fontWeight: FontWeight.bold,
+                            fontSize: 20,
                           ),
                         )
                       : null,
@@ -77,19 +79,19 @@ class ConversationTile extends StatelessWidget {
                     right: 0,
                     bottom: 0,
                     child: Container(
-                      width: 16,
-                      height: 16,
+                      width: 18,
+                      height: 18,
                       decoration: BoxDecoration(
                         color: AppColors.brandPrimary,
                         shape: BoxShape.circle,
                         border: Border.all(color: isDark ? AppColors.darkBackground : AppColors.white, width: 1.5),
                       ),
-                      child: const Icon(Icons.group, size: 10, color: Colors.white),
+                      child: const Icon(Icons.group_rounded, size: 10, color: Colors.white),
                     ),
                   ),
               ],
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,53 +104,55 @@ class ConversationTile extends StatelessWidget {
                           name,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontWeight: hasUnread ? FontWeight.bold : FontWeight.w500,
+                            fontWeight: hasUnread ? FontWeight.bold : FontWeight.w600,
                             fontSize: 15,
                             color: isDark ? AppColors.white : AppColors.n900,
                           ),
                         ),
                       ),
-                      Row(
-                        children: [
-                          if (isPending)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.shade100,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                'İstek',
-                                style: TextStyle(fontSize: 10, color: Colors.orange.shade800, fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                          if (isPending) const SizedBox(width: 4),
-                          if (conversation.lastMessageAt != null)
-                            Text(
-                              _formatTime(conversation.lastMessageAt!),
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: hasUnread
-                                    ? AppColors.brandPrimary
-                                    : (isDark ? AppColors.n400 : AppColors.n500),
-                              ),
-                            ),
-                        ],
-                      ),
+                      if (conversation.lastMessageAt != null)
+                        Text(
+                          _formatTime(conversation.lastMessageAt!),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? AppColors.n400 : AppColors.n500,
+                          ),
+                        ),
                     ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    conversation.lastMessage ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: hasUnread ? FontWeight.w600 : FontWeight.normal,
-                      color: hasUnread
-                          ? (isDark ? AppColors.white : AppColors.n700)
-                          : (isDark ? AppColors.n400 : AppColors.n500),
-                    ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          conversation.lastMessage ?? 'Mesaj yok',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: hasUnread ? FontWeight.w600 : FontWeight.normal,
+                            color: isDark ? AppColors.n400 : AppColors.n500,
+                          ),
+                        ),
+                      ),
+                      if (isPending)
+                        Container(
+                          margin: const EdgeInsets.only(left: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            'İstek',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.orange.shade800,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),

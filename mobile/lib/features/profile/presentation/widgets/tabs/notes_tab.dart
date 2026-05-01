@@ -322,12 +322,6 @@ class _NoteCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (onDelete != null)
-              IconButton(
-                icon: Icon(Icons.delete_outline_rounded,
-                    color: AppColors.errorPrimary.withOpacity(0.6), size: 22),
-                onPressed: onDelete,
-              ),
           ],
         ),
       ),

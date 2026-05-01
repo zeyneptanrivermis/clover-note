@@ -6,7 +6,9 @@ import 'package:mobile/core/enums/follow_status.dart';
 import 'package:mobile/core/constants/storage_keys.dart';
 import 'package:mobile/core/services/storage_service.dart';
 import 'package:mobile/features/discovery/data/user_search_repository.dart';
-import 'package:mobile/shared/ui/layout/layout.dart';
+import 'package:mobile/shared/ui/layout/custom_app_bar.dart';
+import 'package:mobile/shared/ui/layout/custom_bottom_nav_bar.dart';
+import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
 import '../providers/messaging_provider.dart';
 import '../widgets/conversation_tile.dart';
 import 'chat_page.dart';
@@ -56,16 +58,18 @@ class _ConversationsPageState extends ConsumerState<ConversationsPage> {
             .toList();
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+      backgroundColor: AppColors.bgPrimary(context),
       floatingActionButton: FloatingActionButton(
+        elevation: 4,
         backgroundColor: AppColors.brandPrimary,
         onPressed: () => _showCreateGroupSheet(context, isDark),
-        child: const Icon(Icons.group_add_rounded, color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        child: const Icon(Icons.edit_note_rounded, color: Colors.white, size: 30),
       ),
       appBar: widget.isSubPage
-          ? null
+          ? const CustomAppBar()
           : AppBar(
-              backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+              backgroundColor: AppColors.bgPrimary(context),
               elevation: 0,
               toolbarHeight: 70,
               title: Text(
@@ -79,19 +83,54 @@ class _ConversationsPageState extends ConsumerState<ConversationsPage> {
               ),
               centerTitle: false,
             ),
-      bottomNavigationBar: widget.isSubPage 
-          ? const SizedBox(height: 90) // Navbar yuksekligi kadar bosluk
+      bottomNavigationBar: widget.isSubPage
+          ? CustomBottomNavBar(
+              currentIndex: -1,
+              isHubOpen: false,
+              onTap: (index) {
+                Navigator.pop(context);
+                MainWrapper.globalKey.currentState?.switchToTab(index);
+              },
+              onAddTap: () {
+                Navigator.pop(context);
+                MainWrapper.globalKey.currentState?.openHub();
+              },
+            )
           : null,
 
       body: Column(
         children: [
-          if (widget.isSubPage) SliverPageLayout.box(context),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: SearchInput(
-              controller: _searchController,
-              onChanged: (v) => setState(() => _query = v),
-              hintText: 'Mesajlarda ara...',
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.bgSecondary(context),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (v) => setState(() => _query = v),
+                      decoration: InputDecoration(
+                        hintText: 'Mesajlarda ara...',
+                        hintStyle: TextStyle(
+                          color: AppColors.lightBody.withOpacity(0.5),
+                          fontSize: 14,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          color: AppColors.lightPrimary,
+                          size: 20,
+                        ),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
 

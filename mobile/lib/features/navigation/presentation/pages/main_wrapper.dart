@@ -258,11 +258,12 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
           ),
 
           // Custom App Bar with Animation
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: AnimatedContainer(
+          if (!_isHubOpen)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOutCubic,
               padding: EdgeInsets.symmetric(

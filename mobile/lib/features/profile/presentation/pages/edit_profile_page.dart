@@ -12,6 +12,7 @@ import '../widgets/edit_profile/avatar_picker_field.dart';
 import '../widgets/edit_profile/interests_editor.dart';
 import '../widgets/edit_profile/profile_text_fields.dart';
 import 'package:mobile/core/network/api/api_endpoints.dart';
+import 'package:mobile/shared/ui/widgets/hub_select.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -256,26 +257,26 @@ class _EditProfilePageState extends State<EditProfilePage> {
           const SizedBox(height: 20),
           _buildTextArea('BİYO', _bioController, isDark),
           const SizedBox(height: 20),
-          _buildDropdown<int>(
-            'ÜNİVERSİTE',
-            _selectedUniversityId,
-            _universities.map((e) => DropdownMenuItem<int>(
+          HubSelect<int?>(
+            label: 'ÜNİVERSİTE',
+            hint: 'Üniversite seçin',
+            value: _selectedUniversityId,
+            items: _universities.map((e) => HubSelectItem<int?>(
               value: e.id,
-              child: Text(e.name, overflow: TextOverflow.ellipsis),
+              label: e.name,
             )).toList(),
             onChanged: (val) => setState(() => _selectedUniversityId = val),
-            isDark: isDark,
           ),
           const SizedBox(height: 20),
-          _buildDropdown<int>(
-            'BÖLÜM',
-            _selectedDepartmentId,
-            _departments.map((e) => DropdownMenuItem<int>(
+          HubSelect<int?>(
+            label: 'BÖLÜM',
+            hint: 'Bölüm seçin',
+            value: _selectedDepartmentId,
+            items: _departments.map((e) => HubSelectItem<int?>(
               value: e.id,
-              child: Text(e.name, overflow: TextOverflow.ellipsis),
+              label: e.name,
             )).toList(),
             onChanged: (val) => setState(() => _selectedDepartmentId = val),
-            isDark: isDark,
           ),
         ],
       ),
@@ -440,48 +441,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  Widget _buildDropdown<T>(String label, T? value, List<DropdownMenuItem<T>> items, {required Function(T?) onChanged, required bool isDark}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              color: AppColors.lightSubtle,
-              letterSpacing: 1,
-            ),
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: isDark ? AppColors.lightBody : AppColors.lightBorder),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<T>(
-              value: value,
-              isExpanded: true,
-              icon: const Icon(Icons.expand_more, color: AppColors.lightSubtle),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: isDark ? AppColors.white : AppColors.lightHeading,
-              ),
-              dropdownColor: isDark ? AppColors.darkSurface : AppColors.white,
-              onChanged: onChanged,
-              items: items,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildInterestsCard(bool isDark) {
     return Container(

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile/features/auth/data/models/enum_model.dart';
 import 'package:mobile/features/auth/data/repositories/enum_repository.dart';
@@ -11,6 +11,9 @@ import 'package:mobile/core/network/interceptors/error_interceptor.dart';
 import 'package:mobile/features/profile/data/models/profile_model.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
+import 'package:mobile/shared/ui/widgets/hub_select.dart';
+import 'package:mobile/shared/ui/widgets/hub_button.dart';
 
 class CompleteProfilePage extends StatefulWidget {
   const CompleteProfilePage({super.key});
@@ -339,19 +342,27 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
 
               const SizedBox(height: 48),
 
-              _buildTextField('Ad', _nameController, hint: 'Adınızı giriniz'),
-              const SizedBox(height: 24),
-              _buildTextField('Soyad', _surnameController, hint: 'Soyadınızı giriniz'),
-              const SizedBox(height: 24),
+              HubTextField(
+                label: 'AD',
+                controller: _nameController,
+                hint: 'Adınızı giriniz',
+                bottomSpacing: 24,
+              ),
+              HubTextField(
+                label: 'SOYAD',
+                controller: _surnameController,
+                hint: 'Soyadınızı giriniz',
+                bottomSpacing: 24,
+              ),
 
-              AppDropdown<int>(
+              HubSelect<int>(
                 label: 'Üniversite',
-                hintText: _enumsLoading ? 'Yükleniyor...' : 'Üniversite Seçiniz',
+                hint: _enumsLoading ? 'Yükleniyor...' : 'Üniversite Seçiniz',
                 value: _selectedUniversityId,
                 items: _universities.map((uni) {
-                  return DropdownMenuItem(
+                  return HubSelectItem(
                     value: uni.id,
-                    child: Text(uni.name, overflow: TextOverflow.ellipsis),
+                    label: uni.name,
                   );
                 }).toList(),
                 onChanged: (value) {
@@ -362,14 +373,14 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
 
               const SizedBox(height: 24),
 
-              AppDropdown<int>(
+              HubSelect<int>(
                 label: 'Bölüm',
-                hintText: _enumsLoading ? 'Yükleniyor...' : 'Bölüm Seçiniz',
+                hint: _enumsLoading ? 'Yükleniyor...' : 'Bölüm Seçiniz',
                 value: _selectedDepartmentId,
                 items: _departments.map((dept) {
-                  return DropdownMenuItem(
+                  return HubSelectItem(
                     value: dept.id,
-                    child: Text(dept.name, overflow: TextOverflow.ellipsis),
+                    label: dept.name,
                   );
                 }).toList(),
                 onChanged: (value) {
@@ -434,56 +445,18 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
 
               const SizedBox(height: 32),
 
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Hakkında (Biyografi)',
-                    style: TextStyle(
-                      color: AppColors.lightHeading,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _bioController,
-                    maxLines: 4,
-                    maxLength: 150,
-                    style: const TextStyle(
-                      color: AppColors.lightHeading,
-                      fontSize: 16,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'Kendinden kısaca bahset...',
-                      hintStyle: const TextStyle(
-                        color: AppColors.lightSubtle,
-                        fontSize: 15,
-                      ),
-                      filled: true,
-                      fillColor: AppColors.n0,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(color: AppColors.lightBorder),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(color: AppColors.lightBorder),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                        borderSide: BorderSide(color: AppColors.successPrimary, width: 1.5),
-                      ),
-                      contentPadding: const EdgeInsets.all(20),
-                    ),
-                  ),
-                ],
+              HubTextField(
+                label: 'HAKKINDA (BİYOGRAFİ)',
+                controller: _bioController,
+                hint: 'Kendinden kısaca bahset...',
+                maxLines: 4,
+                bottomSpacing: 64,
               ),
 
               const SizedBox(height: 64),
 
               // Use success color for the main button as per user's preference
-              AppButton(
+              HubButton(
                 text: 'Yolculuğa Başla',
                 onPressed: _handleCompleteProfile,
                 isLoading: _isLoading,
@@ -497,51 +470,6 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController controller, {String? hint}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.lightHeading,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: controller,
-          style: const TextStyle(
-            color: AppColors.lightHeading,
-            fontSize: 16,
-          ),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: const TextStyle(
-              color: AppColors.lightSubtle,
-              fontSize: 15,
-            ),
-            filled: true,
-            fillColor: AppColors.n0,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: BorderSide(color: AppColors.lightBorder),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: BorderSide(color: AppColors.lightBorder),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: BorderSide(color: AppColors.successPrimary, width: 1.5),
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 

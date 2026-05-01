@@ -8,6 +8,8 @@ import '../../../../features/notifications/presentation/providers/notification_p
 import '../../../../features/calendar/presentation/pages/academic_calendar_page.dart';
 import '../../../../features/profile/presentation/pages/profile_page.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
+import '../../../../features/messaging/presentation/pages/conversations_page.dart';
+import '../../../../features/messaging/presentation/providers/messaging_provider.dart';
 
 enum AppBarAction { calendar, notifications, none }
 
@@ -51,14 +53,14 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 ),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? AppColors.lightHeading.withOpacity(0.7)
-                      : AppColors.n0.withOpacity(0.7),
+                      ? AppColors.darkShell.withValues(alpha: 0.94)
+                      : AppColors.n0.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(32),
                   border: Border.all(
                     color: isDark
-                        ? AppColors.darkPrimary.withOpacity(0.5)
-                        : AppColors.lightPrimary.withOpacity(0.3),
-                    width: 0.8,
+                        ? AppColors.n700
+                        : AppColors.lightPrimary.withValues(alpha: 0.18),
+                    width: 0.5,
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -76,17 +78,16 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                         onTap: () => Navigator.pop(context),
                         child: Container(
                           padding: const EdgeInsets.all(8),
-                          margin: const EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
-                            color: isDark 
-                              ? AppColors.darkPrimary.withOpacity(0.1) 
-                              : AppColors.lightPrimary.withOpacity(0.05),
+                            color: isDark
+                                ? AppColors.kuroGreen.withValues(alpha: 0.8)
+                                : AppColors.lightPrimary.withValues(alpha: 0.06),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.arrow_back_ios_new_rounded,
                             size: 16,
-                            color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+                            color: isDark ? AppColors.n0 : AppColors.lightPrimary,
                           ),
                         ),
                       )
@@ -101,27 +102,14 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                           }
                           MainWrapper.globalKey.currentState?.switchToTab(0);
                         },
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final logoHeight = 40.0; // Fixed height for impact
-
-                            return SvgPicture.asset(
-                              isDark
-                                  ? 'assets/images/dark_mode.svg'
-                                  : 'assets/images/light_mode.svg',
-                              height: logoHeight,
-                              fit: BoxFit.contain,
-                              placeholderBuilder: (context) => Text(
-                                title,
-                                style: const TextStyle(
-                                  color: AppColors.lightPrimary,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                            );
-                          },
+                        child: const Text(
+                          'CloverNote',
+                          style: TextStyle(
+                            color: AppColors.brandPrimary,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.8,
+                          ),
                         ),
                       ),
                     
@@ -133,7 +121,25 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                       children: [
                         if (actions != null)
                           ...actions!
-                        else if (!Navigator.of(context).canPop()) ...[
+                        else ...[
+                          _buildAppBarAction(
+                            context,
+                            icon: Icons.forum_outlined,
+                            size: 22,
+                            isSelected: false,
+                            unreadCount: ref.watch(messagingProvider).totalUnread,
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const ConversationsPage(isSubPage: true),
+                                ),
+                              );
+                            },
+                            isDark: isDark,
+                          ),
+                          const SizedBox(width: 12),
                           _buildAppBarAction(
                             context,
                             icon: Icons.calendar_today_outlined,
@@ -186,10 +192,9 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: (isDark
-                                        ? AppColors.darkPrimary
-                                        : AppColors.lightPrimary)
-                                    .withOpacity(0.15),
+                                color: isDark
+                                    ? AppColors.wineBottleGreen
+                                    : AppColors.lightPrimary.withValues(alpha: 0.2),
                                 width: 1,
                               ),
                               image: (avatarUrl != null &&
@@ -204,10 +209,9 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                                 ? Icon(
                                     Icons.person,
                                     size: 18,
-                                    color: (isDark
-                                            ? AppColors.darkPrimary
-                                            : AppColors.lightPrimary)
-                                        .withOpacity(0.5),
+                                    color: isDark
+                                        ? AppColors.n0.withValues(alpha: 0.4)
+                                        : AppColors.lightPrimary.withValues(alpha: 0.5),
                                   )
                                 : null,
                           ),
@@ -240,29 +244,19 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? (isDark
-                  ? AppColors.darkPrimary.withOpacity(0.12)
-                  : AppColors.lightPrimary.withOpacity(0.1))
+                  ? AppColors.kuroGreen.withValues(alpha: 0.8)
+                  : AppColors.lightPrimary.withValues(alpha: 0.1))
               : AppColors.transparent,
           shape: BoxShape.circle,
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: (isDark
-                            ? AppColors.darkPrimary
-                            : AppColors.lightPrimary)
-                        .withOpacity(0.05),
-                    blurRadius: 8,
-                    spreadRadius: 1,
-                  ),
-                ]
-              : null,
         ),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             Icon(
               icon,
-              color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+              color: isDark
+                  ? AppColors.n0.withValues(alpha: isSelected ? 1.0 : 0.45)
+                  : (isSelected ? AppColors.brandPrimary : AppColors.n500),
               size: size,
             ),
             if (unreadCount > 0)

@@ -6,12 +6,14 @@ class FilterChipList extends StatefulWidget {
   final Function(String) onSelected;
 
   final String? initialValue;
+  final List<IconData>? icons;
 
   const FilterChipList({
     super.key,
     required this.filters,
     required this.onSelected,
     this.initialValue,
+    this.icons,
   });
 
   @override
@@ -48,70 +50,79 @@ class _FilterChipListState extends State<FilterChipList> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        itemCount: widget.filters.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final isSelected = _selectedIndex == index;
-          return Center(
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  _selectedIndex = index;
-                });
-                widget.onSelected(widget.filters[index]);
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected 
-                      ? AppColors.lightPrimary 
-                      : (isDark ? AppColors.darkSurface : AppColors.white),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isSelected
-                        ? AppColors.lightPrimary
-                        : (isDark ? AppColors.darkBorder.withOpacity(0.5) : AppColors.lightBorder),
-                    width: 1,
-                  ),
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: AppColors.lightPrimary.withOpacity(0.2),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
-                      : [
-                          BoxShadow(
-                            color: AppColors.black.withOpacity(0.02),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                ),
-                child: Text(
-                  widget.filters[index],
-                  style: TextStyle(
-                    color: isSelected
-                        ? AppColors.white
-                        : AppColors.lightSubtle, // slate-500
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.black : AppColors.n900,
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
-          );
-        },
+          ],
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(widget.filters.length, (index) {
+              final isSelected = _selectedIndex == index;
+              final label = widget.filters[index];
+              final icon = widget.icons != null && widget.icons!.length > index
+                  ? widget.icons![index]
+                  : null;
+
+              return GestureDetector(
+                onTap: () {
+                  setState(() => _selectedIndex = index);
+                  widget.onSelected(label);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOutCubic,
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isSelected ? 20 : 16,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? (isDark ? AppColors.darkMatte : AppColors.n0)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
+                    children: [
+                      if (icon != null)
+                        Icon(
+                          icon,
+                          size: 18,
+                          color: isSelected
+                              ? (isDark ? AppColors.n0 : AppColors.brandPrimary)
+                              : AppColors.n400,
+                        ),
+                      if (isSelected) ...[
+                        if (icon != null) const SizedBox(width: 8),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            color: isDark ? AppColors.n0 : AppColors.brandPrimary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
       ),
     );
   }

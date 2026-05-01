@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../widgets/notification_item.dart';
+import 'package:mobile/shared/ui/domain/note/filter_chip_list.dart';
 import '../controllers/notification_controller.dart' show NotificationLoadStatus;
 import '../providers/notification_provider.dart';
 import '../../data/models/notification_model.dart';
@@ -32,7 +33,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: AppColors.bgPrimary(context),
       body: Stack(
         children: [
           Padding(
@@ -41,7 +42,17 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SliverPageLayout.box(context),
-                _buildFilterChips(),
+                FilterChipList(
+                  filters: const ['Tümü', 'Akademik', 'Sosyal', 'Davetler'],
+                  icons: const [
+                    Icons.notifications_active_rounded,
+                    Icons.school_rounded,
+                    Icons.people_rounded,
+                    Icons.mail_rounded,
+                  ],
+                  initialValue: ref.watch(notificationControllerProvider).state.selectedFilter,
+                  onSelected: (val) => ref.read(notificationControllerProvider).setFilter(val),
+                ),
                 const SizedBox(height: 24),
                 Expanded(
                   child: Padding(
@@ -98,7 +109,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
     if (state.status == NotificationLoadStatus.loading) {
       return const Center(
-        child: CircularProgressIndicator(color: AppColors.lightPrimary),
+        child: CircularProgressIndicator(color: AppColors.brandPrimary),
       );
     }
 
@@ -107,17 +118,17 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline, size: 48, color: AppColors.lightSubtle),
+            Icon(Icons.error_outline, size: 48, color: AppColors.textTertiary(context)),
             const SizedBox(height: 16),
             Text(
               'Bildirimler yüklenemedi',
-              style: TextStyle(color: AppColors.lightSubtle, fontSize: 16),
+              style: TextStyle(color: AppColors.textTertiary(context), fontSize: 16),
             ),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: () => ref.read(notificationControllerProvider).loadNotifications(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.lightPrimary,
+                backgroundColor: AppColors.brandPrimary,
                 foregroundColor: AppColors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -136,12 +147,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.notifications_none_rounded, size: 64, color: AppColors.lightSubtle.withOpacity(0.5)),
+            Icon(Icons.notifications_none_rounded, size: 64, color: AppColors.textTertiary(context).withOpacity(0.5)),
             const SizedBox(height: 16),
             Text(
               'Henüz bildirim yok',
               style: TextStyle(
-                color: AppColors.lightSubtle,
+                color: AppColors.textTertiary(context),
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -150,7 +161,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             Text(
               'Yeni bildirimler burada görünecek',
               style: TextStyle(
-                color: AppColors.lightSubtle.withOpacity(0.7),
+                color: AppColors.textTertiary(context).withOpacity(0.7),
                 fontSize: 14,
               ),
             ),
@@ -377,52 +388,6 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     );
   }
 
-  Widget _buildFilterChips() {
-    final filters = ['Tümü', 'Akademik', 'Sosyal', 'Davetler'];
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: filters.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final isSelected = ref.watch(notificationControllerProvider).state.selectedFilter == filters[index];
-          return GestureDetector(
-            onTap: () => ref.read(notificationControllerProvider).setFilter(filters[index]),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.lightPrimary : AppColors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isSelected ? AppColors.lightPrimary : AppColors.lightBorder,
-                ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: AppColors.lightPrimary.withOpacity(0.2),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Center(
-                child: Text(
-                  filters[index],
-                  style: TextStyle(
-                    color: isSelected ? AppColors.white : AppColors.lightSubtle,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
 
   Widget _buildSectionHeader(String title, {VoidCallback? onAction}) {
     return Row(
@@ -430,8 +395,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: AppColors.lightSubtle,
+          style: TextStyle(
+            color: AppColors.textTertiary(context),
             fontWeight: FontWeight.bold,
             fontSize: 12,
             letterSpacing: 1.5,
@@ -443,7 +408,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             child: const Text(
               'Tümünü okundu işaretle',
               style: TextStyle(
-                color: AppColors.lightPrimary,
+                color: AppColors.brandPrimary,
                 fontWeight: FontWeight.w600,
                 fontSize: 12,
               ),
@@ -478,7 +443,7 @@ class _FollowRequestActionsState extends State<_FollowRequestActions> {
     if (_loading) {
       return const SizedBox(
         height: 36,
-        child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.lightPrimary))),
+        child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.brandPrimary))),
       );
     }
     return Row(
@@ -486,8 +451,8 @@ class _FollowRequestActionsState extends State<_FollowRequestActions> {
         Expanded(
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: AppColors.lightPrimary),
-              foregroundColor: AppColors.lightPrimary,
+              side: const BorderSide(color: AppColors.brandPrimary),
+              foregroundColor: AppColors.brandPrimary,
               padding: const EdgeInsets.symmetric(vertical: 8),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
@@ -499,7 +464,7 @@ class _FollowRequestActionsState extends State<_FollowRequestActions> {
         Expanded(
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.lightPrimary,
+              backgroundColor: AppColors.brandPrimary,
               foregroundColor: AppColors.white,
               padding: const EdgeInsets.symmetric(vertical: 8),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

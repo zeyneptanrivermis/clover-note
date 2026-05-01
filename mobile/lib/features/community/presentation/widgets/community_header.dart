@@ -12,6 +12,7 @@ class CommunityHeader extends StatelessWidget {
   final String visibility;
   final String description;
   final bool isJoined;
+  final bool showMoreButton;
   final VoidCallback onBack;
   final VoidCallback onMore;
   final VoidCallback onJoinTap;
@@ -27,6 +28,7 @@ class CommunityHeader extends StatelessWidget {
     this.visibility = 'Açık Grup',
     required this.description,
     this.isJoined = true,
+    this.showMoreButton = true,
     required this.onBack,
     required this.onMore,
     required this.onJoinTap,
@@ -88,14 +90,15 @@ class CommunityHeader extends StatelessWidget {
             ),
             
             // More Button
-            Positioned(
-              top: topPadding + 8,
-              right: 16,
-              child: _buildCircularButton(
-                icon: Icons.more_vert,
-                onPressed: onMore,
+            if (showMoreButton)
+              Positioned(
+                top: topPadding + 8,
+                right: 16,
+                child: _buildCircularButton(
+                  icon: Icons.more_vert,
+                  onPressed: onMore,
+                ),
               ),
-            ),
             
             // Overlapping Avatar
                 Positioned(

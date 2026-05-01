@@ -7,6 +7,7 @@ import '../providers/repository_provider.dart';
 import '../widgets/user_search_invite_field.dart';
 import '../../domain/entities/member_entity.dart';
 import '../../domain/models/create_invitation_request.dart';
+import 'package:mobile/shared/ui/widgets/hub_select.dart';
 
 class RepositoryManagementPage extends ConsumerStatefulWidget {
   final String repoName;
@@ -58,14 +59,14 @@ class _RepositoryManagementPageState
                     setDialogState(() => invitedUserName = name),
               ),
               const SizedBox(height: 16),
-              DropdownButtonFormField<int>(
+              HubSelect<int>(
+                label: 'Rol',
                 value: selectedRole,
-                decoration: const InputDecoration(labelText: 'Rol'),
                 items: const [
-                  DropdownMenuItem(value: 2, child: Text('Editör')),
-                  DropdownMenuItem(value: 3, child: Text('Görüntüleyici')),
+                  HubSelectItem(value: 2, label: 'Editör', icon: Icons.edit_rounded),
+                  HubSelectItem(value: 3, label: 'Görüntüleyici', icon: Icons.visibility_rounded),
                 ],
-                onChanged: (v) => setDialogState(() => selectedRole = v ?? 3),
+                onChanged: (v) => setDialogState(() => selectedRole = v),
               ),
             ],
           ),

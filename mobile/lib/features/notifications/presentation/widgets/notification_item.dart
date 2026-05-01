@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 
 enum NotificationType { interaction, system, invite, academic, social }
@@ -34,9 +34,9 @@ class NotificationItem extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.bgSecondary(context),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.lightSurface),
+          border: Border.all(color: AppColors.borderPrimary(context)),
           boxShadow: [
             BoxShadow(
               color: AppColors.black.withOpacity(0.03),
@@ -54,7 +54,7 @@ class NotificationItem extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: 4,
-                child: Container(color: AppColors.lightPrimary),
+                child: Container(color: AppColors.brandPrimary),
               ),
             Padding(
               padding: const EdgeInsets.all(16),
@@ -64,7 +64,7 @@ class NotificationItem extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildAvatar(),
+                      _buildAvatar(context),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
@@ -72,9 +72,9 @@ class NotificationItem extends StatelessWidget {
                           children: [
                             RichText(
                               text: TextSpan(
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
-                                  color: AppColors.darkSurface,
+                                  color: AppColors.textPrimary(context),
                                   fontFamily: 'Lexend',
                                 ),
                                 children: _buildTitleSpans(),
@@ -87,24 +87,24 @@ class NotificationItem extends StatelessWidget {
                                   Container(
                                     width: 4,
                                     height: 4,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFFCBD5E1),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.borderPrimary(context),
                                       shape: BoxShape.circle,
                                     ),
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
                                     '$category • ',
-                                    style: const TextStyle(
-                                      color: AppColors.lightSubtle,
+                                    style: TextStyle(
+                                      color: AppColors.textTertiary(context),
                                       fontSize: 12,
                                     ),
                                   ),
                                 ],
                                 Text(
                                   timeAgo,
-                                  style: const TextStyle(
-                                    color: AppColors.lightSubtle,
+                                  style: TextStyle(
+                                    color: AppColors.textTertiary(context),
                                     fontSize: 12,
                                   ),
                                 ),
@@ -115,12 +115,12 @@ class NotificationItem extends StatelessWidget {
                       ),
                       if (type == NotificationType.interaction &&
                           trailingAction == null)
-                        _buildThumbnailPlaceholder(),
+                        _buildThumbnailPlaceholder(context),
                       if (type == NotificationType.system &&
                           trailingAction == null)
-                        const Icon(
+                        Icon(
                           Icons.chevron_right,
-                          color: Color(0xFFCBD5E1),
+                          color: AppColors.borderPrimary(context),
                           size: 20,
                         ),
                     ],
@@ -142,7 +142,6 @@ class NotificationItem extends StatelessWidget {
   }
 
   List<InlineSpan> _buildTitleSpans() {
-    // Basic logic to bold parts of the message
     if (title.contains(':')) {
       final parts = title.split(':');
       return [
@@ -151,7 +150,7 @@ class NotificationItem extends StatelessWidget {
           text: parts[1],
           style: const TextStyle(
             fontWeight: FontWeight.bold,
-            color: AppColors.lightPrimary,
+            color: AppColors.brandPrimary,
           ),
         ),
       ];
@@ -174,7 +173,7 @@ class NotificationItem extends StatelessWidget {
     }).toList();
   }
 
-  Widget _buildAvatar() {
+  Widget _buildAvatar(BuildContext context) {
     if (type == NotificationType.academic) {
       return Stack(
         clipBehavior: Clip.none,
@@ -197,7 +196,7 @@ class NotificationItem extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.red,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.white, width: 2),
+                border: Border.all(color: AppColors.bgSecondary(context), width: 2),
               ),
             ),
           ),
@@ -210,10 +209,10 @@ class NotificationItem extends StatelessWidget {
         width: 48,
         height: 48,
         decoration: BoxDecoration(
-          color: AppColors.lightPrimary.withOpacity(0.1),
+          color: AppColors.brandPrimary.withOpacity(0.1),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(Icons.groups, color: AppColors.lightPrimary),
+        child: const Icon(Icons.groups, color: AppColors.brandPrimary),
       );
     }
 
@@ -229,7 +228,7 @@ class NotificationItem extends StatelessWidget {
               image: NetworkImage(avatarUrl),
               fit: BoxFit.cover,
             ),
-            border: Border.all(color: AppColors.lightSurface),
+            border: Border.all(color: AppColors.borderPrimary(context)),
           ),
         ),
         if (type == NotificationType.interaction ||
@@ -239,10 +238,10 @@ class NotificationItem extends StatelessWidget {
             right: -4,
             child: Container(
               padding: const EdgeInsets.all(4),
-              decoration: const BoxDecoration(
-                color: AppColors.white,
+              decoration: BoxDecoration(
+                color: AppColors.bgSecondary(context),
                 shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: AppColors.black12, blurRadius: 4)],
+                boxShadow: const [BoxShadow(color: AppColors.black12, blurRadius: 4)],
               ),
               child: const Icon(Icons.favorite, size: 12, color: Colors.pink),
             ),
@@ -251,14 +250,14 @@ class NotificationItem extends StatelessWidget {
     );
   }
 
-  Widget _buildThumbnailPlaceholder() {
+  Widget _buildThumbnailPlaceholder(BuildContext context) {
     return Container(
       width: 40,
       height: 48,
       decoration: BoxDecoration(
-        color: AppColors.lightBackground,
+        color: AppColors.bgTertiary(context),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.lightSurface),
+        border: Border.all(color: AppColors.borderPrimary(context)),
       ),
       padding: const EdgeInsets.all(4),
       child: Column(
@@ -267,7 +266,7 @@ class NotificationItem extends StatelessWidget {
             height: 4,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppColors.lightBorder,
+              color: AppColors.borderPrimary(context),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -276,7 +275,7 @@ class NotificationItem extends StatelessWidget {
             height: 4,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppColors.lightBorder,
+              color: AppColors.borderPrimary(context),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -285,7 +284,7 @@ class NotificationItem extends StatelessWidget {
             height: 4,
             width: 24,
             decoration: BoxDecoration(
-              color: AppColors.lightBorder,
+              color: AppColors.borderPrimary(context),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -294,12 +293,3 @@ class NotificationItem extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-
-
-

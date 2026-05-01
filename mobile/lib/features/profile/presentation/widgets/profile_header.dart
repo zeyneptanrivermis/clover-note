@@ -46,32 +46,54 @@ class ProfileHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 12),
+        // Spacing is now handled by AppBarSpacer in the parent page
 
-        // Avatar + Stats Row
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [_buildAvatar(), _buildStatsAndFollow(context)],
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _buildAvatar(),
+              const SizedBox(width: 24),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildStatItem(context, '0', 'posts'),
+                    _buildStatItem(context, followerCount.toString(), 'followers'),
+                    _buildStatItem(context, followingCount.toString(), 'following'),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
+        
+        // Let's place the follow button below the stats if it's not our profile
+        if (!isOwnProfile) ...[
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _buildFollowButton(),
+          ),
+        ],
 
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
 
-        // Name, Username, Bio, Department
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildName(context),
-              if (username != null && username!.isNotEmpty) ...[
-                const SizedBox(height: 2),
+              if (username != null && username!.isNotEmpty)
                 _buildUsername(context),
+              const SizedBox(height: 2),
+              _buildName(context),
+              if (departmentName != null && departmentName!.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                _buildDepartment(context),
               ],
               const SizedBox(height: 4),
-              _buildDepartment(context),
               _buildBio(context),
             ],
           ),
@@ -85,44 +107,31 @@ class ProfileHeader extends StatelessWidget {
     return GestureDetector(
       onTap: onAvatarTap,
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: AppColors.n0,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.n950.withOpacity(0.08),
-                  blurRadius: 15,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: CircleAvatar(
-              radius: 46,
-              backgroundColor: AppColors.lightSurface,
-              backgroundImage: (avatarUrl != null && avatarUrl!.isNotEmpty)
-                  ? NetworkImage(avatarUrl!)
-                  : null,
-              child: (avatarUrl == null || avatarUrl!.isEmpty)
-                  ? Icon(Icons.person, size: 40, color: AppColors.n400)
-                  : null,
-            ),
+          CircleAvatar(
+            radius: 40,
+            backgroundColor: AppColors.lightSurface,
+            backgroundImage: (avatarUrl != null && avatarUrl!.isNotEmpty)
+                ? NetworkImage(avatarUrl!)
+                : null,
+            child: (avatarUrl == null || avatarUrl!.isEmpty)
+                ? Icon(Icons.person, size: 40, color: AppColors.n400)
+                : null,
           ),
           if (isOwnProfile)
             Positioned(
-              bottom: 6,
-              right: 6,
+              bottom: 0,
+              right: 0,
               child: Container(
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: AppColors.successPrimary,
+                  color: const Color(0xFF1F2937),
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.n0, width: 3),
+                  border: Border.all(color: AppColors.n0, width: 2),
                 ),
-                child: Icon(Icons.camera_alt, size: 12, color: AppColors.n0),
+                child: const Icon(Icons.camera_alt, size: 14, color: AppColors.n0),
               ),
             ),
         ],
@@ -131,31 +140,19 @@ class ProfileHeader extends StatelessWidget {
   }
 
   Widget _buildStatsAndFollow(BuildContext context) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                GestureDetector(
-                  onTap: onFollowingTap,
-                  child: _buildStatItem(context, followingCount.toString(), 'Takip'),
-                ),
-                const SizedBox(width: 24),
-                GestureDetector(
-                  onTap: onFollowersTap,
-                  child: _buildStatItem(context, followerCount.toString(), 'Takipçi'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          _buildFollowButton(),
-        ],
-      ),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        _buildStatItem(context, '0', 'Post'),
+        GestureDetector(
+          onTap: onFollowersTap,
+          child: _buildStatItem(context, followerCount.toString(), 'Takipçi'),
+        ),
+        GestureDetector(
+          onTap: onFollowingTap,
+          child: _buildStatItem(context, followingCount.toString(), 'Takip'),
+        ),
+      ],
     );
   }
 
@@ -235,19 +232,17 @@ class ProfileHeader extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
             color: AppColors.textPrimary(context),
-            letterSpacing: -0.5,
           ),
         ),
         Text(
           label,
           style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textSecondary(context),
-            letterSpacing: 0.5,
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: AppColors.textPrimary(context).withOpacity(0.8),
           ),
         ),
       ],
@@ -263,10 +258,9 @@ class ProfileHeader extends StatelessWidget {
     return Text(
       fullName,
       style: TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.w900,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
         color: AppColors.textPrimary(context),
-        letterSpacing: -0.8,
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -275,11 +269,11 @@ class ProfileHeader extends StatelessWidget {
 
   Widget _buildUsername(BuildContext context) {
     return Text(
-      '@$username',
-      style: const TextStyle(
-        fontSize: 14,
+      username ?? '',
+      style: TextStyle(
+        fontSize: 15,
         fontWeight: FontWeight.w700,
-        color: AppColors.brandPrimary,
+        color: AppColors.textPrimary(context),
       ),
     );
   }
@@ -291,9 +285,9 @@ class ProfileHeader extends StatelessWidget {
     return Text(
       departmentName!,
       style: TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textSecondary(context),
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: AppColors.n500,
       ),
     );
   }

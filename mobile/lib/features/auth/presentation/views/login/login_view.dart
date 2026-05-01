@@ -148,6 +148,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
             GestureDetector(
               onTap: () => setState(() => _rememberMe = !_rememberMe),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(
                     width: 20,

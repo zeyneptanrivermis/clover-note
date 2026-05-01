@@ -1,24 +1,48 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/features/posts/domain/models/create_post_request.dart';
+import 'package:mobile/features/posts/presentation/providers/post_provider.dart';
+import 'package:mobile/features/community/presentation/providers/community_provider.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
+import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
+import 'package:mobile/shared/ui/widgets/hub_button.dart';
+import 'package:mobile/shared/ui/widgets/hub_select.dart';
+import 'package:mobile/shared/ui/widgets/hub_segmented_control.dart';
 
-class CreatePollPage extends StatefulWidget {
+class CreatePollPage extends ConsumerStatefulWidget {
   const CreatePollPage({super.key});
 
   @override
-  State<CreatePollPage> createState() => _CreatePollPageState();
+  ConsumerState<CreatePollPage> createState() => _CreatePollPageState();
 }
 
-class _CreatePollPageState extends State<CreatePollPage> {
+class _CreatePollPageState extends ConsumerState<CreatePollPage> {
+  final _titleController = TextEditingController();
+  final _questionController = TextEditingController();
   final List<TextEditingController> _optionControllers = [
-    TextEditingController(text: 'Seçenek 1'),
-    TextEditingController(text: 'Seçenek 2'),
+    TextEditingController(text: 'Evet'),
+    TextEditingController(text: 'Hayır'),
   ];
+  bool _isMultipleChoice = false;
+  bool _isLoading = false;
+  bool _isCommunityTarget = false;
+  String? _selectedCommunityId;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      ref.read(communityProvider.notifier).fetchCommunities();
+    });
+  }
 
   @override
   void dispose() {
-    for (var controller in _optionControllers) {
-      controller.dispose();
+    _titleController.dispose();
+    _questionController.dispose();
+    for (final c in _optionControllers) {
+      c.dispose();
     }
     super.dispose();
   }
@@ -29,96 +53,155 @@ class _CreatePollPageState extends State<CreatePollPage> {
     });
   }
 
+  void _removeOption(int index) {
+    if (_optionControllers.length <= 2) return;
+    setState(() {
+      _optionControllers[index].dispose();
+      _optionControllers.removeAt(index);
+    });
+  }
+
+  Future<void> _submit() async {
+    final title = _titleController.text.trim();
+    final question = _questionController.text.trim();
+    final options = _optionControllers.map((c) => c.text.trim()).where((s) => s.isNotEmpty).toList();
+
+    if (title.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Başlık boş olamaz.')));
+      return;
+    }
+    if (question.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Soru boş olamaz.')));
+      return;
+    }
+    if (options.length < 2) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('En az 2 seçenek girilmeli.')));
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    try {
+      final post = await ref.read(postProvider.notifier).createPost(
+            CreatePostRequest(
+              title: title,
+              communityId: _selectedCommunityId,
+              postType: 2, // Poll
+              poll: CreatePollRequest(
+                question: question,
+                isMultipleChoice: _isMultipleChoice,
+                options: options,
+              ),
+            ),
+          );
+      if (!mounted) return;
+      if (post != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Anket oluşturuldu!'),
+            backgroundColor: AppColors.brandPrimary,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Hata: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final cardColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final headingColor = isDark ? AppColors.darkHeading : AppColors.lightHeading;
-    final primaryAccent = isDark ? AppColors.darkPrimary : AppColors.lightPrimary;
-    final subtleColor = isDark ? AppColors.darkSubtle : AppColors.lightSubtle;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final communityState = ref.watch(communityProvider);
+    final joinedCommunities = communityState.communities;
 
     return Scaffold(
-      backgroundColor: bgColor,
-      appBar: const CustomAppBar(),
+      backgroundColor: isDark ? AppColors.darkBackground : const Color(0xFFFBFBFB),
+      extendBodyBehindAppBar: true,
+      appBar: const CustomAppBar(title: 'Anket Başlat'),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildLabel('Soru', subtleColor),
-            _buildTextField(hint: 'Ne sormak istersiniz?', cardColor: cardColor, headingColor: headingColor, borderColor: borderColor),
+            const AppBarSpacer(),
+            HubSegmentedControl<bool>(
+              label: 'Nerede paylaşılacak?',
+              value: _isCommunityTarget,
+              items: const [
+                HubSegmentedItem(value: false, label: 'Profil'),
+                HubSegmentedItem(value: true, label: 'Topluluk'),
+              ],
+              onChanged: (val) {
+                setState(() {
+                  _isCommunityTarget = val;
+                  if (!val) _selectedCommunityId = null;
+                });
+              },
+            ),
             
+            if (_isCommunityTarget) ...[
+              const SizedBox(height: 16),
+              HubSelect<String?>(
+                label: 'Hedef topluluk',
+                hint: 'Paylaşılacak topluluğu seçin',
+                value: _selectedCommunityId,
+                items: joinedCommunities
+                  .where((c) => c.userRole != null && c.userRole! >= 3)
+                  .map((c) => HubSelectItem(
+                    value: c.id as String?,
+                    label: c.name as String,
+                  )).toList(),
+                onChanged: (val) => setState(() => _selectedCommunityId = val),
+              ),
+            ],
             const SizedBox(height: 32),
-            
+
+            HubTextField(
+              controller: _titleController,
+              label: 'Anket Başlığı',
+              hint: 'Anket başlığını yazın...',
+              prefixIcon: Icons.title_rounded,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              bottomSpacing: 32,
+            ),
+
+            HubTextField(
+              controller: _questionController,
+              label: 'Anket Sorusu',
+              hint: 'Ne sormak istersiniz?',
+              prefixIcon: Icons.help_outline_rounded,
+              bottomSpacing: 32,
+            ),
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'SEÇENEKLER',
-                  style: TextStyle(
-                    color: subtleColor.withOpacity(0.5),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.5,
-                  ),
-                ),
+                _buildSectionTitle('Seçenekler'),
                 TextButton.icon(
                   onPressed: _addOption,
-                  icon: Icon(Icons.add, color: primaryAccent, size: 18),
-                  label: Text(
-                    'Seçenek Ekle',
-                    style: TextStyle(color: primaryAccent, fontWeight: FontWeight.bold),
-                  ),
+                  icon: const Icon(Icons.add_rounded, size: 18, color: AppColors.brandPrimary),
+                  label: const Text('Seçenek Ekle', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.brandPrimary, fontSize: 13)),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-
-            ...List.generate(_optionControllers.length, (index) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _buildTextField(
-                  hint: 'Seçenek ${index + 1}',
-                  controller: _optionControllers[index],
-                  cardColor: cardColor,
-                  headingColor: headingColor,
-                  borderColor: borderColor,
-                ),
-              );
-            }),
-
-            const SizedBox(height: 32),
-
-            // Submit Button
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryAccent,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                  elevation: 0,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Anketi Başlat',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? AppColors.black : AppColors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(Icons.check_rounded, color: isDark ? AppColors.black : AppColors.white, size: 20),
-                  ],
-                ),
-              ),
+            const SizedBox(height: 4),
+            ...List.generate(_optionControllers.length, (index) => _buildOptionField(index, isDark)),
+            
+            const SizedBox(height: 24),
+            _buildToggle('Çoklu Seçim', 'Kullanıcılar birden fazla oy verebilir', _isMultipleChoice, (v) => setState(() => _isMultipleChoice = v), isDark),
+            
+            const SizedBox(height: 48),
+            HubButton(
+              text: 'Anketi Başlat',
+              isLoading: _isLoading,
+              onPressed: _submit,
             ),
+            const SizedBox(height: 48),
           ],
         ),
       ),
@@ -133,48 +216,82 @@ class _CreatePollPageState extends State<CreatePollPage> {
     );
   }
 
-  Widget _buildLabel(String text, Color color) {
+  Widget _buildSectionTitle(String title) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 4, bottom: 8),
+        child: Text(
+          title.toUpperCase(),
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.5,
+            color: AppColors.n400,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOptionField(int index, bool isDark) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: color,
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-        ),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkSurface : AppColors.n50,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: TextField(
+                controller: _optionControllers[index],
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                decoration: InputDecoration(
+                  hintText: 'Seçenek ${index + 1}',
+                  hintStyle: TextStyle(color: AppColors.n400.withOpacity(0.7), fontSize: 14),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ),
+          ),
+          if (_optionControllers.length > 2) ...[
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: () => _removeOption(index),
+              icon: Icon(Icons.remove_circle_outline_rounded, color: Colors.red.withOpacity(0.7), size: 20),
+            ),
+          ],
+        ],
       ),
     );
   }
 
-  Widget _buildTextField({required String hint, TextEditingController? controller, required Color cardColor, required Color headingColor, required Color borderColor}) {
-    return TextField(
-      controller: controller,
-      style: TextStyle(color: headingColor),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(color: headingColor.withOpacity(0.2)),
-        filled: true,
-        fillColor: cardColor,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: BorderSide(color: borderColor.withOpacity(0.5)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: BorderSide(color: borderColor.withOpacity(0.5)),
-        ),
-        contentPadding: const EdgeInsets.all(18),
+  Widget _buildToggle(String title, String subtitle, bool value, Function(bool) onChanged, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : AppColors.n50,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.n400)),
+              ],
+            ),
+          ),
+          Switch.adaptive(value: value, onChanged: onChanged, activeColor: AppColors.brandPrimary),
+        ],
       ),
     );
   }
+
 }
-
-
-
-
-
-
-
-
-

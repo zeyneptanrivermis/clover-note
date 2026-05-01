@@ -10,15 +10,17 @@ import '../../../profile/presentation/pages/profile_page.dart';
 import '../../../navigation/presentation/pages/main_wrapper.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../notes/presentation/providers/note_provider.dart';
 
-class DiscoveryPage extends StatefulWidget {
+class DiscoveryPage extends ConsumerStatefulWidget {
   const DiscoveryPage({super.key});
 
   @override
-  State<DiscoveryPage> createState() => _DiscoveryPageState();
+  ConsumerState<DiscoveryPage> createState() => _DiscoveryPageState();
 }
 
-class _DiscoveryPageState extends State<DiscoveryPage> {
+class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
   final UserSearchRepository _repository = UserSearchRepository();
   final FollowService _followService = FollowService();
   final TextEditingController _searchController = TextEditingController();
@@ -26,6 +28,14 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
   List<UserSearchResult> _searchResults = [];
   bool _isLoading = false;
   Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(noteProvider.notifier).fetchNotes();
+    });
+  }
 
   void _onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
@@ -94,20 +104,68 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
         const SliverPageLayout(),
         // Search
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.only(left: 24, right: 24, bottom: 16, top: 0),
           sliver: SliverToBoxAdapter(
-            child: SearchInput(
-              controller: _searchController,
-              hintText: 'Dersleri, hocaları arayın...',
-              onChanged: _onSearchChanged,
-              onFilterTap: () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: AppColors.transparent,
-                  builder: (context) => const AdvancedFiltersSheet(),
-                );
-              },
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.darkSurface
+                          : AppColors.n0,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.n950.withOpacity(0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: _onSearchChanged,
+                      decoration: InputDecoration(
+                        hintText: 'Dersleri, hocaları arayın...',
+                        hintStyle: TextStyle(
+                          color: AppColors.lightBody.withOpacity(0.5),
+                          fontSize: 14,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          color: AppColors.lightPrimary,
+                          size: 20,
+                        ),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                GestureDetector(
+                  onTap: () => _showAdvancedFilters(),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColors.darkSurface
+                          : AppColors.n0,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: AppColors.lightBorder,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.tune_rounded,
+                      color: AppColors.lightPrimary,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -182,7 +240,7 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
                         ),
                         children: [
                           TextSpan(
-                            text: 'Åu anda en yüksek puanlı notlar gösteriliyor: ',
+                            text: 'Şu anda en yüksek puanlı notlar gösteriliyor: ',
                           ),
                           TextSpan(
                             text: 'Bilgisayar Bilimleri',
@@ -211,57 +269,65 @@ class _DiscoveryPageState extends State<DiscoveryPage> {
         const SliverToBoxAdapter(child: SizedBox(height: 32)),
 
         // Grid
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 0.7,
-            ),
-            delegate: SliverChildListDelegate([
-              const DiscoveryNoteCard(
-                noteId: 'discovery-1',
-                title: 'Algoritmalar - 4. Hafta: Sıralama',
-                author: 'Alex Chen',
-                rating: '4.9',
-                reviews: '128',
-                tag: 'DİJİTAL',
-                color: AppColors.lightPrimary,
-              ),
-              const DiscoveryNoteCard(
-                noteId: 'discovery-2',
-                title: 'Hücre Biyolojisi: Mitoz',
-                author: 'Sarah Y.',
-                rating: '4.7',
-                reviews: '84',
-                tag: 'EL YAZISI',
-                color: AppColors.darkPrimary,
-              ),
-              const DiscoveryNoteCard(
-                noteId: 'discovery-3',
-                title: 'Makroekonomi: Arz',
-                author: 'Mike D.',
-                rating: '4.8',
-                reviews: '210',
-                tag: 'DİJİTAL',
-                color: AppColors.lightPrimary,
-              ),
-              const DiscoveryNoteCard(
-                noteId: 'discovery-4',
-                title: 'Veri Yapıları: Karma (Hash)',
-                author: 'Can Y.',
-                rating: '4.9',
-                reviews: '45',
-                tag: 'DİJİTAL',
-                color: AppColors.darkPrimary,
-              ),
-            ]),
-          ),
-        ),
+        _buildNotesGrid(),
         const SliverToBoxAdapter(child: SizedBox(height: 120)),
       ],
+    );
+  }
+
+  void _showAdvancedFilters() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const AdvancedFiltersSheet(),
+    );
+  }
+
+  Widget _buildNotesGrid() {
+    final noteState = ref.watch(noteProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    if (noteState.isLoading && noteState.notes.isEmpty) {
+      return const SliverFillRemaining(
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (noteState.notes.isEmpty) {
+      return const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.all(48.0),
+          child: Center(child: Text('Henüz not bulunamadı.')),
+        ),
+      );
+    }
+
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 16,
+          crossAxisSpacing: 16,
+          childAspectRatio: 0.7,
+        ),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final note = noteState.notes[index];
+            return DiscoveryNoteCard(
+              noteId: note.id,
+              title: note.title,
+              author: note.repositoryName ?? 'Anonim',
+              rating: '4.9',
+              reviews: note.likeCount.toString(),
+              tag: 'DİJİTAL',
+              color: AppColors.lightPrimary,
+            );
+          },
+          childCount: noteState.notes.length,
+        ),
+      ),
     );
   }
 

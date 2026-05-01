@@ -100,7 +100,7 @@ class _MonthViewState extends State<MonthView> {
         children: [
 
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: widget.isDark
                   ? AppColors.white.withOpacity(0.03)
@@ -116,9 +116,9 @@ class _MonthViewState extends State<MonthView> {
               children: [
 
                 _buildMonthHeader(),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
                 _buildWeekdayLabels(),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
 
                 GridView.builder(
                   shrinkWrap: true,
@@ -126,7 +126,8 @@ class _MonthViewState extends State<MonthView> {
 
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 7,
-                    mainAxisSpacing: 8,
+                    mainAxisSpacing: 4,
+                    crossAxisSpacing: 4,
                   ),
 
                   itemCount: dates.length,
@@ -157,8 +158,8 @@ class _MonthViewState extends State<MonthView> {
                       },
                       child: Center(
                         child: Container(
-                          width: 40,
-                          height: 40,
+                          width: 32,
+                          height: 32,
 
                           decoration: isSelected
                               ? BoxDecoration(
@@ -179,7 +180,7 @@ class _MonthViewState extends State<MonthView> {
                             child: Text(
                               date.day.toString(),
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 12,
                                 fontWeight:
                                     isSelected
                                         ? FontWeight.bold

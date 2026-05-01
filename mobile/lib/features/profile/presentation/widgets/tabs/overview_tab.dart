@@ -1,10 +1,11 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/auth/data/models/enum_model.dart';
 import 'package:mobile/features/profile/data/models/streak_model.dart';
 
-class OverviewTab extends StatefulWidget {
+class OverviewTab extends ConsumerStatefulWidget {
   final bool isDark;
   final List<int> interests;
   final List<String> interestNames;
@@ -23,10 +24,10 @@ class OverviewTab extends StatefulWidget {
   });
 
   @override
-  State<OverviewTab> createState() => _OverviewTabState();
+  ConsumerState<OverviewTab> createState() => _OverviewTabState();
 }
 
-class _OverviewTabState extends State<OverviewTab>
+class _OverviewTabState extends ConsumerState<OverviewTab>
     with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
@@ -34,23 +35,28 @@ class _OverviewTabState extends State<OverviewTab>
   static const _dayLabels = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'];
 
   @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     super.build(context);
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       physics: const BouncingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (widget.showStreak) ...[
-            _buildSectionHeader('CONTRIBUTION STREAK'),
+            _buildSectionHeader('KATKI SERİSİ'),
             const SizedBox(height: 16),
             _buildStreakCard(),
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
           ],
 
           _buildSectionHeader('İLGİ ALANLARI'),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           if (widget.interests.isNotEmpty || widget.interestNames.isNotEmpty)
             Builder(
               builder: (context) {
@@ -81,8 +87,8 @@ class _OverviewTabState extends State<OverviewTab>
               style: TextStyle(
                 fontSize: 13,
                 color: widget.isDark
-                    ? AppColors.white.withOpacity(0.3)
-                    : AppColors.lightSubtle,
+                    ? AppColors.white.withOpacity(0.6)
+                    : AppColors.darkSurface.withOpacity(0.5),
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -100,8 +106,8 @@ class _OverviewTabState extends State<OverviewTab>
         fontSize: 12,
         fontWeight: FontWeight.w800,
         color: widget.isDark
-            ? AppColors.white.withOpacity(0.5)
-            : AppColors.lightSubtle,
+            ? AppColors.white.withOpacity(0.7)
+            : AppColors.darkSurface.withOpacity(0.6),
         letterSpacing: 1.2,
       ),
     );
@@ -130,9 +136,9 @@ class _OverviewTabState extends State<OverviewTab>
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.black.withOpacity(0.04),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: AppColors.black.withOpacity(0.06),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -157,7 +163,7 @@ class _OverviewTabState extends State<OverviewTab>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$currentStreak ${currentStreak == 1 ? 'Day' : 'Days'}',
+                    '$currentStreak Gün',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
@@ -165,11 +171,11 @@ class _OverviewTabState extends State<OverviewTab>
                       letterSpacing: -0.5,
                     ),
                   ),
-                  const Text(
-                    'Current Streak',
+                  Text(
+                    'Mevcut Seri',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.lightSubtle,
+                      color: isDark ? AppColors.white.withOpacity(0.7) : AppColors.darkSurface.withOpacity(0.6),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -183,7 +189,7 @@ class _OverviewTabState extends State<OverviewTab>
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  'BEST: $bestStreak',
+                  'EN İYİ: $bestStreak',
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
@@ -239,7 +245,7 @@ class _OverviewTabState extends State<OverviewTab>
             decoration: BoxDecoration(
               color: widget.isDark
                   ? AppColors.white.withOpacity(0.05)
-                  : const Color(0xFFF1F4F1),
+                  : AppColors.n200.withOpacity(0.4),
               borderRadius: BorderRadius.circular(14),
             ),
             alignment: Alignment.bottomCenter,
@@ -248,11 +254,20 @@ class _OverviewTabState extends State<OverviewTab>
               child: Container(
                 decoration: BoxDecoration(
                   color: hasActivity
-                      ? (isToday ? Colors.orange : Colors.orange.withOpacity(0.5))
+                      ? (isToday ? Colors.orange : Colors.orange.withOpacity(0.4))
                       : (isToday
-                          ? AppColors.darkSurface.withOpacity(0.2)
+                          ? AppColors.darkSurface.withOpacity(0.1)
                           : Colors.transparent),
                   borderRadius: BorderRadius.circular(14),
+                  boxShadow: (isToday && hasActivity)
+                      ? [
+                          BoxShadow(
+                            color: Colors.orange.withOpacity(0.4),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          )
+                        ]
+                      : null,
                 ),
               ),
             ),
@@ -263,7 +278,9 @@ class _OverviewTabState extends State<OverviewTab>
             style: TextStyle(
               fontSize: 10,
               fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
-              color: isToday ? AppColors.darkSurface : AppColors.lightSubtle,
+              color: isToday 
+                  ? (widget.isDark ? AppColors.white : AppColors.darkSurface) 
+                  : (widget.isDark ? AppColors.white.withOpacity(0.6) : AppColors.darkSurface.withOpacity(0.5)),
               letterSpacing: 0.5,
             ),
           ),

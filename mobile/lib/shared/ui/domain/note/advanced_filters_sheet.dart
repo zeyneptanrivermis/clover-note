@@ -1,5 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/widgets/hub_select.dart';
 
 class AdvancedFiltersSheet extends StatefulWidget {
   const AdvancedFiltersSheet({super.key});
@@ -122,29 +123,17 @@ class _AdvancedFiltersSheetState extends State<AdvancedFiltersSheet> {
                   ),
 
                   const SizedBox(height: 32),
-                  _buildSectionHeader(Icons.school_outlined, 'ÜNİVERSİTE'),
-                  const SizedBox(height: 16),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.lightBorder),
-                    ),
-                    child: const TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Üniversite Ara...',
-                        prefixIcon: Icon(
-                          Icons.search,
-                          color: AppColors.lightSubtle,
-                        ),
-                        suffixIcon: Icon(
-                          Icons.expand_more,
-                          color: AppColors.lightSubtle,
-                        ),
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(vertical: 14),
-                      ),
-                    ),
+                  HubSelect<String?>(
+                    label: 'Üniversite',
+                    hint: 'Üniversite seçin',
+                    value: null, // Hardcoded for now in this static sheet
+                    items: const [
+                      HubSelectItem(value: '1', label: 'Boğaziçi Üniversitesi'),
+                      HubSelectItem(value: '2', label: 'ODTÜ'),
+                      HubSelectItem(value: '3', label: 'İTÜ'),
+                      HubSelectItem(value: '4', label: 'Koç Üniversitesi'),
+                    ],
+                    onChanged: (val) {},
                   ),
 
                   const SizedBox(height: 32),

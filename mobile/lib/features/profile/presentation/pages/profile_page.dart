@@ -17,6 +17,7 @@ import '../widgets/tabs/liked_tab.dart';
 import '../widgets/tabs/my_notes_tab.dart';
 import '../widgets/tabs/repositories_tab.dart';
 import '../widgets/tabs/communities_tab.dart';
+import '../widgets/tabs/posts_tab.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile/features/profile/data/models/profile_model.dart';
 import 'package:mobile/features/profile/data/models/streak_model.dart';
@@ -73,10 +74,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
   String? _currentProfileUserId;
   String? _userName;
 
-  // Kendi profilinde 7 tab (veya ayara göre 6), başkasının profilinde 3 tab
+  // Kendi profilinde 6 tab (veya ayara göre 7), başkasının profilinde 4 tab
   bool _isMe = false;
   bool _showActivityTimeline = true;
-  int get _tabCount => (_isMe || widget.userId == null) ? (6 + (_showActivityTimeline ? 1 : 0)) : 3;
+  int get _tabCount => (_isMe || widget.userId == null) ? (6 + (_showActivityTimeline ? 1 : 0)) : 4;
 
   @override
   void initState() {
@@ -627,7 +628,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 color: isSelected
                     ? AppColors.brandPrimary
-                    : (isDark ? AppColors.white.withOpacity(0.5) : Colors.grey.shade600),
+                    : (isDark ? AppColors.white.withOpacity(0.6) : AppColors.n500),
               ),
             ),
           ),
@@ -703,12 +704,17 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                         isScrollable: true,
                         dividerColor: Colors.transparent,
                         overlayColor: WidgetStateProperty.all(Colors.transparent), // Remove splash shadow on click
+                        indicatorSize: TabBarIndicatorSize.label,
                         indicator: UnderlineTabIndicator(
-                          borderSide: BorderSide(
-                            color: AppColors.brandPrimary,
-                            width: 2.0,
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(4),
+                            topRight: Radius.circular(4),
                           ),
-                          insets: const EdgeInsets.symmetric(horizontal: 16),
+                          borderSide: const BorderSide(
+                            color: AppColors.brandPrimary,
+                            width: 3.0,
+                          ),
+                          insets: EdgeInsets.zero,
                         ),
                         tabAlignment: TabAlignment.start,
                         padding:
@@ -718,15 +724,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                         tabs: [
                           _buildTab('Genel Bakış', 0),
                           if (isOwnProfile) ...[
-                            _buildTab('Notlarım', 1),
-                            _buildTab('Depolarım', 2),
-                            _buildTab('Kaydedilenlerim', 3),
-                            _buildTab('Beğenilenlerim', 4),
-                            _buildTab('Topluluklarım', 5),
+                            _buildTab('Postlarım', 1),
+                            _buildTab('Notlarım', 2),
+                            _buildTab('Depolarım', 3),
+                            _buildTab('Beğenilerim', 4),
+                            _buildTab('Kaydedilenlerim', 5),
                             if (_showActivityTimeline) _buildTab('Aktivitem', 6),
                           ] else ...[
-                            _buildTab('Notlar', 1),
-                            _buildTab('Depolar', 2),
+                            _buildTab('Postlar', 1),
+                            _buildTab('Notlar', 2),
+                            _buildTab('Depolar', 3),
                           ],
                         ],
                       ),
@@ -749,16 +756,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                         streakData: _streakData,
                       ),
                       if (isOwnProfile) ...[
+                        PostsTab(
+                          isDark: isDark,
+                          userId: _currentProfileUserId ?? '',
+                        ),
                         NotesTab(
                           isDark: isDark,
                           authorName: '${_firstName ?? ""} ${_lastName ?? ""}'.trim(),
                         ),
                         RepositoriesTab(isDark: isDark),
-                        SavedTab(isDark: isDark),
                         LikedTab(isDark: isDark),
-                        CommunitiesTab(isDark: isDark),
+                        SavedTab(isDark: isDark),
                         if (_showActivityTimeline) ActivityTab(isDark: isDark),
                       ] else ...[
+                        PostsTab(
+                          isDark: isDark,
+                          userId: widget.userId ?? '',
+                        ),
                         NotesTab(
                           isDark: isDark,
                           authorName: '${_firstName ?? ""} ${_lastName ?? ""}'.trim(),

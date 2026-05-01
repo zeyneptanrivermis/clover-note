@@ -4,6 +4,7 @@ import '../widgets/week_view.dart';
 import '../widgets/month_view.dart';
 import '../widgets/year_view.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
+import 'package:mobile/shared/ui/domain/note/filter_chip_list.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 
 class AcademicCalendarPage extends StatefulWidget {
@@ -29,26 +30,21 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
           Column(
             children: [
               SliverPageLayout.box(context),
-              // View Toggle
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.white.withOpacity(0.05)
-                        : AppColors.lightBorder.withOpacity(0.5),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      _buildToggleButton(0, 'Hafta', isDark),
-                      _buildToggleButton(1, 'Ay', isDark),
-                      _buildToggleButton(2, 'Yıl', isDark),
-                    ],
-                  ),
-                ),
+              FilterChipList(
+                filters: const ['Hafta', 'Ay', 'Yıl'],
+                icons: const [
+                  Icons.view_week_rounded,
+                  Icons.calendar_month_rounded,
+                  Icons.calendar_today_rounded,
+                ],
+                initialValue: ['Hafta', 'Ay', 'Yıl'][_viewIndex],
+                onSelected: (val) {
+                  setState(() {
+                    _viewIndex = ['Hafta', 'Ay', 'Yıl'].indexOf(val);
+                  });
+                },
               ),
+              const SizedBox(height: 16),
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
@@ -125,42 +121,4 @@ class _AcademicCalendarPageState extends State<AcademicCalendarPage> {
     );
   }
 
-  Widget _buildToggleButton(int index, String label, bool isDark) {
-    final isSelected = _viewIndex == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _viewIndex = index),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? (isDark ? AppColors.white.withOpacity(0.1) : AppColors.white)
-                : AppColors.transparent,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: isSelected && !isDark
-                ? [
-                    BoxShadow(
-                      color: AppColors.black.withOpacity(0.05),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: isSelected
-                    ? (isDark ? AppColors.white : AppColors.lightHeading)
-                    : AppColors.lightSubtle,
-                fontSize: 14,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

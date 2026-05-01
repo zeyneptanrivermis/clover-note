@@ -31,14 +31,14 @@ class CustomBottomNavBar extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               color: isDark
-                  ? AppColors.lightHeading.withOpacity(0.7)
-                  : AppColors.n0.withOpacity(0.7),
+                  ? AppColors.darkShell.withValues(alpha: 0.94)
+                  : AppColors.n0.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(32),
               border: Border.all(
                 color: isDark
-                    ? AppColors.darkPrimary.withOpacity(0.5)
-                    : AppColors.lightPrimary.withOpacity(0.3),
-                width: 0.8,
+                    ? AppColors.n700
+                    : AppColors.lightPrimary.withValues(alpha: 0.18),
+                width: 0.5,
               ),
               boxShadow: [
                 BoxShadow(
@@ -104,21 +104,16 @@ class CustomBottomNavBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? (isDark
-                  ? AppColors.darkPrimary.withOpacity(0.15)
-                  : AppColors.lightPrimary.withOpacity(0.12))
+                  ? AppColors.n0.withValues(alpha: 0.08)
+                  : AppColors.lightPrimary.withValues(alpha: 0.1))
               : AppColors.transparent,
           shape: BoxShape.circle,
-          boxShadow: isSelected ? [
-            BoxShadow(
-              color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.1),
-              blurRadius: 10,
-              spreadRadius: 2,
-            )
-          ] : null,
         ),
         child: Icon(
           isSelected ? activeIcon : inactiveIcon,
-          color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
+          color: isDark
+              ? AppColors.n0.withValues(alpha: isSelected ? 1.0 : 0.35)
+              : (isSelected ? AppColors.brandPrimary : AppColors.n400),
           size: 20,
         ),
       ),

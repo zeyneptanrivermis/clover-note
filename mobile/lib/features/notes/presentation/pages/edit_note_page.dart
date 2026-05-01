@@ -8,6 +8,7 @@ import 'package:mobile/features/notes/presentation/controllers/note_controller.d
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:mobile/shared/ui/widgets/top_notification.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:mobile/shared/ui/widgets/hub_select.dart';
 
 class EditNotePage extends ConsumerStatefulWidget {
   final NoteListItem note;
@@ -193,22 +194,16 @@ class _EditNotePageState extends ConsumerState<EditNotePage> {
             ),
             const SizedBox(height: 24),
 
-            _buildLabel('Görünürlük', subtleColor),
-            DropdownButtonFormField<VisibilityType>(
+            HubSelect<VisibilityType>(
+              label: 'Görünürlük',
+              hint: 'Seçiniz',
               value: _visibility,
-              dropdownColor: cardColor,
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: cardColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
-              ),
-              items: [VisibilityType.public, VisibilityType.private, VisibilityType.followersOnly].map((VisibilityType value) {
-                return DropdownMenuItem<VisibilityType>(
-                  value: value,
-                  child: Text(value.toDisplayString(), style: TextStyle(color: headingColor)),
-                );
-              }).toList(),
-              onChanged: (val) => setState(() => _visibility = val!),
+              items: [
+                HubSelectItem(value: VisibilityType.public, label: 'Halka Açık', icon: Icons.public_rounded),
+                HubSelectItem(value: VisibilityType.private, label: 'Özel', icon: Icons.lock_rounded),
+                HubSelectItem(value: VisibilityType.followersOnly, label: 'Takipçi', icon: Icons.people_rounded),
+              ],
+              onChanged: (val) => setState(() => _visibility = val),
             ),
             const SizedBox(height: 40),
 

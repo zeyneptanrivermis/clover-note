@@ -10,7 +10,8 @@ class AppBarSpacer extends StatelessWidget {
     final topPadding = MediaQuery.of(context).padding.top;
     // AppBar: 52px height + 8px top margin + 8px bottom margin = 68px  
     // + status bar (topPadding) = total
-    return SizedBox(height: topPadding + 68);
+    // + status bar (topPadding) = total + 16px breathing room
+    return SizedBox(height: topPadding + 68 + 16);
   }
 }
 

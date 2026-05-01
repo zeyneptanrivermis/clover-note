@@ -25,6 +25,8 @@ import '../../../profile/data/repositories/profile_repository.dart';
 import '../providers/bookmark_provider.dart';
 import '../providers/collection_provider.dart';
 import '../widgets/save_note_sheet.dart';
+import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
+import 'package:mobile/shared/ui/widgets/hub_select.dart';
 
 class NoteDetailPage extends ConsumerStatefulWidget {
   final String? noteId;
@@ -1529,38 +1531,30 @@ class _EditNoteSheetState extends ConsumerState<EditNoteSheet> {
             ),
             const SizedBox(height: 24),
             
-            _label('Not Başlığı', isDark, headingColor),
-            const SizedBox(height: 8),
-            TextField(
+            HubTextField(
+              label: 'Not Başlığı',
               controller: _titleController,
-              decoration: _inputDeco('Başlık girin...', isDark, headingColor),
-              style: TextStyle(color: headingColor),
+              hint: 'Başlık girin...',
+              bottomSpacing: 20,
             ),
-            const SizedBox(height: 20),
             
-            _label('Açıklama / Önizleme', isDark, headingColor),
-            const SizedBox(height: 8),
-            TextField(
+            HubTextField(
+              label: 'Açıklama / Önizleme',
               controller: _descriptionController,
               maxLines: 3,
-              decoration: _inputDeco('Açıklama girin...', isDark, headingColor),
-              style: TextStyle(color: headingColor),
+              hint: 'Açıklama girin...',
+              bottomSpacing: 20,
             ),
-            const SizedBox(height: 20),
             
-            _label('Görünürlük', isDark, headingColor),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<VisibilityType>(
+            HubSelect<VisibilityType>(
+              label: 'Görünürlük',
               value: _visibility,
-              dropdownColor: bgColor,
-              decoration: _inputDeco('', isDark, headingColor),
-              items: [VisibilityType.public, VisibilityType.private, VisibilityType.followersOnly].map((v) {
-                return DropdownMenuItem(
-                  value: v,
-                  child: Text(v.toDisplayString(), style: TextStyle(color: headingColor)),
-                );
-              }).toList(),
-              onChanged: (val) => setState(() => _visibility = val!),
+              items: [
+                HubSelectItem(value: VisibilityType.public, label: 'Halka Açık', icon: Icons.public_rounded),
+                HubSelectItem(value: VisibilityType.private, label: 'Özel', icon: Icons.lock_rounded),
+                HubSelectItem(value: VisibilityType.followersOnly, label: 'Takipçi', icon: Icons.people_rounded),
+              ],
+              onChanged: (val) => setState(() => _visibility = val),
             ),
             const SizedBox(height: 20),
 

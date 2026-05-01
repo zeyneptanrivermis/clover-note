@@ -18,10 +18,10 @@ class FeedPage extends ConsumerStatefulWidget {
 class _FeedPageState extends ConsumerState<FeedPage> {
   final _scrollController = ScrollController();
 
-  static const _filters = ['Sizin İçin', 'Takip Et', 'Topluluklar', 'Popüler'];
+  static const _filters = ['Sizin İçin', 'Takip Ettiklerim', 'Topluluklar', 'Popüler'];
   static const _feedTypes = {
     'Sizin İçin': FeedType.forYou,
-    'Takip Et': FeedType.following,
+    'Takip Ettiklerim': FeedType.following,
     'Popüler': FeedType.trending,
   };
 
@@ -77,6 +77,12 @@ class _FeedPageState extends ConsumerState<FeedPage> {
           SliverToBoxAdapter(
             child: FilterChipList(
               filters: _filters,
+              icons: const [
+                Icons.auto_awesome_rounded,
+                Icons.person_add_outlined,
+                Icons.groups_outlined,
+                Icons.local_fire_department_rounded,
+              ],
               initialValue: currentFilter,
               onSelected: _onFilterSelected,
             ),

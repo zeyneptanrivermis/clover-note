@@ -5,9 +5,7 @@ import 'add_note_page.dart';
 import 'create_community_page.dart';
 import 'create_news_page.dart';
 import 'create_poll_page.dart';
-import 'create_qa_page.dart';
 import 'create_repository_page.dart';
-import 'select_repository_page.dart';
 
 class CreateHubPage extends StatelessWidget {
   final VoidCallback onClose;
@@ -28,17 +26,33 @@ class CreateHubPage extends StatelessWidget {
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          SliverToBoxAdapter(
-            child: const SizedBox(height: 16),
-          ),
-          
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                const SizedBox(height: 24),
-                _buildSectionLabel('TOPLULUK', subtleColor),
-                const SizedBox(height: 16),
+                const SizedBox(height: 32),
+                Text(
+                  'Neler oluşturmak istersiniz?',
+                  style: TextStyle(
+                    color: headingColor,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.8,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Topluluğunuzu büyütün, notlarınızı paylaşın ve akademik dünyayla etkileşime geçin.',
+                  style: TextStyle(
+                    color: subtleColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 32),
+                
                 _buildNavItem(
                   context,
                   isDark: isDark,
@@ -69,20 +83,7 @@ class CreateHubPage extends StatelessWidget {
                   subtitle: 'Hızlıca geri bildirim ve oy topla',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const CreatePollPage())),
                 ),
-                _buildNavItem(
-                  context,
-                  isDark: isDark,
-                  headingColor: headingColor,
-                  subtleColor: subtleColor,
-                  icon: Icons.help_center_rounded,
-                  title: 'Soru Sor',
-                  subtitle: 'Topluluğa danış, hızlı yanıt al',
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const CreateQAPage())),
-                ),
-                
-                const SizedBox(height: 32),
-                _buildSectionLabel('DEPO', subtleColor),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
                 _buildNavItem(
                   context,
                   isDark: isDark,
