@@ -51,6 +51,7 @@ export class ProfileComponent implements OnInit {
   postComposeError = '';
 
   // Post actions
+  likingPostId: string | null = null;
   activePostMenu: string | null = null;
   editingPost: PostDto | null = null;
   editTitle = '';
@@ -807,10 +808,15 @@ export class ProfileComponent implements OnInit {
 
   togglePostLike(event: Event, post: PostDto): void {
     event.stopPropagation();
+    const prev = post.isLikedByMe;
+    post.isLikedByMe = !prev;
+    post.likeCount += prev ? -1 : 1;
+    this.likingPostId = post.id;
+    setTimeout(() => { if (this.likingPostId === post.id) this.likingPostId = null; }, 400);
     this.postService.toggleLike(post.id).subscribe({
-      next: () => {
-        post.isLikedByMe = !post.isLikedByMe;
-        post.likeCount += post.isLikedByMe ? 1 : -1;
+      error: () => {
+        post.isLikedByMe = prev;
+        post.likeCount += prev ? 1 : -1;
       }
     });
   }

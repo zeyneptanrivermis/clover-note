@@ -306,16 +306,21 @@
             </div>
 
             <!-- Poll preview -->
-            <div *ngIf="post.postType === 2 && post.poll" class="mb-2.5 rounded-xl border border-slate-100 overflow-hidden">
-              <div class="px-3 py-2 bg-slate-50 border-b border-slate-100">
-                <p class="text-[12px] font-semibold text-slate-700">{{ post.poll.question }}</p>
-              </div>
-              <div *ngFor="let opt of post.poll.options; let last = last"
-                class="flex items-center justify-between px-3 py-2 text-[12px]"
-                [class.border-b]="!last" [class.border-slate-100]="!last">
-                <span class="text-slate-600">{{ opt.optionText }}</span>
-                <span class="text-[11px] font-bold text-slate-400">{{ opt.voteCount }}</span>
-              </div>
+            <div *ngIf="post.postType === 2 && post.poll" class="mb-2.5 space-y-1.5">
+              <p class="text-[12px] font-semibold text-slate-600 mb-1">{{ post.poll.question }}</p>
+              <button *ngFor="let opt of post.poll.options"
+                (click)="voteOnPoll($event, post, opt.id)"
+                [disabled]="(myVotedOptions[post.id] && myVotedOptions[post.id].length > 0) || votingPostId === post.id"
+                class="w-full text-left rounded-xl border border-slate-200 overflow-hidden relative transition-colors"
+                [class.border-green-400]="myVotedOptions[post.id] && myVotedOptions[post.id].includes(opt.id)"
+                [class.cursor-default]="myVotedOptions[post.id] && myVotedOptions[post.id].length > 0">
+                <div class="absolute inset-0 bg-green-50 transition-all duration-500"
+                     [style.width.%]="myVotedOptions[post.id] && myVotedOptions[post.id].length > 0 ? getPollPct(post, opt.voteCount) : 0"></div>
+                <div class="relative flex items-center justify-between px-3 py-2">
+                  <span class="text-[12px] font-medium text-slate-700">{{ opt.optionText }}</span>
+                  <span *ngIf="myVotedOptions[post.id] && myVotedOptions[post.id].length > 0" class="text-[11px] font-bold text-green-600">{{ getPollPct(post, opt.voteCount) }}%</span>
+                </div>
+              </button>
             </div>
 
             <!-- Action bar -->
@@ -326,7 +331,9 @@
                 [class.text-rose-500]="post.isLikedByMe"
                 [class.text-slate-400]="!post.isLikedByMe">
                 <svg class="w-4 h-4 transition-transform group-hover/like:scale-110"
-                  [class.fill-current]="post.isLikedByMe" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  [class.fill-current]="post.isLikedByMe"
+                  [class.heart-pop]="likingPostId === post.id"
+                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                 </svg>

@@ -59,6 +59,9 @@ export class FeedComponent implements OnInit, OnDestroy {
   myPostsLoading = false;
 
   // Post actions
+  likingPostId: string | null = null;
+  myVotedOptions: { [postId: string]: string[] } = {};
+  votingPostId: string | null = null;
   activePostMenu: string | null = null;
   editingPost: PostDto | null = null;
   editTitle = '';
@@ -175,12 +178,36 @@ export class FeedComponent implements OnInit, OnDestroy {
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(post.authorName || 'U')}&background=10B981&color=fff&size=40`;
   }
 
+  voteOnPoll(event: Event, post: PostDto, optionId: string): void {
+    event.stopPropagation();
+    if (this.myVotedOptions[post.id]?.length || this.votingPostId === post.id) return;
+    this.votingPostId = post.id;
+    this.postService.vote(post.id, { optionIds: [optionId] }).subscribe({
+      next: poll => {
+        post.poll = poll;
+        this.myVotedOptions[post.id] = [optionId];
+        this.votingPostId = null;
+      },
+      error: () => { this.votingPostId = null; }
+    });
+  }
+
+  getPollPct(post: PostDto, voteCount: number): number {
+    const total = post.poll?.options.reduce((s, o) => s + o.voteCount, 0) ?? 0;
+    return total === 0 ? 0 : Math.round((voteCount / total) * 100);
+  }
+
   togglePostLike(event: Event, post: PostDto): void {
     event.stopPropagation();
+    const prev = post.isLikedByMe;
+    post.isLikedByMe = !prev;
+    post.likeCount += prev ? -1 : 1;
+    this.likingPostId = post.id;
+    setTimeout(() => { if (this.likingPostId === post.id) this.likingPostId = null; }, 400);
     this.postService.toggleLike(post.id).subscribe({
-      next: () => {
-        post.isLikedByMe = !post.isLikedByMe;
-        post.likeCount += post.isLikedByMe ? 1 : -1;
+      error: () => {
+        post.isLikedByMe = prev;
+        post.likeCount += prev ? 1 : -1;
       }
     });
   }
