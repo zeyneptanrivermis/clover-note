@@ -1,261 +1,282 @@
-<div class="p-6">
+<div class="flex-1 flex flex-col bg-slate-50/40">
 
+  <!-- Loading -->
   <div *ngIf="isLoading" class="flex items-center justify-center min-h-[60vh]">
-    <div class="w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div>
+    <div class="w-10 h-10 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div>
   </div>
 
-  <div *ngIf="!isLoading && note" class="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-4 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+  <ng-container *ngIf="!isLoading && note">
 
-    <!-- Left Column: Content (Preview) -->
-    <div class="xl:col-span-3 space-y-6">
+    <!-- Sticky top bar -->
+    <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
+      <div class="max-w-6xl mx-auto px-6 h-[56px] flex items-center justify-between gap-4">
 
-      <!-- Back Button & Note Header -->
-      <div class="bg-white p-8 rounded-[40px] border border-slate-100 shadow-sm relative overflow-hidden">
-        <div class="flex items-center gap-4 mb-6 relative z-10">
-          <button [routerLink]="['/notes']" class="p-2 hover:bg-slate-50 rounded-full transition-colors text-slate-400">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        <div class="flex items-center gap-3 min-w-0">
+          <button [routerLink]="['/notes']"
+            class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
           </button>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 mb-1">
-              <span class="px-2.5 py-0.5 bg-green-50 text-green-600 text-[10px] font-bold rounded-full uppercase tracking-wider">{{ note.visibility }}</span>
-              <span *ngIf="note.repositoryName" class="text-slate-300">•</span>
-              <span *ngIf="note.repositoryName" class="text-green-600 text-[11px] font-bold">{{ note.repositoryName }}</span>
-              <!-- Paid badge -->
-              <span *ngIf="note.isPaid" class="px-2 py-0.5 bg-amber-50 text-amber-600 text-[10px] font-bold rounded-full border border-amber-100 flex items-center gap-1">
-                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                {{ note.pricing ? note.pricing.formattedPrice : 'Paid' }}
-              </span>
-            </div>
-            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight truncate">{{ note.title }}</h1>
-            <p *ngIf="note.description" class="text-slate-500 text-sm mt-1 leading-relaxed">{{ note.description }}</p>
-            <div *ngIf="note.creatorName" class="flex items-center gap-2 mt-2">
-              <img *ngIf="note.creatorAvatarUrl" [src]="note.creatorAvatarUrl" class="w-5 h-5 rounded-full object-cover" alt="Creator">
-              <span class="text-xs text-slate-400 font-medium">{{ note.creatorName }}</span>
-            </div>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="flex-shrink-0 px-2 py-0.5 text-[10px] font-bold rounded-full"
+              [ngClass]="{
+                'bg-slate-100 text-slate-500': note.visibility === 'Public',
+                'bg-blue-50 text-blue-500': note.visibility === 'FollowersOnly',
+                'bg-amber-50 text-amber-500': note.visibility === 'Private'
+              }">
+              {{ note.visibility === 'FollowersOnly' ? 'Followers' : note.visibility }}
+            </span>
+            <span *ngIf="note.isPaid" class="flex-shrink-0 px-2 py-0.5 bg-amber-50 text-amber-600 text-[10px] font-bold rounded-full border border-amber-100 flex items-center gap-1">
+              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+              {{ note.pricing ? note.pricing.formattedPrice : 'Paid' }}
+            </span>
+            <h1 class="text-sm font-bold text-slate-900 truncate">{{ note.title }}</h1>
           </div>
         </div>
 
-        <!-- Interactions Bar -->
-        <div class="flex items-center gap-6 pt-4 border-t border-slate-50 relative z-10">
-          <button (click)="toggleLike()" class="flex items-center gap-2 group">
-            <div class="p-3 rounded-2xl transition-all" [class.bg-rose-50]="note.isLikedByMe" [class.bg-slate-50]="!note.isLikedByMe">
-              <svg class="w-5 h-5 transition-all" [class.text-rose-500]="note.isLikedByMe" [class.fill-current]="note.isLikedByMe" [class.text-slate-400]="!note.isLikedByMe" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-              </svg>
-            </div>
-            <span class="font-bold text-slate-900">{{ note.likeCount }}</span>
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <!-- Like -->
+          <button (click)="toggleLike()"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all"
+            [ngClass]="note.isLikedByMe ? 'bg-rose-50 text-rose-500' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'">
+            <svg class="w-4 h-4 transition-all" [attr.fill]="note.isLikedByMe ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+            <span class="text-xs font-bold">{{ note.likeCount }}</span>
           </button>
 
-          <div class="flex items-center gap-2">
-            <div class="p-3 bg-slate-50 rounded-2xl">
-              <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-            </div>
-            <span class="font-bold text-slate-900">{{ note.viewCount }}</span>
+          <!-- Views -->
+          <div class="flex items-center gap-1.5 px-3 py-1.5 text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            <span class="text-xs font-bold">{{ note.viewCount }}</span>
           </div>
 
-          <!-- Bookmark button -->
+          <!-- Bookmark -->
           <button (click)="toggleBookmark()" [disabled]="isTogglingBookmark"
-            class="p-3 rounded-2xl transition-all"
-            [ngClass]="isBookmarked ? 'bg-amber-50 text-amber-500' : 'bg-slate-50 text-slate-400 hover:text-slate-600'"
-            title="{{ isBookmarked ? 'Remove bookmark' : 'Bookmark' }}">
-            <svg class="w-5 h-5 transition-all" [attr.fill]="isBookmarked ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
+            class="w-8 h-8 flex items-center justify-center rounded-xl transition-all"
+            [ngClass]="isBookmarked ? 'bg-amber-50 text-amber-500' : 'text-slate-400 hover:bg-slate-50 hover:text-slate-600'">
+            <svg class="w-4 h-4" [attr.fill]="isBookmarked ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
             </svg>
           </button>
 
-          <!-- Add to collection button -->
+          <!-- Add to collection -->
           <button (click)="openCollectionPicker()"
-            class="p-3 rounded-2xl bg-slate-50 text-slate-400 hover:text-slate-600 transition-all"
-            title="Add to collection">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
             </svg>
           </button>
 
-          <a *ngIf="!note.isPaid || note.hasAccess" [href]="note.fileUrl" target="_blank"
-            class="ml-auto px-6 py-3 bg-slate-900 text-white font-bold rounded-2xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-100">
-            Download File
+          <!-- Download -->
+          <a *ngIf="(!note.isPaid || note.hasAccess) && note.fileUrl" [href]="note.fileUrl" target="_blank"
+            class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            Download
           </a>
         </div>
 
-        <!-- Decor -->
-        <div class="absolute -right-10 -top-10 w-40 h-40 bg-green-50/40 rounded-full blur-3xl"></div>
-      </div>
-
-      <!-- PAYWALL: show when paid and no access -->
-      <div *ngIf="note.isPaid && !note.hasAccess"
-        class="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden min-h-[320px] flex flex-col items-center justify-center p-10 text-center">
-        <div class="flex flex-col items-center gap-4 max-w-xs">
-          <div class="w-10 h-10 bg-slate-100 rounded-2xl flex items-center justify-center">
-            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </div>
-          <div>
-            <h3 class="text-lg font-bold text-slate-800">Bu not ücretli</h3>
-            <p class="text-slate-400 mt-1 text-sm">İçeriği görüntülemek için satın almanız gerekiyor.</p>
-          </div>
-          <div *ngIf="note.pricing" class="text-2xl font-extrabold text-slate-900">
-            {{ note.pricing.formattedPrice }}
-          </div>
-          <button (click)="startCheckout()" [disabled]="isStartingCheckout"
-            class="px-8 py-2.5 bg-slate-900 text-white text-sm font-bold rounded-2xl hover:bg-slate-800 transition-colors disabled:opacity-60 flex items-center gap-2">
-            <span *ngIf="isStartingCheckout" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-            {{ isStartingCheckout ? 'Yönlendiriliyor...' : 'Satın Al' }}
-          </button>
-          <p class="text-[11px] text-slate-300">Stripe ile güvenli ödeme</p>
-        </div>
-      </div>
-
-      <!-- Preview Content: only when has access or not paid -->
-      <div *ngIf="!note.isPaid || note.hasAccess"
-        class="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden min-h-[600px] flex flex-col">
-        <div *ngIf="isPdf()" class="flex-1">
-          <iframe [src]="safeUrl" class="w-full h-[800px] border-none"></iframe>
-        </div>
-        <div *ngIf="isImage()" class="p-8 flex items-center justify-center bg-slate-50 min-h-[400px]">
-          <img [src]="note.fileUrl" class="max-w-full rounded-2xl shadow-2xl" alt="Note Content">
-        </div>
-        <div *ngIf="!isPdf() && !isImage()" class="flex-1 flex flex-col items-center justify-center p-20 text-center space-y-4">
-          <div class="p-6 bg-slate-50 rounded-full">
-            <svg class="w-12 h-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          </div>
-          <h3 class="text-xl font-bold text-slate-900">Preview not available</h3>
-          <p class="text-slate-500 max-w-xs">This file type cannot be previewed directly. Please download it to view the content.</p>
-        </div>
       </div>
     </div>
 
-    <!-- Right Column: Information & Comments -->
-    <div class="space-y-6">
+    <!-- Main content -->
+    <div class="max-w-6xl mx-auto px-6 py-6 w-full grid grid-cols-1 xl:grid-cols-4 gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
 
-      <!-- Note Info Card -->
-      <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm space-y-5">
-        <h3 class="text-lg font-bold text-slate-900">Information</h3>
-        <div class="space-y-4">
-          <div class="flex justify-between items-center text-sm">
-            <span class="text-slate-400">Published</span>
-            <span class="text-slate-700 font-medium">{{ formatDate(note.createdAt) }}</span>
-          </div>
-          <div class="flex justify-between items-center text-sm">
-            <span class="text-slate-400">File Type</span>
-            <span class="text-slate-700 font-medium uppercase">{{ note.fileType.split('/')[1] || 'Unknown' }}</span>
-          </div>
-          <div class="flex justify-between items-center text-sm">
-            <span class="text-slate-400">Pricing</span>
-            <span class="font-medium" [ngClass]="note.isPaid ? 'text-amber-600' : 'text-slate-400'">
-              {{ note.isPaid ? (note.pricing?.formattedPrice || 'Paid') : 'Free' }}
-            </span>
+      <!-- Left: Preview (3/4) -->
+      <div class="xl:col-span-3 space-y-4">
+
+        <!-- Meta card -->
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-1">{{ note.title }}</h2>
+          <p *ngIf="note.description" class="text-sm text-slate-500 leading-relaxed mb-3">{{ note.description }}</p>
+          <div class="flex items-center gap-3 flex-wrap">
+            <div *ngIf="note.creatorName" class="flex items-center gap-1.5">
+              <img *ngIf="note.creatorAvatarUrl" [src]="note.creatorAvatarUrl" class="w-5 h-5 rounded-full object-cover" alt="">
+              <span class="text-xs text-slate-400 font-medium">{{ note.creatorName }}</span>
+            </div>
+            <span *ngIf="note.repositoryName" class="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">{{ note.repositoryName }}</span>
           </div>
         </div>
 
-        <!-- Owner: Set Price button -->
-        <button *ngIf="isOwner" (click)="openOwnerPricingModal()"
-          class="w-full py-2.5 border border-amber-200 text-amber-700 text-sm font-bold rounded-xl hover:bg-amber-50 transition-colors flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          {{ note.isPaid ? 'Fiyatı Güncelle' : 'Fiyat Belirle' }}
-        </button>
+        <!-- PAYWALL -->
+        <div *ngIf="note.isPaid && !note.hasAccess"
+          class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden min-h-[320px] flex flex-col items-center justify-center p-10 text-center">
+          <div class="flex flex-col items-center gap-4 max-w-xs">
+            <div class="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center">
+              <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-800">This note requires purchase</h3>
+              <p class="text-slate-400 mt-1 text-sm">Purchase access to view the full content.</p>
+            </div>
+            <div *ngIf="note.pricing" class="text-2xl font-extrabold text-slate-900">
+              {{ note.pricing.formattedPrice }}
+            </div>
+            <button (click)="startCheckout()" [disabled]="isStartingCheckout"
+              class="px-8 py-2.5 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-60 shadow-sm shadow-green-500/20 flex items-center gap-2">
+              <span *ngIf="isStartingCheckout" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              {{ isStartingCheckout ? 'Redirecting…' : 'Purchase' }}
+            </button>
+            <p class="text-[11px] text-slate-400">Secure payment via Stripe</p>
+          </div>
+        </div>
 
-        <!-- Owner: Manage Access button (only when paid) -->
-        <button *ngIf="isOwner && note.isPaid" (click)="openAccessPanel()"
-          class="w-full py-2.5 border border-slate-200 text-slate-600 text-sm font-bold rounded-xl hover:bg-slate-50 transition-colors flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-          </svg>
-          Manage Access
-        </button>
+        <!-- Preview Content -->
+        <div *ngIf="!note.isPaid || note.hasAccess"
+          class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden min-h-[600px] flex flex-col">
+          <div *ngIf="isPdf()" class="flex-1">
+            <iframe [src]="safeUrl" class="w-full h-[800px] border-none"></iframe>
+          </div>
+          <div *ngIf="isImage()" class="p-8 flex items-center justify-center bg-slate-50/50 min-h-[400px]">
+            <img [src]="note.fileUrl" class="max-w-full rounded-xl shadow-md" alt="Note Content">
+          </div>
+          <div *ngIf="!isPdf() && !isImage()" class="flex-1 flex flex-col items-center justify-center p-16 text-center space-y-4">
+            <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center">
+              <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-700">Preview not available</h3>
+            <p class="text-sm text-slate-400 max-w-xs">This file type cannot be previewed. Download it to view the content.</p>
+          </div>
+        </div>
+
       </div>
 
-      <!-- Comments Feed -->
-      <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm flex flex-col min-h-[500px]">
-        <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-          Comments
-          <span class="px-2 py-0.5 bg-slate-50 text-slate-400 text-[10px] font-bold rounded-full">{{ comments.length }}</span>
-        </h3>
+      <!-- Right col (1/4) -->
+      <div class="space-y-4">
 
-        <!-- Comment Input -->
-        <div class="mb-8 space-y-3">
-          <!-- Reply indicator -->
-          <div *ngIf="replyToComment" class="flex items-center gap-2 px-4 py-2.5 bg-green-50 rounded-xl border border-green-100">
-            <svg class="w-3.5 h-3.5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
-            </svg>
-            <span class="text-xs text-green-700 font-medium flex-1">Replying to {{ replyToComment.userName }}</span>
-            <button (click)="cancelReply()" class="text-slate-400 hover:text-slate-600 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
-            </button>
+        <!-- Note Info Card -->
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-4">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Information</p>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-400">Published</span>
+              <span class="text-slate-700 font-medium text-xs">{{ formatDate(note.createdAt) }}</span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-400">File Type</span>
+              <span class="text-slate-700 font-medium text-xs uppercase">{{ (note.fileType.split('/') ?? [])[1] || 'Unknown' }}</span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-400">Pricing</span>
+              <span class="text-xs font-medium" [ngClass]="note.isPaid ? 'text-amber-600' : 'text-slate-400'">
+                {{ note.isPaid ? (note.pricing?.formattedPrice || 'Paid') : 'Free' }}
+              </span>
+            </div>
           </div>
-          <div class="relative">
+
+          <!-- Owner: Set Price button -->
+          <button *ngIf="isOwner" (click)="openOwnerPricingModal()"
+            class="w-full py-2.5 border border-amber-200 text-amber-700 text-xs font-bold rounded-xl hover:bg-amber-50 transition-colors flex items-center justify-center gap-2">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            {{ note.isPaid ? 'Update Price' : 'Set Price' }}
+          </button>
+
+          <!-- Owner: Manage Access button (only when paid) -->
+          <button *ngIf="isOwner && note.isPaid" (click)="openAccessPanel()"
+            class="w-full py-2.5 border border-slate-200 text-slate-600 text-xs font-bold rounded-xl hover:bg-slate-50 transition-colors flex items-center justify-center gap-2">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            Manage Access
+          </button>
+        </div>
+
+        <!-- Comments -->
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex flex-col">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+            Comments
+            <span class="px-1.5 py-0.5 bg-slate-100 text-slate-500 text-[10px] font-bold rounded-full">{{ comments.length }}</span>
+          </p>
+
+          <!-- Comment Input -->
+          <div class="mb-5 space-y-2">
+            <div *ngIf="replyToComment" class="flex items-center gap-2 px-3 py-2 bg-green-50 rounded-xl border border-green-100">
+              <svg class="w-3 h-3 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+              </svg>
+              <span class="text-xs text-green-700 font-medium flex-1">Replying to {{ replyToComment.userName }}</span>
+              <button (click)="cancelReply()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
             <textarea
               [(ngModel)]="newCommentContent"
-              [placeholder]="replyToComment ? 'Write a reply...' : 'What do you think?'"
+              [placeholder]="replyToComment ? 'Write a reply…' : 'What do you think?'"
               rows="3"
-              class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-green-500/40 text-slate-900 font-medium placeholder:text-slate-300 resize-none"></textarea>
-          </div>
-          <div class="flex justify-end">
-            <button
-              (click)="submitComment()"
-              [disabled]="isSubmittingComment || !newCommentContent.trim()"
-              class="px-5 py-2.5 bg-green-500 text-white text-sm font-bold rounded-xl hover:bg-green-600 transition-all shadow-sm shadow-green-500/20 disabled:opacity-50 flex items-center gap-2">
-              <span *ngIf="isSubmittingComment" class="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
-              {{ isSubmittingComment ? 'Posting…' : (replyToComment ? 'Post Reply' : 'Post Comment') }}
-            </button>
-          </div>
-        </div>
-
-        <div class="flex-1 space-y-6 overflow-y-auto max-h-[400px] pr-2 custom-scrollbar">
-          <div *ngIf="isLoadingComments && comments.length === 0" class="flex flex-col items-center py-10 opacity-50">
-            <div class="w-8 h-8 border-2 border-slate-300 border-t-transparent rounded-full animate-spin"></div>
+              class="w-full px-4 py-3 bg-slate-50 border-none rounded-xl focus:ring-2 focus:ring-green-500/30 text-slate-900 text-sm font-medium placeholder:text-slate-300 resize-none outline-none transition-all focus:bg-white"></textarea>
+            <div class="flex justify-end">
+              <button
+                (click)="submitComment()"
+                [disabled]="isSubmittingComment || !newCommentContent.trim()"
+                class="px-4 py-2 bg-green-500 text-white text-xs font-bold rounded-xl hover:bg-green-600 transition-all shadow-sm shadow-green-500/20 disabled:opacity-50 flex items-center gap-2">
+                <span *ngIf="isSubmittingComment" class="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+                {{ isSubmittingComment ? 'Posting…' : (replyToComment ? 'Post Reply' : 'Post Comment') }}
+              </button>
+            </div>
           </div>
 
-          <div *ngIf="!isLoadingComments && comments.length === 0" class="text-center py-10">
-            <p class="text-slate-300 text-sm font-medium">Be the first to comment!</p>
-          </div>
-
-          <div *ngFor="let comment of comments" class="group animate-in fade-in slide-in-from-right-2 duration-300 space-y-3">
-            <!-- Top-level comment -->
-            <div class="flex gap-3">
-              <img [src]="getUserAvatar(comment)" class="w-8 h-8 rounded-xl shadow-sm flex-shrink-0 mt-0.5" alt="Avatar">
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <span class="font-bold text-slate-900 text-sm truncate">{{ comment.userName }}</span>
-                  <span class="text-[9px] font-bold text-slate-300 whitespace-nowrap uppercase">{{ formatDate(comment.created) }}</span>
-                </div>
-                <p class="text-slate-600 text-sm leading-relaxed">{{ comment.content }}</p>
-                <div class="flex items-center gap-3 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button (click)="setReplyTo(comment)" class="text-[10px] font-bold text-green-600 hover:underline">Reply</button>
-                  <button *ngIf="currentUserId && note && (comment.userId === currentUserId || note.creatorId === currentUserId)" (click)="deleteComment(comment.id)" class="text-[10px] font-bold text-rose-400 hover:text-rose-600 transition-colors">Delete</button>
-                </div>
-              </div>
+          <div class="space-y-4 overflow-y-auto max-h-[500px] pr-1">
+            <div *ngIf="isLoadingComments && comments.length === 0" class="flex justify-center py-8 opacity-50">
+              <div class="w-6 h-6 border-2 border-slate-300 border-t-transparent rounded-full animate-spin"></div>
             </div>
 
-            <!-- Replies -->
-            <div *ngIf="comment.replies?.length" class="ml-11 space-y-3">
-              <div *ngFor="let reply of comment.replies" class="flex gap-2.5">
-                <img [src]="getUserAvatar(reply)" class="w-6 h-6 rounded-lg shadow-sm flex-shrink-0 mt-0.5" alt="Avatar">
+            <div *ngIf="!isLoadingComments && comments.length === 0" class="text-center py-8">
+              <p class="text-slate-300 text-xs font-medium">Be the first to comment!</p>
+            </div>
+
+            <div *ngFor="let comment of comments" class="group space-y-3">
+              <div class="flex gap-3">
+                <img [src]="getUserAvatar(comment)" class="w-7 h-7 rounded-xl flex-shrink-0 mt-0.5" alt="">
                 <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-2 mb-0.5">
-                    <span class="font-bold text-slate-800 text-xs">{{ reply.userName }}</span>
-                    <span class="text-[9px] text-slate-300 uppercase">{{ formatDate(reply.created) }}</span>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="font-bold text-slate-800 text-xs truncate">{{ comment.userName }}</span>
+                    <span class="text-[9px] font-bold text-slate-300 whitespace-nowrap">{{ formatDate(comment.created) }}</span>
                   </div>
-                  <p class="text-slate-600 text-xs leading-relaxed">{{ reply.content }}</p>
-                  <button (click)="setReplyTo(reply)" class="text-[10px] font-bold text-green-600 hover:underline mt-0.5">Reply</button>
+                  <p class="text-slate-600 text-xs leading-relaxed">{{ comment.content }}</p>
+                  <div class="flex items-center gap-3 mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button (click)="setReplyTo(comment)" class="text-[10px] font-bold text-green-600 hover:underline">Reply</button>
+                    <button *ngIf="currentUserId && note && (comment.userId === currentUserId || note.creatorId === currentUserId)" (click)="deleteComment(comment.id)" class="text-[10px] font-bold text-rose-400 hover:text-rose-600 transition-colors">Delete</button>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="comment.replies?.length" class="ml-10 space-y-3">
+                <div *ngFor="let reply of comment.replies" class="flex gap-2.5">
+                  <img [src]="getUserAvatar(reply)" class="w-5 h-5 rounded-lg flex-shrink-0 mt-0.5" alt="">
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <span class="font-bold text-slate-700 text-xs">{{ reply.userName }}</span>
+                      <span class="text-[9px] text-slate-300">{{ formatDate(reply.created) }}</span>
+                    </div>
+                    <p class="text-slate-600 text-xs leading-relaxed">{{ reply.content }}</p>
+                    <button (click)="setReplyTo(reply)" class="text-[10px] font-bold text-green-600 hover:underline mt-0.5">Reply</button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
+      </div>
     </div>
 
-  </div>
+  </ng-container>
 </div>
 
 <!-- Access Management Modal -->
@@ -275,13 +296,12 @@
 
     <div class="p-6 space-y-5">
 
-      <!-- Grant access -->
       <div>
         <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Grant Access</p>
         <div class="relative">
           <input type="text" [(ngModel)]="grantUserQuery" (ngModelChange)="searchGrantUser()"
             placeholder="Search by username..."
-            class="w-full px-4 py-2.5 bg-slate-50 rounded-xl text-sm font-medium border-none focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300" />
+            class="w-full px-4 py-2.5 bg-slate-50 rounded-xl text-sm font-medium border-none focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300 outline-none" />
           <div *ngIf="isGrantingAccess" class="absolute right-3 top-1/2 -translate-y-1/2">
             <svg class="w-4 h-4 animate-spin text-green-500" fill="none" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
@@ -305,7 +325,6 @@
         </div>
       </div>
 
-      <!-- Access list -->
       <div>
         <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
           Who Has Access
@@ -355,7 +374,7 @@
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden"
     (click)="$event.stopPropagation()">
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-      <h2 class="text-sm font-bold text-slate-900">Fiyatlandırma Ayarla</h2>
+      <h2 class="text-sm font-bold text-slate-900">Set Pricing</h2>
       <button (click)="closeOwnerPricingModal()" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
@@ -369,50 +388,48 @@
       <ng-container *ngIf="!isLoadingOwnerPricing">
         <div *ngIf="currentOwnerPricing" class="p-3 bg-amber-50 border border-amber-100 rounded-xl flex items-center justify-between">
           <div>
-            <p class="text-xs font-bold text-amber-700">Aktif Fiyat</p>
+            <p class="text-xs font-bold text-amber-700">Active Price</p>
             <p class="text-lg font-black text-amber-600 mt-0.5">{{ currentOwnerPricing.formattedPrice }}</p>
           </div>
           <button (click)="deactivateOwnerPricing()" [disabled]="isSavingOwnerPricing"
             class="px-3 py-1.5 text-xs font-bold text-red-600 bg-red-50 border border-red-100 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-60">
-            Kaldır
+            Remove
           </button>
         </div>
 
         <p class="text-xs text-slate-500 leading-relaxed">
-          Tutar belirleyin, Stripe ürün ve fiyatını otomatik oluşturur. Ödeme yapılmayan kullanıcılar notu açamaz.
+          Set an amount and Stripe will automatically create the product and price. Users without access cannot open this note.
         </p>
 
         <div *ngIf="ownerPricingError" class="p-3 bg-red-50 text-red-600 text-xs rounded-lg border border-red-100">{{ ownerPricingError }}</div>
         <div *ngIf="ownerPricingSuccess" class="p-3 bg-green-50 text-green-700 text-xs rounded-lg border border-green-100">{{ ownerPricingSuccess }}</div>
 
-        <div class="space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Tutar</label>
-              <input [(ngModel)]="ownerPricingForm.amountTry" type="number" min="0.01" step="0.01" placeholder="49.00"
-                class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Para Birimi</label>
-              <select [(ngModel)]="ownerPricingForm.currency"
-                class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-amber-400 bg-white">
-                <option value="try">TRY</option>
-                <option value="usd">USD</option>
-                <option value="eur">EUR</option>
-              </select>
-            </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount</label>
+            <input [(ngModel)]="ownerPricingForm.amountTry" type="number" min="0.01" step="0.01" placeholder="49.00"
+              class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Currency</label>
+            <select [(ngModel)]="ownerPricingForm.currency"
+              class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-amber-400 bg-white">
+              <option value="try">TRY</option>
+              <option value="usd">USD</option>
+              <option value="eur">EUR</option>
+            </select>
           </div>
         </div>
 
         <div class="flex gap-3 pt-1">
           <button (click)="closeOwnerPricingModal()" type="button"
             class="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-            İptal
+            Cancel
           </button>
           <button (click)="saveOwnerPricing()" type="button" [disabled]="isSavingOwnerPricing"
             class="flex-1 px-4 py-2.5 bg-amber-500 text-white text-sm font-bold rounded-xl hover:bg-amber-600 transition-colors disabled:opacity-70 flex items-center justify-center gap-2">
             <span *ngIf="isSavingOwnerPricing" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-            {{ isSavingOwnerPricing ? 'Kaydediliyor...' : (currentOwnerPricing ? 'Güncelle' : 'Fiyat Belirle') }}
+            {{ isSavingOwnerPricing ? 'Saving…' : (currentOwnerPricing ? 'Update' : 'Set Price') }}
           </button>
         </div>
       </ng-container>
@@ -433,11 +450,8 @@
         </svg>
       </button>
     </div>
-    <div *ngIf="isLoadingCollections" class="p-6 text-center">
-      <svg class="w-6 h-6 animate-spin text-slate-300 mx-auto" fill="none" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
-        <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
-      </svg>
+    <div *ngIf="isLoadingCollections" class="p-6 flex justify-center">
+      <div class="w-6 h-6 border-2 border-slate-200 border-t-green-500 rounded-full animate-spin"></div>
     </div>
     <div *ngIf="!isLoadingCollections && collections.length === 0" class="px-5 py-8 text-center">
       <p class="text-sm text-slate-400 mb-2">No collections yet</p>

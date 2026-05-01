@@ -95,8 +95,9 @@ export class NotesComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       this.queryRepoId = params['repositoryId'];
-      if (this.queryRepoId) {
-        this.openCreateModal();
+      if (this.queryRepoId || params['action'] === 'upload') {
+        // slight timeout to let DOM render completely
+        setTimeout(() => this.openCreateModal(), 100);
       }
     });
     this.loadNotes();

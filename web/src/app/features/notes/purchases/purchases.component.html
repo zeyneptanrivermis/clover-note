@@ -18,76 +18,89 @@
 
   <!-- Top bar -->
   <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
-    <div class="max-w-3xl mx-auto px-6 h-[52px] flex items-center gap-3">
-      <button [routerLink]="['/notes']" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
+    <div class="max-w-3xl mx-auto px-6 h-[56px] flex items-center gap-3">
+      <button [routerLink]="['/notes']" class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
       </button>
-      <h1 class="text-sm font-bold text-slate-900">Satın Aldıklarım</h1>
-      <span *ngIf="!isLoading && items.length > 0" class="text-xs text-slate-400">{{ items.length }} kaynak</span>
+      <h1 class="text-xl font-bold text-slate-900">My Purchases</h1>
+      <span *ngIf="!isLoading && items.length > 0" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-500">{{ items.length }}</span>
     </div>
   </div>
 
-  <div class="max-w-3xl mx-auto px-6 py-5 w-full">
+  <div class="max-w-3xl mx-auto px-6 py-5 w-full space-y-4">
 
     <!-- Verifying state -->
-    <div *ngIf="isVerifying" class="mb-5 p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-3">
-      <div class="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin flex-shrink-0"></div>
-      <p class="text-sm text-slate-600">Ödeme doğrulanıyor...</p>
+    <div *ngIf="isVerifying" class="p-4 bg-white border border-slate-100 rounded-2xl shadow-sm flex items-center gap-3">
+      <div class="w-8 h-8 bg-amber-50 rounded-xl flex items-center justify-center flex-shrink-0">
+        <div class="w-4 h-4 border-2 border-amber-300 border-t-amber-600 rounded-full animate-spin"></div>
+      </div>
+      <div>
+        <p class="text-sm font-semibold text-slate-800">Verifying payment…</p>
+        <p class="text-xs text-slate-400 mt-0.5">This only takes a moment.</p>
+      </div>
     </div>
 
     <!-- Loading -->
     <div *ngIf="isLoading" class="space-y-2">
       <div *ngFor="let i of [1,2,3]"
-        class="bg-white rounded-xl border border-slate-100 p-4 flex items-center gap-4 animate-pulse">
+        class="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-4 animate-pulse">
         <div class="w-10 h-10 bg-slate-100 rounded-xl flex-shrink-0"></div>
         <div class="flex-1 space-y-2">
           <div class="h-3.5 bg-slate-100 rounded w-2/5"></div>
           <div class="h-2.5 bg-slate-100/70 rounded w-1/4"></div>
         </div>
+        <div class="h-5 w-14 bg-slate-100 rounded-lg flex-shrink-0"></div>
       </div>
     </div>
 
     <!-- Empty state -->
     <div *ngIf="!isLoading && items.length === 0"
       class="flex flex-col items-center text-center py-16">
-      <div class="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center mb-4 border border-amber-100">
-        <svg class="w-7 h-7 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
+        <svg class="w-7 h-7 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
         </svg>
       </div>
-      <p class="text-sm font-semibold text-slate-700">Henüz satın alım yok</p>
-      <p class="text-xs text-slate-400 mt-1 max-w-[220px] leading-relaxed">Ücretli notları veya depoları satın aldığınızda burada görünecek.</p>
+      <p class="text-sm font-bold text-slate-700">No purchases yet</p>
+      <p class="text-sm text-slate-400 mt-1 max-w-[240px] leading-relaxed">Paid notes or repositories you purchase will appear here.</p>
       <button [routerLink]="['/notes']"
-        class="mt-5 px-5 py-2 bg-slate-900 text-white text-xs font-bold rounded-lg hover:bg-slate-800 transition-colors">
-        Notları Keşfet
+        class="mt-5 flex items-center gap-1.5 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 transition-all active:scale-95">
+        Browse Notes
       </button>
     </div>
 
-    <!-- First purchase celebration -->
+    <!-- First purchase success banner -->
     <div *ngIf="!isLoading && items.length > 0 && toast?.type === 'success'"
-      class="mb-5 p-5 bg-white border border-slate-100 rounded-2xl shadow-sm flex items-center gap-4">
-      <div class="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center flex-shrink-0">
-        <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      class="p-4 bg-white border border-green-100 rounded-2xl shadow-sm flex items-center gap-4">
+      <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
       </div>
       <div>
-        <p class="text-sm font-bold text-slate-800">Erişim aktif!</p>
-        <p class="text-xs text-slate-400 mt-0.5">Aşağıdan içeriğe gidebilirsin.</p>
+        <p class="text-sm font-bold text-slate-800">Access granted!</p>
+        <p class="text-xs text-slate-400 mt-0.5">You can now open the content below.</p>
       </div>
     </div>
 
     <!-- Purchases list -->
     <div *ngIf="!isLoading && items.length > 0"
-      class="bg-white rounded-xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] overflow-hidden">
+      class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+
+      <!-- Section header -->
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">All Purchases</p>
+        <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-100 text-slate-500">{{ items.length }}</span>
+      </div>
+
       <div *ngFor="let item of items; let last = last"
-        class="flex items-center gap-4 px-4 py-3.5 cursor-pointer hover:bg-slate-50/80 transition-colors"
+        class="group flex items-center gap-4 px-5 py-4 cursor-pointer hover:bg-slate-50/80 transition-all border-l-2 border-l-transparent hover:border-l-green-400"
         [class.border-b]="!last" [class.border-slate-100]="!last"
         (click)="openResource(item)">
 
         <!-- Icon -->
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-          [ngClass]="item.resourceType === RESOURCE_TYPE.Note ? 'bg-amber-50 text-amber-500' : 'bg-purple-50 text-purple-500'">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors"
+          [ngClass]="item.resourceType === RESOURCE_TYPE.Note ? 'bg-amber-50 text-amber-500 group-hover:bg-amber-100' : 'bg-purple-50 text-purple-500 group-hover:bg-purple-100'">
           <svg *ngIf="item.resourceType === RESOURCE_TYPE.Note" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
           </svg>
@@ -98,17 +111,17 @@
 
         <!-- Info -->
         <div class="flex-1 min-w-0">
-          <p class="text-sm font-semibold text-slate-800 truncate">
+          <p class="text-sm font-semibold text-slate-800 truncate group-hover:text-slate-900 transition-colors">
             {{ item.resourceTitle || (TYPE_LABELS[item.resourceType] + ' — ' + item.resourceId.slice(0, 8) + '...') }}
           </p>
-          <div class="flex items-center gap-2 mt-0.5">
+          <div class="flex items-center gap-2 mt-1">
             <span class="text-[11px] text-slate-400">{{ formatDate(item.grantedAt) }}</span>
             <span class="text-slate-200">·</span>
-            <span class="text-[11px] font-semibold"
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full"
               [ngClass]="{
-                'text-green-500': item.status === 0,
-                'text-blue-500': item.status === 1,
-                'text-red-400': item.status === 2
+                'bg-green-50 text-green-600': item.status === 0,
+                'bg-blue-50 text-blue-500': item.status === 1,
+                'bg-red-50 text-red-400': item.status === 2
               }">
               {{ STATUS_LABELS[item.status] }}
             </span>
@@ -121,7 +134,7 @@
         </span>
 
         <!-- Arrow -->
-        <svg class="w-4 h-4 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-slate-300 group-hover:text-slate-400 flex-shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
         </svg>
       </div>

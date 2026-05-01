@@ -181,7 +181,7 @@
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center overflow-hidden flex-shrink-0">
                 <img *ngIf="community.avatarUrl" [src]="community.avatarUrl" class="w-full h-full object-cover" />
-                <span *ngIf="!community.avatarUrl" class="text-white text-sm font-bold">{{ community.name?.charAt(0) }}</span>
+                <span *ngIf="!community.avatarUrl" class="text-white text-sm font-bold">{{ community.name.charAt(0) }}</span>
               </div>
               <div class="min-w-0">
                 <p class="text-sm font-semibold text-slate-800 truncate">{{ community.name }}</p>

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RepositoryService } from './repository.service';
 import { PaymentService, ResourcePricing, RESOURCE_TYPE } from '../../core/services/payment.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-repository',
@@ -62,9 +62,14 @@ export class RepositoryComponent implements OnInit {
   pricingError = '';
   pricingSuccess = '';
 
-  constructor(private repoService: RepositoryService, private paymentService: PaymentService, private router: Router) {}
+  constructor(private repoService: RepositoryService, private paymentService: PaymentService, private router: Router, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      if (params['action'] === 'create') {
+        setTimeout(() => this.createRepo(), 100);
+      }
+    });
     this.loadRepos();
   }
 

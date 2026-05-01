@@ -1,84 +1,91 @@
 <div class="flex-1 flex flex-col bg-slate-50/40">
 
-    <!-- TOP BAR -->
-    <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
-      <div class="max-w-5xl mx-auto px-6 h-[52px] flex items-center justify-between">
-        
-        <div class="flex items-center gap-3">
-          <h1 class="text-sm font-bold text-slate-900">Repositories</h1>
-          <span *ngIf="repos.length > 0" class="text-xs text-slate-400">
-            {{ repos.length }} repo{{ repos.length !== 1 ? 's' : '' }}
-          </span>
-        </div>
+  <!-- TOP BAR -->
+  <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
+    <div class="max-w-5xl mx-auto px-6 h-[56px] flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <h1 class="text-xl font-bold text-slate-900">Repositories</h1>
+        <span *ngIf="repos.length > 0" class="px-2 py-0.5 bg-slate-100 text-slate-500 text-xs font-bold rounded-full">
+          {{ repos.length }}
+        </span>
+      </div>
+      <button (click)="createRepo()"
+        class="flex items-center gap-1.5 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 transition-all active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+        </svg>
+        New Repo
+      </button>
+    </div>
+  </div>
 
+  <div class="max-w-5xl mx-auto px-6 py-6 flex gap-6 items-start w-full">
+
+    <!-- LEFT: REPO LIST -->
+    <div class="flex-1 min-w-0">
+
+      <!-- EMPTY -->
+      <div *ngIf="repos.length === 0"
+        class="flex flex-col items-center text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200">
+        <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
+          <svg class="w-7 h-7 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+          </svg>
+        </div>
+        <p class="text-sm font-bold text-slate-800">No repositories yet</p>
+        <p class="text-sm text-slate-400 mt-1 max-w-[240px]">Create a repository to start organizing your study notes and collaborate with others.</p>
         <button (click)="createRepo()"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-lg shadow-sm hover:shadow-md transition-all">
-          + New Repo
+          class="mt-6 flex items-center gap-1.5 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 transition-all active:scale-95">
+          Create your first repo
         </button>
       </div>
-    </div>
 
-    <div class="max-w-5xl mx-auto px-6 py-5 flex gap-6 items-start w-full">
+      <!-- GRID -->
+      <div *ngIf="repos.length > 0" class="grid grid-cols-1 gap-3">
 
-      <!-- LEFT: REPO LIST -->
-      <div class="flex-1">
+        <div *ngFor="let repo of repos"
+          (click)="goToRepo(repo.id)"
+          class="group bg-white rounded-2xl border border-slate-100 p-5 cursor-pointer hover:shadow-md hover:border-green-200 transition-all">
 
-        <!-- EMPTY -->
-        <div *ngIf="repos.length === 0"
-          class="flex flex-col items-center text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200">
-          <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
-            <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-            </svg>
-          </div>
-          <p class="text-sm font-semibold text-slate-700">No repositories yet</p>
-          <p class="text-xs text-slate-400 mt-1 max-w-[240px]">Create a repository to start organizing your study notes and collaborate with others.</p>
-          <button (click)="createRepo()"
-            class="mt-6 px-6 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition-colors">
-            Create your first repo
-          </button>
-        </div>
-
-        <!-- LIST -->
-        <div *ngIf="repos.length > 0"
-          class="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
-
-          <div *ngFor="let repo of repos; let last = last"
-            (click)="goToRepo(repo.id)"
-            class="group flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-slate-50/80 transition-all border-l-4 border-transparent hover:border-green-500"
-            [class.border-b]="!last"
-            [class.border-slate-50]="!last">
+          <div class="flex items-start justify-between gap-4">
 
             <!-- LEFT -->
-            <div class="flex items-center gap-4">
-              <div class="w-10 h-10 rounded-xl flex items-center justify-center transition-colors"
+            <div class="flex items-start gap-4 min-w-0">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors"
                 [ngStyle]="getRepoIconStyle(repo)"
-                [ngClass]="repo.color ? '' : 'bg-slate-50 text-slate-400 group-hover:bg-green-50 group-hover:text-green-600'"
-                [class.text-white]="!!repo.color">
+                [ngClass]="repo.color ? 'text-white' : 'bg-slate-100 text-slate-400 group-hover:bg-green-50 group-hover:text-green-500'">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
                 </svg>
               </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <p class="text-sm font-bold text-slate-800 group-hover:text-slate-900">
-                    {{ repo.name }}
-                  </p>
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-tighter"
-                    [ngClass]="repo.visibility === 1 ? 'bg-blue-50 text-blue-500' : 'bg-amber-50 text-amber-500'">
-                    {{ repo.visibility === 1 ? 'Public' : 'Private' }}
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-800 group-hover:text-slate-900 truncate">{{ repo.name }}</p>
+                <p class="text-sm text-slate-400 mt-0.5 line-clamp-1">{{ repo.description || 'No description' }}</p>
+                <div class="flex items-center gap-3 mt-2">
+                  <span class="flex items-center gap-1 text-xs text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    {{ repo.noteCount || 0 }} notes
+                  </span>
+                  <span class="flex items-center gap-1 text-xs text-slate-400">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 01-12 0v1z" />
+                    </svg>
+                    {{ repo.memberCount || 1 }} members
                   </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5">
-                  {{ repo.noteCount || 0 }} notes · {{ repo.memberCount || 1 }} members
-                </p>
               </div>
             </div>
 
             <!-- RIGHT -->
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded-full"
+                [ngClass]="repo.visibility === 1 ? 'bg-blue-50 text-blue-500' : 'bg-amber-50 text-amber-500'">
+                {{ repo.visibility === 1 ? 'Public' : 'Private' }}
+              </span>
               <button [matMenuTriggerFor]="repoMenu" (click)="$event.stopPropagation()"
-                class="p-2 hover:bg-slate-100 rounded-lg text-slate-300 hover:text-slate-500 transition-colors opacity-0 group-hover:opacity-100">
+                class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-300 hover:text-slate-500 transition-colors opacity-0 group-hover:opacity-100">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
                 </svg>
@@ -109,52 +116,51 @@
                   </div>
                 </button>
               </mat-menu>
-              <span class="text-xs text-slate-300 group-hover:text-green-500 transition-colors pr-2">
-                →
-              </span>
+              <svg class="w-4 h-4 text-slate-300 group-hover:text-green-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
             </div>
 
           </div>
-
         </div>
 
       </div>
+    </div>
 
-      <!-- RIGHT PANEL -->
-      <div class="w-64 hidden lg:block space-y-4">
+    <!-- RIGHT PANEL -->
+    <div class="w-64 hidden lg:block space-y-4 shrink-0">
 
-        <div class="bg-slate-900 rounded-[2rem] p-6 text-white overflow-hidden relative">
-          <div class="relative z-10">
-            <p class="text-sm font-bold mb-2">Collaborate</p>
-            <p class="text-xs text-slate-400 mb-6 leading-relaxed">
-              Create shared repositories or joint notes to study with your classmates in real-time.
-            </p>
-            <button (click)="createRepo()"
-              class="w-full py-3 text-xs font-bold bg-green-500 hover:bg-green-400 text-white rounded-2xl shadow-lg shadow-green-500/20 transition-all active:scale-95">
-              New Repository
-            </button>
-          </div>
-          <!-- Decorative circle -->
-          <div class="absolute -right-8 -bottom-8 w-32 h-32 bg-green-500/10 rounded-full blur-2xl"></div>
+      <div class="bg-slate-900 rounded-3xl p-6 text-white overflow-hidden relative">
+        <div class="relative z-10">
+          <p class="text-sm font-bold mb-2">Collaborate</p>
+          <p class="text-xs text-slate-400 mb-6 leading-relaxed">
+            Create shared repositories or joint notes to study with your classmates in real-time.
+          </p>
+          <button (click)="createRepo()"
+            class="w-full py-2.5 text-xs font-bold bg-green-500 hover:bg-green-400 text-white rounded-2xl shadow-lg shadow-green-500/20 transition-all active:scale-95">
+            New Repository
+          </button>
         </div>
+        <div class="absolute -right-8 -bottom-8 w-32 h-32 bg-green-500/10 rounded-full blur-2xl"></div>
+      </div>
 
-        <div class="bg-white rounded-[2rem] p-6 border border-slate-100 shadow-sm">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Quick Stats</p>
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-slate-500 font-medium">Total Repos</span>
-              <span class="text-xs font-bold text-slate-800">{{ repos.length }}</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-slate-500 font-medium">Total Notes</span>
-              <span class="text-xs font-bold text-slate-800">{{ totalNoteCount }}</span>
-            </div>
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Quick Stats</p>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500 font-medium">Total Repos</span>
+            <span class="text-xs font-bold text-slate-800">{{ repos.length }}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500 font-medium">Total Notes</span>
+            <span class="text-xs font-bold text-slate-800">{{ totalNoteCount }}</span>
           </div>
         </div>
-
       </div>
 
     </div>
+
+  </div>
 </div>
 
 <!-- CREATE REPOSITORY MODAL -->
@@ -175,10 +181,10 @@
     <div class="p-8 space-y-5">
       <div>
         <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">Repository Name</label>
-        <input type="text" [(ngModel)]="newRepo.name" placeholder="e.g. CS101 Advanced Structures" 
+        <input type="text" [(ngModel)]="newRepo.name" placeholder="e.g. CS101 Advanced Structures"
           class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300 font-medium" />
       </div>
-      
+
       <div>
         <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">About (Optional)</label>
         <textarea [(ngModel)]="newRepo.description" placeholder="What is this repository for?" rows="3"
@@ -196,8 +202,8 @@
             <p class="text-[10px] text-slate-400 leading-tight mt-1">Anyone can see and contribute</p>
           </button>
           <button (click)="newRepo.visibility = 2"
-             [class.ring-2]="newRepo.visibility === 2"
-             [class.ring-green-500]="newRepo.visibility === 2"
+            [class.ring-2]="newRepo.visibility === 2"
+            [class.ring-green-500]="newRepo.visibility === 2"
             class="p-4 rounded-2xl bg-slate-50 text-left border-2 border-transparent hover:border-slate-100 transition-all">
             <p class="text-xs font-bold text-slate-700">Private</p>
             <p class="text-[10px] text-slate-400 leading-tight mt-1">Invite-only access</p>
@@ -258,7 +264,7 @@
         <input type="text" [(ngModel)]="editData.name"
           class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all font-medium" />
       </div>
-      
+
       <div>
         <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1">About</label>
         <textarea [(ngModel)]="editData.description" rows="3"
@@ -276,8 +282,8 @@
             <p class="text-[10px] text-slate-400 leading-tight mt-1">Anyone can see and contribute</p>
           </button>
           <button (click)="editData.visibility = 2"
-             [class.ring-2]="editData.visibility === 2"
-             [class.ring-green-600]="editData.visibility === 2"
+            [class.ring-2]="editData.visibility === 2"
+            [class.ring-green-600]="editData.visibility === 2"
             class="p-4 rounded-2xl bg-slate-50 text-left border-2 border-transparent hover:border-slate-100 transition-all">
             <p class="text-xs font-bold text-slate-700">Private</p>
             <p class="text-[10px] text-slate-400 leading-tight mt-1">Invite-only access</p>
@@ -320,17 +326,16 @@
 <!-- DELETE CONFIRMATION MODAL -->
 <div *ngIf="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
   <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-300 p-8 text-center">
-    <div class="w-20 h-20 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-6">
-      <svg class="w-10 h-10 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="w-14 h-14 bg-rose-50 rounded-2xl flex items-center justify-center mx-auto mb-5">
+      <svg class="w-7 h-7 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
       </svg>
     </div>
-    <h3 class="text-2xl font-bold text-slate-900 mb-2">Delete Repository?</h3>
-    <p class="text-slate-500 text-sm leading-relaxed mb-8">This action cannot be undone. All notes associated with this repository will lose their repo link.</p>
-    
+    <h3 class="text-xl font-bold text-slate-900 mb-2">Delete Repository?</h3>
+    <p class="text-slate-400 text-sm leading-relaxed mb-8">This action cannot be undone. All notes associated with this repository will lose their repo link.</p>
     <div class="flex flex-col gap-3">
       <button (click)="confirmDeleteRepo()" [disabled]="isDeleting"
-        class="w-full py-4 bg-rose-500 text-white font-bold rounded-2xl hover:bg-rose-600 transition-all shadow-lg shadow-rose-100 disabled:opacity-50">
+        class="w-full py-3 bg-rose-500 text-white font-bold rounded-2xl hover:bg-rose-600 transition-all shadow-sm disabled:opacity-50">
         {{ isDeleting ? 'Deleting...' : 'Yes, Delete It' }}
       </button>
       <button (click)="closeDeleteModal()" class="w-full py-3 text-slate-400 font-bold hover:text-slate-600 transition-colors">
@@ -348,7 +353,7 @@
     (click)="$event.stopPropagation()">
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
       <div>
-        <h2 class="text-sm font-bold text-slate-900">Repo Fiyatlandırması</h2>
+        <h2 class="text-sm font-bold text-slate-900">Repository Pricing</h2>
         <p class="text-xs text-slate-400 mt-0.5 truncate max-w-[280px]">{{ pricingRepo?.name }}</p>
       </div>
       <button (click)="closePricingModal()" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
@@ -364,18 +369,18 @@
       <ng-container *ngIf="!isLoadingPricing">
         <div *ngIf="currentPricing" class="p-3 bg-amber-50 border border-amber-100 rounded-xl flex items-center justify-between">
           <div>
-            <p class="text-xs font-bold text-amber-700">Aktif Fiyat</p>
+            <p class="text-xs font-bold text-amber-700">Active Price</p>
             <p class="text-lg font-black text-amber-600 mt-0.5">{{ currentPricing.formattedPrice }}</p>
           </div>
           <button (click)="deactivatePricing()" [disabled]="isSavingPricing"
             class="px-3 py-1.5 text-xs font-bold text-red-600 bg-red-50 border border-red-100 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-60">
-            Kaldır
+            Remove
           </button>
         </div>
 
         <p class="text-xs text-slate-500 leading-relaxed">
-          Tutar belirleyin, Stripe ürün ve fiyatını otomatik oluşturur.
-          Ödeme yapmayan kullanıcılar repoya erişemez.
+          Set an amount and Stripe will automatically create the product and price.
+          Users without access cannot open this repository.
         </p>
 
         <div *ngIf="pricingError" class="p-3 bg-red-50 text-red-600 text-xs rounded-lg border border-red-100">{{ pricingError }}</div>
@@ -384,12 +389,12 @@
         <div class="space-y-3">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Tutar</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Amount</label>
               <input [(ngModel)]="pricingForm.amountTry" type="number" min="0.01" step="0.01" placeholder="49.00"
                 class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Para Birimi</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Currency</label>
               <select [(ngModel)]="pricingForm.currency"
                 class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-amber-400 bg-white">
                 <option value="try">TRY</option>
@@ -403,12 +408,12 @@
         <div class="flex gap-3 pt-1">
           <button (click)="closePricingModal()" type="button"
             class="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-            İptal
+            Cancel
           </button>
           <button (click)="savePricing()" type="button" [disabled]="isSavingPricing"
             class="flex-1 px-4 py-2.5 bg-amber-500 text-white text-sm font-bold rounded-xl hover:bg-amber-600 transition-colors disabled:opacity-70 flex items-center justify-center gap-2">
             <span *ngIf="isSavingPricing" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-            {{ isSavingPricing ? 'Kaydediliyor...' : (currentPricing ? 'Güncelle' : 'Fiyat Belirle') }}
+            {{ isSavingPricing ? 'Saving…' : (currentPricing ? 'Update' : 'Set Price') }}
           </button>
         </div>
       </ng-container>

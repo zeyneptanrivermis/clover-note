@@ -1,1 +1,90 @@
-<p>create-hub works!</p>
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+  <div class="mb-10">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Create Hub</h1>
+    <p class="text-sm font-medium text-slate-500 mt-1">What would you like to create today?</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    <!-- Upload Note Card -->
+    <a [routerLink]="['/notes']" [queryParams]="{action: 'upload'}" class="group relative bg-white p-8 rounded-3xl border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgba(16,185,129,0.12)] hover:border-green-200 transition-all cursor-pointer overflow-hidden flex flex-col justify-between min-h-[240px]">
+      <div class="absolute -right-10 -top-10 w-40 h-40 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full blur-3xl opacity-10 group-hover:opacity-30 transition-opacity"></div>
+      <div>
+        <div class="w-14 h-14 bg-green-50 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-green-500 group-hover:text-white transition-all text-green-500 shadow-sm">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Upload Note</h3>
+        <p class="text-sm text-slate-500 leading-relaxed max-w-sm">Upload your PDFs, images, or documents to share with the community or keep in your private repositories.</p>
+      </div>
+      <div class="mt-8 flex items-center text-sm font-bold text-green-500 group-hover:text-green-600">
+        Start uploading
+        <svg class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+        </svg>
+      </div>
+    </a>
+
+    <!-- Create Repo Card -->
+    <a [routerLink]="['/repository']" [queryParams]="{action: 'create'}" class="group relative bg-white p-8 rounded-3xl border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgba(59,130,246,0.12)] hover:border-blue-200 transition-all cursor-pointer overflow-hidden flex flex-col justify-between min-h-[240px]">
+      <div class="absolute -right-10 -top-10 w-40 h-40 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-full blur-3xl opacity-10 group-hover:opacity-30 transition-opacity"></div>
+      <div>
+        <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-blue-500 group-hover:text-white transition-all text-blue-500 shadow-sm">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Create Repository</h3>
+        <p class="text-sm text-slate-500 leading-relaxed max-w-sm">Create a space to organize your study materials, collaborate with classmates, and track your progress.</p>
+      </div>
+      <div class="mt-8 flex items-center text-sm font-bold text-blue-500 group-hover:text-blue-600">
+        New repository
+        <svg class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+        </svg>
+      </div>
+    </a>
+
+    <!-- Start Community Card -->
+    <a [routerLink]="['/community']" [queryParams]="{action: 'create'}" class="group relative bg-white p-8 rounded-3xl border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgba(168,85,247,0.12)] hover:border-purple-200 transition-all cursor-pointer overflow-hidden flex flex-col justify-between min-h-[240px]">
+      <div class="absolute -right-10 -top-10 w-40 h-40 bg-gradient-to-br from-purple-400 to-fuchsia-500 rounded-full blur-3xl opacity-10 group-hover:opacity-30 transition-opacity"></div>
+      <div>
+        <div class="w-14 h-14 bg-purple-50 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-purple-500 group-hover:text-white transition-all text-purple-500 shadow-sm">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Start Community</h3>
+        <p class="text-sm text-slate-500 leading-relaxed max-w-sm">Build a community around your university, department, or specific academic interests.</p>
+      </div>
+      <div class="mt-8 flex items-center text-sm font-bold text-purple-500 group-hover:text-purple-600">
+        Start building
+        <svg class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+        </svg>
+      </div>
+    </a>
+
+    <!-- Write Post Card -->
+    <a [routerLink]="['/feed']" [queryParams]="{action: 'post'}" class="group relative bg-white p-8 rounded-3xl border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgba(249,115,22,0.12)] hover:border-orange-200 transition-all cursor-pointer overflow-hidden flex flex-col justify-between min-h-[240px]">
+      <div class="absolute -right-10 -top-10 w-40 h-40 bg-gradient-to-br from-orange-400 to-rose-500 rounded-full blur-3xl opacity-10 group-hover:opacity-30 transition-opacity"></div>
+      <div>
+        <div class="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-orange-500 group-hover:text-white transition-all text-orange-500 shadow-sm">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Write Post</h3>
+        <p class="text-sm text-slate-500 leading-relaxed max-w-sm">Share your thoughts, ask questions, or start a discussion with your followers and communities.</p>
+      </div>
+      <div class="mt-8 flex items-center text-sm font-bold text-orange-500 group-hover:text-orange-600">
+        Share thoughts
+        <svg class="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+        </svg>
+      </div>
+    </a>
+
+  </div>
+</div>

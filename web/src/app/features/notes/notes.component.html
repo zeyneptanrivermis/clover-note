@@ -2,9 +2,9 @@
 
     <!-- Sticky top bar -->
     <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
-      <div class="max-w-5xl mx-auto px-6 h-[52px] flex items-center justify-between">
+      <div class="max-w-5xl mx-auto px-6 h-[56px] flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <h1 class="text-sm font-bold text-slate-900">My Notes</h1>
+          <h1 class="text-xl font-bold text-slate-900">My Notes</h1>
           <span *ngIf="!isLoadingNotes && notes.length > 0" class="text-xs text-slate-400">
             {{ filteredNotes.length }}<span *ngIf="activeTag"> / {{ notes.length }}</span> document{{ notes.length !== 1 ? 's' : '' }}
           </span>
@@ -15,7 +15,7 @@
           </button>
         </div>
         <button (click)="openCreateModal()"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-lg shadow-sm shadow-green-500/20 hover:shadow-md hover:shadow-green-500/30 transition-all active:scale-95">
+          class="flex items-center gap-1.5 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 transition-all active:scale-95">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
           </svg>
@@ -32,13 +32,20 @@
         <!-- Loading state -->
         <div *ngIf="isLoadingNotes" class="space-y-px">
           <div *ngFor="let i of [1,2,3,4,5,6]"
-            class="flex items-center gap-4 px-4 py-3.5 bg-white border-b border-slate-100 animate-pulse first:rounded-t-xl last:rounded-b-xl last:border-b-0">
-            <div class="w-8 h-8 bg-slate-100 rounded-lg flex-shrink-0"></div>
-            <div class="flex-1 space-y-1.5">
+            class="flex items-center gap-4 px-4 py-4 bg-white border-b border-slate-100 animate-pulse first:rounded-t-2xl last:rounded-b-2xl last:border-b-0">
+            <div class="w-10 h-10 bg-slate-100 rounded-xl flex-shrink-0"></div>
+            <div class="flex-1 space-y-2">
               <div class="h-3.5 bg-slate-100 rounded w-2/5"></div>
-              <div class="h-2.5 bg-slate-100/70 rounded w-1/4"></div>
+              <div class="flex gap-2">
+                <div class="h-2.5 bg-slate-100/70 rounded w-16"></div>
+                <div class="h-2.5 bg-slate-100/70 rounded w-12"></div>
+                <div class="h-2.5 bg-slate-100/70 rounded-full w-10"></div>
+              </div>
             </div>
-            <div class="h-4 w-12 bg-slate-100 rounded-full flex-shrink-0"></div>
+            <div class="flex gap-2">
+              <div class="h-4 w-8 bg-slate-100 rounded-full flex-shrink-0"></div>
+              <div class="h-4 w-8 bg-slate-100 rounded-full flex-shrink-0"></div>
+            </div>
           </div>
         </div>
 
@@ -46,8 +53,8 @@
         <div *ngIf="!isLoadingNotes && notes.length === 0"
           class="flex flex-col items-center text-center py-16">
           <div class="relative mb-5">
-            <div class="w-14 h-[68px] bg-white rounded-xl border-2 border-dashed border-slate-200 shadow-sm flex items-end justify-center pb-2.5">
-              <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center">
+              <svg class="w-7 h-7 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
@@ -57,37 +64,41 @@
               </svg>
             </div>
           </div>
-          <p class="text-sm font-semibold text-slate-700">Nothing here yet</p>
-          <p class="text-xs text-slate-400 mt-1 max-w-[220px] leading-relaxed">Upload notes and documents — PDFs, images, anything works.</p>
+          <p class="text-sm font-bold text-slate-700">Nothing here yet</p>
+          <p class="text-sm text-slate-400 mt-1 max-w-[220px] leading-relaxed">Upload notes and documents — PDFs, images, anything works.</p>
           <button (click)="openCreateModal()"
-            class="mt-5 px-5 py-2 bg-slate-900 text-white text-xs font-bold rounded-lg hover:bg-slate-800 transition-colors">
+            class="mt-5 flex items-center gap-1.5 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 transition-all active:scale-95">
             Upload your first note
           </button>
         </div>
 
         <!-- Notes list -->
         <div *ngIf="!isLoadingNotes && notes.length > 0"
-          class="bg-white rounded-xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] overflow-hidden">
+          class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
           <div *ngFor="let note of filteredNotes; let last = last"
-            class="group flex items-center gap-3.5 px-4 py-3 cursor-pointer transition-colors hover:bg-slate-50/80 relative"
+            class="group flex items-center gap-4 px-4 py-3.5 cursor-pointer transition-all hover:bg-slate-50/80 relative border-l-2 border-l-transparent hover:border-l-green-400"
             [class.border-b]="!last"
             [class.border-slate-100]="!last"
+            [ngClass]="{
+              'hover:border-l-blue-400': isPdf(note),
+              'hover:border-l-purple-400': isImage(note)
+            }"
             (click)="openPreview(note)">
 
             <!-- Icon -->
-            <div class="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center transition-colors"
+            <div class="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center transition-colors"
               [ngClass]="{
-                'bg-blue-50 text-blue-400 group-hover:bg-blue-100': isPdf(note),
-                'bg-purple-50 text-purple-400 group-hover:bg-purple-100': isImage(note),
+                'bg-blue-50 text-blue-500 group-hover:bg-blue-100': isPdf(note),
+                'bg-purple-50 text-purple-500 group-hover:bg-purple-100': isImage(note),
                 'bg-slate-50 text-slate-400 group-hover:bg-green-50 group-hover:text-green-500': !isPdf(note) && !isImage(note)
               }">
-              <svg *ngIf="isPdf(note)" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg *ngIf="isPdf(note)" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              <svg *ngIf="isImage(note)" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg *ngIf="isImage(note)" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <svg *ngIf="!isPdf(note) && !isImage(note)" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg *ngIf="!isPdf(note) && !isImage(note)" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
@@ -98,25 +109,24 @@
                 <p class="text-sm font-semibold text-slate-800 truncate group-hover:text-slate-900 transition-colors">{{ note.title }}</p>
                 <span *ngIf="note.isPaid" class="flex-shrink-0 inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded-md">
                   <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                  {{ note.pricing ? (note.pricing.unitAmount / 100).toFixed(0) + ' ' + note.pricing.currency.toUpperCase() : 'Ücretli' }}
+                  {{ note.pricing ? (note.pricing.unitAmount / 100).toFixed(0) + ' ' + note.pricing.currency.toUpperCase() : 'Paid' }}
                 </span>
               </div>
-              <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                 <span class="text-[11px] text-slate-400">{{ formatDate(note.createdAt) }}</span>
                 <span class="text-slate-200 text-xs">·</span>
-                <span class="text-[11px] font-semibold"
+                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full"
                   [ngClass]="{
-                    'text-slate-400': note.visibility === 'Public',
-                    'text-blue-400': note.visibility === 'FollowersOnly',
-                    'text-amber-400': note.visibility === 'Private'
+                    'bg-slate-100 text-slate-500': note.visibility === 'Public',
+                    'bg-blue-50 text-blue-500': note.visibility === 'FollowersOnly',
+                    'bg-amber-50 text-amber-500': note.visibility === 'Private'
                   }">
                   {{ note.visibility === 'FollowersOnly' ? 'Followers' : note.visibility }}
                 </span>
                 <ng-container *ngIf="note.tags && note.tags.length > 0">
-                  <span class="text-slate-200 text-xs">·</span>
                   <button *ngFor="let tag of note.tags" (click)="$event.stopPropagation(); setTagFilter(tag)"
-                    class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full transition-colors"
-                    [ngClass]="activeTag === tag ? 'bg-green-100 text-green-600' : 'bg-slate-100 text-slate-400 hover:bg-green-50 hover:text-green-500'">
+                    class="px-2 py-0.5 text-[10px] font-bold rounded-full transition-colors"
+                    [ngClass]="activeTag === tag ? 'bg-green-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-green-50 hover:text-green-600'">
                     #{{ tag }}
                   </button>
                 </ng-container>
@@ -177,31 +187,31 @@
       <div class="w-60 flex-shrink-0 space-y-3 hidden lg:block">
 
         <!-- Upload prompt -->
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] p-5">
-          <div class="w-8 h-8 bg-green-50 rounded-xl flex items-center justify-center mb-3.5">
-            <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+          <div class="w-9 h-9 bg-green-50 rounded-xl flex items-center justify-center mb-3.5">
+            <svg class="w-4.5 h-4.5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
           </div>
-          <p class="text-sm font-bold text-slate-800 mb-1 leading-snug">Notlarını paylaş</p>
-          <p class="text-xs text-slate-400 leading-relaxed mb-4">Notların başkalarına yardımcı olur. Beğenildikçe öne çıkarsın.</p>
+          <p class="text-sm font-bold text-slate-800 mb-1 leading-snug">Share your notes</p>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">Help others learn — liked notes get featured.</p>
           <button (click)="openCreateModal()"
             class="w-full py-2 text-xs font-bold bg-slate-900 hover:bg-slate-700 text-white rounded-xl transition-colors">
-            Not Yükle
+            Upload Note
           </button>
         </div>
 
         <!-- My Purchases -->
         <a routerLink="/notes/purchases"
-          class="flex items-center gap-2.5 px-4 py-3 bg-white border border-slate-100 rounded-2xl hover:border-slate-200 hover:shadow-sm transition-all">
-          <div class="w-7 h-7 bg-slate-100 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          class="flex items-center gap-2.5 px-4 py-3 bg-white border border-slate-100 rounded-2xl hover:border-slate-200 hover:shadow-md transition-all">
+          <div class="w-8 h-8 bg-amber-50 rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
             </svg>
           </div>
           <div>
-            <p class="text-xs font-bold text-slate-700 leading-none">Satın Aldıklarım</p>
-            <p class="text-[10px] text-slate-400 mt-0.5">Satın alınan & erişim verilenler</p>
+            <p class="text-xs font-bold text-slate-700 leading-none">My Purchases</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">Bought &amp; granted access</p>
           </div>
           <svg class="w-3.5 h-3.5 text-slate-300 ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
@@ -209,8 +219,8 @@
         </a>
 
         <!-- Tag filter -->
-        <div *ngIf="allTags.length > 0" class="bg-white rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] p-4">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Etiketler</p>
+        <div *ngIf="allTags.length > 0" class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Tags</p>
           <div class="flex flex-wrap gap-1.5">
             <button *ngFor="let tag of allTags" (click)="setTagFilter(tag)"
               class="text-[11px] font-semibold px-2 py-1 rounded-lg transition-colors"
@@ -221,40 +231,40 @@
         </div>
 
         <!-- Visibility guide -->
-        <div class="bg-white rounded-2xl border border-slate-100/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] p-4">
-          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3.5">Kimler görebilir</p>
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3.5">Who can see</p>
           <div class="space-y-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-6 h-6 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center flex-shrink-0 text-slate-400">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="w-7 h-7 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center flex-shrink-0 text-slate-400">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
               <div>
-                <p class="text-xs font-semibold text-slate-700 leading-none">Herkese Açık</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">Herkes görebilir</p>
+                <p class="text-xs font-semibold text-slate-700 leading-none">Public</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Visible to everyone</p>
               </div>
             </div>
             <div class="flex items-center gap-2.5">
-              <div class="w-6 h-6 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center flex-shrink-0 text-blue-400">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center flex-shrink-0 text-blue-400">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
               </div>
               <div>
-                <p class="text-xs font-semibold text-slate-700 leading-none">Takipçilerim</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">Sadece takipçilerin</p>
+                <p class="text-xs font-semibold text-slate-700 leading-none">Followers</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Your followers only</p>
               </div>
             </div>
             <div class="flex items-center gap-2.5">
-              <div class="w-6 h-6 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center flex-shrink-0 text-amber-400">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="w-7 h-7 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center flex-shrink-0 text-amber-400">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
               </div>
               <div>
-                <p class="text-xs font-semibold text-slate-700 leading-none">Gizli</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">Sadece sen</p>
+                <p class="text-xs font-semibold text-slate-700 leading-none">Private</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Only you</p>
               </div>
             </div>
           </div>
@@ -268,41 +278,43 @@
 <!-- Create Note Modal -->
 <div *ngIf="showCreateModal"
   class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden transform scale-100 transition-all">
-    <div class="px-6 py-5 flex items-center justify-between border-b border-slate-50 bg-slate-50/50">
-      <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-        </svg>
+  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+    <div class="px-6 py-5 flex items-center justify-between border-b border-slate-100 bg-slate-50/50">
+      <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2.5">
+        <div class="w-8 h-8 bg-green-100 rounded-xl flex items-center justify-center text-green-600">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
         Upload Note
       </h2>
-      <button (click)="closeModal()" class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
+      <button (click)="closeModal()" class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
     </div>
-    <div class="px-6 py-6 space-y-5">
-      <div *ngIf="errorMessage" class="p-4 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100 flex gap-2 items-start">
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+    <div class="px-6 py-6 space-y-4">
+      <div *ngIf="errorMessage" class="p-3.5 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100 flex gap-2 items-start">
+        <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
         <span>{{ errorMessage }}</span>
       </div>
-      <div *ngIf="successMessage" class="p-4 bg-green-50 text-green-700 text-sm rounded-xl border border-green-100 flex gap-2 items-start">
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+      <div *ngIf="successMessage" class="p-3.5 bg-green-50 text-green-700 text-sm rounded-xl border border-green-100 flex gap-2 items-start">
+        <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
         <span>{{ successMessage }}</span>
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-2">Document Title</label>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Document Title</label>
         <input type="text" [(ngModel)]="title" placeholder="e.g. Data Structures Midterm Review"
-          class="w-full px-4 py-3 bg-slate-50 appearance-none border border-slate-200 rounded-xl text-sm outline-none ring-0 focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all placeholder:text-slate-400" />
+          class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all placeholder:text-slate-400" />
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-2">Upload File</label>
-        <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-slate-200 rounded-2xl cursor-pointer hover:border-green-400 hover:bg-green-50/50 transition-all group"
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Upload File</label>
+        <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-200 rounded-2xl cursor-pointer hover:border-green-400 hover:bg-green-50/50 transition-all group"
           [ngClass]="fileName ? 'border-green-400 bg-green-50/50' : ''">
-          <div *ngIf="!fileName" class="text-center group-hover:-translate-y-1 transition-transform">
-            <div class="w-10 h-10 bg-white rounded-full shadow-sm border border-slate-100 flex items-center justify-center mx-auto mb-2 text-slate-400 group-hover:text-green-500">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div *ngIf="!fileName" class="text-center group-hover:-translate-y-0.5 transition-transform">
+            <div class="w-9 h-9 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center mx-auto mb-2 text-slate-400 group-hover:text-green-500">
+              <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
             </div>
@@ -310,30 +322,30 @@
             <p class="text-xs text-slate-400 mt-0.5">PDF, DOCX, PNG, JPG</p>
           </div>
           <div *ngIf="fileName" class="text-center px-4 w-full">
-            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2 text-green-600">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-2 text-green-600">
+              <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
             <p class="text-sm font-bold text-green-700 truncate px-2">{{ fileName }}</p>
-            <p class="text-xs text-slate-500 mt-1">Click to replace file</p>
+            <p class="text-xs text-slate-500 mt-0.5">Click to replace</p>
           </div>
           <input type="file" class="hidden" (change)="onFileSelected($event)" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" />
         </label>
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-2">Description <span class="text-slate-400 font-normal">(optional)</span></label>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Description <span class="text-slate-400 font-normal">(optional)</span></label>
         <textarea [(ngModel)]="description" placeholder="Brief description of what this note covers..." rows="2"
-          class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all placeholder:text-slate-400 resize-none"></textarea>
+          class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all placeholder:text-slate-400 resize-none"></textarea>
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-2">Visibility Settings</label>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Visibility</label>
         <div class="relative">
           <select [(ngModel)]="visibility"
-            class="w-full pl-10 pr-4 py-3 appearance-none bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none ring-0 focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all font-medium text-slate-700">
-            <option value="Public">Public - Visible to everyone</option>
-            <option value="FollowersOnly">Followers Only - Let your network see</option>
-            <option value="Private">Private - Only for you</option>
+            class="w-full pl-10 pr-4 py-2.5 appearance-none bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all font-medium text-slate-700">
+            <option value="Public">Public — Visible to everyone</option>
+            <option value="FollowersOnly">Followers Only — Let your network see</option>
+            <option value="Private">Private — Only for you</option>
           </select>
           <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
             <span class="text-[16px]">{{ getVisibilityIcon(visibility) }}</span>
@@ -344,15 +356,15 @@
         </div>
       </div>
     </div>
-    <div class="px-6 py-4 border-t border-slate-50 bg-slate-50 flex gap-3">
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex gap-3">
       <button type="button" (click)="closeModal()"
-        class="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-800 transition-colors">
+        class="flex-1 px-4 py-2.5 border border-slate-200 hover:border-slate-300 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition-all">
         Cancel
       </button>
       <button type="button" (click)="submit()" [disabled]="isSaving"
-        class="flex-[2] px-4 py-3 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm hover:shadow-md transition-all disabled:opacity-70 disabled:filter disabled:grayscale flex items-center justify-center gap-2 active:scale-95">
+        class="flex-[2] px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 transition-all disabled:opacity-70 flex items-center justify-center gap-2 active:scale-95">
         <span *ngIf="isSaving" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-        {{ isSaving ? 'Uploading...' : 'Confirm Upload' }}
+        {{ isSaving ? 'Uploading…' : 'Confirm Upload' }}
       </button>
     </div>
   </div>
@@ -393,9 +405,8 @@
         </button>
       </div>
     </div>
-    
+
     <div class="flex-1 bg-slate-100/50 overflow-auto flex relative p-4">
-      <!-- Loading -->
       <div *ngIf="isLoadingPreview" class="flex items-center justify-center m-auto">
         <div class="w-10 h-10 border-4 border-slate-200 border-t-green-500 rounded-full animate-spin"></div>
       </div>
@@ -405,19 +416,19 @@
 
       <iframe *ngIf="!isLoadingPreview && isPdf(previewNote)" [src]="safePreviewUrl"
         class="w-full h-full rounded-lg shadow-sm border border-slate-200/60 bg-white"></iframe>
-        
+
       <div *ngIf="!isLoadingPreview && !isImage(previewNote) && !isPdf(previewNote)"
         class="flex flex-col items-center justify-center py-20 text-center m-auto bg-white rounded-2xl border border-slate-200/60 shadow-sm p-10 max-w-sm">
-        <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4 text-slate-400">
+        <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mb-4 text-slate-400">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
         <h3 class="text-base font-bold text-slate-800 mb-1">Preview Unavailable</h3>
-        <p class="text-slate-500 text-sm mb-6">This file format cannot be previewed directly in the browser. You can download it to view locally.</p>
+        <p class="text-sm text-slate-400 mb-6">This file format can't be previewed in the browser. Download to view locally.</p>
         <a *ngIf="previewNote.fileUrl" [href]="previewNote.fileUrl" target="_blank"
-          class="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition-colors">
+          class="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-900 text-white text-sm font-bold rounded-xl hover:bg-slate-800 transition-colors">
           <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
           Download Document
         </a>
@@ -430,34 +441,36 @@
 <div *ngIf="showEditModal"
   class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
   <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
-    <div class="px-6 py-5 flex items-center justify-between border-b border-slate-50 bg-slate-50/50">
-      <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
-        </svg>
+    <div class="px-6 py-5 flex items-center justify-between border-b border-slate-100 bg-slate-50/50">
+      <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2.5">
+        <div class="w-8 h-8 bg-green-100 rounded-xl flex items-center justify-center text-green-600">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+          </svg>
+        </div>
         Edit Note
       </h2>
-      <button (click)="closeEditModal()" class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
+      <button (click)="closeEditModal()" class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
     </div>
-    <div class="px-6 py-6 space-y-5">
-      <div *ngIf="editErrorMessage" class="p-4 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100">{{ editErrorMessage }}</div>
-      <div *ngIf="editSuccessMessage" class="p-4 bg-green-50 text-green-700 text-sm rounded-xl border border-green-100">{{ editSuccessMessage }}</div>
+    <div class="px-6 py-6 space-y-4">
+      <div *ngIf="editErrorMessage" class="p-3.5 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100">{{ editErrorMessage }}</div>
+      <div *ngIf="editSuccessMessage" class="p-3.5 bg-green-50 text-green-700 text-sm rounded-xl border border-green-100">{{ editSuccessMessage }}</div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-2">Title</label>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Title</label>
         <input type="text" [(ngModel)]="editTitle"
-          class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all" />
+          class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all" />
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-2">Description <span class="text-slate-400 font-normal">(optional)</span></label>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Description <span class="text-slate-400 font-normal">(optional)</span></label>
         <textarea [(ngModel)]="editDescription" placeholder="Brief description of what this note covers..." rows="2"
-          class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all placeholder:text-slate-400 resize-none"></textarea>
+          class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all placeholder:text-slate-400 resize-none"></textarea>
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-2">Replace File <span class="text-slate-400 font-normal">(optional)</span></label>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Replace File <span class="text-slate-400 font-normal">(optional)</span></label>
         <label class="flex items-center justify-center w-full h-20 border-2 border-dashed border-slate-200 rounded-2xl cursor-pointer hover:border-green-400 hover:bg-green-50/50 transition-all"
           [ngClass]="editFileName ? 'border-green-400 bg-green-50/50' : ''">
           <div class="text-center">
@@ -468,24 +481,24 @@
         </label>
       </div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-2">Visibility</label>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Visibility</label>
         <select [(ngModel)]="editVisibility"
-          class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all font-medium">
-          <option value="Public">Public - Visible to everyone</option>
+          class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all font-medium">
+          <option value="Public">Public — Visible to everyone</option>
           <option value="FollowersOnly">Followers Only</option>
-          <option value="Private">Private - Only for you</option>
+          <option value="Private">Private — Only for you</option>
         </select>
       </div>
     </div>
-    <div class="px-6 py-4 border-t border-slate-50 bg-slate-50 flex gap-3">
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex gap-3">
       <button type="button" (click)="closeEditModal()"
-        class="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-colors">
+        class="flex-1 px-4 py-2.5 border border-slate-200 hover:border-slate-300 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition-all">
         Cancel
       </button>
       <button type="button" (click)="submitEdit()" [disabled]="isEditing"
-        class="flex-[2] px-4 py-3 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm hover:shadow-md transition-all disabled:opacity-70 flex items-center justify-center gap-2 active:scale-95">
+        class="flex-[2] px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 transition-all disabled:opacity-70 flex items-center justify-center gap-2 active:scale-95">
         <span *ngIf="isEditing" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-        {{ isEditing ? 'Saving...' : 'Save Changes' }}
+        {{ isEditing ? 'Saving…' : 'Save Changes' }}
       </button>
     </div>
   </div>
@@ -497,14 +510,16 @@
   (click)="closeShareModal()">
   <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden"
     (click)="$event.stopPropagation()">
-    <div class="px-6 py-5 flex items-center justify-between border-b border-slate-50 bg-slate-50/50">
-      <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-        <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
-        </svg>
+    <div class="px-6 py-5 flex items-center justify-between border-b border-slate-100 bg-slate-50/50">
+      <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2.5">
+        <div class="w-8 h-8 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+          </svg>
+        </div>
         Share Note
       </h2>
-      <button (click)="closeShareModal()" class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
+      <button (click)="closeShareModal()" class="w-8 h-8 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
@@ -515,20 +530,20 @@
       <div *ngIf="shareError" class="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100">{{ shareError }}</div>
       <div *ngIf="shareSuccess" class="p-3 bg-green-50 text-green-700 text-sm rounded-xl border border-green-100">{{ shareSuccess }}</div>
       <div>
-        <label class="block text-sm font-semibold text-slate-700 mb-2">User IDs <span class="text-slate-400 font-normal">(comma-separated)</span></label>
+        <label class="block text-sm font-semibold text-slate-700 mb-1.5">User IDs <span class="text-slate-400 font-normal">(comma-separated)</span></label>
         <textarea [(ngModel)]="shareUserIdsInput" rows="3" placeholder="e.g. abc123, def456"
-          class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none placeholder:text-slate-400"></textarea>
+          class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-none placeholder:text-slate-400"></textarea>
       </div>
     </div>
-    <div class="px-6 py-4 border-t border-slate-50 bg-slate-50 flex gap-3">
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex gap-3">
       <button type="button" (click)="closeShareModal()"
-        class="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-colors">
+        class="flex-1 px-4 py-2.5 border border-slate-200 hover:border-slate-300 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition-all">
         Cancel
       </button>
       <button type="button" (click)="submitShare()" [disabled]="isSharing"
-        class="flex-[2] px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-bold rounded-xl shadow-sm hover:shadow-md transition-all disabled:opacity-70 flex items-center justify-center gap-2 active:scale-95">
+        class="flex-[2] px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-blue-500/20 transition-all disabled:opacity-70 flex items-center justify-center gap-2 active:scale-95">
         <span *ngIf="isSharing" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-        {{ isSharing ? 'Sharing...' : 'Share' }}
+        {{ isSharing ? 'Sharing…' : 'Share' }}
       </button>
     </div>
   </div>
@@ -541,26 +556,26 @@
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6 space-y-4"
     (click)="$event.stopPropagation()">
     <div class="flex justify-center">
-      <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+      <div class="w-12 h-12 rounded-2xl bg-red-100 flex items-center justify-center">
         <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
         </svg>
       </div>
     </div>
     <div class="text-center">
-      <h3 class="text-base font-bold text-slate-900">Notu Sil</h3>
-      <p class="text-sm text-slate-500 mt-1">"{{ deletingNote?.title }}" silinecek. Bu işlem geri alınamaz.</p>
+      <h3 class="text-base font-bold text-slate-900">Delete Note</h3>
+      <p class="text-sm text-slate-500 mt-1">"{{ deletingNote?.title }}" will be permanently deleted.</p>
     </div>
     <p *ngIf="deleteError" class="text-sm text-red-500 text-center">{{ deleteError }}</p>
     <div class="flex gap-3">
       <button type="button" (click)="closeDeleteModal()"
-        class="flex-1 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-        İptal
+        class="flex-1 px-4 py-2.5 border border-slate-200 hover:border-slate-300 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition-all">
+        Cancel
       </button>
       <button type="button" (click)="confirmDelete()" [disabled]="isDeleting"
-        class="flex-1 px-4 py-2.5 bg-red-500 text-white text-sm font-semibold rounded-xl hover:bg-red-600 transition-colors disabled:opacity-70 flex items-center justify-center gap-2">
+        class="flex-1 px-4 py-2.5 bg-red-500 text-white text-sm font-bold rounded-xl hover:bg-red-600 transition-colors disabled:opacity-70 flex items-center justify-center gap-2">
         <span *ngIf="isDeleting" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-        {{ isDeleting ? 'Siliniyor...' : 'Sil' }}
+        {{ isDeleting ? 'Deleting…' : 'Delete' }}
       </button>
     </div>
   </div>
@@ -574,7 +589,7 @@
     (click)="$event.stopPropagation()">
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
       <div>
-        <h2 class="text-sm font-bold text-slate-900">Fiyatlandırma Ayarla</h2>
+        <h2 class="text-sm font-bold text-slate-900">Set Pricing</h2>
         <p class="text-xs text-slate-400 mt-0.5 truncate max-w-[280px]">{{ pricingNote?.title }}</p>
       </div>
       <button (click)="closePricingModal()" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
@@ -584,61 +599,57 @@
 
     <div class="px-6 py-5 space-y-4">
 
-      <!-- Loading -->
       <div *ngIf="isLoadingPricing" class="flex justify-center py-4">
         <div class="w-5 h-5 border-2 border-slate-200 border-t-amber-500 rounded-full animate-spin"></div>
       </div>
 
       <ng-container *ngIf="!isLoadingPricing">
 
-        <!-- Current pricing info -->
-        <div *ngIf="currentPricing" class="p-3 bg-amber-50 border border-amber-100 rounded-xl flex items-center justify-between">
+        <div *ngIf="currentPricing" class="p-3.5 bg-amber-50 border border-amber-100 rounded-xl flex items-center justify-between">
           <div>
-            <p class="text-xs font-bold text-amber-700">Aktif Fiyat</p>
+            <p class="text-xs font-bold text-amber-700">Active Price</p>
             <p class="text-lg font-black text-amber-600 mt-0.5">{{ currentPricing.formattedPrice }}</p>
           </div>
           <button (click)="deactivatePricing()" [disabled]="isSavingPricing"
             class="px-3 py-1.5 text-xs font-bold text-red-600 bg-red-50 border border-red-100 rounded-lg hover:bg-red-100 transition-colors disabled:opacity-60">
-            Kaldır
+            Remove
           </button>
         </div>
 
         <p class="text-xs text-slate-500 leading-relaxed">
-          Tutar belirleyin, Stripe ürün ve fiyatını otomatik oluşturur.
-          Ödeme yapılmayan kullanıcılar notu açamaz.
+          Set an amount and Stripe will automatically create the product and price.
+          Users without a purchase cannot open this note.
         </p>
 
         <div *ngIf="pricingError" class="p-3 bg-red-50 text-red-600 text-xs rounded-lg border border-red-100">{{ pricingError }}</div>
         <div *ngIf="pricingSuccess" class="p-3 bg-green-50 text-green-700 text-xs rounded-lg border border-green-100">{{ pricingSuccess }}</div>
 
-        <div class="space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Tutar (TRY)</label>
-              <input [(ngModel)]="pricingForm.amountTry" type="number" min="0.01" step="0.01" placeholder="49.00"
-                class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Para Birimi</label>
-              <select [(ngModel)]="pricingForm.currency"
-                class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-amber-400 bg-white">
-                <option value="try">TRY</option>
-                <option value="usd">USD</option>
-                <option value="eur">EUR</option>
-              </select>
-            </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Amount (TRY)</label>
+            <input [(ngModel)]="pricingForm.amountTry" type="number" min="0.01" step="0.01" placeholder="49.00"
+              class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Currency</label>
+            <select [(ngModel)]="pricingForm.currency"
+              class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-amber-400 bg-white">
+              <option value="try">TRY</option>
+              <option value="usd">USD</option>
+              <option value="eur">EUR</option>
+            </select>
           </div>
         </div>
 
         <div class="flex gap-3 pt-1">
           <button (click)="closePricingModal()" type="button"
-            class="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-            İptal
+            class="flex-1 px-4 py-2.5 border border-slate-200 hover:border-slate-300 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition-all">
+            Cancel
           </button>
           <button (click)="savePricing()" type="button" [disabled]="isSavingPricing"
             class="flex-1 px-4 py-2.5 bg-amber-500 text-white text-sm font-bold rounded-xl hover:bg-amber-600 transition-colors disabled:opacity-70 flex items-center justify-center gap-2">
             <span *ngIf="isSavingPricing" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-            {{ isSavingPricing ? 'Kaydediliyor...' : (currentPricing ? 'Güncelle' : 'Fiyat Belirle') }}
+            {{ isSavingPricing ? 'Saving…' : (currentPricing ? 'Update' : 'Set Price') }}
           </button>
         </div>
 
