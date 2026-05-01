@@ -7,6 +7,8 @@ import { BlankLayoutComponent } from './blank-layout/blank-layout.component';
 import { FooterComponent } from './footer/footer.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { NavbarComponent } from './navbar/navbar.component';
+import { ToastComponent } from '../shared/components/toast/toast.component';
+import { SearchOverlayComponent } from '../shared/components/search-overlay/search-overlay.component';
 
 
 @NgModule({
@@ -15,7 +17,9 @@ import { NavbarComponent } from './navbar/navbar.component';
     BlankLayoutComponent,
     SidebarComponent,
     NavbarComponent,
-    FooterComponent
+    FooterComponent,
+    ToastComponent,
+    SearchOverlayComponent
   ],
   imports: [
     CommonModule,
@@ -27,7 +31,9 @@ import { NavbarComponent } from './navbar/navbar.component';
     NavbarComponent,
     FooterComponent,
     MainLayoutComponent,
-    BlankLayoutComponent
+    BlankLayoutComponent,
+    ToastComponent,
+    SearchOverlayComponent
   ]
 })
 export class LayoutsModule { }

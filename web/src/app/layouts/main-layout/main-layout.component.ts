@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-main-layout',
@@ -7,5 +8,9 @@ import { Component } from '@angular/core';
   styleUrl: './main-layout.component.css'
 })
 export class MainLayoutComponent {
+  constructor(private router: Router) {}
 
+  isMessagesPage(): boolean {
+    return this.router.url.includes('/messages');
+  }
 }
