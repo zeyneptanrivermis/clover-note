@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:mobile/core/error/failures.dart';
+import 'package:mobile/core/network/api/api_endpoints.dart';
 import 'package:mobile/core/network/api/dio_client.dart';
 import '../../domain/repositories/i_collection_repository.dart';
 import '../models/collection_model.dart';
@@ -11,7 +12,7 @@ class CollectionRepositoryImpl implements ICollectionRepository {
   @override
   Future<Either<Failure, List<CollectionModel>>> getMyCollections() async {
     try {
-      final response = await _dio.get('Collections');
+      final response = await _dio.get(ApiEndpoints.collections);
       final data = response.data as List;
       return Right(data.map((e) => CollectionModel.fromJson(e as Map<String, dynamic>)).toList());
     } catch (e) {
@@ -22,7 +23,7 @@ class CollectionRepositoryImpl implements ICollectionRepository {
   @override
   Future<Either<Failure, String>> createCollection(String name, {bool isPublic = false}) async {
     try {
-      final response = await _dio.post('Collections', data: {
+      final response = await _dio.post(ApiEndpoints.collections, data: {
         'name': name,
         'isPublic': isPublic,
       });
@@ -35,7 +36,7 @@ class CollectionRepositoryImpl implements ICollectionRepository {
   @override
   Future<Either<Failure, bool>> deleteCollection(String id) async {
     try {
-      final response = await _dio.delete('Collections/$id');
+      final response = await _dio.delete(ApiEndpoints.collectionById(id));
       return Right(response.statusCode == 200);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
@@ -45,7 +46,7 @@ class CollectionRepositoryImpl implements ICollectionRepository {
   @override
   Future<Either<Failure, List<NoteListItem>>> getCollectionNotes(String id) async {
     try {
-      final response = await _dio.get('Collections/$id/notes');
+      final response = await _dio.get(ApiEndpoints.collectionNotes(id));
       final data = response.data as List;
       return Right(data.map((e) => NoteListItem.fromJson(e as Map<String, dynamic>)).toList());
     } catch (e) {
@@ -56,7 +57,7 @@ class CollectionRepositoryImpl implements ICollectionRepository {
   @override
   Future<Either<Failure, bool>> addNoteToCollection(String collectionId, String noteId) async {
     try {
-      final response = await _dio.post('Collections/$collectionId/notes/$noteId');
+      final response = await _dio.post(ApiEndpoints.collectionNote(collectionId, noteId));
       return Right(response.statusCode == 200);
     } catch (e) {
       return Left(ServerFailure(e.toString()));
@@ -66,7 +67,7 @@ class CollectionRepositoryImpl implements ICollectionRepository {
   @override
   Future<Either<Failure, bool>> removeNoteFromCollection(String collectionId, String noteId) async {
     try {
-      final response = await _dio.delete('Collections/$collectionId/notes/$noteId');
+      final response = await _dio.delete(ApiEndpoints.collectionNote(collectionId, noteId));
       return Right(response.statusCode == 200);
     } catch (e) {
       return Left(ServerFailure(e.toString()));

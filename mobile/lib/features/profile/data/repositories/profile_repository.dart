@@ -5,6 +5,7 @@ import 'package:mobile/core/network/network.dart';
 import 'package:mobile/core/network/interceptors/error_interceptor.dart';
 import 'package:mobile/features/auth/data/models/enum_model.dart';
 import 'package:mobile/features/profile/data/models/profile_model.dart';
+import 'package:mobile/features/profile/data/models/streak_model.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:mime/mime.dart';
 
@@ -157,6 +158,21 @@ class ProfileRepository {
       return data['message'] ?? data['Message'] ?? 'Hesabınız silindi.';
     }
     throw ApiException(message: data['message'] ?? data['Message'] ?? 'Hesap silme başarısız oldu.');
+  }
+
+  Future<StreakModel?> getStreak({String? userId, int days = 90}) async {
+    try {
+      final endpoint = userId != null
+          ? ApiEndpoints.userStreak(userId)
+          : ApiEndpoints.myStreak;
+      final response = await _dio.get(endpoint, queryParameters: {'days': days});
+      final json = response.data as Map<String, dynamic>;
+      final data = json['data'] ?? json;
+      if (data is Map<String, dynamic>) return StreakModel.fromJson(data);
+      return null;
+    } catch (_) {
+      return null;
+    }
   }
 
   // Settings persistence

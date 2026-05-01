@@ -291,6 +291,15 @@ class PostRepository {
     }
   }
 
+  Future<bool> deletePoll(String postId) async {
+    try {
+      final response = await _dio.delete(ApiEndpoints.deletePoll(postId));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // ── Helpers ───────────────────────────────────────────────────────────────
 
   List<PostModel> _parseList(dynamic data) {

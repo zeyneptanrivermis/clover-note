@@ -57,6 +57,7 @@ class ApiEndpoints {
   static String markNotificationRead(String id) => 'Notification/$id/read';
   static const String markAllNotificationsRead = 'Notification/read-all';
   static const String unreadNotificationCount = 'Notification/unread-count';
+  static const String registerNotification = 'Notification/register';
 
   // Users
   static const String searchUsers = 'Users/search';
@@ -75,6 +76,8 @@ class ApiEndpoints {
   static String likeNote(String id) => 'Notes/$id/like';
   static String viewNote(String id) => 'Notes/$id/view';
   static const String likedNotes = 'Notes/liked';
+  static String notesByUser(String userId) => 'Notes/user/$userId';
+  static String shareNote(String id) => 'Notes/$id/share';
   static String repositoryNotes(String repositoryId) => 'Notes/repository/$repositoryId';
 
   // Repositories
@@ -94,9 +97,18 @@ class ApiEndpoints {
 
   // Repository Invitations
   static const String myInvitations = 'invitations/my';
+  static const String sentInvitations = 'invitations/sent';
   static const String createInvitation = 'invitations';
   static String acceptInvitation(String id) => 'invitations/$id/accept';
   static String rejectInvitation(String id) => 'invitations/$id/reject';
+  static String cancelInvitation(String id) => 'invitations/$id';
+
+  // Collections
+  static const String collections = 'Collections';
+  static String collectionById(String id) => 'Collections/$id';
+  static String collectionNotes(String id) => 'Collections/$id/notes';
+  static String collectionNote(String collectionId, String noteId) =>
+      'Collections/$collectionId/notes/$noteId';
 
   // Payment
   static const String setPricing = 'v1/Payment/set-pricing';
@@ -178,6 +190,10 @@ class ApiEndpoints {
   static const String myBookmarks = 'NoteBookmark/my-bookmarks';
   static String noteBookmarkCount(String noteId) => 'NoteBookmark/$noteId/count';
 
+  // Contribution / Streak
+  static const String myStreak = 'Contribution/streak';
+  static String userStreak(String userId) => 'Contribution/$userId/streak';
+
   // Search
   static const String globalSearch = 'Search/global';
   static const String searchNotes = 'Notes/search';
@@ -202,4 +218,5 @@ class ApiEndpoints {
   static String userPolls(String userId) => 'Polls/user/$userId';
   static String voteOnPoll(String postId) => 'Polls/$postId/vote';
   static String closePoll(String postId) => 'Polls/$postId/close';
+  static String deletePoll(String postId) => 'Polls/$postId';
 }

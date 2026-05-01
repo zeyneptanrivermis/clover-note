@@ -19,4 +19,5 @@ abstract class IPostRepository {
   Future<Either<Failure, bool>> toggleCommentLike(String commentId);
   Future<Either<Failure, bool>> voteOnPoll(VotePollParams params);
   Future<Either<Failure, bool>> closePoll(String postId);
+  Future<Either<Failure, bool>> deletePoll(String postId);
 }

@@ -19,6 +19,7 @@ import '../widgets/tabs/repositories_tab.dart';
 import '../widgets/tabs/communities_tab.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile/features/profile/data/models/profile_model.dart';
+import 'package:mobile/features/profile/data/models/streak_model.dart';
 import 'package:mobile/features/profile/data/repositories/profile_repository.dart';
 import 'package:mobile/core/network/network.dart';
 import '../../../../features/auth/data/models/enum_model.dart';
@@ -67,6 +68,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
   bool _isStartingDm = false;
   bool _isPrivate = false;
   int _followStatus = 0;
+  StreakModel? _streakData;
   StreamSubscription? _followSubscription;
   String? _currentProfileUserId;
   String? _userName;
@@ -111,6 +113,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
             ? _profileRepository.getInterests()
             : Future.value(<int>[]),
         _profileRepository.getActivityTimelineVisibility(),
+        _profileRepository.getStreak(userId: widget.userId),
       ]);
 
       final data = results[0] as ProfileModel;
@@ -118,6 +121,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
       final allDepartments = results[2] as List<EnumModel>? ?? [];
       final userInterests = results[3] as List<int>? ?? [];
       final showTimeline = results[4] as bool? ?? true;
+      final streakData = results[5] as StreakModel?;
 
       final formattedAvatarUrl = ApiEndpoints.getImageUrl(data.avatarUrl);
 
@@ -157,6 +161,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
           _currentProfileUserId = data.id;
           _username = data.username;
           _showActivityTimeline = showTimeline;
+          _streakData = streakData;
           _isLoading = false;
         });
 
@@ -741,6 +746,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                         interestNames: _interestNames,
                         allInterests: _allInterests,
                         showStreak: _showActivityTimeline,
+                        streakData: _streakData,
                       ),
                       if (isOwnProfile) ...[
                         NotesTab(

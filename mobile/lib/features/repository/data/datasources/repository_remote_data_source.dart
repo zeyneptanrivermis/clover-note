@@ -22,9 +22,11 @@ abstract class RepositoryRemoteDataSource {
   Future<bool> leaveRepository(String repositoryId);
 
   Future<List<InvitationModel>> getMyInvitations();
+  Future<List<InvitationModel>> getSentInvitations();
   Future<bool> sendInvitation(CreateInvitationRequest request);
   Future<bool> acceptInvitation(String invitationId);
   Future<bool> rejectInvitation(String invitationId);
+  Future<bool> cancelInvitation(String invitationId);
 }
 
 class RepositoryRemoteDataSourceImpl implements RepositoryRemoteDataSource {
@@ -160,6 +162,17 @@ class RepositoryRemoteDataSourceImpl implements RepositoryRemoteDataSource {
   }
 
   @override
+  Future<List<InvitationModel>> getSentInvitations() async {
+    final response = await _dio.get(ApiEndpoints.sentInvitations);
+    final raw = _unwrap(response);
+    final list = raw is List ? raw : [];
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map((e) => InvitationModel.fromJson(e))
+        .toList();
+  }
+
+  @override
   Future<bool> acceptInvitation(String invitationId) async {
     final response =
         await _dio.put(ApiEndpoints.acceptInvitation(invitationId));
@@ -170,6 +183,13 @@ class RepositoryRemoteDataSourceImpl implements RepositoryRemoteDataSource {
   Future<bool> rejectInvitation(String invitationId) async {
     final response =
         await _dio.put(ApiEndpoints.rejectInvitation(invitationId));
+    return response.statusCode == 200;
+  }
+
+  @override
+  Future<bool> cancelInvitation(String invitationId) async {
+    final response =
+        await _dio.delete(ApiEndpoints.cancelInvitation(invitationId));
     return response.statusCode == 200;
   }
 }

@@ -1,6 +1,8 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import '../../../../../features/auth/data/models/enum_model.dart';
+import 'package:mobile/features/auth/data/models/enum_model.dart';
+import 'package:mobile/features/profile/data/models/streak_model.dart';
 
 class OverviewTab extends StatefulWidget {
   final bool isDark;
@@ -8,6 +10,7 @@ class OverviewTab extends StatefulWidget {
   final List<String> interestNames;
   final List<EnumModel> allInterests;
   final bool showStreak;
+  final StreakModel? streakData;
 
   const OverviewTab({
     super.key,
@@ -16,6 +19,7 @@ class OverviewTab extends StatefulWidget {
     this.interestNames = const [],
     this.allInterests = const [],
     this.showStreak = true,
+    this.streakData,
   });
 
   @override
@@ -26,6 +30,8 @@ class _OverviewTabState extends State<OverviewTab>
     with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
+
+  static const _dayLabels = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'];
 
   @override
   Widget build(BuildContext context) {
@@ -49,8 +55,7 @@ class _OverviewTabState extends State<OverviewTab>
             Builder(
               builder: (context) {
                 final Set<String> uniqueInterests = {};
-                
-                // IDs to names
+
                 for (final id in widget.interests) {
                   final interest = widget.allInterests.firstWhere(
                     (e) => e.id == id,
@@ -58,8 +63,7 @@ class _OverviewTabState extends State<OverviewTab>
                   );
                   uniqueInterests.add(interest.name);
                 }
-                
-                // Add direct names
+
                 for (final name in widget.interestNames) {
                   uniqueInterests.add(name);
                 }
@@ -83,7 +87,7 @@ class _OverviewTabState extends State<OverviewTab>
               ),
             ),
 
-          const SizedBox(height: 120), // Bottom padding for nav bar
+          const SizedBox(height: 120),
         ],
       ),
     );
@@ -105,6 +109,15 @@ class _OverviewTabState extends State<OverviewTab>
 
   Widget _buildStreakCard() {
     final isDark = widget.isDark;
+    final streak = widget.streakData;
+    final currentStreak = streak?.currentStreak ?? 0;
+    final bestStreak = streak?.bestStreak ?? 0;
+    final last7 = streak?.lastSevenDays ?? [];
+
+    final maxCount = last7.isEmpty ? 1 : last7.map((d) => d.count).reduce(max).clamp(1, 999);
+
+    final today = DateTime.now();
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -130,12 +143,12 @@ class _OverviewTabState extends State<OverviewTab>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.1),
+                  color: Colors.orange.withOpacity(currentStreak > 0 ? 0.15 : 0.07),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.local_fire_department,
-                  color: Colors.orange,
+                  color: currentStreak > 0 ? Colors.orange : Colors.orange.withOpacity(0.4),
                   size: 26,
                 ),
               ),
@@ -144,7 +157,7 @@ class _OverviewTabState extends State<OverviewTab>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '0 Days',
+                    '$currentStreak ${currentStreak == 1 ? 'Day' : 'Days'}',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
@@ -169,9 +182,9 @@ class _OverviewTabState extends State<OverviewTab>
                   color: Colors.orange.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
-                  'BEST: 0',
-                  style: TextStyle(
+                child: Text(
+                  'BEST: $bestStreak',
+                  style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
                     color: Colors.orange,
@@ -181,256 +194,77 @@ class _OverviewTabState extends State<OverviewTab>
             ],
           ),
           const SizedBox(height: 28),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildStreakDay('PZT', 0.0),
-              _buildStreakDay('SAL', 0.0),
-              _buildStreakDay('ÇAR', 0.0),
-              _buildStreakDay('PER', 0.0),
-              _buildStreakDay('CUM', 0.0, isToday: true),
-              _buildStreakDay('CMT', 0.0),
-              _buildStreakDay('PAZ', 0.0),
-            ],
-          ),
+          last7.isEmpty
+              ? _buildEmptyBars()
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(7, (i) {
+                    final dayData = i < last7.length ? last7[i] : null;
+                    final progress = dayData != null ? (dayData.count / maxCount).clamp(0.0, 1.0) : 0.0;
+                    final date = dayData?.date ?? today.subtract(Duration(days: 6 - i));
+                    final isToday = date.year == today.year &&
+                        date.month == today.month &&
+                        date.day == today.day;
+                    final label = _dayLabels[date.weekday % 7];
+                    return _buildStreakDay(label, progress, isToday: isToday, count: dayData?.count ?? 0);
+                  }),
+                ),
         ],
       ),
     );
   }
 
-  Widget _buildStreakDay(String day, double progress, {bool isToday = false}) {
-    return Column(
-      children: [
-        Container(
-          height: 64,
-          width: 34,
-          decoration: BoxDecoration(
-            color: widget.isDark
-                ? AppColors.white.withOpacity(0.05)
-                : const Color(0xFFF1F4F1),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          alignment: Alignment.bottomCenter,
-          child: FractionallySizedBox(
-            heightFactor: progress,
-            child: Container(
-              decoration: BoxDecoration(
-                color: isToday
-                    ? AppColors.darkSurface
-                    : AppColors.lightSubtle.withOpacity(0.5),
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          day,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
-            color: isToday ? AppColors.darkSurface : AppColors.lightSubtle,
-            letterSpacing: 0.5,
-          ),
-        ),
-      ],
+  Widget _buildEmptyBars() {
+    final today = DateTime.now();
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: List.generate(7, (i) {
+        final date = today.subtract(Duration(days: 6 - i));
+        final isToday = i == 6;
+        final label = _dayLabels[date.weekday % 7];
+        return _buildStreakDay(label, 0.0, isToday: isToday, count: 0);
+      }),
     );
   }
 
-  Widget _buildBadgeItem(String label, IconData icon, Color color) {
-    return Column(
-      children: [
-        Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: color.withOpacity(0.4),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
-              ),
-            ],
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                color.withOpacity(0.8),
-                color,
-              ],
-            ),
-          ),
-          child: Icon(icon, color: AppColors.white, size: 28),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: AppColors.lightBody,
-            height: 1.2,
-          ),
-          maxLines: 2,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFeaturedCard({
-    required String title,
-    required String subtitle,
-    required String stats,
-    required String likes,
-    required IconData icon,
-    required Color color,
-    required Color iconColor,
-    bool isGuide = false,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: widget.isDark ? AppColors.darkSurface : AppColors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: widget.isDark
-              ? AppColors.white.withOpacity(0.05)
-              : AppColors.lightSurface,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
+  Widget _buildStreakDay(String day, double progress, {bool isToday = false, int count = 0}) {
+    final hasActivity = count > 0;
+    return Tooltip(
+      message: hasActivity ? '$count katkı' : 'Katkı yok',
+      child: Column(
         children: [
           Container(
-            width: 64,
             height: 64,
+            width: 34,
             decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(16),
+              color: widget.isDark
+                  ? AppColors.white.withOpacity(0.05)
+                  : const Color(0xFFF1F4F1),
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, color: iconColor, size: 24),
-                const SizedBox(height: 4),
-                Text(
-                  isGuide ? 'GUIDE' : 'PDF',
-                  style: TextStyle(
-                    fontSize: 8,
-                    fontWeight: FontWeight.w900,
-                    color: iconColor,
-                  ),
+            alignment: Alignment.bottomCenter,
+            child: FractionallySizedBox(
+              heightFactor: progress.clamp(0.0, 1.0),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: hasActivity
+                      ? (isToday ? Colors.orange : Colors.orange.withOpacity(0.5))
+                      : (isToday
+                          ? AppColors.darkSurface.withOpacity(0.2)
+                          : Colors.transparent),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-              ],
+              ),
             ),
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: widget.isDark ? AppColors.white : AppColors.darkSurface,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.pink.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            isGuide ? Icons.bookmark : Icons.favorite,
-                            color: isGuide
-                                ? AppColors.lightPrimary
-                                : Colors.pink,
-                            size: 12,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            likes,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: isGuide
-                                  ? AppColors.lightPrimary
-                                  : Colors.pink,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.lightSubtle,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.bookmark_outline,
-                      size: 14,
-                      color: AppColors.lightSubtle,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      stats.split('•')[0].trim(),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.lightSubtle,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Icon(
-                      Icons.chat_bubble_outline,
-                      size: 14,
-                      color: AppColors.lightSubtle,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      stats.split('•')[1].trim(),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.lightSubtle,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+          const SizedBox(height: 10),
+          Text(
+            day,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
+              color: isToday ? AppColors.darkSurface : AppColors.lightSubtle,
+              letterSpacing: 0.5,
             ),
           ),
         ],

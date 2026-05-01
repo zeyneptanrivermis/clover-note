@@ -152,4 +152,13 @@ class PostRepositoryImpl implements IPostRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, bool>> deletePoll(String postId) async {
+    try {
+      return Right(await _remoteDataSource.deletePoll(postId));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }

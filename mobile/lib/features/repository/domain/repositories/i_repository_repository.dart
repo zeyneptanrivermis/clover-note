@@ -25,7 +25,9 @@ abstract class IRepositoryRepository {
 
   // Invitations
   Future<Either<Failure, List<InvitationEntity>>> getMyInvitations();
+  Future<Either<Failure, List<InvitationEntity>>> getSentInvitations();
   Future<Either<Failure, bool>> sendInvitation(CreateInvitationRequest request);
   Future<Either<Failure, bool>> acceptInvitation(String invitationId);
   Future<Either<Failure, bool>> rejectInvitation(String invitationId);
+  Future<Either<Failure, bool>> cancelInvitation(String invitationId);
 }

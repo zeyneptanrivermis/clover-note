@@ -9,6 +9,7 @@ abstract class INoteRepository {
   Future<Either<Failure, List<NoteEntity>>> getNotes({String? repositoryId});
   Future<Either<Failure, NoteEntity>> getNoteById(String id);
   Future<Either<Failure, bool>> updateNote(String id, UpdateNoteRequest request);
+  Future<Either<Failure, bool>> shareNote(String id, List<String> userIds);
 }
 
 

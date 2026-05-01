@@ -9,6 +9,7 @@ abstract class NoteRemoteDataSource {
   Future<List<NoteModel>> getNotes({String? repositoryId});
   Future<NoteModel?> getNoteById(String id);
   Future<bool> updateNote(String id, UpdateNoteRequest request);
+  Future<bool> shareNote(String id, List<String> userIds);
 }
 
 class NoteRemoteDataSourceImpl implements NoteRemoteDataSource {
@@ -104,5 +105,14 @@ class NoteRemoteDataSourceImpl implements NoteRemoteDataSource {
     );
 
     return response.statusCode == 200;
+  }
+
+  @override
+  Future<bool> shareNote(String id, List<String> userIds) async {
+    final response = await _dio.post(
+      ApiEndpoints.shareNote(id),
+      data: {'userIds': userIds},
+    );
+    return response.statusCode == 200 || response.statusCode == 201;
   }
 }

@@ -64,7 +64,7 @@ class NotificationRepository {
   Future<bool> registerDeviceToken(String token) async {
     try {
       final response = await _dio.post(
-        '${ApiEndpoints.notifications}/register',
+        ApiEndpoints.registerNotification,
         data: {'token': token},
       );
       return response.statusCode == 200 || response.statusCode == 201;

@@ -96,6 +96,16 @@ class NoteRepositoryImpl implements INoteRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, bool>> shareNote(String id, List<String> userIds) async {
+    try {
+      final result = await _remoteDataSource!.shareNote(id, userIds);
+      return Right(result);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
   Future<List<NoteListItem>> getNotesByRepository(String repositoryId) async {
     try {
       final response = await _dio.get(
@@ -145,7 +155,7 @@ class NoteRepositoryImpl implements INoteRepository {
 
   Future<List<NoteListItem>> getUserNotes(String userId) async {
     try {
-      final response = await _dio.get('Notes/user/$userId');
+      final response = await _dio.get(ApiEndpoints.notesByUser(userId));
       final data = response.data;
 
       List<dynamic> items;

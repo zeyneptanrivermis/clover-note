@@ -151,6 +151,16 @@ class RepositoryRepositoryImpl implements IRepositoryRepository {
   }
 
   @override
+  Future<Either<Failure, List<InvitationEntity>>> getSentInvitations() async {
+    try {
+      final models = await _remoteDataSource.getSentInvitations();
+      return Right(models.map((m) => m.toEntity()).toList());
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, bool>> sendInvitation(
       CreateInvitationRequest request) async {
     try {
@@ -175,6 +185,16 @@ class RepositoryRepositoryImpl implements IRepositoryRepository {
   Future<Either<Failure, bool>> rejectInvitation(String invitationId) async {
     try {
       final result = await _remoteDataSource.rejectInvitation(invitationId);
+      return Right(result);
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> cancelInvitation(String invitationId) async {
+    try {
+      final result = await _remoteDataSource.cancelInvitation(invitationId);
       return Right(result);
     } catch (e) {
       return Left(_handleError(e));

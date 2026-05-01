@@ -19,6 +19,7 @@ abstract class PostRemoteDataSource {
   Future<bool> toggleCommentLike(String commentId);
   Future<bool> voteOnPoll(VotePollParams params);
   Future<bool> closePoll(String postId);
+  Future<bool> deletePoll(String postId);
 }
 
 class PostRemoteDataSourceImpl implements PostRemoteDataSource {
@@ -146,6 +147,12 @@ class PostRemoteDataSourceImpl implements PostRemoteDataSource {
   @override
   Future<bool> closePoll(String postId) async {
     final response = await _dio.put(ApiEndpoints.closePoll(postId));
+    return response.statusCode == 200;
+  }
+
+  @override
+  Future<bool> deletePoll(String postId) async {
+    final response = await _dio.delete(ApiEndpoints.deletePoll(postId));
     return response.statusCode == 200;
   }
 
