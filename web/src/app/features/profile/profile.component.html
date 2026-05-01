@@ -989,19 +989,24 @@
       <div *ngIf="!isLoadingFollowers && followersList.length === 0"
         class="py-10 text-center text-slate-400 text-sm">No followers yet.</div>
       <div *ngIf="!isLoadingFollowers && followersList.length > 0" class="space-y-0.5">
-        <a *ngFor="let user of followersList"
-          [routerLink]="['/profile', user.userId]"
-          (click)="showFollowersModal = false"
-          class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
-          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0 overflow-hidden">
-            <img *ngIf="user.avatarUrl" [src]="user.avatarUrl" class="w-full h-full object-cover" />
-            <span *ngIf="!user.avatarUrl">{{ (user.fullName || 'U')[0].toUpperCase() }}</span>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-bold text-slate-800 truncate">{{ user.fullName }}</p>
-            <p *ngIf="user.userName" class="text-xs text-slate-400 truncate">&#64;{{ user.userName }}</p>
-          </div>
-        </a>
+        <div *ngFor="let user of followersList"
+          class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors">
+          <a [routerLink]="['/profile', user.userId]" (click)="showFollowersModal = false"
+            class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0 overflow-hidden">
+              <img *ngIf="user.avatarUrl" [src]="user.avatarUrl" class="w-full h-full object-cover" />
+              <span *ngIf="!user.avatarUrl">{{ (user.fullName || 'U')[0].toUpperCase() }}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold text-slate-800 truncate">{{ user.fullName }}</p>
+              <p *ngIf="user.userName" class="text-xs text-slate-400 truncate">&#64;{{ user.userName }}</p>
+            </div>
+          </a>
+          <button *ngIf="isOwnProfile" (click)="removeFollower(user.userId)"
+            class="text-xs font-bold text-slate-400 hover:text-rose-500 transition-colors flex-shrink-0 px-2 py-1 rounded-lg hover:bg-rose-50">
+            Remove
+          </button>
+        </div>
       </div>
     </div>
   </div>

@@ -4,6 +4,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { NoteService, NoteListItem } from '../../../core/services/note.service';
 import { PaymentService, ResourcePricing, RESOURCE_TYPE } from '../../../core/services/payment.service';
 import { CollectionService, CollectionDto } from '../../../core/services/collection.service';
+import { SearchService } from '../../../core/services/search.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../../auth/auth.service';
 
@@ -42,6 +43,16 @@ export class NoteDetailComponent implements OnInit {
   isBookmarked = false;
   isTogglingBookmark = false;
 
+  // Access management (owner only)
+  showAccessPanel = false;
+  accessList: any[] = [];
+  isLoadingAccess = false;
+  grantUserQuery = '';
+  grantUserResults: any[] = [];
+  isSearchingGrantUser = false;
+  isGrantingAccess = false;
+  isRevokingAccess: string | null = null;
+
   // Collections
   showCollectionPicker = false;
   collections: CollectionDto[] = [];
@@ -54,6 +65,7 @@ export class NoteDetailComponent implements OnInit {
     private noteService: NoteService,
     private paymentService: PaymentService,
     private collectionService: CollectionService,
+    private searchService: SearchService,
     private sanitizer: DomSanitizer,
     private http: HttpClient,
     private authService: AuthService
@@ -353,6 +365,67 @@ export class NoteDetailComponent implements OnInit {
         this.note!.likeCount = res.count;
       }
     });
+  }
+
+  // =========================
+  // 🔹 ACCESS MANAGEMENT
+  // =========================
+
+  openAccessPanel(): void {
+    this.showAccessPanel = true;
+    if (this.accessList.length === 0) this.loadAccessList();
+  }
+
+  loadAccessList(): void {
+    if (!this.note) return;
+    this.isLoadingAccess = true;
+    this.paymentService.getResourceAccessList(0, this.note.id).subscribe({
+      next: (res) => { this.accessList = res.data ?? []; this.isLoadingAccess = false; },
+      error: () => { this.isLoadingAccess = false; }
+    });
+  }
+
+  searchGrantUser(): void {
+    if (!this.grantUserQuery.trim()) { this.grantUserResults = []; return; }
+    this.isSearchingGrantUser = true;
+    this.searchService.searchUsers(this.grantUserQuery, 1, 8).subscribe({
+      next: (users) => { this.grantUserResults = users; this.isSearchingGrantUser = false; },
+      error: () => { this.isSearchingGrantUser = false; }
+    });
+  }
+
+  grantAccess(userId: string): void {
+    if (!this.note || this.isGrantingAccess) return;
+    this.isGrantingAccess = true;
+    this.paymentService.grantAccess(0, this.note.id, userId).subscribe({
+      next: () => {
+        this.isGrantingAccess = false;
+        this.grantUserQuery = '';
+        this.grantUserResults = [];
+        this.loadAccessList();
+      },
+      error: () => { this.isGrantingAccess = false; }
+    });
+  }
+
+  revokeAccess(accessId: string): void {
+    if (this.isRevokingAccess) return;
+    this.isRevokingAccess = accessId;
+    this.paymentService.revokeAccess(accessId).subscribe({
+      next: () => {
+        this.accessList = this.accessList.filter(a => a.id !== accessId);
+        this.isRevokingAccess = null;
+      },
+      error: () => { this.isRevokingAccess = null; }
+    });
+  }
+
+  getAccessStatusLabel(status: number): string {
+    return status === 0 ? 'Purchased' : status === 1 ? 'Granted' : 'Refunded';
+  }
+
+  getAccessStatusClass(status: number): string {
+    return status === 0 ? 'bg-blue-50 text-blue-600' : status === 1 ? 'bg-green-50 text-green-600' : 'bg-slate-50 text-slate-400';
   }
 
   isPdf(): boolean {

@@ -624,6 +624,15 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  removeFollower(followerId: string): void {
+    this.followService.removeFollower(followerId).subscribe({
+      next: () => {
+        this.followersList = this.followersList.filter((u: any) => u.userId !== followerId);
+        if (this.profile) this.profile.followersCount = Math.max(0, (this.profile.followersCount || 1) - 1);
+      }
+    });
+  }
+
   openFollowingModal(): void {
     const userId = this.targetUserId || this.profile?.id;
     if (!userId) return;
