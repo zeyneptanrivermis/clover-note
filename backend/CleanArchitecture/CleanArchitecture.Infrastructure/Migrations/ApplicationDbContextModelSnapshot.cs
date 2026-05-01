@@ -728,6 +728,47 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.ToTable("CommunityMembers", (string)null);
                 });
 
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Communities.CommunityRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("uuid_generate_v1mc()");
+
+                    b.Property<Guid>("CommunityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("LastModified")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<string>("RuleDescription")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RuleName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommunityId");
+
+                    b.ToTable("CommunityRule");
+                });
+
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Communities.CommunityTag", b =>
                 {
                     b.Property<Guid>("CommunityId")
@@ -2475,6 +2516,15 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Communities.CommunityRule", b =>
+                {
+                    b.HasOne("CleanArchitecture.Core.Entities.Communities.Community", null)
+                        .WithMany("Rules")
+                        .HasForeignKey("CommunityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Communities.CommunityTag", b =>
                 {
                     b.HasOne("CleanArchitecture.Core.Entities.Communities.Community", "Community")
@@ -3145,6 +3195,11 @@ namespace CleanArchitecture.Infrastructure.Migrations
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Collections.Collection", b =>
                 {
                     b.Navigation("Notes");
+                });
+
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Communities.Community", b =>
+                {
+                    b.Navigation("Rules");
                 });
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.DirectMessages.Conversation", b =>

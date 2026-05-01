@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.Entities.Common;
 using CleanArchitecture.Core.Enums;
@@ -28,4 +29,7 @@ public class Community : AuditableEntity, ISoftDeletable
     public DateTime? DeletedAt { get; set; }
 
     public User Owner { get; set; } = null!;
+    
+    public ICollection<CommunityRule> Rules { get; set; }
+        = new List<CommunityRule>();
 }

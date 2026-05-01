@@ -430,5 +430,96 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 return new Response<string>($"Image upload failed: {ex.Message}");
             }
         }
+
+        public async Task<Response<List<CommunityRuleDto>>> GetCommunityRulesAsync(Guid communityId)
+        {
+            var userId = _userContext.UserId;
+
+            var community = await _dbContext.Communities
+                .Include(c => c.Rules)
+                .FirstOrDefaultAsync(c => c.Id == communityId && c.IsActive && c.DeletedAt == null);
+
+            if (community == null)
+                return new Response<List<CommunityRuleDto>>("Community not found.");
+
+            // Privacy kontrolü
+            if (community.Visibility == VisibilityType.Private)
+            {
+                var isMember = await _dbContext.CommunityMembers
+                    .AnyAsync(m => m.CommunityId == communityId && m.UserId == userId);
+                
+                if (!isMember)
+                    return new Response<List<CommunityRuleDto>>("This community is private.");
+            }
+
+            var orderedRules = community.Rules
+                .OrderBy(r => r.DisplayOrder)
+                .Select(r => new CommunityRuleDto
+                {
+                    Id = r.Id,
+                    RuleName = r.RuleName,
+                    RuleDescription = r.RuleDescription,
+                    DisplayOrder = r.DisplayOrder
+                })
+                .ToList();
+
+            return new Response<List<CommunityRuleDto>>(orderedRules);
+        }
+
+        public async Task<Response<bool>> UpdateCommunityRulesAsync(Guid communityId, UpdateCommunityRulesDto dto)
+        {
+            var userId = _userContext.UserId;
+
+            var community = await _dbContext.Communities
+                .Include(c => c.Rules)
+                .FirstOrDefaultAsync(c => c.Id == communityId && c.IsActive && c.DeletedAt == null);
+
+            if (community == null)
+                return new Response<bool>("Community not found.");
+
+            // Yetki kontrolü - sadece Owner, Admin ve Moderator yapabilir
+            var member = await _dbContext.CommunityMembers
+                .FirstOrDefaultAsync(m => m.CommunityId == communityId && m.UserId == userId);
+
+            if (member == null ||
+                (member.Role != CommunityMemberRole.Owner &&
+                member.Role != CommunityMemberRole.Admin &&
+                member.Role != CommunityMemberRole.Moderator))
+                return new Response<bool>("Only the owner, admin, or moderator can update community rules.");
+
+            // Maksimum kural kontrolü
+            if (dto.Rules.Count > 5)
+                return new Response<bool>("Maksimum 5 kural ekleyebilirsiniz.");
+
+            // Mevcut tüm kuralları sil
+            _dbContext.CommunityRules.RemoveRange(community.Rules);
+
+            // Yeni kuralları ekle
+            var newRules = new List<CommunityRule>();
+            for (int i = 0; i < dto.Rules.Count; i++)
+            {
+                var ruleRequest = dto.Rules[i];
+                newRules.Add(new CommunityRule
+                {
+                    Id = Guid.NewGuid(),
+                    CommunityId = communityId,
+                    RuleName = ruleRequest.RuleName.Trim(),
+                    RuleDescription = ruleRequest.RuleDescription.Trim(),
+                    DisplayOrder = i + 1,
+                    Created = DateTime.UtcNow,
+                    LastModified = DateTime.UtcNow
+                });
+            }
+
+            await _dbContext.CommunityRules.AddRangeAsync(newRules);
+
+            // Community güncelleme zamanını kaydet
+            community.LastModified = DateTime.UtcNow;
+            _dbContext.Communities.Update(community);
+
+            await _dbContext.SaveChangesAsync();
+
+            return new Response<bool>(true);
+        }
     }
 }
