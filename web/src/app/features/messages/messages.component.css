@@ -4,3 +4,45 @@
   min-height: 0;
   overflow: hidden;
 }
+
+.message-bubble {
+  max-width: 75%;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.own-message {
+  border-bottom-right-radius: 4px !important;
+}
+
+.other-message {
+  border-bottom-left-radius: 4px !important;
+}
+
+/* Animations */
+@keyframes fadeInSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message-item {
+  animation: fadeInSlide 0.2s ease-out forwards;
+}
+
+/* Scrollbar styling */
+.overflow-y-auto::-webkit-scrollbar {
+  width: 6px;
+}
+
+.overflow-y-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.05);
+  border-radius: 10px;
+}
+
+.overflow-y-auto:hover::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.1);
+}

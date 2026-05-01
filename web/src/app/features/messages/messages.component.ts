@@ -10,6 +10,7 @@ import {
 } from '../../core/services/messaging.service';
 import { SignalRService } from '../../core/services/signalr.service';
 import { AuthService } from '../auth/auth.service';
+import { ToastService } from '../../core/services/toast.service';
 
 type Panel = 'conversations' | 'requests';
 
@@ -56,6 +57,7 @@ export class MessagesComponent implements OnInit, OnDestroy, AfterViewChecked {
     private messagingService: MessagingService,
     private signalRService: SignalRService,
     private authService: AuthService,
+    private toastService: ToastService,
     private route: ActivatedRoute,
     private router: Router
   ) {}
