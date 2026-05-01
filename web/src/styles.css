@@ -136,6 +136,27 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 input[type="date"]:hover::-webkit-calendar-picker-indicator { opacity: 0.85; }
 
+/* 
+ * ============================================================
+ * PREMIUM DARK MODE - ATOMIC OVERRIDES
+ * ============================================================
+ * Refined 'Midnight Ink' Palette for a bespoke, premium feel.
+ */
+
+body.dark-mode {
+  --bg-dark-base: #0b0e14;
+  --bg-dark-surface: #141820;
+  --bg-dark-card: #1b212c;
+  --border-dark: #222730;
+  --text-dark-strong: #f0f2f5;
+  --text-dark-default: #d1d5db;
+  --text-dark-muted: #9ca3af;
+  --text-dark-faint: #6b7280;
+  
+  background-color: var(--bg-dark-base) !important;
+  color: var(--text-dark-default) !important;
+}
+
 /* Main Content Containers & Layout Wrappers */
 body.dark-mode .bg-slate-50,
 body.dark-mode .bg-slate-100,
