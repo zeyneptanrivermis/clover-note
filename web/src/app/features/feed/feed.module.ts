@@ -6,13 +6,15 @@ import { RouterModule } from '@angular/router';
 import { FeedRoutingModule } from './feed-routing.module';
 import { FeedComponent } from './feed.component';
 import { FeedPageComponent } from './feed-page/feed-page.component';
+import { PostDetailComponent } from './post-detail/post-detail.component';
 
 import { LayoutsModule } from '../../layouts/layouts.module';
 
 @NgModule({
   declarations: [
     FeedComponent,
-    FeedPageComponent
+    FeedPageComponent,
+    PostDetailComponent
   ],
   imports: [
     CommonModule,

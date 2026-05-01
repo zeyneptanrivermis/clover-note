@@ -171,12 +171,9 @@ export class ProfileService {
   }
 
   updateProfile(request: UpdateProfileRequest): Observable<ProfileResponse<string>> {
-    console.log('[ProfileService] Updating profile with:', request);
     return this.http.put<ProfileResponse<string>>(this.baseUrl, request, {
       headers: this.getHeaders()
-    }).pipe(
-      tap(res => console.log('[ProfileService] Update response:', res))
-    );
+    });
   }
 
   uploadAvatar(file: File): Observable<ProfileResponse<string>> {
@@ -185,9 +182,7 @@ export class ProfileService {
 
     return this.http.post<ProfileResponse<string>>(`${this.baseUrl}/avatar`, formData, {
       headers: this.getHeaders()
-    }).pipe(
-      tap(res => console.log('[ProfileService] Avatar upload response:', res))
-    );
+    });
   }
 
   uploadBanner(file: File): Observable<ProfileResponse<string>> {
@@ -196,9 +191,7 @@ export class ProfileService {
 
     return this.http.post<ProfileResponse<string>>(`${this.baseUrl}/banner`, formData, {
       headers: this.getHeaders()
-    }).pipe(
-      tap(res => console.log('[ProfileService] Banner upload response:', res))
-    );
+    });
   }
 
   getCommunityCategories(): Observable<EnumModel[]> {

@@ -161,40 +161,38 @@ body.dark-mode {
   color: var(--text-dark-default) !important;
 }
 
-/* Main Content Containers & Layout Wrappers */
+/* ── Base page backgrounds (lowest elevation) ── */
+body.dark-mode main,
 body.dark-mode .bg-slate-50,
 body.dark-mode .bg-slate-100,
 body.dark-mode .bg-slate-200,
 body.dark-mode .bg-gray-50,
-body.dark-mode .bg-gray-100,
-body.dark-mode main,
-body.dark-mode [class*="bg-slate-"],
-body.dark-mode [class*="bg-gray-"],
-body.dark-mode [class*="bg-white"] {
+body.dark-mode .bg-gray-100 {
   background-color: var(--bg-dark-base) !important;
 }
 
-/* Card Surfaces & Sticky Headers */
-body.dark-mode .surface-card,
+/* ── Card / surface backgrounds (elevated) ── */
 body.dark-mode .bg-white,
+body.dark-mode .surface-card,
 body.dark-mode header,
-body.dark-mode .sticky,
-body.dark-mode .search-overlay .bg-white,
-body.dark-mode .toast-container .bg-white {
+body.dark-mode .sticky {
   background-color: var(--bg-dark-surface) !important;
   border-color: var(--border-dark) !important;
 }
 
+/* ── Hover states ── */
 body.dark-mode .hover\:bg-slate-50:hover,
 body.dark-mode .hover\:bg-slate-100:hover,
-body.dark-mode .hover\:bg-slate-200:hover {
-  background-color: rgba(231, 233, 234, 0.03) !important;
+body.dark-mode .hover\:bg-slate-200:hover,
+body.dark-mode .hover\:bg-white:hover {
+  background-color: rgba(231, 233, 234, 0.04) !important;
 }
 
-/* Typography Overrides */
+/* ── Typography ── */
 body.dark-mode h1,
 body.dark-mode h2,
 body.dark-mode h3,
+body.dark-mode h4,
 body.dark-mode .text-slate-950,
 body.dark-mode .text-slate-900,
 body.dark-mode .text-slate-800 {
@@ -203,38 +201,38 @@ body.dark-mode .text-slate-800 {
 
 body.dark-mode p,
 body.dark-mode .text-slate-700,
-body.dark-mode .text-slate-600,
-body.dark-mode span:not(.text-green-500):not(.text-white):not(.text-green-600):not([class*="text-amber-"]) {
+body.dark-mode .text-slate-600 {
   color: var(--text-dark-default) !important;
 }
 
 body.dark-mode .text-slate-500,
-body.dark-mode .text-slate-400 {
+body.dark-mode .text-slate-400,
+body.dark-mode .text-slate-300 {
   color: var(--text-dark-muted) !important;
 }
 
-/* Borders & Dividers */
+/* ── Borders ── */
 body.dark-mode .border,
+body.dark-mode .border-slate-50,
 body.dark-mode .border-slate-100,
-body.dark-mode .border-slate-200,
-body.dark-mode hr {
+body.dark-mode .border-slate-200 {
   border-color: var(--border-dark) !important;
 }
 
-/* Forms & Inputs */
-body.dark-mode input,
-body.dark-mode textarea,
+/* ── Forms & Inputs (exclude messaging component's custom inputs) ── */
+body.dark-mode input:not(.msg-textarea):not(.msg-edit-input),
+body.dark-mode textarea:not(.msg-textarea),
 body.dark-mode select {
-  background-color: var(--bg-dark-base) !important;
+  background-color: var(--bg-dark-surface) !important;
   color: var(--text-dark-strong) !important;
   border-color: var(--border-dark) !important;
   box-shadow: none !important;
 }
 
-body.dark-mode input:focus,
-body.dark-mode textarea:focus {
+body.dark-mode input:not(.msg-textarea):not(.msg-edit-input):focus,
+body.dark-mode textarea:not(.msg-textarea):focus {
   border-color: var(--brand) !important;
-  background-color: var(--bg-dark-surface) !important;
+  background-color: var(--bg-dark-card) !important;
 }
 
 /* Component Specific Polishes */
@@ -268,11 +266,7 @@ body.dark-mode .border-amber-100 {
   border-color: rgba(245, 158, 11, 0.2) !important;
 }
 
-/* Messaging Bubbles */
-body.dark-mode .message-item.self-start .bg-white {
-  background-color: var(--bg-dark-card) !important;
-  border-color: var(--border-dark) !important;
-}
+/* Messaging: handled entirely in messages.component.css via custom classes */
 
 /* Toast & Popups */
 body.dark-mode .toast-container .bg-white,

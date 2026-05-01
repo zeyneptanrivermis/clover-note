@@ -94,6 +94,14 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   isSavingPost = false;
   editPostError = '';
 
+  // Community Rules
+  rules: { id?: string; ruleName: string; ruleDescription: string; displayOrder?: number }[] = [];
+  rulesLoading = false;
+  showRulesEditor = false;
+  editRules: { ruleName: string; ruleDescription: string }[] = [];
+  isSavingRules = false;
+  rulesError = '';
+
   // Leave/Delete
   isLeaving = false;
   isDeleting = false;
@@ -167,6 +175,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
         this.community = res?.data ?? res;
         this.loadMembers();
         this.loadPosts();
+        this.loadRules();
       },
       error: () => {
         this.isLoading = false;
@@ -424,6 +433,50 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
     if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  loadRules() {
+    this.rulesLoading = true;
+    this.communityService.getRules(this.communityId).subscribe({
+      next: (res: any) => {
+        this.rules = Array.isArray(res) ? res : (res?.data ?? []);
+        this.rulesLoading = false;
+      },
+      error: () => { this.rulesLoading = false; }
+    });
+  }
+
+  openRulesEditor() {
+    this.editRules = this.rules.map(r => ({ ruleName: r.ruleName, ruleDescription: r.ruleDescription }));
+    if (this.editRules.length === 0) this.editRules.push({ ruleName: '', ruleDescription: '' });
+    this.rulesError = '';
+    this.showRulesEditor = true;
+  }
+
+  addEditRule() {
+    if (this.editRules.length < 5) this.editRules.push({ ruleName: '', ruleDescription: '' });
+  }
+
+  removeEditRule(i: number) {
+    if (this.editRules.length > 1) this.editRules.splice(i, 1);
+  }
+
+  saveRules() {
+    const valid = this.editRules.filter(r => r.ruleName.trim() && r.ruleDescription.trim());
+    if (valid.length === 0) { this.rulesError = 'At least one rule is required.'; return; }
+    this.isSavingRules = true;
+    this.rulesError = '';
+    this.communityService.updateRules(this.communityId, valid).subscribe({
+      next: () => {
+        this.isSavingRules = false;
+        this.showRulesEditor = false;
+        this.loadRules();
+      },
+      error: (err: any) => {
+        this.isSavingRules = false;
+        this.rulesError = err?.error?.message || 'Failed to save rules.';
+      }
+    });
   }
 
   loadMembers() {

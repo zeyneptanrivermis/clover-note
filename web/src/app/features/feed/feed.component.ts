@@ -1,4 +1,6 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FeedService, FeedNoteItem, FeedSortBy } from '../../core/services/feed.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
@@ -15,7 +17,8 @@ type FeedTab = 'following' | 'trending' | 'for-you' | 'posts';
   templateUrl: './feed.component.html',
   styleUrl: './feed.component.css'
 })
-export class FeedComponent implements OnInit {
+export class FeedComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
   activeTab: FeedTab = 'following';
 
   followingNotes: FeedNoteItem[] = [];
@@ -99,8 +102,13 @@ export class FeedComponent implements OnInit {
     private route: ActivatedRoute
   ) {}
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       if (params['tab']) {
         this.activeTab = params['tab'] as FeedTab;
         if (this.activeTab === 'trending' && this.trendingNotes.length === 0) this.loadTrendingFeed();
@@ -151,21 +159,14 @@ export class FeedComponent implements OnInit {
         }
         
         this.postService.getUserPosts(profileId).subscribe({
-          next: (posts) => { 
-            console.log('Loaded my posts with Profile ID:', posts);
-            this.myPosts = posts; 
-            this.myPostsLoading = false; 
+          next: (posts) => {
+            this.myPosts = posts;
+            this.myPostsLoading = false;
           },
-          error: (err) => { 
-            console.error('Error loading my posts:', err);
-            this.myPostsLoading = false; 
-          }
+          error: () => { this.myPostsLoading = false; }
         });
       },
-      error: (err) => {
-        console.error('Error loading profile for posts:', err);
-        this.myPostsLoading = false;
-      }
+      error: () => { this.myPostsLoading = false; }
     });
   }
 

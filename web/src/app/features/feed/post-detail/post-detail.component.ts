@@ -1,0 +1,177 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { PostService, PostDto, PostCommentDto, VotePollDto } from '../../../core/services/post.service';
+import { AuthService } from '../../auth/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
+
+@Component({
+  selector: 'app-post-detail',
+  standalone: false,
+  templateUrl: './post-detail.component.html',
+  styleUrl: './post-detail.component.css'
+})
+export class PostDetailComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+
+  post: PostDto | null = null;
+  loading = true;
+  error = '';
+
+  comments: PostCommentDto[] = [];
+  commentsLoading = false;
+  newComment = '';
+  submittingComment = false;
+  replyTo: PostCommentDto | null = null;
+
+  votingOptionId: string | null = null;
+  myVotedOptionIds: string[] = [];
+
+  currentUserId = '';
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private postService: PostService,
+    private authService: AuthService,
+    private toast: ToastService
+  ) {}
+
+  ngOnInit(): void {
+    this.currentUserId = this.authService.getUserId() || '';
+    this.route.params.pipe(takeUntil(this.destroy$)).subscribe(params => {
+      const id = params['id'];
+      if (id) this.loadPost(id);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  loadPost(id: string): void {
+    this.loading = true;
+    this.error = '';
+    this.postService.getById(id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: post => {
+        this.post = post;
+        this.loading = false;
+        this.loadComments(id);
+      },
+      error: () => {
+        this.error = 'Post not found.';
+        this.loading = false;
+      }
+    });
+  }
+
+  loadComments(postId: string): void {
+    this.commentsLoading = true;
+    this.postService.getComments(postId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: comments => {
+        this.comments = comments;
+        this.commentsLoading = false;
+      },
+      error: () => { this.commentsLoading = false; }
+    });
+  }
+
+  toggleLike(): void {
+    if (!this.post) return;
+    const prev = this.post.isLikedByMe;
+    this.post.isLikedByMe = !prev;
+    this.post.likeCount += prev ? -1 : 1;
+    this.postService.toggleLike(this.post.id).pipe(takeUntil(this.destroy$)).subscribe({
+      error: () => {
+        if (this.post) {
+          this.post.isLikedByMe = prev;
+          this.post.likeCount += prev ? 1 : -1;
+        }
+      }
+    });
+  }
+
+  setReplyTo(comment: PostCommentDto | null): void {
+    this.replyTo = comment;
+  }
+
+  submitComment(): void {
+    if (!this.post || !this.newComment.trim()) return;
+    this.submittingComment = true;
+    this.postService.addComment(this.post.id, {
+      content: this.newComment.trim(),
+      parentCommentId: this.replyTo?.id
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: comment => {
+        if (this.replyTo) {
+          const parent = this.comments.find(c => c.id === this.replyTo!.id);
+          if (parent) parent.replies = [...(parent.replies || []), comment];
+        } else {
+          this.comments = [...this.comments, comment];
+        }
+        if (this.post) this.post.commentCount++;
+        this.newComment = '';
+        this.replyTo = null;
+        this.submittingComment = false;
+      },
+      error: () => { this.submittingComment = false; }
+    });
+  }
+
+  deleteComment(commentId: string, parentId?: string): void {
+    this.postService.deleteComment(commentId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        if (parentId) {
+          const parent = this.comments.find(c => c.id === parentId);
+          if (parent) parent.replies = parent.replies.filter(r => r.id !== commentId);
+        } else {
+          this.comments = this.comments.filter(c => c.id !== commentId);
+        }
+        if (this.post) this.post.commentCount--;
+      }
+    });
+  }
+
+  voteOnPoll(optionId: string): void {
+    if (!this.post?.poll || this.votingOptionId) return;
+    if (this.myVotedOptionIds.includes(optionId)) return;
+    this.votingOptionId = optionId;
+    this.postService.vote(this.post.id, { optionIds: [optionId] }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: poll => {
+        if (this.post) this.post.poll = poll;
+        this.myVotedOptionIds = [optionId];
+        this.votingOptionId = null;
+      },
+      error: () => { this.votingOptionId = null; }
+    });
+  }
+
+  getPollPercentage(voteCount: number): number {
+    if (!this.post?.poll) return 0;
+    const total = this.post.poll.options.reduce((s, o) => s + o.voteCount, 0);
+    return total === 0 ? 0 : Math.round((voteCount / total) * 100);
+  }
+
+  getTotalPollVotes(): number {
+    return this.post?.poll?.options.reduce((s, o) => s + o.voteCount, 0) ?? 0;
+  }
+
+  getAvatar(avatarUrl?: string): string {
+    return avatarUrl || 'https://ui-avatars.com/api/?name=User&background=22c55e&color=fff&size=128';
+  }
+
+  formatDate(dateStr: string): string {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  isOwn(authorId: string): boolean {
+    return authorId === this.currentUserId;
+  }
+
+  goBack(): void {
+    this.router.navigate(['/feed']);
+  }
+}

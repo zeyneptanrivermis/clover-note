@@ -532,150 +532,170 @@
                 <p class="text-sm font-semibold text-slate-400">No posts yet</p>
               </div>
 
-              <div class="space-y-4">
-                <div *ngFor="let post of userPosts; let i = index"
-                  (click)="toggleComments($event, post)"
-                  class="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all p-5 animate-fade cursor-pointer">
+              <!-- Twitter-style post list -->
+              <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden divide-y divide-slate-50">
+                <div *ngFor="let post of userPosts.slice(0, 5); let i = index"
+                  class="flex gap-3 px-5 py-4 hover:bg-slate-50/60 transition-colors group animate-fade cursor-pointer"
+                  [class]="'stagger-' + (i % 5 + 1)">
 
-                  <!-- Author row -->
-                  <div class="flex items-center gap-3 mb-3">
-                    <img [src]="getPostAuthorAvatar(post)" class="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-sm flex-shrink-0" alt="Author">
-                    <div class="flex-1 min-w-0">
-                      <p class="text-sm font-bold text-slate-800 truncate">{{ post.authorName }}</p>
-                      <p class="text-[11px] text-slate-400">{{ formatActivityDate(post.createdAt) }}</p>
-                    </div>
-                    <span *ngIf="post.postType === 2"
-                      class="px-2 py-0.5 bg-purple-50 text-purple-600 text-[10px] font-bold rounded-full border border-purple-100">
-                      Poll
-                    </span>
-                    <!-- Actions menu -->
-                    <div *ngIf="post.authorId === getCurrentUserId()" class="relative">
-                      <button (click)="togglePostMenu($event, post.id)"
-                        class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300 hover:text-slate-500 hover:bg-slate-50 transition-colors">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
-                        </svg>
-                      </button>
-                      <div *ngIf="activePostMenu === post.id"
-                        class="absolute right-0 top-8 z-20 bg-white rounded-xl border border-slate-100 shadow-xl overflow-hidden w-36"
-                        (click)="$event.stopPropagation()">
-                        <button *ngIf="post.postType !== 2" (click)="openEditPost($event, post)"
-                          class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
-                          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                          </svg>
-                          Edit
-                        </button>
-                        <button (click)="deletePost($event, post)"
-                          class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-rose-500 hover:bg-rose-50 transition-colors">
-                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                          </svg>
-                          Delete
-                        </button>
+                  <img [src]="getPostAuthorAvatar(post)"
+                    class="w-10 h-10 rounded-full object-cover flex-shrink-0 mt-0.5" alt="Author">
+
+                  <div class="flex-1 min-w-0">
+                    <!-- Header -->
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                      <div class="flex items-center gap-2 flex-wrap min-w-0">
+                        <span class="text-[13px] font-bold text-slate-900 truncate">{{ post.authorName }}</span>
+                        <span class="text-[12px] text-slate-400 flex-shrink-0">· {{ formatActivityDate(post.createdAt) }}</span>
+                        <span *ngIf="post.postType === 2"
+                          class="px-1.5 py-0.5 bg-purple-50 text-purple-600 text-[9px] font-bold rounded uppercase tracking-wide border border-purple-100/80 flex-shrink-0">
+                          Poll
+                        </span>
                       </div>
-                    </div>
-                  </div>
-
-                  <h3 class="text-base font-bold text-slate-900 mb-1">{{ post.title }}</h3>
-                  <p *ngIf="post.content" class="text-sm text-slate-500 leading-relaxed line-clamp-3 mb-3">{{ post.content }}</p>
-
-                  <!-- Linked note -->
-                  <div *ngIf="post.linkedNoteTitle"
-                    class="flex items-center gap-2 px-3 py-2 bg-green-50 rounded-xl mb-3 text-xs font-medium text-green-700">
-                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                    </svg>
-                    {{ post.linkedNoteTitle }}
-                  </div>
-
-                  <!-- Poll preview -->
-                  <div *ngIf="post.postType === 2 && post.poll" class="mb-3 space-y-1.5">
-                    <p class="text-sm font-semibold text-slate-700">{{ post.poll.question }}</p>
-                    <div *ngFor="let opt of post.poll.options"
-                      class="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl text-sm text-slate-600">
-                      <span class="flex-1">{{ opt.optionText }}</span>
-                      <span class="text-xs font-bold text-slate-400">{{ opt.voteCount }}</span>
-                    </div>
-                  </div>
-
-                  <!-- Stats -->
-                  <div class="flex items-center gap-4 pt-3 border-t border-slate-50">
-                    <button (click)="togglePostLike($event, post)"
-                      class="flex items-center gap-1.5 text-sm font-semibold transition-colors"
-                      [class.text-rose-500]="post.isLikedByMe"
-                      [class.text-slate-400]="!post.isLikedByMe">
-                      <svg class="w-4 h-4" [class.fill-current]="post.isLikedByMe" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                      </svg>
-                      {{ post.likeCount }}
-                    </button>
-                    <button (click)="toggleComments($event, post)"
-                      class="flex items-center gap-1.5 text-sm transition-colors"
-                      [class.text-green-600]="expandedPostId === post.id"
-                      [class.font-semibold]="expandedPostId === post.id"
-                      [class.text-slate-400]="expandedPostId !== post.id">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-                      </svg>
-                      {{ (postComments[post.id] && postComments[post.id].length > post.commentCount) ? postComments[post.id].length : post.commentCount }}
-                    </button>
-                    <span *ngIf="post.communityName" (click)="$event.stopPropagation(); router.navigate(['/community', post.communityId])"
-                      class="ml-auto text-[11px] text-green-600 font-bold hover:underline cursor-pointer truncate max-w-[120px]">
-                      {{ post.communityName }}
-                    </span>
-                  </div>
-
-                  <!-- Inline comments -->
-                  <div *ngIf="expandedPostId === post.id" class="mt-4 border-t border-slate-50 pt-4 space-y-3">
-                    <!-- Loading -->
-                    <div *ngIf="commentsLoading[post.id]" class="flex items-center gap-2 text-xs text-slate-400">
-                      <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
-                        <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
-                      </svg>
-                      Loading comments…
-                    </div>
-
-                    <!-- Empty -->
-                    <p *ngIf="!commentsLoading[post.id] && postComments[post.id]?.length === 0"
-                      class="text-xs text-slate-400 text-center py-2">No comments yet. Be the first!</p>
-
-                    <!-- Comment list -->
-                    <div *ngFor="let c of postComments[post.id]" class="flex gap-2.5 group/comment">
-                      <img [src]="getCommentAvatar(c)" class="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-0.5" alt="">
-                      <div class="flex-1 min-w-0">
-                        <div class="bg-slate-50 rounded-xl px-3 py-2">
-                          <p class="text-xs font-bold text-slate-800">{{ c.authorName || 'Unknown' }}</p>
-                          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">{{ c.content }}</p>
-                        </div>
-                        <div class="flex items-center gap-2 mt-1 px-1">
-                          <span class="text-[10px] text-slate-400">{{ formatActivityDate(c.createdAt) }}</span>
-                          <button *ngIf="c.authorId === getCurrentUserId()" (click)="deletePostComment(post, c.id)"
-                            class="text-[10px] text-slate-300 hover:text-rose-400 transition-colors opacity-0 group-hover/comment:opacity-100">
+                      <div *ngIf="post.authorId === getCurrentUserId()" class="relative flex-shrink-0">
+                        <button (click)="togglePostMenu($event, post.id)"
+                          class="w-7 h-7 flex items-center justify-center rounded-full text-slate-300 hover:text-slate-500 hover:bg-slate-100 transition-colors opacity-0 group-hover:opacity-100">
+                          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
+                          </svg>
+                        </button>
+                        <div *ngIf="activePostMenu === post.id"
+                          class="absolute right-0 top-8 z-20 bg-white rounded-xl border border-slate-100 shadow-xl overflow-hidden w-36"
+                          (click)="$event.stopPropagation()">
+                          <button *ngIf="post.postType !== 2" (click)="openEditPost($event, post)"
+                            class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                            Edit
+                          </button>
+                          <button (click)="deletePost($event, post)"
+                            class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-rose-500 hover:bg-rose-50 transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
                             Delete
                           </button>
                         </div>
                       </div>
                     </div>
 
-                    <!-- Add comment -->
-                    <div class="flex gap-2 pt-1">
-                      <input type="text" [(ngModel)]="newCommentText[post.id]" placeholder="Write a comment…"
-                        (keyup.enter)="submitPostComment(post)"
-                        class="flex-1 px-3 py-2 bg-slate-50 rounded-xl text-xs font-medium focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300 border-none" />
-                      <button (click)="submitPostComment(post)" [disabled]="submittingComment[post.id] || !(newCommentText[post.id] || '').trim()"
-                        class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl transition-all disabled:opacity-40 flex-shrink-0">
-                        <span *ngIf="!submittingComment[post.id]">Send</span>
-                        <svg *ngIf="submittingComment[post.id]" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <!-- Content -->
+                    <p class="text-[14px] font-semibold text-slate-900 leading-snug mb-1 cursor-pointer hover:text-green-700 transition-colors" [routerLink]="['/feed/post', post.id]">{{ post.title }}</p>
+                    <p *ngIf="post.content" class="text-[13px] text-slate-600 leading-relaxed line-clamp-4 mb-2.5 cursor-pointer" [routerLink]="['/feed/post', post.id]">{{ post.content }}</p>
+
+                    <!-- Linked note chip -->
+                    <div *ngIf="post.linkedNoteTitle"
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-lg border border-slate-100 mb-2.5 text-[11px] font-medium text-slate-600 max-w-full">
+                      <svg class="w-3 h-3 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                      </svg>
+                      <span class="truncate">{{ post.linkedNoteTitle }}</span>
+                    </div>
+
+                    <!-- Poll -->
+                    <div *ngIf="post.postType === 2 && post.poll" class="mb-2.5 rounded-xl border border-slate-100 overflow-hidden">
+                      <div class="px-3 py-2 bg-slate-50 border-b border-slate-100">
+                        <p class="text-[12px] font-semibold text-slate-700">{{ post.poll.question }}</p>
+                      </div>
+                      <div *ngFor="let opt of post.poll.options; let last = last"
+                        class="flex items-center justify-between px-3 py-2 text-[12px]"
+                        [class.border-b]="!last" [class.border-slate-50]="!last">
+                        <span class="text-slate-600">{{ opt.optionText }}</span>
+                        <span class="text-[11px] font-bold text-slate-400">{{ opt.voteCount }}</span>
+                      </div>
+                    </div>
+
+                    <!-- Action bar -->
+                    <div class="flex items-center gap-5 mt-2 -ml-1.5">
+                      <button (click)="togglePostLike($event, post)"
+                        class="flex items-center gap-1.5 text-[12px] font-medium transition-colors rounded-full px-1.5 py-1 hover:bg-rose-50 group/like"
+                        [class.text-rose-500]="post.isLikedByMe"
+                        [class.text-slate-400]="!post.isLikedByMe">
+                        <svg class="w-4 h-4 transition-transform group-hover/like:scale-110"
+                          [class.fill-current]="post.isLikedByMe" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                        <span>{{ post.likeCount }}</span>
+                      </button>
+
+                      <!-- Comment -->
+                      <button (click)="toggleComments($event, post)"
+                        class="flex items-center gap-1.5 text-[12px] font-medium transition-colors rounded-full px-1.5 py-1 hover:bg-green-50 group/cmt"
+                        [class.text-green-600]="expandedPostId === post.id"
+                        [class.text-slate-400]="expandedPostId !== post.id">
+                        <svg class="w-4 h-4 transition-transform group-hover/cmt:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                        </svg>
+                        <span>{{ (postComments[post.id] && postComments[post.id].length > post.commentCount) ? postComments[post.id].length : post.commentCount }}</span>
+                      </button>
+
+                      <span *ngIf="post.communityName"
+                        (click)="$event.stopPropagation(); router.navigate(['/community', post.communityId])"
+                        class="ml-auto text-[11px] text-green-600 font-bold hover:underline cursor-pointer truncate max-w-[120px]">
+                        {{ post.communityName }}
+                      </span>
+                    </div>
+
+                    <!-- Inline comments -->
+                    <div *ngIf="expandedPostId === post.id" class="mt-3 pt-3 border-t border-slate-50 space-y-3">
+                      <div *ngIf="commentsLoading[post.id]" class="flex items-center gap-2 text-[11px] text-slate-400 py-2">
+                        <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
                           <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
                           <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
                         </svg>
-                      </button>
-                    </div>
-                  </div>
+                        Loading comments…
+                      </div>
 
+                      <p *ngIf="!commentsLoading[post.id] && postComments[post.id]?.length === 0"
+                        class="text-[11px] text-slate-400 text-center py-2">No comments yet. Be the first!</p>
+
+                      <div *ngFor="let c of postComments[post.id]" class="flex gap-2.5 group/comment">
+                        <img [src]="getCommentAvatar(c)" class="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-0.5" alt="">
+                        <div class="flex-1 min-w-0">
+                          <div class="bg-slate-50 rounded-xl px-3 py-2">
+                            <p class="text-[11px] font-bold text-slate-800">{{ c.authorName || 'Unknown' }}</p>
+                            <p class="text-[12px] text-slate-600 mt-0.5 leading-relaxed">{{ c.content }}</p>
+                          </div>
+                          <div class="flex items-center gap-2 mt-1 px-1">
+                            <span class="text-[10px] text-slate-400">{{ formatActivityDate(c.createdAt) }}</span>
+                            <button *ngIf="c.authorId === getCurrentUserId()" (click)="deletePostComment(post, c.id)"
+                              class="text-[10px] text-slate-300 hover:text-rose-400 transition-colors opacity-0 group-hover/comment:opacity-100">
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="flex gap-2 pt-1">
+                        <input type="text" [(ngModel)]="newCommentText[post.id]" placeholder="Add a comment…"
+                          (keyup.enter)="submitPostComment(post)"
+                          class="flex-1 px-3 py-2 bg-slate-50 rounded-xl text-[12px] focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300 border border-slate-100 focus:border-green-300" />
+                        <button (click)="submitPostComment(post)"
+                          [disabled]="submittingComment[post.id] || !(newCommentText[post.id] || '').trim()"
+                          class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-[11px] font-bold rounded-xl transition-all disabled:opacity-40 flex-shrink-0">
+                          <span *ngIf="!submittingComment[post.id]">Reply</span>
+                          <svg *ngIf="submittingComment[post.id]" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+                            <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+
+                  </div>
                 </div>
+              </div>
+
+              <!-- View all link -->
+              <div *ngIf="userPosts.length > 5" class="mt-3 text-center">
+                <a [routerLink]="['/profile', targetUserId, 'posts']"
+                   class="inline-flex items-center gap-1.5 text-sm font-semibold text-green-600 hover:text-green-700 transition-colors">
+                  View all {{ userPosts.length }}+ posts
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
               </div>
             </div>
 

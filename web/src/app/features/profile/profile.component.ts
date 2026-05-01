@@ -422,7 +422,6 @@ export class ProfileComponent implements OnInit {
   }
 
   editProfile(): void {
-    console.log('editProfile called', this.profile);
     if (this.profile) {
       // Backend Profile returns raw enum (e.g. "BogaziciUniversitesi") 
       // while EnumController returns spaced string ("Bogazici Universitesi")
