@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FeedService, FeedNoteItem, FeedSortBy } from '../../core/services/feed.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
 import { PostService, PostDto, PostType, PostCommentDto } from '../../core/services/post.service';
+import { ProfileService } from '../../core/services/profile.service';
 import { AuthService } from '../auth/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 
@@ -91,6 +92,7 @@ export class FeedComponent implements OnInit {
     private feedService: FeedService,
     private noteService: NoteService,
     private postService: PostService,
+    private profileService: ProfileService,
     private authService: AuthService,
     private toastService: ToastService,
     private router: Router,
@@ -137,18 +139,32 @@ export class FeedComponent implements OnInit {
   }
 
   loadMyPosts(): void {
-    const userId = this.authService.getUserId();
-    if (!userId) return;
     this.myPostsLoading = true;
-    this.postService.getUserPosts(userId).subscribe({
-      next: (posts) => { 
-        console.log('Loaded my posts:', posts);
-        this.myPosts = posts; 
-        this.myPostsLoading = false; 
+    
+    // Önce profil bilgilerini çekip gerçek Profile ID'yi alıyoruz
+    this.profileService.getMyProfile().subscribe({
+      next: (res) => {
+        const profileId = res.data.id;
+        if (!profileId) {
+          this.myPostsLoading = false;
+          return;
+        }
+        
+        this.postService.getUserPosts(profileId).subscribe({
+          next: (posts) => { 
+            console.log('Loaded my posts with Profile ID:', posts);
+            this.myPosts = posts; 
+            this.myPostsLoading = false; 
+          },
+          error: (err) => { 
+            console.error('Error loading my posts:', err);
+            this.myPostsLoading = false; 
+          }
+        });
       },
-      error: (err) => { 
-        console.error('Error loading my posts:', err);
-        this.myPostsLoading = false; 
+      error: (err) => {
+        console.error('Error loading profile for posts:', err);
+        this.myPostsLoading = false;
       }
     });
   }

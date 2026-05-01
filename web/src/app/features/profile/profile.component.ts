@@ -8,11 +8,12 @@ import { MessagingService } from '../../core/services/messaging.service';
 import { RepositoryService } from '../repository/repository.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
 import { CommunityService } from '../community/community.service';
-import { PostService, PostDto, PostType } from '../../core/services/post.service';
+import { PostService, PostDto, PostType, PostCommentDto } from '../../core/services/post.service';
 import { CollectionService, CollectionDto, CollectionNoteDto } from '../../core/services/collection.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 import { ContributionService, ContributionStreakDto } from '../../core/services/contribution.service';
+import { ToastService } from '../../core/services/toast.service';
 
 @Component({
   selector: 'app-profile',
@@ -47,6 +48,22 @@ export class ProfileComponent implements OnInit {
   newPollOptions: string[] = ['', ''];
   newPollMultiple = false;
   isCreatingPost = false;
+  postComposeError = '';
+
+  // Post actions
+  activePostMenu: string | null = null;
+  editingPost: PostDto | null = null;
+  editTitle = '';
+  editContent = '';
+  isSavingEdit = false;
+  editError = '';
+
+  // Inline comments
+  expandedPostId: string | null = null;
+  postComments: { [postId: string]: PostCommentDto[] } = {};
+  commentsLoading: { [postId: string]: boolean } = {};
+  newCommentText: { [postId: string]: string } = {};
+  submittingComment: { [postId: string]: boolean } = {};
   
   // Note Attachment
   linkedNoteId: string | null = null;
@@ -209,9 +226,10 @@ export class ProfileComponent implements OnInit {
     private http: HttpClient,
     private sanitizer: DomSanitizer,
     private route: ActivatedRoute,
-    private router: Router,
+    public router: Router,
     private fb: FormBuilder,
-    private contributionService: ContributionService
+    private contributionService: ContributionService,
+    private toastService: ToastService
   ) {}
 
   openDirectMessage(): void {
@@ -336,6 +354,7 @@ export class ProfileComponent implements OnInit {
               }
             } else {
               this.loadStreak();
+              this.loadMyPosts();
             }
             
             this.generateHeatmap();
@@ -765,7 +784,7 @@ export class ProfileComponent implements OnInit {
   }
 
   loadMyPosts(): void {
-    const userId = this.authService.getUserId();
+    const userId = this.profile?.id;
     if (!userId) return;
     this.isLoadingPosts = true;
     this.postService.getUserPosts(userId).subscribe({
@@ -779,6 +798,120 @@ export class ProfileComponent implements OnInit {
     this.postService.getUserPosts(userId).subscribe({
       next: (posts) => { this.userPosts = posts; this.isLoadingPosts = false; },
       error: () => { this.isLoadingPosts = false; }
+    });
+  }
+
+  getPostAuthorAvatar(post: PostDto): string {
+    if (post.authorAvatarUrl) return post.authorAvatarUrl;
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(post.authorName || 'U')}&background=10B981&color=fff&size=40`;
+  }
+
+  togglePostLike(event: Event, post: PostDto): void {
+    event.stopPropagation();
+    this.postService.toggleLike(post.id).subscribe({
+      next: () => {
+        post.isLikedByMe = !post.isLikedByMe;
+        post.likeCount += post.isLikedByMe ? 1 : -1;
+      }
+    });
+  }
+
+  toggleComments(event: Event, post: PostDto): void {
+    event.stopPropagation();
+    if (this.expandedPostId === post.id) {
+      this.expandedPostId = null;
+      return;
+    }
+    this.expandedPostId = post.id;
+    if (!this.postComments[post.id]) {
+      this.commentsLoading[post.id] = true;
+      this.postService.getComments(post.id).subscribe({
+        next: (comments) => { this.postComments[post.id] = comments; this.commentsLoading[post.id] = false; },
+        error: () => { this.commentsLoading[post.id] = false; }
+      });
+    }
+  }
+
+  submitPostComment(post: PostDto): void {
+    const text = (this.newCommentText[post.id] || '').trim();
+    if (!text || this.submittingComment[post.id]) return;
+    this.submittingComment[post.id] = true;
+    this.postService.addComment(post.id, { content: text }).subscribe({
+      next: (comment) => {
+        if (!this.postComments[post.id]) this.postComments[post.id] = [];
+        this.postComments[post.id] = [...this.postComments[post.id], comment];
+        post.commentCount++;
+        this.newCommentText[post.id] = '';
+        this.submittingComment[post.id] = false;
+      },
+      error: () => { this.submittingComment[post.id] = false; }
+    });
+  }
+
+  deletePostComment(post: PostDto, commentId: string): void {
+    this.postService.deleteComment(commentId).subscribe({
+      next: () => {
+        this.postComments[post.id] = this.postComments[post.id].filter(c => c.id !== commentId);
+        post.commentCount--;
+      }
+    });
+  }
+
+  getCommentAvatar(comment: PostCommentDto): string {
+    if (comment.authorAvatarUrl) return comment.authorAvatarUrl;
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.authorName || 'U')}&background=10B981&color=fff&size=32`;
+  }
+
+  getCurrentUserId(): string | null {
+    return this.authService.getUserId();
+  }
+
+  togglePostMenu(event: Event, postId: string): void {
+    event.stopPropagation();
+    this.activePostMenu = this.activePostMenu === postId ? null : postId;
+  }
+
+  openEditPost(event: Event, post: PostDto): void {
+    event.stopPropagation();
+    this.activePostMenu = null;
+    this.editingPost = post;
+    this.editTitle = post.title;
+    this.editContent = post.content || '';
+    this.editError = '';
+  }
+
+  closeEditPost(): void {
+    this.editingPost = null;
+  }
+
+  saveEditPost(): void {
+    if (!this.editingPost || !this.editTitle.trim() || this.isSavingEdit) return;
+    this.isSavingEdit = true;
+    this.editError = '';
+    this.postService.update(this.editingPost.id, { title: this.editTitle.trim(), content: this.editContent.trim() || undefined }).subscribe({
+      next: (updated) => {
+        const idx = this.userPosts.findIndex(p => p.id === updated.id);
+        if (idx !== -1) { this.userPosts[idx] = { ...this.userPosts[idx], ...updated }; }
+        this.isSavingEdit = false;
+        this.editingPost = null;
+        this.toastService.success('Post updated successfully');
+      },
+      error: (err) => {
+        this.isSavingEdit = false;
+        this.editError = err?.error?.message || 'Failed to save changes.';
+      }
+    });
+  }
+
+  deletePost(event: Event, post: PostDto): void {
+    event.stopPropagation();
+    this.activePostMenu = null;
+    if (!confirm('Delete this post?')) return;
+    this.postService.delete(post.id).subscribe({
+      next: () => { 
+        this.userPosts = this.userPosts.filter(p => p.id !== post.id);
+        this.toastService.success('Post deleted successfully');
+      }
     });
   }
 
