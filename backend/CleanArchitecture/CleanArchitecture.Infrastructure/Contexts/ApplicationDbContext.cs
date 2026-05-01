@@ -75,6 +75,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<NoteEmbedding> NoteEmbeddings => Set<NoteEmbedding>();
     public DbSet<NoteSummary> NoteSummaries => Set<NoteSummary>();
     public DbSet<NoteBookmark> NoteBookmarks { get; set; }
+        public DbSet<CommunityRule> CommunityRules { get; set; }
 
     // TAGS
     public DbSet<Tag> Tags => Set<Tag>();
