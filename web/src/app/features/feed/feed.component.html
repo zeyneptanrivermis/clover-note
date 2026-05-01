@@ -17,7 +17,8 @@
         <button *ngFor="let tab of [
           { id: 'following', label: 'Following' },
           { id: 'trending', label: 'Trending' },
-          { id: 'for-you', label: 'For You' }
+          { id: 'for-you', label: 'For You' },
+          { id: 'posts', label: 'My Posts' }
         ]"
           (click)="selectTab(tab.id)"
           [class.text-green-600]="activeTab === tab.id"
@@ -206,6 +207,96 @@
 
     </div>
 
+    <!-- My Posts tab -->
+    <div *ngIf="activeTab === 'posts'">
+
+      <!-- Skeleton -->
+      <div *ngIf="myPostsLoading" class="space-y-4">
+        <div *ngFor="let i of [1,2,3]" class="bg-white rounded-2xl border border-slate-100 p-5 animate-pulse">
+          <div class="h-4 bg-slate-100 rounded w-1/2 mb-3"></div>
+          <div class="h-3 bg-slate-100/60 rounded w-3/4"></div>
+        </div>
+      </div>
+
+      <!-- Empty -->
+      <div *ngIf="!myPostsLoading && myPosts.length === 0"
+        class="flex flex-col items-center text-center py-20">
+        <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
+          <svg class="w-7 h-7 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+          </svg>
+        </div>
+        <p class="text-slate-800 font-bold text-base mb-1">No posts yet</p>
+        <p class="text-slate-400 text-sm max-w-xs mb-5">Share what's on your mind.</p>
+        <button (click)="openPostCompose()"
+          class="px-5 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 transition-all">
+          Create Post
+        </button>
+      </div>
+
+      <!-- Posts list -->
+      <div *ngIf="!myPostsLoading && myPosts.length > 0" class="space-y-4">
+        <div *ngFor="let post of myPosts"
+          class="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-slate-200 transition-all p-5">
+
+          <!-- Author row -->
+          <div class="flex items-center gap-3 mb-3">
+            <img [src]="getPostAuthorAvatar(post)" class="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-sm flex-shrink-0" alt="Author">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold text-slate-800 truncate">{{ post.authorName || 'You' }}</p>
+              <p class="text-[11px] text-slate-400">{{ formatDate(post.createdAt) }}</p>
+            </div>
+            <span *ngIf="post.postType === 2"
+              class="px-2 py-0.5 bg-purple-50 text-purple-600 text-[10px] font-bold rounded-full border border-purple-100">
+              Poll
+            </span>
+          </div>
+
+          <h3 class="text-base font-bold text-slate-900 mb-1">{{ post.title }}</h3>
+          <p *ngIf="post.content" class="text-sm text-slate-500 leading-relaxed line-clamp-3 mb-3">{{ post.content }}</p>
+
+          <!-- Linked note -->
+          <div *ngIf="post.linkedNoteTitle"
+            class="flex items-center gap-2 px-3 py-2 bg-green-50 rounded-xl mb-3 text-xs font-medium text-green-700">
+            <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            {{ post.linkedNoteTitle }}
+          </div>
+
+          <!-- Poll preview -->
+          <div *ngIf="post.postType === 2 && post.poll" class="mb-3 space-y-1.5">
+            <p class="text-sm font-semibold text-slate-700">{{ post.poll.question }}</p>
+            <div *ngFor="let opt of post.poll.options"
+              class="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl text-sm text-slate-600">
+              <span class="flex-1">{{ opt.optionText }}</span>
+              <span class="text-xs font-bold text-slate-400">{{ opt.voteCount }}</span>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="flex items-center gap-4 pt-3 border-t border-slate-50">
+            <button (click)="togglePostLike($event, post)"
+              class="flex items-center gap-1.5 text-sm font-semibold transition-colors"
+              [class.text-rose-500]="post.isLikedByMe"
+              [class.text-slate-400]="!post.isLikedByMe">
+              <svg class="w-4 h-4" [class.fill-current]="post.isLikedByMe" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+              </svg>
+              {{ post.likeCount }}
+            </button>
+            <div class="flex items-center gap-1.5 text-sm text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+              </svg>
+              {{ post.commentCount }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
   </div>
 </div>
 
@@ -272,6 +363,44 @@
           <input type="checkbox" [(ngModel)]="newPollMultiple" class="w-4 h-4 accent-green-500 rounded" />
           <span class="text-xs font-medium text-slate-600">Allow multiple choices</span>
         </label>
+      </div>
+
+      <!-- Attach note -->
+      <div>
+        <div *ngIf="!linkedNoteId" class="relative">
+          <div class="flex gap-2">
+            <input type="text" [(ngModel)]="noteSearchQuery" (ngModelChange)="searchNotes()"
+              placeholder="Attach a note (optional)..."
+              class="flex-1 px-4 py-2.5 bg-slate-50 border-none rounded-xl text-sm font-medium focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300" />
+            <div *ngIf="isSearchingNotes" class="flex items-center px-2 text-slate-300">
+              <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+                <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+              </svg>
+            </div>
+          </div>
+          <div *ngIf="noteSearchResults.length > 0"
+            class="absolute z-10 top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden">
+            <button *ngFor="let n of noteSearchResults" (click)="attachNote(n)"
+              class="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 transition-colors text-left">
+              <svg class="w-4 h-4 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <span class="text-sm font-medium text-slate-700 truncate">{{ n.title }}</span>
+            </button>
+          </div>
+        </div>
+        <div *ngIf="linkedNoteId" class="flex items-center gap-2 px-4 py-2.5 bg-green-50 rounded-xl border border-green-100">
+          <svg class="w-4 h-4 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <span class="text-sm font-medium text-green-700 flex-1 truncate">{{ linkedNoteTitle }}</span>
+          <button (click)="detachNote()" class="text-green-400 hover:text-rose-400 transition-colors ml-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
 

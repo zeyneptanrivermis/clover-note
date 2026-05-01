@@ -235,13 +235,19 @@ export class ProfileComponent implements OnInit {
     this.loadEnums();
     this.loadActivityLog();
 
+    this.route.queryParamMap.subscribe(qp => {
+      const tab = qp.get('tab');
+      if (tab && ['overview','repositories','notes','liked','communities','posts','saved','collections'].includes(tab)) {
+        this.activeTab = tab as any;
+      }
+    });
+
     this.route.paramMap.subscribe(params => {
       this.targetUserId = params.get('id');
       if (this.targetUserId) {
         this.isOwnProfile = false;
         this.loadProfile();
         this.loadFollowStatus();
-        // We will call loadUserNotes inside loadProfile once we have the actual GUID
       } else {
         this.isOwnProfile = true;
         this.loadProfile();
@@ -251,6 +257,7 @@ export class ProfileComponent implements OnInit {
         this.loadJoinedCommunities();
         this.loadSavedNotes();
         this.loadCollections();
+        this.loadMyPosts();
       }
     });
   }
@@ -720,6 +727,16 @@ export class ProfileComponent implements OnInit {
         this.joinedCommunities = all.filter((c: any) => c.isJoined);
       },
       error: () => { this.isLoadingCommunities = false; }
+    });
+  }
+
+  loadMyPosts(): void {
+    const userId = this.authService.getUserId();
+    if (!userId) return;
+    this.isLoadingPosts = true;
+    this.postService.getUserPosts(userId).subscribe({
+      next: (posts) => { this.userPosts = posts; this.isLoadingPosts = false; },
+      error: () => { this.isLoadingPosts = false; }
     });
   }
 

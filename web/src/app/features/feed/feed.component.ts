@@ -3,8 +3,9 @@ import { Router } from '@angular/router';
 import { FeedService, FeedNoteItem, FeedSortBy } from '../../core/services/feed.service';
 import { NoteService } from '../../core/services/note.service';
 import { PostService, PostDto, PostType } from '../../core/services/post.service';
+import { AuthService } from '../auth/auth.service';
 
-type FeedTab = 'following' | 'trending' | 'for-you';
+type FeedTab = 'following' | 'trending' | 'for-you' | 'posts';
 
 @Component({
   selector: 'app-feed',
@@ -48,6 +49,10 @@ export class FeedComponent implements OnInit {
     { label: 'All time', value: null },
   ];
 
+  // My Posts tab
+  myPosts: PostDto[] = [];
+  myPostsLoading = false;
+
   // Post compose
   showPostCompose = false;
   newPostTitle = '';
@@ -58,11 +63,17 @@ export class FeedComponent implements OnInit {
   newPollMultiple = false;
   isCreatingPost = false;
   postComposeError = '';
+  linkedNoteId: string | null = null;
+  linkedNoteTitle: string | null = null;
+  noteSearchQuery = '';
+  noteSearchResults: any[] = [];
+  isSearchingNotes = false;
 
   constructor(
     private feedService: FeedService,
     private noteService: NoteService,
     private postService: PostService,
+    private authService: AuthService,
     private router: Router
   ) {}
 
@@ -75,6 +86,32 @@ export class FeedComponent implements OnInit {
     this.activeTab = tab as FeedTab;
     if (tab === 'trending' && this.trendingNotes.length === 0) this.loadTrendingFeed();
     if (tab === 'for-you' && this.forYouNotes.length === 0) this.loadForYouFeed();
+    if (tab === 'posts' && this.myPosts.length === 0) this.loadMyPosts();
+  }
+
+  loadMyPosts(): void {
+    const userId = this.authService.getUserId();
+    if (!userId) return;
+    this.myPostsLoading = true;
+    this.postService.getUserPosts(userId).subscribe({
+      next: (posts) => { this.myPosts = posts; this.myPostsLoading = false; },
+      error: () => { this.myPostsLoading = false; }
+    });
+  }
+
+  getPostAuthorAvatar(post: PostDto): string {
+    if (post.authorAvatarUrl) return post.authorAvatarUrl;
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(post.authorName || 'U')}&background=10B981&color=fff&size=40`;
+  }
+
+  togglePostLike(event: Event, post: PostDto): void {
+    event.stopPropagation();
+    this.postService.toggleLike(post.id).subscribe({
+      next: () => {
+        post.isLikedByMe = !post.isLikedByMe;
+        post.likeCount += post.isLikedByMe ? 1 : -1;
+      }
+    });
   }
 
   loadFollowingFeed(loadMore = false): void {
@@ -238,6 +275,36 @@ export class FeedComponent implements OnInit {
     this.newPollOptions = ['', ''];
     this.newPollMultiple = false;
     this.postComposeError = '';
+    this.linkedNoteId = null;
+    this.linkedNoteTitle = null;
+    this.noteSearchQuery = '';
+    this.noteSearchResults = [];
+  }
+
+  searchNotes(): void {
+    if (!this.noteSearchQuery.trim()) { this.noteSearchResults = []; return; }
+    this.isSearchingNotes = true;
+    this.noteService.getMyNotes().subscribe({
+      next: (res: any) => {
+        const all: any[] = Array.isArray(res) ? res : (res?.data ?? []);
+        const q = this.noteSearchQuery.toLowerCase();
+        this.noteSearchResults = all.filter((n: any) => n.title?.toLowerCase().includes(q)).slice(0, 8);
+        this.isSearchingNotes = false;
+      },
+      error: () => { this.isSearchingNotes = false; }
+    });
+  }
+
+  attachNote(note: any): void {
+    this.linkedNoteId = note.id;
+    this.linkedNoteTitle = note.title;
+    this.noteSearchResults = [];
+    this.noteSearchQuery = '';
+  }
+
+  detachNote(): void {
+    this.linkedNoteId = null;
+    this.linkedNoteTitle = null;
   }
 
   closePostCompose(): void {
@@ -275,6 +342,7 @@ export class FeedComponent implements OnInit {
       title: this.newPostTitle.trim(),
       content: this.newPostType === 1 ? this.newPostContent.trim() : undefined,
       postType: this.newPostType,
+      linkedNoteId: this.linkedNoteId ?? undefined,
       poll: this.newPostType === 2 ? {
         question: this.newPollQuestion.trim(),
         isMultipleChoice: this.newPollMultiple,
