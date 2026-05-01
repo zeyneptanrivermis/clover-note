@@ -34,11 +34,11 @@ export class InvitationsComponent implements OnInit {
       next: (res: any) => {
         // Handle both Response<T> and raw array
         if (Array.isArray(res)) {
-          this.invitations = res;
+          this.invitations = res.filter((i: any) => i.status === 1);
         } else if (res && res.data && Array.isArray(res.data)) {
-          this.invitations = res.data;
+          this.invitations = res.data.filter((i: any) => i.status === 1);
         } else if (res && res.succeeded && Array.isArray(res.data)) {
-          this.invitations = res.data;
+          this.invitations = res.data.filter((i: any) => i.status === 1);
         } else {
           this.invitations = [];
         }

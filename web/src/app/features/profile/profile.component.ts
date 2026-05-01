@@ -899,6 +899,8 @@ export class ProfileComponent implements OnInit {
           this.loadUserPosts(this.targetUserId);
         } else {
           this.userPosts.unshift(createdPost);
+          this.loadStreak(); // Refresh streak immediately
+          this.logActivity('upload', createdPost.title); // Also log it
         }
       },
       error: () => { this.isCreatingPost = false; }
