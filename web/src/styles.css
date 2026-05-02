@@ -334,6 +334,25 @@ body.dark-mode .bg-green-50 { background-color: rgba(0, 186, 124, 0.08) !importa
 
 /* Messaging: fully self-contained in messages.component.css */
 
+/* Profile: dark default banner + hero text contrast */
+body.dark-mode .profile-default-banner {
+  background-image: linear-gradient(135deg, #0d2a1a 0%, #0a1f14 50%, #071a0f 100%) !important;
+}
+body.dark-mode .profile-hero-name {
+  color: #e7e9ea !important;
+  text-shadow: none !important;
+}
+body.dark-mode .profile-hero-username {
+  color: #71767b !important;
+  text-shadow: none !important;
+}
+body.dark-mode .profile-hero-bio {
+  color: #71767b !important;
+}
+body.dark-mode .profile-stat-count {
+  color: #e7e9ea !important;
+}
+
 /* ViewEncapsulation.None drops :host — restore layout styles on the element directly */
 app-messages {
   display: flex;
