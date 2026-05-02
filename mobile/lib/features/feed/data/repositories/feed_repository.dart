@@ -1,61 +1,61 @@
 import 'package:mobile/core/network/api/api_endpoints.dart';
 import 'package:mobile/core/network/api/dio_client.dart';
-import 'package:mobile/features/notes/data/models/note_list_item.dart';
+import '../models/feed_response.dart';
 
 class FeedRepository {
   final _dio = DioClient.instance.dio;
 
-  Future<List<NoteListItem>> getFollowingFeed({
-    int page = 1,
-    int pageSize = 20,
+  Future<FeedResponse> getFollowingFeed({
+    String? cursor,
+    int pageSize = 15,
   }) async {
     try {
       final response = await _dio.get(
-        ApiEndpoints.feedFollowing(page: page, pageSize: pageSize),
+        ApiEndpoints.feedFollowing(cursor: cursor, pageSize: pageSize),
       );
-      return _parseItems(response.data);
+      return FeedResponse.fromJson(response.data);
     } catch (e) {
-      return [];
+      print('FeedRepository Error (Following): $e');
+      return FeedResponse(notes: [], posts: []);
     }
   }
 
-  Future<List<NoteListItem>> getTrendingFeed() async {
+  Future<FeedResponse> getTrendingFeed({int page = 1, int pageSize = 20}) async {
     try {
-      final response = await _dio.get(ApiEndpoints.feedTrending);
-      return _parseItems(response.data);
+      final response = await _dio.get(
+        ApiEndpoints.feedTrending,
+        queryParameters: {'page': page, 'pageSize': pageSize},
+      );
+      return FeedResponse.fromJson(response.data);
     } catch (e) {
-      return [];
+      print('FeedRepository Error (Trending): $e');
+      return FeedResponse(notes: [], posts: []);
     }
   }
 
-  Future<List<NoteListItem>> getForYouFeed() async {
+  Future<FeedResponse> getForYouFeed({int page = 1, int pageSize = 20}) async {
     try {
-      final response = await _dio.get(ApiEndpoints.feedForYou);
-      return _parseItems(response.data);
+      final response = await _dio.get(
+        ApiEndpoints.feedForYou,
+        queryParameters: {'page': page, 'pageSize': pageSize},
+      );
+      return FeedResponse.fromJson(response.data);
     } catch (e) {
-      return [];
+      print('FeedRepository Error (ForYou): $e');
+      return FeedResponse(notes: [], posts: []);
     }
   }
 
-  List<NoteListItem> _parseItems(dynamic data) {
-    List<dynamic> items;
-    if (data is Map<String, dynamic> && data['data'] != null) {
-      final d = data['data'];
-      if (d is Map<String, dynamic> && d['items'] != null) {
-        items = d['items'] as List<dynamic>;
-      } else if (d is List) {
-        items = d;
-      } else {
-        return [];
-      }
-    } else if (data is List) {
-      items = data;
-    } else {
-      return [];
+  Future<FeedResponse> getCommunityFeed({int page = 1, int pageSize = 20}) async {
+    try {
+      final response = await _dio.get(
+        ApiEndpoints.feedCommunity,
+        queryParameters: {'page': page, 'pageSize': pageSize},
+      );
+      return FeedResponse.fromJson(response.data);
+    } catch (e) {
+      print('FeedRepository Error (Community): $e');
+      return FeedResponse(notes: [], posts: []);
     }
-    return items
-        .whereType<Map<String, dynamic>>()
-        .map(NoteListItem.fromJson)
-        .toList();
   }
 }

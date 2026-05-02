@@ -7,6 +7,7 @@ import '../../domain/models/update_note_request.dart';
 abstract class NoteRemoteDataSource {
   Future<String?> createNote(CreateNoteRequest request);
   Future<List<NoteModel>> getNotes({String? repositoryId});
+  Future<List<NoteModel>> getCommunityNotes(String communityId);
   Future<NoteModel?> getNoteById(String id);
   Future<bool> updateNote(String id, UpdateNoteRequest request);
   Future<bool> shareNote(String id, List<String> userIds);
@@ -61,6 +62,17 @@ class NoteRemoteDataSourceImpl implements NoteRemoteDataSource {
 
     if (response.statusCode == 200) {
       final List<dynamic> data = 
+          response.data is Map ? response.data['data'] ?? [] : response.data;
+      return data.map((json) => NoteModel.fromJson(json)).toList();
+    }
+    return [];
+  }
+
+  @override
+  Future<List<NoteModel>> getCommunityNotes(String communityId) async {
+    final response = await _dio.get(ApiEndpoints.communityNotes(communityId));
+    if (response.statusCode == 200) {
+      final List<dynamic> data =
           response.data is Map ? response.data['data'] ?? [] : response.data;
       return data.map((json) => NoteModel.fromJson(json)).toList();
     }

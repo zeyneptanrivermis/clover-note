@@ -75,6 +75,18 @@ final voteOnPollUseCaseProvider = Provider<VoteOnPollUseCase>((ref) =>
 final closePollUseCaseProvider = Provider<ClosePollUseCase>((ref) =>
     ClosePollUseCase(ref.read(postRepositoryProvider)));
 
+// Community-specific posts: autoDispose + family so each community has isolated state
+// that doesn't pollute the global feed postProvider.
+final communityPostsFamilyProvider =
+    FutureProvider.autoDispose.family<List<PostEntity>, String>((ref, communityId) async {
+  final useCase = ref.read(getCommunityPostsUseCaseProvider);
+  final result = await useCase(GetPagedPostsParams(id: communityId, pageNumber: 1));
+  return result.fold(
+    (f) => throw Exception(f.message),
+    (posts) => posts,
+  );
+});
+
 // ─── State ──────────────────────────────────────────────────────────────────
 
 class PostState {

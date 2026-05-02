@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/posts/domain/models/create_post_request.dart';
-import 'package:mobile/features/posts/presentation/providers/post_provider.dart';
+import 'package:mobile/features/posts/presentation/providers/post_provider.dart' show postProvider, communityPostsFamilyProvider;
 import 'package:mobile/features/community/presentation/providers/community_provider.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
@@ -28,6 +28,7 @@ class _CreatePollPageState extends ConsumerState<CreatePollPage> {
   bool _isLoading = false;
   bool _isCommunityTarget = false;
   String? _selectedCommunityId;
+  int? _selectedDurationDays = 1; // Varsayılan 1 gün
 
   @override
   void initState() {
@@ -86,15 +87,21 @@ class _CreatePollPageState extends ConsumerState<CreatePollPage> {
               title: title,
               communityId: _selectedCommunityId,
               postType: 2, // Poll
-              poll: CreatePollRequest(
-                question: question,
-                isMultipleChoice: _isMultipleChoice,
-                options: options,
-              ),
+                poll: CreatePollRequest(
+                  question: question,
+                  isMultipleChoice: _isMultipleChoice,
+                  endsAt: _selectedDurationDays != null 
+                      ? DateTime.now().add(Duration(days: _selectedDurationDays!)) 
+                      : null,
+                  options: options,
+                ),
             ),
           );
       if (!mounted) return;
       if (post != null) {
+        if (_selectedCommunityId != null) {
+          ref.invalidate(communityPostsFamilyProvider(_selectedCommunityId!));
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Anket oluşturuldu!'),
@@ -151,7 +158,7 @@ class _CreatePollPageState extends ConsumerState<CreatePollPage> {
                 hint: 'Paylaşılacak topluluğu seçin',
                 value: _selectedCommunityId,
                 items: joinedCommunities
-                  .where((c) => c.userRole != null && c.userRole! >= 3)
+                  .where((c) => c.userRole != null && c.userRole! >= 1)
                   .map((c) => HubSelectItem(
                     value: c.id as String?,
                     label: c.name as String,
@@ -194,6 +201,22 @@ class _CreatePollPageState extends ConsumerState<CreatePollPage> {
             
             const SizedBox(height: 24),
             _buildToggle('Çoklu Seçim', 'Kullanıcılar birden fazla oy verebilir', _isMultipleChoice, (v) => setState(() => _isMultipleChoice = v), isDark),
+            
+            const SizedBox(height: 24),
+            HubSelect<int?>(
+              label: 'Anket Süresi',
+              hint: 'Anket ne kadar açık kalsın?',
+              value: _selectedDurationDays,
+              items: const [
+                HubSelectItem(value: 1, label: '1 Gün'),
+                HubSelectItem(value: 3, label: '3 Gün'),
+                HubSelectItem(value: 7, label: '1 Hafta'),
+                HubSelectItem(value: 14, label: '2 Hafta'),
+                HubSelectItem(value: 30, label: '1 Ay'),
+                HubSelectItem(value: null, label: 'Süresiz (Kapatılana Kadar)'),
+              ],
+              onChanged: (val) => setState(() => _selectedDurationDays = val),
+            ),
             
             const SizedBox(height: 48),
             HubButton(

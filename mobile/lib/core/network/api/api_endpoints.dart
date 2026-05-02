@@ -136,6 +136,9 @@ class ApiEndpoints {
   static String joinCommunity(String id) => 'Community/$id/join';
   static String leaveCommunity(String id) => 'Community/$id/leave';
   static String communityStory(String id) => 'Community/$id/story';
+  static String communityNotes(String id) => 'Community/$id/notes';
+  static String communityRepositories(String id) => 'Community/$id/repositories';
+  static String communityRules(String id) => 'Community/$id/rules';
 
   // Community Invitation
   static String inviteToCommunity(String communityId, String userId) =>
@@ -149,10 +152,13 @@ class ApiEndpoints {
       'community/invitations/$invitationId';
 
   // Feed
-  static String feedFollowing({int page = 1, int pageSize = 20}) =>
-      'Feed?page=$page&pageSize=$pageSize';
+  static String feedFollowing({String? cursor, int pageSize = 20}) {
+    final baseUrl = 'Feed?pageSize=$pageSize';
+    return cursor != null ? '$baseUrl&cursor=${Uri.encodeComponent(cursor)}' : baseUrl;
+  }
   static const String feedTrending = 'Feed/trending';
   static const String feedForYou = 'Feed/for-you';
+  static const String feedCommunity = 'Feed/community';
 
   // Messaging
   static const String conversations = 'conversations';
@@ -193,6 +199,8 @@ class ApiEndpoints {
   // Contribution / Streak
   static const String myStreak = 'Contribution/streak';
   static String userStreak(String userId) => 'Contribution/$userId/streak';
+  static const String activityRecent = 'Contribution/activity/recent';
+  static String userActivity(String userId) => 'Contribution/$userId/activity';
 
   // Search
   static const String globalSearch = 'Search/global';

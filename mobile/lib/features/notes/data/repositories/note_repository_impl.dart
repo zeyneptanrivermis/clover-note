@@ -74,6 +74,16 @@ class NoteRepositoryImpl implements INoteRepository {
   }
 
   @override
+  Future<Either<Failure, List<NoteEntity>>> getCommunityNotes(String communityId) async {
+    try {
+      final models = await _remoteDataSource!.getCommunityNotes(communityId);
+      return Right(models.map((m) => m.toEntity()).toList());
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, NoteEntity>> getNoteById(String id) async {
     try {
       final model = await _remoteDataSource!.getNoteById(id);

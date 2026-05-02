@@ -5,6 +5,7 @@ import '../../../../core/network/interceptors/error_interceptor.dart';
 import '../../domain/entities/community_entity.dart';
 import '../../domain/entities/community_member_entity.dart';
 import '../../domain/entities/community_invitation_entity.dart';
+import '../../domain/entities/community_rule_entity.dart';
 import '../../domain/repositories/i_community_repository.dart';
 import '../datasources/community_remote_data_source.dart';
 
@@ -241,6 +242,29 @@ class CommunityRepositoryImpl implements ICommunityRepository {
   Future<Either<Failure, bool>> unbanMember(String communityId, String userId) async {
     try {
       final result = await _remoteDataSource.unbanMember(communityId, userId);
+      return Right(result);
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<CommunityRuleEntity>>> getCommunityRules(String communityId) async {
+    try {
+      final models = await _remoteDataSource.getCommunityRules(communityId);
+      return Right(models);
+    } catch (e) {
+      return Left(_handleError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> updateCommunityRules({
+    required String communityId,
+    required List<Map<String, String>> rules,
+  }) async {
+    try {
+      final result = await _remoteDataSource.updateCommunityRules(communityId, rules);
       return Right(result);
     } catch (e) {
       return Left(_handleError(e));
