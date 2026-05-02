@@ -35,6 +35,7 @@ export class CommunityComponent implements OnInit {
 
   pendingInvitations: any[] = [];
   searchQuery = '';
+  selectedCategory: number | null = null;
 
   roleLabel(role?: number | null): string {
     return role && ROLE_LABELS[role] ? ROLE_LABELS[role] : '';
@@ -109,9 +110,13 @@ export class CommunityComponent implements OnInit {
   }
 
   get filteredCommunities(): any[] {
-    if (!this.searchQuery.trim()) return this.communities;
+    let list = this.communities;
+    if (this.selectedCategory != null) {
+      list = list.filter(c => (c.categoryId ?? c.category) == this.selectedCategory);
+    }
+    if (!this.searchQuery.trim()) return list;
     const q = this.searchQuery.toLowerCase();
-    return this.communities.filter(c =>
+    return list.filter(c =>
       c.name?.toLowerCase().includes(q) ||
       c.description?.toLowerCase().includes(q) ||
       this.categoryName(c.categoryId ?? c.category).toLowerCase().includes(q)

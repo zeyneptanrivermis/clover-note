@@ -216,47 +216,30 @@
         <div class="lg:col-span-2 space-y-5">
 
           <!-- Notes -->
-          <section class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 p-5">
-            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl mb-4 overflow-x-auto flex-nowrap">
-              <button (click)="activeTab = 'overview'" 
-                [class.bg-white]="activeTab === 'overview'" 
-                [class.shadow-sm]="activeTab === 'overview'"
-                class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-                [class.text-slate-900]="activeTab === 'overview'"
-                [class.text-slate-500]="activeTab !== 'overview'">Overview</button>
-              <button (click)="activeTab = 'repositories'" 
-                [class.bg-white]="activeTab === 'repositories'" 
-                [class.shadow-sm]="activeTab === 'repositories'"
-                class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-                [class.text-slate-900]="activeTab === 'repositories'"
-                [class.text-slate-500]="activeTab !== 'repositories'">Repositories</button>
+          <section class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 overflow-hidden">
+            <div class="flex items-center border-b border-slate-100 overflow-x-auto">
+              <button (click)="activeTab = 'overview'"
+                class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+                [ngClass]="activeTab === 'overview' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Overview</button>
+              <button (click)="activeTab = 'repositories'"
+                class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+                [ngClass]="activeTab === 'repositories' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Repositories</button>
               <button (click)="activeTab = 'notes'"
-                [class.bg-white]="activeTab === 'notes'"
-                [class.shadow-sm]="activeTab === 'notes'"
-                class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-                [class.text-slate-900]="activeTab === 'notes'"
-                [class.text-slate-500]="activeTab !== 'notes'">Notes</button>
+                class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+                [ngClass]="activeTab === 'notes' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Notes</button>
               <button (click)="activeTab = 'posts'"
-                [class.bg-white]="activeTab === 'posts'"
-                [class.shadow-sm]="activeTab === 'posts'"
-                class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-                [class.text-slate-900]="activeTab === 'posts'"
-                [class.text-slate-500]="activeTab !== 'posts'">Posts</button>
+                class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+                [ngClass]="activeTab === 'posts' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Posts</button>
               <ng-container *ngIf="isOwnProfile">
                 <button (click)="activeTab = 'liked'"
-                  [class.bg-white]="activeTab === 'liked'"
-                  [class.shadow-sm]="activeTab === 'liked'"
-                  class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-                  [class.text-slate-900]="activeTab === 'liked'"
-                  [class.text-slate-500]="activeTab !== 'liked'">Liked</button>
+                  class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+                  [ngClass]="activeTab === 'liked' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Liked</button>
                 <button (click)="activeTab = 'communities'"
-                  [class.bg-white]="activeTab === 'communities'"
-                  [class.shadow-sm]="activeTab === 'communities'"
-                  class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all"
-                  [class.text-slate-900]="activeTab === 'communities'"
-                  [class.text-slate-500]="activeTab !== 'communities'">Communities</button>
+                  class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+                  [ngClass]="activeTab === 'communities' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Communities</button>
               </ng-container>
             </div>
+            <div class="p-5">
 
             <div *ngIf="activeTab === 'overview'">
               <!-- Featured/Recent Notes Summary -->
@@ -701,6 +684,7 @@
               </div>
             </div>
 
+            </div><!-- /p-5 -->
           </section>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
