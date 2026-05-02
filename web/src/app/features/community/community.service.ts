@@ -47,7 +47,7 @@ export class CommunityService {
   }
 
   create(data: any) {
-    return this.http.post<any>(this.baseUrl, data, this.getHeaders());
+    return this.http.post<any>(this.baseUrl, data, this.getJsonHeaders());
   }
 
   join(id: string) {
@@ -139,6 +139,6 @@ export class CommunityService {
   }
 
   updateRules(communityId: string, rules: { ruleName: string; ruleDescription: string }[]) {
-    return this.http.put<any>(`${this.baseUrl}/${communityId}/rules`, { rules }, this.getHeaders());
+    return this.http.put<any>(`${this.baseUrl}/${communityId}/rules`, { rules }, this.getJsonHeaders());
   }
 }

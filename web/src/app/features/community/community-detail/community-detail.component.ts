@@ -189,6 +189,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
 
     this.postService.getCommunityPosts(this.communityId, this.postsPage).subscribe({
       next: (items) => {
+        // getCommunityPosts already unwraps via .pipe(map(res => res.data ?? []))
         this.posts = loadMore ? [...this.posts, ...items] : items;
         this.postsHasMore = items.length >= 20;
         this.postsLoading = false;
@@ -369,7 +370,9 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     this.rulesLoading = true;
     this.communityService.getRules(this.communityId).subscribe({
       next: (res: any) => {
-        this.rules = Array.isArray(res) ? res : (res?.data ?? []);
+        // Backend returns Response<List<CommunityRuleDto>> with a data wrapper
+        const data = res?.data ?? res;
+        this.rules = Array.isArray(data) ? data : [];
         this.rulesLoading = false;
       },
       error: () => { this.rulesLoading = false; }

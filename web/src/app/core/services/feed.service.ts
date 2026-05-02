@@ -31,8 +31,32 @@ export interface FeedNoteItem {
   pricing?: ResourcePricing;
 }
 
+/** Post as returned inside feed responses (FeedPostDto from backend) */
+export interface FeedPostItem {
+  id: string;
+  title: string;
+  content?: string;
+  imageUrl?: string;
+  postType: number;          // 1 = Text, 2 = Poll
+  isPinned: boolean;
+  createdAt: string;
+  likeCount: number;
+  commentCount: number;
+  viewCount: number;
+  isLikedByMe: boolean;
+  authorId: string;
+  authorName?: string;
+  authorUsername?: string;
+  authorAvatarUrl?: string;
+  communityId?: string;
+  communityName?: string;
+  linkedNoteId?: string;
+  linkedNoteTitle?: string;
+}
+
 export interface FollowingFeedResponse {
   items: FeedNoteItem[];
+  posts: FeedPostItem[];
   nextCursor: string | null;
   count: number;
   hasMore: boolean;
@@ -40,6 +64,7 @@ export interface FollowingFeedResponse {
 
 export interface PagedFeedResponse {
   items: FeedNoteItem[];
+  posts: FeedPostItem[];
   totalCount: number;
   page: number;
   pageSize: number;
@@ -72,7 +97,7 @@ export class FeedService {
     if (cursor) params = params.set('cursor', cursor);
     return this.http
       .get<ApiResponse<FollowingFeedResponse>>(this.baseUrl, { headers: this.getHeaders(), params })
-      .pipe(map(res => res.data ?? { items: [], nextCursor: null, count: 0, hasMore: false }));
+      .pipe(map(res => res.data ?? { items: [], posts: [], nextCursor: null, count: 0, hasMore: false }));
   }
 
   getTrendingFeed(
@@ -92,7 +117,7 @@ export class FeedService {
     if (minViewCount !== undefined) params = params.set('minViewCount', minViewCount.toString());
     return this.http
       .get<ApiResponse<PagedFeedResponse>>(`${this.baseUrl}/trending`, { headers: this.getHeaders(), params })
-      .pipe(map(res => res.data ?? { items: [], totalCount: 0, page, pageSize, totalPages: 0, hasMore: false }));
+      .pipe(map(res => res.data ?? { items: [], posts: [], totalCount: 0, page, pageSize, totalPages: 0, hasMore: false }));
   }
 
   getForYouFeed(page = 1, pageSize = 20): Observable<PagedFeedResponse> {
@@ -101,6 +126,6 @@ export class FeedService {
       .set('pageSize', pageSize.toString());
     return this.http
       .get<ApiResponse<PagedFeedResponse>>(`${this.baseUrl}/for-you`, { headers: this.getHeaders(), params })
-      .pipe(map(res => res.data ?? { items: [], totalCount: 0, page, pageSize, totalPages: 0, hasMore: false }));
+      .pipe(map(res => res.data ?? { items: [], posts: [], totalCount: 0, page, pageSize, totalPages: 0, hasMore: false }));
   }
 }

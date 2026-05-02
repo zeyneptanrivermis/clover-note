@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FeedService, FeedNoteItem, FeedSortBy } from '../../core/services/feed.service';
+import { FeedService, FeedNoteItem, FeedPostItem, FeedSortBy } from '../../core/services/feed.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
 import { PostService, PostDto, PostType } from '../../core/services/post.service';
 import { ProfileService } from '../../core/services/profile.service';
@@ -22,12 +22,14 @@ export class FeedComponent implements OnInit, OnDestroy {
   activeTab: FeedTab = 'following';
 
   followingNotes: FeedNoteItem[] = [];
+  followingPosts: FeedPostItem[] = [];
   followingCursor: string | null = null;
   followingHasMore = false;
   followingLoading = false;
   followingLoadingMore = false;
 
   trendingNotes: FeedNoteItem[] = [];
+  trendingPosts: FeedPostItem[] = [];
   trendingSortBy: FeedSortBy = 'Trending';
   trendingWithinDays: number | null = null;
   trendingPage = 1;
@@ -36,6 +38,7 @@ export class FeedComponent implements OnInit, OnDestroy {
   trendingLoadingMore = false;
 
   forYouNotes: FeedNoteItem[] = [];
+  forYouPosts: FeedPostItem[] = [];
   forYouPage = 1;
   forYouHasMore = false;
   forYouLoading = false;
@@ -168,9 +171,22 @@ export class FeedComponent implements OnInit, OnDestroy {
     });
   }
 
-  getPostAuthorAvatar(post: PostDto): string {
+  getPostAuthorAvatar(post: PostDto | FeedPostItem): string {
     if (post.authorAvatarUrl) return post.authorAvatarUrl;
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(post.authorName || 'U')}&background=10B981&color=fff&size=40`;
+  }
+
+  toggleFeedPostLike(event: Event, post: FeedPostItem): void {
+    event.stopPropagation();
+    const prev = post.isLikedByMe;
+    post.isLikedByMe = !prev;
+    post.likeCount += prev ? -1 : 1;
+    this.postService.toggleLike(post.id).subscribe({
+      error: () => {
+        post.isLikedByMe = prev;
+        post.likeCount += prev ? 1 : -1;
+      }
+    });
   }
 
   voteOnPoll(event: Event, post: PostDto, optionId: string): void {
@@ -214,6 +230,7 @@ export class FeedComponent implements OnInit, OnDestroy {
     } else {
       this.followingLoading = true;
       this.followingNotes = [];
+      this.followingPosts = [];
       this.followingCursor = null;
     }
 
@@ -221,6 +238,7 @@ export class FeedComponent implements OnInit, OnDestroy {
     this.feedService.getFollowingFeed(cursor).subscribe({
       next: (res) => {
         this.followingNotes = loadMore ? [...this.followingNotes, ...res.items] : res.items;
+        this.followingPosts = loadMore ? [...this.followingPosts, ...(res.posts ?? [])] : (res.posts ?? []);
         this.followingCursor = res.nextCursor;
         this.followingHasMore = res.hasMore;
         this.followingLoading = false;
@@ -241,12 +259,14 @@ export class FeedComponent implements OnInit, OnDestroy {
     } else {
       this.trendingPage = 1;
       this.trendingNotes = [];
+      this.trendingPosts = [];
       this.trendingLoading = true;
     }
 
     this.feedService.getTrendingFeed(this.trendingSortBy, this.trendingWithinDays, undefined, undefined, this.trendingPage).subscribe({
       next: (res) => {
         this.trendingNotes = loadMore ? [...this.trendingNotes, ...res.items] : res.items;
+        this.trendingPosts = loadMore ? [...this.trendingPosts, ...(res.posts ?? [])] : (res.posts ?? []);
         this.trendingHasMore = res.hasMore;
         this.trendingLoading = false;
         this.trendingLoadingMore = false;
@@ -266,12 +286,14 @@ export class FeedComponent implements OnInit, OnDestroy {
     } else {
       this.forYouPage = 1;
       this.forYouNotes = [];
+      this.forYouPosts = [];
       this.forYouLoading = true;
     }
 
     this.feedService.getForYouFeed(this.forYouPage).subscribe({
       next: (res) => {
         this.forYouNotes = loadMore ? [...this.forYouNotes, ...res.items] : res.items;
+        this.forYouPosts = loadMore ? [...this.forYouPosts, ...(res.posts ?? [])] : (res.posts ?? []);
         this.forYouHasMore = res.hasMore;
         this.forYouLoading = false;
         this.forYouLoadingMore = false;
@@ -296,6 +318,10 @@ export class FeedComponent implements OnInit, OnDestroy {
   openNote(note: FeedNoteItem): void {
     this.router.navigate(['/notes', note.id]);
   }
+
+  /** Type-cast helpers for template discriminated union */
+  asNote(data: FeedNoteItem | FeedPostItem): FeedNoteItem { return data as FeedNoteItem; }
+  asPost(data: FeedNoteItem | FeedPostItem): FeedPostItem { return data as FeedPostItem; }
 
   toggleLike(event: Event, note: FeedNoteItem): void {
     event.stopPropagation();
@@ -329,10 +355,25 @@ export class FeedComponent implements OnInit, OnDestroy {
     return type.split('/')[1]?.toUpperCase() || 'FILE';
   }
 
-  get activeNotes(): any[] {
+  get activeNotes(): FeedNoteItem[] {
     if (this.activeTab === 'following') return this.followingNotes;
     if (this.activeTab === 'trending') return this.trendingNotes;
     return this.forYouNotes;
+  }
+
+  get activePosts(): FeedPostItem[] {
+    if (this.activeTab === 'following') return this.followingPosts;
+    if (this.activeTab === 'trending') return this.trendingPosts;
+    return this.forYouPosts;
+  }
+
+  /** Notes and posts merged, sorted by createdAt DESC. Each item has a `kind` discriminator. */
+  get activeFeedItems(): Array<{ kind: 'note'; data: FeedNoteItem } | { kind: 'post'; data: FeedPostItem }> {
+    const notes = this.activeNotes.map(n => ({ kind: 'note' as const, data: n, ts: new Date(n.createdAt).getTime() }));
+    const posts = this.activePosts.map(p => ({ kind: 'post' as const, data: p, ts: new Date(p.createdAt).getTime() }));
+    return [...notes, ...posts]
+      .sort((a, b) => b.ts - a.ts)
+      .map(({ kind, data }) => ({ kind, data } as { kind: 'note'; data: FeedNoteItem } | { kind: 'post'; data: FeedPostItem }));
   }
 
   get isLoading(): boolean {
