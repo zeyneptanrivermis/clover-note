@@ -81,6 +81,13 @@
               </div>
               <p class="text-sm font-medium text-slate-400 mt-0.5 tracking-wide">{{ profile?.userName ? '@' + profile?.userName : profile?.email || '@user' }}</p>
               <p *ngIf="profile?.bio" class="text-sm text-slate-500 mt-1.5 line-clamp-2 max-w-lg">{{ profile?.bio }}</p>
+
+              <!-- Inline stats -->
+              <div *ngIf="!isLoading" class="flex items-center gap-5 mt-3 flex-wrap">
+                <span class="text-sm"><strong class="font-bold text-slate-900">{{ profile?.notesCount || 0 }}</strong> <span class="text-slate-500">Notes</span></span>
+                <button (click)="openFollowersModal()" class="text-sm hover:underline"><strong class="font-bold text-slate-900">{{ profile?.followersCount || 0 }}</strong> <span class="text-slate-500">Followers</span></button>
+                <button (click)="openFollowingModal()" class="text-sm hover:underline"><strong class="font-bold text-slate-900">{{ profile?.followingCount || 0 }}</strong> <span class="text-slate-500">Following</span></button>
+              </div>
             </div>
           </div>
 
@@ -151,765 +158,522 @@
     </div>
 
     <!-- Main content -->
-    <div *ngIf="isOwnProfile || (!isOwnProfile && (!profile?.isPrivate || followStatus === 'Following'))"
-      class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+    <div *ngIf="isOwnProfile || (!isOwnProfile && (!profile?.isPrivate || followStatus === 'Following'))">
 
-      <!-- Stats row -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-
-        <div class="bg-white p-4 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 flex items-center gap-3.5">
-          <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-          </div>
-          <div>
-            <p class="text-2xl font-black text-slate-900 leading-none">{{ profile?.notesCount || 0 }}</p>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Notes</p>
+      <!-- Sticky tab bar -->
+      <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+          <div class="flex items-center overflow-x-auto -mb-px">
+            <button (click)="activeTab = 'overview'"
+              class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+              [ngClass]="activeTab === 'overview' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Overview</button>
+            <button (click)="activeTab = 'repositories'"
+              class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+              [ngClass]="activeTab === 'repositories' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Repositories</button>
+            <button (click)="activeTab = 'notes'"
+              class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+              [ngClass]="activeTab === 'notes' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Notes</button>
+            <button (click)="activeTab = 'posts'"
+              class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+              [ngClass]="activeTab === 'posts' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Posts</button>
+            <ng-container *ngIf="isOwnProfile">
+              <button (click)="activeTab = 'liked'"
+                class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+                [ngClass]="activeTab === 'liked' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Liked</button>
+              <button (click)="activeTab = 'communities'"
+                class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
+                [ngClass]="activeTab === 'communities' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Communities</button>
+            </ng-container>
           </div>
         </div>
-
-        <div (click)="openFollowersModal()"
-          class="bg-white p-4 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 flex items-center gap-3.5 cursor-pointer hover:border-blue-200 hover:shadow-[0_4px_20px_rgba(59,130,246,0.1)] transition-all">
-          <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </div>
-          <div>
-            <p class="text-2xl font-black text-slate-900 leading-none">{{ profile?.followersCount || 0 }}</p>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Followers</p>
-          </div>
-        </div>
-
-        <div (click)="openFollowingModal()"
-          class="bg-white p-4 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 flex items-center gap-3.5 cursor-pointer hover:border-purple-200 hover:shadow-[0_4px_20px_rgba(168,85,247,0.1)] transition-all">
-          <div class="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-            </svg>
-          </div>
-          <div>
-            <p class="text-2xl font-black text-slate-900 leading-none">{{ profile?.followingCount || 0 }}</p>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Following</p>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 flex items-center gap-3.5">
-          <div class="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
-          </div>
-          <div>
-            <p class="text-2xl font-black text-slate-900 leading-none">{{ profile?.likesCount || 0 }}</p>
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Likes</p>
-          </div>
-        </div>
-
       </div>
 
-      <!-- Two-column grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Tab content -->
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5">
 
-        <!-- Left (2/3) -->
-        <div class="lg:col-span-2 space-y-5">
 
-          <!-- Notes -->
-          <section class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 overflow-hidden">
-            <div class="flex items-center border-b border-slate-100 overflow-x-auto">
-              <button (click)="activeTab = 'overview'"
-                class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
-                [ngClass]="activeTab === 'overview' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Overview</button>
-              <button (click)="activeTab = 'repositories'"
-                class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
-                [ngClass]="activeTab === 'repositories' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Repositories</button>
-              <button (click)="activeTab = 'notes'"
-                class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
-                [ngClass]="activeTab === 'notes' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Notes</button>
-              <button (click)="activeTab = 'posts'"
-                class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
-                [ngClass]="activeTab === 'posts' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Posts</button>
-              <ng-container *ngIf="isOwnProfile">
-                <button (click)="activeTab = 'liked'"
-                  class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
-                  [ngClass]="activeTab === 'liked' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Liked</button>
-                <button (click)="activeTab = 'communities'"
-                  class="flex-shrink-0 px-5 py-3.5 text-sm font-bold transition-colors border-b-2 -mb-px"
-                  [ngClass]="activeTab === 'communities' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">Communities</button>
-              </ng-container>
-            </div>
-            <div class="p-5">
+        <!-- ===== OVERVIEW TAB ===== -->
+        <div *ngIf="activeTab === 'overview'" class="flex gap-6 items-start">
 
-            <div *ngIf="activeTab === 'overview'">
-              <!-- Featured/Recent Notes Summary -->
-              <div class="flex items-center justify-between mb-4">
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">At a Glance</p>
-                <button (click)="activeTab = 'notes'" class="text-[10px] font-bold text-green-600 hover:underline uppercase tracking-wide">View All Notes</button>
+          <!-- Left column -->
+          <div class="flex-1 min-w-0 space-y-5">
+
+            <!-- Recent Notes -->
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+              <div class="flex items-center justify-between px-5 py-4 border-b border-slate-50">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Recent Notes</p>
+                <button (click)="activeTab = 'notes'" class="text-[10px] font-bold text-green-600 hover:underline uppercase tracking-wide">View All</button>
               </div>
-              
-              <div *ngIf="userNotes.length > 0" class="space-y-3">
-                <div *ngFor="let note of userNotes.slice(0, 3)" (click)="openNotePreview(note.id)" 
-                  class="flex items-center gap-4 p-3 hover:bg-slate-50 rounded-2xl transition-all cursor-pointer border border-transparent hover:border-slate-100 group">
-                  <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-600 group-hover:bg-green-600 group-hover:text-white transition-all">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div *ngIf="userNotes.length > 0" class="divide-y divide-slate-50">
+                <div *ngFor="let note of userNotes.slice(0, 3)" (click)="openNotePreview(note.id)"
+                  class="flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50/60 transition-all cursor-pointer group">
+                  <div class="w-9 h-9 bg-green-50 rounded-xl flex items-center justify-center text-green-600 group-hover:bg-green-600 group-hover:text-white transition-all flex-shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                   </div>
                   <div class="flex-1 min-w-0">
                     <h4 class="text-sm font-bold text-slate-900 truncate">{{ note.title }}</h4>
-                    <p class="text-[10px] text-slate-400 font-medium">{{ formatNoteDate(note.createdAt) }} • {{ note.universityName || 'Public' }}</p>
+                    <p class="text-[10px] text-slate-400 font-medium mt-0.5">{{ formatNoteDate(note.createdAt) }} · {{ note.universityName || 'Public' }}</p>
                   </div>
-                  <svg class="w-4 h-4 text-slate-300 group-hover:text-green-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg class="w-4 h-4 text-slate-300 group-hover:text-green-600 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                   </svg>
                 </div>
               </div>
+              <div *ngIf="userNotes.length === 0" class="px-5 py-10 text-center">
+                <p class="text-sm text-slate-400">No notes yet.</p>
+              </div>
+            </section>
 
-              <!-- Recent Posts Summary -->
-              <div class="flex items-center justify-between mb-4 mt-6">
+            <!-- Recent Posts -->
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+              <div class="flex items-center justify-between px-5 py-4 border-b border-slate-50">
                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Recent Posts</p>
-                <button (click)="activeTab = 'posts'" class="text-[10px] font-bold text-green-600 hover:underline uppercase tracking-wide">View All Posts</button>
+                <button (click)="activeTab = 'posts'" class="text-[10px] font-bold text-green-600 hover:underline uppercase tracking-wide">View All</button>
               </div>
-              
-              <div *ngIf="userPosts.length > 0" class="space-y-3">
-                <div *ngFor="let post of userPosts.slice(0, 2)" 
-                  [routerLink]="post.communityId ? ['/community', post.communityId] : null"
-                  class="p-4 bg-white border border-slate-100 rounded-2xl hover:border-green-100 hover:shadow-md transition-all cursor-pointer group">
-                  <h4 class="text-sm font-bold text-slate-900 group-hover:text-green-600 truncate mb-1">{{ post.title }}</h4>
-                  <p *ngIf="post.content" class="text-[11px] text-slate-500 line-clamp-1 mb-2">{{ post.content }}</p>
+              <div *ngIf="userPosts.length > 0" class="divide-y divide-slate-50">
+                <div *ngFor="let post of userPosts.slice(0, 3)" [routerLink]="['/feed/post', post.id]"
+                  class="px-5 py-4 hover:bg-slate-50/60 transition-all cursor-pointer group">
+                  <p class="text-sm font-bold text-slate-900 group-hover:text-green-700 transition-colors truncate mb-1">{{ post.title }}</p>
+                  <p *ngIf="post.content" class="text-xs text-slate-500 line-clamp-1 mb-2">{{ post.content }}</p>
                   <div class="flex items-center gap-3 text-[10px] text-slate-400">
-                    <span class="flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-                      {{ post.likeCount }}
-                    </span>
-                    <span class="flex items-center gap-1">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                      {{ post.commentCount }}
-                    </span>
+                    <span class="flex items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>{{ post.likeCount }}</span>
+                    <span class="flex items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>{{ post.commentCount }}</span>
+                    <span class="ml-auto">{{ formatActivityDate(post.createdAt) }}</span>
                   </div>
                 </div>
               </div>
-
-              <div *ngIf="userPosts.length === 0" class="py-4 text-center">
-                <p class="text-[11px] text-slate-400 italic">No posts yet.</p>
+              <div *ngIf="userPosts.length === 0" class="px-5 py-10 text-center">
+                <p class="text-sm text-slate-400">No posts yet.</p>
               </div>
+            </section>
 
-              <!-- Profile summary stats if no notes info -->
-              <div *ngIf="userNotes.length === 0 && userPosts.length === 0" class="py-10 text-center">
-                <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-slate-100">
-                  <svg class="w-6 h-6 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+            <!-- Contribution streak + activity grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <section class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Contribution Streak</p>
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Last 365 Days</span>
                 </div>
-                <p class="text-sm font-medium text-slate-500">Welcome to {{ isOwnProfile ? 'your' : fullName + "'s" }} profile.</p>
-                <p class="text-xs text-slate-400 mt-1">Check out the Repositories tab to see active projects.</p>
-              </div>
-            </div>
-            
-            <!-- Repositories Tab Content -->
-            <div *ngIf="activeTab === 'repositories'" class="space-y-4">
-               <div *ngIf="isLoadingRepos" class="space-y-3">
-                 <div *ngFor="let i of [1,2]" class="h-20 bg-slate-50 rounded-2xl animate-pulse"></div>
-               </div>
-
-               <div *ngIf="!isLoadingRepos && userRepos.length === 0" class="py-12 flex flex-col items-center justify-center text-center">
-                 <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4 border border-slate-100 italic">
-                   <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-                 </div>
-                 <p class="text-sm font-bold text-slate-900">No repositories found</p>
-               </div>
-
-               <div *ngIf="!isLoadingRepos && userRepos.length > 0" class="grid gap-3">
-                 <div *ngFor="let repo of userRepos" [routerLink]="['/repository', repo.id]" class="group p-4 bg-white border border-slate-100 rounded-2xl hover:border-green-100 hover:shadow-xl transition-all cursor-pointer flex items-center justify-between">
-                   <div class="flex items-center gap-4">
-                     <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-600 group-hover:bg-green-600 group-hover:text-white transition-all">
-                       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-                     </div>
-                     <div>
-                       <h4 class="font-bold text-slate-900 group-hover:text-green-600 transition-colors">{{ repo.name }}</h4>
-                       <p class="text-xs text-slate-400 line-clamp-1">{{ repo.description || 'No description' }}</p>
-                     </div>
-                   </div>
-                   <span class="px-2 py-0.5 bg-slate-50 text-slate-400 text-[9px] font-bold rounded-md uppercase tracking-wide">
-                     {{ repo.visibility === 1 ? 'Public' : 'Private' }}
-                   </span>
-                 </div>
-               </div>
-            </div>
-
-            <!-- Notes Tab Content (Full List) -->
-            <div *ngIf="activeTab === 'notes'">
-              <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
-                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Full Portfolio</p>
-                  <span class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">{{ userNotes.length }}</span>
-                </div>
-              </div>
-
-              <div *ngIf="isLoadingNotes" class="space-y-1.5">
-                <div *ngFor="let i of [1,2,3,4]" class="flex items-center gap-3 px-2 py-3 animate-pulse">
-                  <div class="w-8 h-8 bg-slate-200 rounded-lg flex-shrink-0"></div>
-                  <div class="flex-1 space-y-1.5">
-                    <div class="h-3 bg-slate-200 rounded-lg w-1/2"></div>
-                    <div class="h-2 bg-slate-100 rounded-lg w-1/4"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div *ngIf="!isLoadingNotes && userNotes.length === 0" class="py-12 flex flex-col items-center text-center">
-                <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4 border border-slate-100">
-                  <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <p class="text-sm font-bold text-slate-900">No notes to show</p>
-                <p class="text-xs text-slate-400 mt-1">Upload notes to see them here.</p>
-              </div>
-
-              <div *ngIf="!isLoadingNotes && userNotes.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div *ngFor="let note of userNotes" (click)="openNotePreview(note.id)"
-                  class="p-4 bg-white border border-slate-100 rounded-2xl hover:border-green-100 hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group">
-                  <div class="flex items-start justify-between mb-3">
-                    <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-600 group-hover:bg-green-600 group-hover:text-white transition-all">
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                  <div class="bg-orange-50/50 rounded-2xl border border-orange-100/50 p-4 flex items-center gap-4">
+                    <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <svg class="w-5 h-5 text-orange-500" fill="currentColor" viewBox="0 0 24 24"><path d="M13.5 0.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5 0.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
                     </div>
+                    <div>
+                      <p class="text-2xl font-black text-slate-900 leading-none">{{ currentStreak }}</p>
+                      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Current Streak</p>
+                    </div>
+                  </div>
+                  <div class="bg-blue-50/50 rounded-2xl border border-blue-100/50 p-4 flex items-center gap-4">
+                    <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-7.714 2.143L11 21l-2.286-6.857L1 12l7.714-2.143L11 3z" /></svg>
+                    </div>
+                    <div>
+                      <p class="text-2xl font-black text-slate-900 leading-none">{{ bestStreak }}</p>
+                      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Best Streak</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="bg-slate-50/50 rounded-2xl border border-slate-100 p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Daily Activity</p>
                     <div class="flex items-center gap-1.5">
-                      <span *ngIf="note.isPaid" class="inline-flex items-center gap-0.5 text-[9px] font-bold text-amber-600 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded-md">
-                        <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                        Ücretli
-                      </span>
-                      <span class="flex items-center gap-0.5 text-[9px] font-bold text-slate-400">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-                        {{ note.likeCount || 0 }}
-                      </span>
+                      <span class="text-[8px] text-slate-400 font-bold uppercase">Less</span>
+                      <div class="flex gap-1">
+                        <div class="w-2.5 h-2.5 bg-slate-100 rounded-[2px]"></div>
+                        <div class="w-2.5 h-2.5 bg-green-500/20 rounded-[2px]"></div>
+                        <div class="w-2.5 h-2.5 bg-green-500/40 rounded-[2px]"></div>
+                        <div class="w-2.5 h-2.5 bg-green-500/60 rounded-[2px]"></div>
+                        <div class="w-2.5 h-2.5 bg-green-500 rounded-[2px]"></div>
+                      </div>
+                      <span class="text-[8px] text-slate-400 font-bold uppercase">More</span>
                     </div>
                   </div>
-                  <h4 class="font-bold text-slate-900 group-hover:text-green-600 transition-colors line-clamp-2 min-h-[2.5rem]">{{ note.title }}</h4>
-                  <div class="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
-                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{{ formatNoteDate(note.createdAt) }}</span>
-                    <span class="px-2 py-0.5 bg-slate-50 text-slate-500 text-[8px] font-black rounded-md uppercase tracking-tight">{{ note.fileType?.split('/')[1]?.toUpperCase() || 'FILE' }}</span>
+                  <div class="grid grid-rows-7 grid-flow-col gap-[3px] overflow-x-auto pb-2 custom-scrollbar">
+                    <div *ngFor="let cell of heatmapCells.slice(-364)"
+                      class="w-3 h-3 rounded-[2px] transition-all hover:scale-125 cursor-pointer hover:ring-2 hover:ring-white/20"
+                      [class]="cell.classes"
+                      [title]="(cell.date | date:'mediumDate') + ': ' + cell.count + ' contributions'">
+                    </div>
                   </div>
                 </div>
-              </div>
+              </section>
+
+              <section *ngIf="isOwnProfile" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Recent Activity</p>
+                <div *ngIf="activityLog.length > 0; else noActivity" class="relative">
+                  <div class="absolute left-[15px] top-2 bottom-2 w-px bg-slate-100"></div>
+                  <div class="space-y-4">
+                    <div *ngFor="let item of activityLog.slice(0, 3)" class="flex items-start gap-3">
+                      <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 border border-white shadow-sm z-10"
+                        [ngClass]="item.type === 'upload' ? 'bg-green-50 text-green-500' : 'bg-blue-50 text-blue-500'">
+                        <svg *ngIf="item.type === 'upload'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                        <svg *ngIf="item.type === 'profile_edit'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                      </div>
+                      <div class="flex-1 min-w-0 pt-0.5">
+                        <p class="text-xs font-bold text-slate-800 line-clamp-1">
+                          <span *ngIf="item.type === 'upload'">Uploaded <span class="text-green-600">{{ item.title }}</span></span>
+                          <span *ngIf="item.type === 'profile_edit'" class="text-slate-700">{{ item.title }}</span>
+                        </p>
+                        <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wide">{{ formatActivityDate(item.timestamp) }}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <ng-template #noActivity>
+                  <div class="py-4 flex flex-col items-center text-center">
+                    <p class="text-xs font-semibold text-slate-400 italic">No recent activity</p>
+                  </div>
+                </ng-template>
+              </section>
             </div>
 
-            <!-- Liked Notes Tab -->
-            <div *ngIf="activeTab === 'liked'">
-              <div class="flex items-center justify-between mb-4">
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Liked Notes</p>
-                <span class="text-[10px] font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-full">{{ likedNotes.length }}</span>
-              </div>
-
-              <div *ngIf="isLoadingLiked" class="space-y-1.5">
-                <div *ngFor="let i of [1,2,3,4]" class="flex items-center gap-3 px-2 py-3 animate-pulse">
-                  <div class="w-8 h-8 bg-slate-200 rounded-lg flex-shrink-0"></div>
-                  <div class="flex-1 space-y-1.5">
-                    <div class="h-3 bg-slate-200 rounded-lg w-1/2"></div>
-                    <div class="h-2 bg-slate-100 rounded-lg w-1/4"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div *ngIf="!isLoadingLiked && likedNotes.length === 0" class="py-12 flex flex-col items-center text-center">
-                <div class="w-16 h-16 bg-rose-50 rounded-2xl flex items-center justify-center mb-4 border border-rose-100">
-                  <svg class="w-8 h-8 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                  </svg>
-                </div>
-                <p class="text-sm font-bold text-slate-900">No liked notes yet</p>
-                <p class="text-xs text-slate-400 mt-1">Notes you like will appear here.</p>
-              </div>
-
-              <div *ngIf="!isLoadingLiked && likedNotes.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div *ngFor="let note of likedNotes" (click)="openNotePreview(note.id)"
-                  class="p-4 bg-white border border-slate-100 rounded-2xl hover:border-rose-100 hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group">
-                  <div class="flex items-start justify-between mb-3">
-                    <div class="w-10 h-10 bg-rose-50 rounded-xl flex items-center justify-center text-rose-500 group-hover:bg-rose-500 group-hover:text-white transition-all">
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                    </div>
-                    <span class="flex items-center gap-0.5 text-[9px] font-bold text-rose-400">
-                      <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-                      {{ note.likeCount || 0 }}
-                    </span>
-                  </div>
-                  <h4 class="font-bold text-slate-900 group-hover:text-rose-500 transition-colors line-clamp-2 min-h-[2.5rem]">{{ note.title }}</h4>
-                  <div class="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
-                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{{ formatNoteDate(note.createdAt) }}</span>
-                    <span class="px-2 py-0.5 bg-slate-50 text-slate-500 text-[8px] font-black rounded-md uppercase tracking-tight">{{ note.fileType?.split('/')[1]?.toUpperCase() || 'FILE' }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Communities Tab -->
-            <div *ngIf="activeTab === 'communities'">
-              <div class="flex items-center justify-between mb-4">
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">My Communities</p>
-                <span class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">{{ joinedCommunities.length }}</span>
-              </div>
-
-              <div *ngIf="isLoadingCommunities" class="space-y-3">
-                <div *ngFor="let i of [1,2,3]" class="h-16 bg-slate-50 rounded-2xl animate-pulse"></div>
-              </div>
-
-              <div *ngIf="!isLoadingCommunities && joinedCommunities.length === 0" class="py-12 flex flex-col items-center text-center">
-                <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center mb-4 border border-green-100">
-                  <svg class="w-8 h-8 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                  </svg>
-                </div>
-                <p class="text-sm font-bold text-slate-900">No communities yet</p>
-                <p class="text-xs text-slate-400 mt-1">Join or create a community to get started.</p>
-                <a routerLink="/community" class="mt-4 px-5 py-2 bg-green-500 text-white text-xs font-bold rounded-xl hover:bg-green-600 transition-colors">
-                  Explore Communities
-                </a>
-              </div>
-
-              <div *ngIf="!isLoadingCommunities && joinedCommunities.length > 0" class="grid gap-3">
-                <div *ngFor="let c of joinedCommunities" [routerLink]="['/community', c.id]"
-                  class="group flex items-center gap-4 p-4 bg-white border border-slate-100 rounded-2xl hover:border-green-200 hover:shadow-md transition-all cursor-pointer">
-                  <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center">
-                    <img *ngIf="c.avatarUrl" [src]="c.avatarUrl" [alt]="c.name" class="w-full h-full object-cover" />
-                    <span *ngIf="!c.avatarUrl" class="text-white text-sm font-bold">{{ c.name?.charAt(0) }}</span>
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-bold text-slate-800 truncate group-hover:text-green-700 transition-colors">{{ c.name }}</p>
-                    <p class="text-[10px] text-slate-400 mt-0.5">{{ c.memberCount || 0 }} members · {{ c.category || 'General' }}</p>
-                  </div>
-                  <span *ngIf="c.ownerId === profile?.id"
-                    class="px-2 py-0.5 bg-amber-50 text-amber-600 text-[9px] font-bold rounded uppercase tracking-tight flex-shrink-0">
-                    Owner
-                  </span>
-                  <svg class="w-4 h-4 text-slate-300 group-hover:text-green-500 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                  </svg>
-                </div>
-              </div>
-            </div>
-            <!-- Posts Tab -->
-            <div *ngIf="activeTab === 'posts'">
-              <div class="flex items-center justify-between mb-4">
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Posts</p>
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">{{ userPosts.length }}</span>
-                  <button *ngIf="isOwnProfile" (click)="openPostCompose()"
-                    class="flex items-center gap-1.5 px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl transition-colors">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    New Post
-                  </button>
-                </div>
-              </div>
-
-              <div *ngIf="isLoadingPosts" class="space-y-3">
-                <div *ngFor="let i of [1,2,3]" class="h-20 bg-slate-50 rounded-2xl animate-pulse"></div>
-              </div>
-
-              <div *ngIf="!isLoadingPosts && userPosts.length === 0" class="py-10 text-center">
-                <p class="text-sm font-semibold text-slate-400">No posts yet</p>
-              </div>
-
-              <!-- Twitter-style post list -->
-              <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden divide-y divide-slate-50">
-                <div *ngFor="let post of userPosts.slice(0, 5); let i = index"
-                  class="flex gap-3 px-5 py-4 hover:bg-slate-50/60 transition-colors group animate-fade cursor-pointer"
-                  [class]="'stagger-' + (i % 5 + 1)">
-
-                  <img [src]="getPostAuthorAvatar(post)"
-                    class="w-10 h-10 rounded-full object-cover flex-shrink-0 mt-0.5" alt="Author">
-
-                  <div class="flex-1 min-w-0">
-                    <!-- Header -->
-                    <div class="flex items-start justify-between gap-2 mb-1">
-                      <div class="flex items-center gap-2 flex-wrap min-w-0">
-                        <span class="text-[13px] font-bold text-slate-900 truncate">{{ post.authorName }}</span>
-                        <span class="text-[12px] text-slate-400 flex-shrink-0">· {{ formatActivityDate(post.createdAt) }}</span>
-                        <span *ngIf="post.postType === 2"
-                          class="px-1.5 py-0.5 bg-purple-50 text-purple-600 text-[9px] font-bold rounded uppercase tracking-wide border border-purple-100/80 flex-shrink-0">
-                          Poll
-                        </span>
-                      </div>
-                      <div *ngIf="post.authorId === getCurrentUserId()" class="relative flex-shrink-0">
-                        <button (click)="togglePostMenu($event, post.id)"
-                          class="w-7 h-7 flex items-center justify-center rounded-full text-slate-300 hover:text-slate-500 hover:bg-slate-100 transition-colors opacity-0 group-hover:opacity-100">
-                          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                            <circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>
-                          </svg>
-                        </button>
-                        <div *ngIf="activePostMenu === post.id"
-                          class="absolute right-0 top-8 z-20 bg-white rounded-xl border border-slate-100 shadow-xl overflow-hidden w-36"
-                          (click)="$event.stopPropagation()">
-                          <button *ngIf="post.postType !== 2" (click)="openEditPost($event, post)"
-                            class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
-                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                            </svg>
-                            Edit
-                          </button>
-                          <button (click)="deletePost($event, post)"
-                            class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-rose-500 hover:bg-rose-50 transition-colors">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                            </svg>
-                            Delete
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Content -->
-                    <p class="text-[14px] font-semibold text-slate-900 leading-snug mb-1 cursor-pointer hover:text-green-700 transition-colors" [routerLink]="['/feed/post', post.id]">{{ post.title }}</p>
-                    <p *ngIf="post.content" class="text-[13px] text-slate-600 leading-relaxed line-clamp-4 mb-2.5 cursor-pointer" [routerLink]="['/feed/post', post.id]">{{ post.content }}</p>
-
-                    <!-- Linked note chip -->
-                    <div *ngIf="post.linkedNoteTitle"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-lg border border-slate-100 mb-2.5 text-[11px] font-medium text-slate-600 max-w-full">
-                      <svg class="w-3 h-3 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                      </svg>
-                      <span class="truncate">{{ post.linkedNoteTitle }}</span>
-                    </div>
-
-                    <!-- Poll -->
-                    <div *ngIf="post.postType === 2 && post.poll" class="mb-2.5 rounded-xl border border-slate-100 overflow-hidden">
-                      <div class="px-3 py-2 bg-slate-50 border-b border-slate-100">
-                        <p class="text-[12px] font-semibold text-slate-700">{{ post.poll.question }}</p>
-                      </div>
-                      <div *ngFor="let opt of post.poll.options; let last = last"
-                        class="flex items-center justify-between px-3 py-2 text-[12px]"
-                        [class.border-b]="!last" [class.border-slate-50]="!last">
-                        <span class="text-slate-600">{{ opt.optionText }}</span>
-                        <span class="text-[11px] font-bold text-slate-400">{{ opt.voteCount }}</span>
-                      </div>
-                    </div>
-
-                    <!-- Action bar -->
-                    <div class="flex items-center gap-5 mt-2 -ml-1.5">
-                      <button (click)="togglePostLike($event, post)"
-                        class="flex items-center gap-1.5 text-[12px] font-medium transition-colors rounded-full px-1.5 py-1 hover:bg-rose-50 group/like"
-                        [class.text-rose-500]="post.isLikedByMe"
-                        [class.text-slate-400]="!post.isLikedByMe">
-                        <svg class="w-4 h-4 transition-transform group-hover/like:scale-110"
-                          [class.fill-current]="post.isLikedByMe"
-                          [class.heart-pop]="likingPostId === post.id"
-                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                        </svg>
-                        <span>{{ post.likeCount }}</span>
-                      </button>
-
-                      <!-- Comment -->
-                      <button (click)="toggleComments($event, post)"
-                        class="flex items-center gap-1.5 text-[12px] font-medium transition-colors rounded-full px-1.5 py-1 hover:bg-green-50 group/cmt"
-                        [class.text-green-600]="expandedPostId === post.id"
-                        [class.text-slate-400]="expandedPostId !== post.id">
-                        <svg class="w-4 h-4 transition-transform group-hover/cmt:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-                        </svg>
-                        <span>{{ (postComments[post.id] && postComments[post.id].length > post.commentCount) ? postComments[post.id].length : post.commentCount }}</span>
-                      </button>
-
-                      <span *ngIf="post.communityName"
-                        (click)="$event.stopPropagation(); router.navigate(['/community', post.communityId])"
-                        class="ml-auto text-[11px] text-green-600 font-bold hover:underline cursor-pointer truncate max-w-[120px]">
-                        {{ post.communityName }}
-                      </span>
-                    </div>
-
-                    <!-- Inline comments -->
-                    <div *ngIf="expandedPostId === post.id" class="mt-3 pt-3 border-t border-slate-50 space-y-3">
-                      <div *ngIf="commentsLoading[post.id]" class="flex items-center gap-2 text-[11px] text-slate-400 py-2">
-                        <svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
-                          <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
-                        </svg>
-                        Loading comments…
-                      </div>
-
-                      <p *ngIf="!commentsLoading[post.id] && postComments[post.id]?.length === 0"
-                        class="text-[11px] text-slate-400 text-center py-2">No comments yet. Be the first!</p>
-
-                      <div *ngFor="let c of postComments[post.id]" class="flex gap-2.5 group/comment">
-                        <img [src]="getCommentAvatar(c)" class="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-0.5" alt="">
-                        <div class="flex-1 min-w-0">
-                          <div class="bg-slate-50 rounded-xl px-3 py-2">
-                            <p class="text-[11px] font-bold text-slate-800">{{ c.authorName || 'Unknown' }}</p>
-                            <p class="text-[12px] text-slate-600 mt-0.5 leading-relaxed">{{ c.content }}</p>
-                          </div>
-                          <div class="flex items-center gap-2 mt-1 px-1">
-                            <span class="text-[10px] text-slate-400">{{ formatActivityDate(c.createdAt) }}</span>
-                            <button *ngIf="c.authorId === getCurrentUserId()" (click)="deletePostComment(post, c.id)"
-                              class="text-[10px] text-slate-300 hover:text-rose-400 transition-colors opacity-0 group-hover/comment:opacity-100">
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="flex gap-2 pt-1">
-                        <input type="text" [(ngModel)]="newCommentText[post.id]" placeholder="Add a comment…"
-                          (keyup.enter)="submitPostComment(post)"
-                          class="flex-1 px-3 py-2 bg-slate-50 rounded-xl text-[12px] focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300 border border-slate-100 focus:border-green-300" />
-                        <button (click)="submitPostComment(post)"
-                          [disabled]="submittingComment[post.id] || !(newCommentText[post.id] || '').trim()"
-                          class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white text-[11px] font-bold rounded-xl transition-all disabled:opacity-40 flex-shrink-0">
-                          <span *ngIf="!submittingComment[post.id]">Reply</span>
-                          <svg *ngIf="submittingComment[post.id]" class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
-                            <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-                </div>
-              </div>
-
-              <!-- View all link -->
-              <div *ngIf="userPosts.length > 5" class="mt-3 text-center">
-                <a [routerLink]="['/profile', targetUserId, 'posts']"
-                   class="inline-flex items-center gap-1.5 text-sm font-semibold text-green-600 hover:text-green-700 transition-colors">
-                  View all {{ userPosts.length }}+ posts
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                </a>
-              </div>
-            </div>
-
-            </div><!-- /p-5 -->
-          </section>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Contribution activity -->
-            <section class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 p-5">
-              <div class="flex items-center justify-between mb-4">
-                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Contribution Streak</p>
-                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Last 365 Days</span>
-              </div>
-
-              <div class="grid grid-cols-2 gap-4 mb-6">
-                <!-- Current Streak -->
-                <div class="bg-orange-50/50 rounded-2xl border border-orange-100/50 p-4 flex items-center gap-4">
-                  <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-orange-500" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M13.5 0.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5 0.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/>
-                    </svg>
-                  </div>
-                  <div>
-                    <p class="text-2xl font-black text-slate-900 leading-none">{{ currentStreak }}</p>
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Current Streak</p>
-                  </div>
-                </div>
-
-                <!-- Best Streak -->
-                <div class="bg-blue-50/50 rounded-2xl border border-blue-100/50 p-4 flex items-center gap-4">
-                  <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-7.714 2.143L11 21l-2.286-6.857L1 12l7.714-2.143L11 3z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p class="text-2xl font-black text-slate-900 leading-none">{{ bestStreak }}</p>
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Best Streak</p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Activity Heatmap (GitHub Style) -->
-              <div class="bg-slate-50/50 rounded-2xl border border-slate-100 p-4">
-                <div class="flex items-center justify-between mb-3">
-                  <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Daily Activity</p>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[8px] text-slate-400 font-bold uppercase">Less</span>
-                    <div class="flex gap-1">
-                      <div class="w-2.5 h-2.5 bg-slate-100 rounded-[2px]"></div>
-                      <div class="w-2.5 h-2.5 bg-green-500/20 rounded-[2px]"></div>
-                      <div class="w-2.5 h-2.5 bg-green-500/40 rounded-[2px]"></div>
-                      <div class="w-2.5 h-2.5 bg-green-500/60 rounded-[2px]"></div>
-                      <div class="w-2.5 h-2.5 bg-green-500 rounded-[2px]"></div>
-                    </div>
-                    <span class="text-[8px] text-slate-400 font-bold uppercase">More</span>
-                  </div>
-                </div>
-                <div class="grid grid-rows-7 grid-flow-col gap-[3px] overflow-x-auto pb-2 custom-scrollbar">
-                  <div *ngFor="let cell of heatmapCells.slice(-364)" 
-                    class="w-3 h-3 rounded-[2px] transition-all hover:scale-125 cursor-pointer hover:ring-2 hover:ring-white/20"
-                    [class]="cell.classes"
-                    [title]="(cell.date | date:'mediumDate') + ': ' + cell.count + ' contributions'">
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Recent Activity (own profile only) -->
-            <section *ngIf="isOwnProfile" class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 p-5">
-              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Recent Activity</p>
-              <div *ngIf="activityLog.length > 0; else noActivity" class="relative">
-                <div class="absolute left-[15px] top-2 bottom-2 w-px bg-slate-100"></div>
-                <div class="space-y-4">
-                  <div *ngFor="let item of activityLog.slice(0, 3)" class="flex items-start gap-3">
-                    <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 border border-white shadow-sm z-10"
-                      [ngClass]="item.type === 'upload' ? 'bg-green-50 text-green-500' : 'bg-blue-50 text-blue-500'">
-                      <svg *ngIf="item.type === 'upload'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                      </svg>
-                      <svg *ngIf="item.type === 'profile_edit'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                    </div>
-                    <div class="flex-1 min-w-0 pt-0.5">
-                      <p class="text-xs font-bold text-slate-800 line-clamp-1">
-                        <span *ngIf="item.type === 'upload'">Uploaded <span class="text-green-600">{{ item.title }}</span></span>
-                        <span *ngIf="item.type === 'profile_edit'" class="text-slate-700">{{ item.title }}</span>
-                      </p>
-                      <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wide">{{ formatActivityDate(item.timestamp) }}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <ng-template #noActivity>
-                <div class="py-4 flex flex-col items-center text-center">
-                  <p class="text-xs font-semibold text-slate-400 italic">No recent activity</p>
-                </div>
-              </ng-template>
-            </section>
           </div>
 
+          <!-- Right sidebar -->
+          <div class="hidden lg:flex flex-col gap-4 w-72 flex-shrink-0">
+
+            <!-- About -->
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-4">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">About</p>
+                <button *ngIf="isOwnProfile" (click)="editProfile()" class="text-[10px] font-bold text-slate-400 hover:text-green-600 transition-colors uppercase tracking-wider">Edit</button>
+              </div>
+              <p *ngIf="profile?.bio" class="text-xs text-slate-600 leading-relaxed">{{ profile?.bio }}</p>
+              <p *ngIf="!profile?.bio && isOwnProfile" class="text-xs text-slate-400 italic">No bio yet. <button (click)="editProfile()" class="text-green-600 hover:underline font-semibold not-italic ml-1">Add one →</button></p>
+              <div *ngIf="universityName || departmentName" class="mt-4 flex flex-col gap-2">
+                <div *ngIf="universityName" class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border border-slate-100">
+                  <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-sm text-blue-500"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 7l9-5-9-5-9 5 9 5z" /></svg></div>
+                  <span class="text-[11px] font-bold text-slate-700 truncate">{{ universityName }}</span>
+                </div>
+                <div *ngIf="departmentName" class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border border-slate-100">
+                  <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-sm text-purple-500"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg></div>
+                  <span class="text-[11px] font-bold text-slate-700 truncate">{{ departmentName }}</span>
+                </div>
+              </div>
+              <div *ngIf="interestNames.length" class="mt-5">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2.5">Interests</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span *ngFor="let interest of interestNames" class="px-2 py-1 bg-green-50 text-green-700 text-[10px] font-bold rounded-lg border border-green-100">{{ interest }}</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Badges -->
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-4">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Badges</p>
+                <button class="text-[10px] font-bold text-green-600 hover:underline uppercase tracking-wide">View all</button>
+              </div>
+              <div *ngIf="profile?.badges?.length; else noBadges" class="grid grid-cols-4 gap-2.5">
+                <div *ngFor="let badge of profile?.badges" class="flex flex-col items-center gap-1.5" [title]="badge.name + ': ' + badge.description">
+                  <div class="w-10 h-10 rounded-xl bg-amber-400 flex items-center justify-center shadow-md shadow-amber-400/30 overflow-hidden">
+                    <img *ngIf="badge.iconUrl" [src]="badge.iconUrl" [alt]="badge.name" class="w-full h-full object-cover" />
+                    <svg *ngIf="!badge.iconUrl" class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  </div>
+                  <p class="text-[9px] font-bold text-slate-500 text-center leading-tight line-clamp-1">{{ badge.name }}</p>
+                </div>
+              </div>
+              <ng-template #noBadges>
+                <div class="flex justify-center py-2 opacity-50 grayscale">
+                  <div class="flex -space-x-2">
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 border-2 border-white flex items-center justify-center"><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 border-2 border-white flex items-center justify-center"><svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                  </div>
+                </div>
+                <p class="text-[10px] text-slate-400 text-center mt-2 italic">Earn badges to stand out</p>
+              </ng-template>
+            </section>
+
+            <!-- Events -->
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-4">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Events</p>
+                <a routerLink="/calendar" class="text-[10px] font-bold text-green-600 hover:text-green-700 uppercase tracking-wide">Calendar</a>
+              </div>
+              <div *ngIf="profile?.upcomingEvents?.length; else noEvents" class="space-y-2">
+                <div *ngFor="let event of profile?.upcomingEvents?.slice(0, 2)" class="flex items-center gap-3 p-2 rounded-xl border border-slate-100 hover:bg-slate-50 transition-colors">
+                  <div class="flex flex-col items-center justify-center w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex-shrink-0">
+                    <span class="text-green-600 text-[8px] font-black uppercase leading-none">{{ event.startAt | date:'MMM' }}</span>
+                    <span class="text-slate-700 text-xs font-black leading-tight">{{ event.startAt | date:'d' }}</span>
+                  </div>
+                  <div class="flex-1 overflow-hidden">
+                    <p class="text-[11px] font-bold text-slate-800 truncate leading-snug">{{ event.title }}</p>
+                    <p class="text-[9px] text-slate-400 mt-0.5">{{ event.startAt | date:'shortTime' }}</p>
+                  </div>
+                </div>
+              </div>
+              <ng-template #noEvents>
+                <p class="text-[10px] font-semibold text-slate-400 text-center py-2">No upcoming events</p>
+              </ng-template>
+            </section>
+
+            <!-- Communities -->
+            <section class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Communities</p>
+              <div *ngIf="profile?.communities?.length; else noCommunities" class="space-y-3">
+                <div *ngFor="let community of (profile?.communities ?? []).slice(0, 3)" class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-[10px] overflow-hidden bg-gradient-to-br from-green-500 to-emerald-700 flex-shrink-0 shadow-sm">
+                    <img *ngIf="community.avatarUrl" [src]="community.avatarUrl" [alt]="community.name" class="w-full h-full object-cover" />
+                    <span *ngIf="!community.avatarUrl" class="font-extrabold">{{ community.name.substring(0,2).toUpperCase() }}</span>
+                  </div>
+                  <div class="flex-1 overflow-hidden">
+                    <p class="text-xs font-bold text-slate-800 truncate">{{ community.name }}</p>
+                    <p class="text-[10px] text-slate-400">{{ community.memberCount | number }} members</p>
+                  </div>
+                </div>
+              </div>
+              <ng-template #noCommunities>
+                <p class="text-[10px] font-semibold text-slate-400 text-center py-2">No communities yet</p>
+              </ng-template>
+            </section>
+
+          </div>
         </div>
 
-        <!-- Right column (1/3) -->
-        <div class="space-y-5">
+        <!-- ===== REPOSITORIES TAB ===== -->
+        <div *ngIf="activeTab === 'repositories'" class="space-y-4">
+          <!-- new content -->
 
-          <!-- About Section moved here for better balance -->
-          <section class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 p-5">
-            <div class="flex items-center justify-between mb-4">
-              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">About</p>
-              <button *ngIf="isOwnProfile" (click)="editProfile()"
-                class="text-[10px] font-bold text-slate-400 hover:text-green-600 transition-colors uppercase tracking-wider">
-                Edit
+          <div *ngIf="isLoadingRepos" class="space-y-3">
+            <div *ngFor="let i of [1,2]" class="h-20 bg-slate-50 rounded-2xl animate-pulse"></div>
+          </div>
+          <div *ngIf="!isLoadingRepos && userRepos.length === 0" class="py-16 flex flex-col items-center justify-center text-center">
+            <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4 border border-slate-100">
+              <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-900">No repositories found</p>
+          </div>
+          <div *ngIf="!isLoadingRepos && userRepos.length > 0" class="grid gap-3">
+            <div *ngFor="let repo of userRepos" [routerLink]="['/repository', repo.id]"
+              class="group p-4 bg-white border border-slate-100 rounded-2xl hover:border-green-100 hover:shadow-xl transition-all cursor-pointer flex items-center justify-between">
+              <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-600 group-hover:bg-green-600 group-hover:text-white transition-all">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-900 group-hover:text-green-600 transition-colors">{{ repo.name }}</h4>
+                  <p class="text-xs text-slate-400 line-clamp-1">{{ repo.description || 'No description' }}</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 bg-slate-50 text-slate-400 text-[9px] font-bold rounded-md uppercase tracking-wide">{{ repo.visibility === 1 ? 'Public' : 'Private' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== NOTES TAB ===== -->
+        <div *ngIf="activeTab === 'notes'">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Full Portfolio</p>
+              <span class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">{{ userNotes.length }}</span>
+            </div>
+          </div>
+          <div *ngIf="isLoadingNotes" class="space-y-1.5">
+            <div *ngFor="let i of [1,2,3,4]" class="flex items-center gap-3 px-2 py-3 animate-pulse">
+              <div class="w-8 h-8 bg-slate-200 rounded-lg flex-shrink-0"></div>
+              <div class="flex-1 space-y-1.5"><div class="h-3 bg-slate-200 rounded-lg w-1/2"></div><div class="h-2 bg-slate-100 rounded-lg w-1/4"></div></div>
+            </div>
+          </div>
+          <div *ngIf="!isLoadingNotes && userNotes.length === 0" class="py-16 flex flex-col items-center text-center">
+            <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4 border border-slate-100">
+              <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-900">No notes to show</p>
+            <p class="text-xs text-slate-400 mt-1">Upload notes to see them here.</p>
+          </div>
+          <div *ngIf="!isLoadingNotes && userNotes.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div *ngFor="let note of userNotes" (click)="openNotePreview(note.id)"
+              class="p-4 bg-white border border-slate-100 rounded-2xl hover:border-green-100 hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group">
+              <div class="flex items-start justify-between mb-3">
+                <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-600 group-hover:bg-green-600 group-hover:text-white transition-all">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span *ngIf="note.isPaid" class="inline-flex items-center gap-0.5 text-[9px] font-bold text-amber-600 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded-md">
+                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    Ücretli
+                  </span>
+                  <span class="flex items-center gap-0.5 text-[9px] font-bold text-slate-400">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    {{ note.likeCount || 0 }}
+                  </span>
+                </div>
+              </div>
+              <h4 class="font-bold text-slate-900 group-hover:text-green-600 transition-colors line-clamp-2 min-h-[2.5rem]">{{ note.title }}</h4>
+              <div class="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
+                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{{ formatNoteDate(note.createdAt) }}</span>
+                <span class="px-2 py-0.5 bg-slate-50 text-slate-500 text-[8px] font-black rounded-md uppercase tracking-tight">{{ note.fileType?.split('/')[1]?.toUpperCase() || 'FILE' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== POSTS TAB ===== -->
+        <div *ngIf="activeTab === 'posts'">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Posts</p>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">{{ userPosts.length }}</span>
+              <button *ngIf="isOwnProfile" (click)="openPostCompose()"
+                class="flex items-center gap-1.5 px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl transition-colors">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                New Post
               </button>
             </div>
-            <p *ngIf="profile?.bio" class="text-xs text-slate-600 leading-relaxed">{{ profile?.bio }}</p>
-            <p *ngIf="!profile?.bio && isOwnProfile" class="text-xs text-slate-400 italic">
-              No bio yet.
-              <button (click)="editProfile()" class="text-green-600 hover:underline font-semibold not-italic ml-1">Add one →</button>
-            </p>
-
-            <div *ngIf="universityName || departmentName" class="mt-4 flex flex-col gap-2">
-              <div *ngIf="universityName" class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border border-slate-100">
-                <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-sm text-blue-500">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 7l9-5-9-5-9 5 9 5z" />
-                  </svg>
+          </div>
+          <div *ngIf="isLoadingPosts" class="space-y-3">
+            <div *ngFor="let i of [1,2,3]" class="h-20 bg-slate-50 rounded-2xl animate-pulse"></div>
+          </div>
+          <div *ngIf="!isLoadingPosts && userPosts.length === 0" class="py-16 text-center">
+            <p class="text-sm font-semibold text-slate-400">No posts yet</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden divide-y divide-slate-50">
+            <div *ngFor="let post of userPosts.slice(0, 5); let i = index"
+              class="flex gap-3 px-5 py-4 hover:bg-slate-50/60 transition-colors group cursor-pointer"
+              [class]="'stagger-' + (i % 5 + 1)">
+              <img [src]="getPostAuthorAvatar(post)" class="w-10 h-10 rounded-full object-cover flex-shrink-0 mt-0.5" alt="Author">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2 mb-1">
+                  <div class="flex items-center gap-2 flex-wrap min-w-0">
+                    <span class="text-[13px] font-bold text-slate-900 truncate">{{ post.authorName }}</span>
+                    <span class="text-[12px] text-slate-400 flex-shrink-0">· {{ formatActivityDate(post.createdAt) }}</span>
+                    <span *ngIf="post.postType === 2" class="px-1.5 py-0.5 bg-purple-50 text-purple-600 text-[9px] font-bold rounded uppercase tracking-wide border border-purple-100/80 flex-shrink-0">Poll</span>
+                  </div>
+                  <div *ngIf="post.authorId === getCurrentUserId()" class="relative flex-shrink-0">
+                    <button (click)="togglePostMenu($event, post.id)" class="w-7 h-7 flex items-center justify-center rounded-full text-slate-300 hover:text-slate-500 hover:bg-slate-100 transition-colors opacity-0 group-hover:opacity-100">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+                    </button>
+                    <div *ngIf="activePostMenu === post.id" class="absolute right-0 top-8 z-20 bg-white rounded-xl border border-slate-100 shadow-xl overflow-hidden w-36" (click)="$event.stopPropagation()">
+                      <button *ngIf="post.postType !== 2" (click)="openEditPost($event, post)" class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Edit
+                      </button>
+                      <button (click)="deletePost($event, post)" class="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-rose-500 hover:bg-rose-50 transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        Delete
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <span class="text-[11px] font-bold text-slate-700 truncate">{{ universityName }}</span>
-              </div>
-              <div *ngIf="departmentName" class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border border-slate-100">
-                <div class="w-7 h-7 bg-white rounded-lg flex items-center justify-center shadow-sm text-purple-500">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                  </svg>
+                <p class="text-[14px] font-semibold text-slate-900 leading-snug mb-1 hover:text-green-700 transition-colors" [routerLink]="['/feed/post', post.id]">{{ post.title }}</p>
+                <p *ngIf="post.content" class="text-[13px] text-slate-600 leading-relaxed line-clamp-4 mb-2.5" [routerLink]="['/feed/post', post.id]">{{ post.content }}</p>
+                <div *ngIf="post.linkedNoteTitle" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 rounded-lg border border-slate-100 mb-2.5 text-[11px] font-medium text-slate-600 max-w-full">
+                  <svg class="w-3 h-3 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span class="truncate">{{ post.linkedNoteTitle }}</span>
                 </div>
-                <span class="text-[11px] font-bold text-slate-700 truncate">{{ departmentName }}</span>
+                <div *ngIf="post.postType === 2 && post.poll" class="mb-2.5 rounded-xl border border-slate-100 overflow-hidden">
+                  <div class="px-3 py-2 bg-slate-50 border-b border-slate-100"><p class="text-[12px] font-semibold text-slate-700">{{ post.poll.question }}</p></div>
+                  <div *ngFor="let opt of post.poll.options; let last = last" class="flex items-center justify-between px-3 py-2 text-[12px]" [class.border-b]="!last" [class.border-slate-50]="!last">
+                    <span class="text-slate-600">{{ opt.optionText }}</span><span class="text-[11px] font-bold text-slate-400">{{ opt.voteCount }}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-5 mt-2 -ml-1.5">
+                  <button (click)="togglePostLike($event, post)"
+                    class="flex items-center gap-1.5 text-[12px] font-medium transition-colors rounded-full px-1.5 py-1 hover:bg-rose-50 group/like"
+                    [class.text-rose-500]="post.isLikedByMe" [class.text-slate-400]="!post.isLikedByMe">
+                    <svg class="w-4 h-4 transition-transform group-hover/like:scale-110" [class.fill-current]="post.isLikedByMe" [class.heart-pop]="likingPostId === post.id" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                    <span>{{ post.likeCount }}</span>
+                  </button>
+                  <button (click)="router.navigate(['/feed/post', post.id])"
+                    class="flex items-center gap-1.5 text-[12px] font-medium text-slate-400 transition-colors rounded-full px-1.5 py-1 hover:bg-green-50 hover:text-green-600 group/cmt">
+                    <svg class="w-4 h-4 transition-transform group-hover/cmt:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                    </svg>
+                    <span>{{ post.commentCount }}</span>
+                  </button>
+                  <span *ngIf="post.communityName" (click)="$event.stopPropagation(); router.navigate(['/community', post.communityId])"
+                    class="ml-auto text-[11px] text-green-600 font-bold hover:underline cursor-pointer truncate max-w-[120px]">{{ post.communityName }}</span>
+                </div>
               </div>
             </div>
+          </div>
+          <div *ngIf="userPosts.length > 5" class="mt-3 text-center">
+            <a [routerLink]="['/profile', targetUserId, 'posts']" class="inline-flex items-center gap-1.5 text-sm font-semibold text-green-600 hover:text-green-700 transition-colors">
+              View all {{ userPosts.length }}+ posts
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
 
-            <div *ngIf="interestNames.length" class="mt-5">
-              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2.5">Interests</p>
-              <div class="flex flex-wrap gap-1.5">
-                <span *ngFor="let interest of interestNames"
-                  class="px-2 py-1 bg-green-50 text-green-700 text-[10px] font-bold rounded-lg border border-green-100">
-                  {{ interest }}
+        <!-- ===== LIKED TAB ===== -->
+        <div *ngIf="activeTab === 'liked'">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Liked Notes</p>
+            <span class="text-[10px] font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-full">{{ likedNotes.length }}</span>
+          </div>
+          <div *ngIf="isLoadingLiked" class="space-y-1.5">
+            <div *ngFor="let i of [1,2,3,4]" class="flex items-center gap-3 px-2 py-3 animate-pulse">
+              <div class="w-8 h-8 bg-slate-200 rounded-lg flex-shrink-0"></div>
+              <div class="flex-1 space-y-1.5"><div class="h-3 bg-slate-200 rounded-lg w-1/2"></div><div class="h-2 bg-slate-100 rounded-lg w-1/4"></div></div>
+            </div>
+          </div>
+          <div *ngIf="!isLoadingLiked && likedNotes.length === 0" class="py-16 flex flex-col items-center text-center">
+            <div class="w-16 h-16 bg-rose-50 rounded-2xl flex items-center justify-center mb-4 border border-rose-100">
+              <svg class="w-8 h-8 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-900">No liked notes yet</p>
+            <p class="text-xs text-slate-400 mt-1">Notes you like will appear here.</p>
+          </div>
+          <div *ngIf="!isLoadingLiked && likedNotes.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div *ngFor="let note of likedNotes" (click)="openNotePreview(note.id)"
+              class="p-4 bg-white border border-slate-100 rounded-2xl hover:border-rose-100 hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group">
+              <div class="flex items-start justify-between mb-3">
+                <div class="w-10 h-10 bg-rose-50 rounded-xl flex items-center justify-center text-rose-500 group-hover:bg-rose-500 group-hover:text-white transition-all">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                </div>
+                <span class="flex items-center gap-0.5 text-[9px] font-bold text-rose-400">
+                  <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                  {{ note.likeCount || 0 }}
                 </span>
               </div>
-            </div>
-          </section>
-
-          <!-- Badges -->
-          <section class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 p-5">
-            <div class="flex items-center justify-between mb-4">
-              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Badges</p>
-              <button class="text-[10px] font-bold text-green-600 hover:underline uppercase tracking-wide">View all</button>
-            </div>
-            <div *ngIf="profile?.badges?.length; else noBadges" class="grid grid-cols-4 gap-2.5">
-              <div *ngFor="let badge of profile?.badges" class="flex flex-col items-center gap-1.5" [title]="badge.name + ': ' + badge.description">
-                <div class="w-10 h-10 rounded-xl bg-amber-400 flex items-center justify-center shadow-md shadow-amber-400/30 overflow-hidden">
-                  <img *ngIf="badge.iconUrl" [src]="badge.iconUrl" [alt]="badge.name" class="w-full h-full object-cover" />
-                  <svg *ngIf="!badge.iconUrl" class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <p class="text-[9px] font-bold text-slate-500 text-center leading-tight line-clamp-1">{{ badge.name }}</p>
+              <h4 class="font-bold text-slate-900 group-hover:text-rose-500 transition-colors line-clamp-2 min-h-[2.5rem]">{{ note.title }}</h4>
+              <div class="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
+                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{{ formatNoteDate(note.createdAt) }}</span>
+                <span class="px-2 py-0.5 bg-slate-50 text-slate-500 text-[8px] font-black rounded-md uppercase tracking-tight">{{ note.fileType?.split('/')[1]?.toUpperCase() || 'FILE' }}</span>
               </div>
             </div>
-            <ng-template #noBadges>
-              <div class="flex justify-center py-2 opacity-50 grayscale">
-                <div class="flex -space-x-2">
-                  <div class="w-8 h-8 rounded-lg bg-slate-100 border-2 border-white flex items-center justify-center">
-                    <svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                  </div>
-                  <div class="w-8 h-8 rounded-lg bg-slate-100 border-2 border-white flex items-center justify-center">
-                    <svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                  </div>
-                </div>
-              </div>
-              <p class="text-[10px] text-slate-400 text-center mt-2 italic">Earn badges to stand out</p>
-            </ng-template>
-          </section>
-
-          <!-- Upcoming Events -->
-          <section class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 p-5">
-            <div class="flex items-center justify-between mb-4">
-              <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Events</p>
-              <a routerLink="/calendar" class="text-[10px] font-bold text-green-600 hover:text-green-700 uppercase tracking-wide">Calendar</a>
-            </div>
-            <div *ngIf="profile?.upcomingEvents?.length; else noEvents" class="space-y-2">
-              <div *ngFor="let event of profile?.upcomingEvents?.slice(0, 2)"
-                class="flex items-center gap-3 p-2 rounded-xl border border-slate-100 hover:bg-slate-50 transition-colors">
-                <div class="flex flex-col items-center justify-center w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex-shrink-0">
-                  <span class="text-green-600 text-[8px] font-black uppercase leading-none">{{ event.startAt | date:'MMM' }}</span>
-                  <span class="text-slate-700 text-xs font-black leading-tight">{{ event.startAt | date:'d' }}</span>
-                </div>
-                <div class="flex-1 overflow-hidden">
-                  <p class="text-[11px] font-bold text-slate-800 truncate leading-snug">{{ event.title }}</p>
-                  <p class="text-[9px] text-slate-400 mt-0.5">{{ event.startAt | date:'shortTime' }}</p>
-                </div>
-              </div>
-            </div>
-            <ng-template #noEvents>
-              <p class="text-[10px] font-semibold text-slate-400 text-center py-2">No upcoming events</p>
-            </ng-template>
-          </section>
-
-          <!-- Communities -->
-          <section class="bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-slate-100/80 p-5">
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Communities</p>
-            <div *ngIf="profile?.communities?.length; else noCommunities" class="space-y-3">
-              <div *ngFor="let community of (profile?.communities ?? []).slice(0, 3)" class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-[10px] overflow-hidden bg-gradient-to-br from-green-500 to-emerald-700 flex-shrink-0 shadow-sm">
-                  <img *ngIf="community.avatarUrl" [src]="community.avatarUrl" [alt]="community.name" class="w-full h-full object-cover" />
-                  <span *ngIf="!community.avatarUrl" class="font-extrabold">{{ community.name.substring(0,2).toUpperCase() }}</span>
-                </div>
-                <div class="flex-1 overflow-hidden">
-                  <p class="text-xs font-bold text-slate-800 truncate">{{ community.name }}</p>
-                  <p class="text-[10px] text-slate-400">{{ community.memberCount | number }} members</p>
-                </div>
-              </div>
-            </div>
-            <ng-template #noCommunities>
-              <p class="text-[10px] font-semibold text-slate-400 text-center py-2">No communities yet</p>
-            </ng-template>
-          </section>
-
+          </div>
         </div>
+
+        <!-- ===== COMMUNITIES TAB ===== -->
+        <div *ngIf="activeTab === 'communities'">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">My Communities</p>
+            <span class="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">{{ joinedCommunities.length }}</span>
+          </div>
+          <div *ngIf="isLoadingCommunities" class="space-y-3">
+            <div *ngFor="let i of [1,2,3]" class="h-16 bg-slate-50 rounded-2xl animate-pulse"></div>
+          </div>
+          <div *ngIf="!isLoadingCommunities && joinedCommunities.length === 0" class="py-16 flex flex-col items-center text-center">
+            <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center mb-4 border border-green-100">
+              <svg class="w-8 h-8 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <p class="text-sm font-bold text-slate-900">No communities yet</p>
+            <p class="text-xs text-slate-400 mt-1">Join or create a community to get started.</p>
+            <a routerLink="/community" class="mt-4 px-5 py-2 bg-green-500 text-white text-xs font-bold rounded-xl hover:bg-green-600 transition-colors">Explore Communities</a>
+          </div>
+          <div *ngIf="!isLoadingCommunities && joinedCommunities.length > 0" class="grid gap-3">
+            <div *ngFor="let c of joinedCommunities" [routerLink]="['/community', c.id]"
+              class="group flex items-center gap-4 p-4 bg-white border border-slate-100 rounded-2xl hover:border-green-200 hover:shadow-md transition-all cursor-pointer">
+              <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center">
+                <img *ngIf="c.avatarUrl" [src]="c.avatarUrl" [alt]="c.name" class="w-full h-full object-cover" />
+                <span *ngIf="!c.avatarUrl" class="text-white text-sm font-bold">{{ c.name?.charAt(0) }}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-bold text-slate-800 truncate group-hover:text-green-700 transition-colors">{{ c.name }}</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">{{ c.memberCount || 0 }} members · {{ c.category || 'General' }}</p>
+              </div>
+              <span *ngIf="c.ownerId === profile?.id" class="px-2 py-0.5 bg-amber-50 text-amber-600 text-[9px] font-bold rounded uppercase tracking-tight flex-shrink-0">Owner</span>
+              <svg class="w-4 h-4 text-slate-300 group-hover:text-green-500 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
 </div>

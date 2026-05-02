@@ -4,7 +4,7 @@ import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FeedService, FeedNoteItem, FeedSortBy } from '../../core/services/feed.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
-import { PostService, PostDto, PostType, PostCommentDto } from '../../core/services/post.service';
+import { PostService, PostDto, PostType } from '../../core/services/post.service';
 import { ProfileService } from '../../core/services/profile.service';
 import { AuthService } from '../auth/auth.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -70,11 +70,6 @@ export class FeedComponent implements OnInit, OnDestroy {
   editError = '';
 
   // Inline comments
-  expandedPostId: string | null = null;
-  postComments: { [postId: string]: PostCommentDto[] } = {};
-  commentsLoading: { [postId: string]: boolean } = {};
-  newCommentText: { [postId: string]: string } = {};
-  submittingComment: { [postId: string]: boolean } = {};
 
   // Post compose
   showPostCompose = false;
@@ -101,7 +96,7 @@ export class FeedComponent implements OnInit, OnDestroy {
     private profileService: ProfileService,
     private authService: AuthService,
     private toastService: ToastService,
-    private router: Router,
+    public router: Router,
     private route: ActivatedRoute
   ) {}
 
@@ -465,52 +460,6 @@ export class FeedComponent implements OnInit, OnDestroy {
     this.postService.delete(post.id).subscribe({
       next: () => { this.myPosts = this.myPosts.filter(p => p.id !== post.id); }
     });
-  }
-
-  toggleComments(event: Event, post: PostDto): void {
-    event.stopPropagation();
-    if (this.expandedPostId === post.id) {
-      this.expandedPostId = null;
-      return;
-    }
-    this.expandedPostId = post.id;
-    if (!this.postComments[post.id]) {
-      this.commentsLoading[post.id] = true;
-      this.postService.getComments(post.id).subscribe({
-        next: (comments) => { this.postComments[post.id] = comments; this.commentsLoading[post.id] = false; },
-        error: () => { this.commentsLoading[post.id] = false; }
-      });
-    }
-  }
-
-  submitPostComment(post: PostDto): void {
-    const text = (this.newCommentText[post.id] || '').trim();
-    if (!text || this.submittingComment[post.id]) return;
-    this.submittingComment[post.id] = true;
-    this.postService.addComment(post.id, { content: text }).subscribe({
-      next: (comment) => {
-        if (!this.postComments[post.id]) this.postComments[post.id] = [];
-        this.postComments[post.id] = [...this.postComments[post.id], comment];
-        post.commentCount++;
-        this.newCommentText[post.id] = '';
-        this.submittingComment[post.id] = false;
-      },
-      error: () => { this.submittingComment[post.id] = false; }
-    });
-  }
-
-  deletePostComment(post: PostDto, commentId: string): void {
-    this.postService.deleteComment(commentId).subscribe({
-      next: () => {
-        this.postComments[post.id] = this.postComments[post.id].filter(c => c.id !== commentId);
-        post.commentCount--;
-      }
-    });
-  }
-
-  getCommentAvatar(comment: PostCommentDto): string {
-    if (comment.authorAvatarUrl) return comment.authorAvatarUrl;
-    return `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.authorName || 'U')}&background=10B981&color=fff&size=32`;
   }
 
   getCurrentUserId(): string | null {

@@ -147,38 +147,38 @@
 }
 
 /* Premium Dark Mode Overrides */
-:host-context(body.dark-mode) .footer {
+body.dark-mode .footer {
   background: #000 !important;
   border-top: 1px solid #2f3336 !important;
   box-shadow: none !important;
 }
 
-:host-context(body.dark-mode) .footer-brand,
-:host-context(body.dark-mode) .footer-title {
+body.dark-mode .footer-brand,
+body.dark-mode .footer-title {
   color: #eff3f4 !important;
   text-shadow: none !important;
 }
 
-:host-context(body.dark-mode) .footer-desc,
-:host-context(body.dark-mode) .footer-links a,
-:host-context(body.dark-mode) .footer-bottom {
+body.dark-mode .footer-desc,
+body.dark-mode .footer-links a,
+body.dark-mode .footer-bottom {
   color: #71767b !important;
 }
 
-:host-context(body.dark-mode) .footer-links a:hover {
+body.dark-mode .footer-links a:hover {
   color: var(--brand) !important;
 }
 
-:host-context(body.dark-mode) .social-icon {
+body.dark-mode .social-icon {
   background: rgba(255, 255, 255, 0.05) !important;
   border-color: #2f3336 !important;
 }
 
-:host-context(body.dark-mode) .social-icon:hover {
+body.dark-mode .social-icon:hover {
   background: #eff3f4 !important;
   color: #000 !important;
 }
 
-:host-context(body.dark-mode) .footer-bottom {
+body.dark-mode .footer-bottom {
   border-top-color: #2f3336 !important;
 }
