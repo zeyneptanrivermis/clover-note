@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Location } from '@angular/common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { PostService, PostDto, PostCommentDto, VotePollDto } from '../../../core/services/post.service';
@@ -33,6 +34,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
+    private location: Location,
     private postService: PostService,
     private authService: AuthService,
     private toast: ToastService
@@ -172,6 +174,6 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   }
 
   goBack(): void {
-    this.router.navigate(['/feed']);
+    this.location.back();
   }
 }

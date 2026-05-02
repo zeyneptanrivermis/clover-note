@@ -4,7 +4,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { CommunityService, CommunityCategoryOption } from '../community.service';
 import { AuthService } from '../../auth/auth.service';
 import { FollowService, UserSearchResultDto } from '../../../core/services/follow.service';
-import { PostService, PostDto, PostCommentDto, CreatePostDto, PostType } from '../../../core/services/post.service';
+import { PostService, PostDto, CreatePostDto, PostType } from '../../../core/services/post.service';
 import { NoteService, NoteListItem } from '../../../core/services/note.service';
 
 @Component({
@@ -44,14 +44,6 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   selectedNote: NoteListItem | null = null;
   showNotePicker = false;
   isLoadingNotes = false;
-
-  // Post detail / comments
-  activePost: PostDto | null = null;
-  postComments: PostCommentDto[] = [];
-  commentsLoading = false;
-  commentDraft = '';
-  replyToComment: PostCommentDto | null = null;
-  submittingComment = false;
 
   // Story modal
   showStoryModal = false;
@@ -306,7 +298,6 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     this.postService.delete(post.id).subscribe({
       next: () => {
         this.posts = this.posts.filter(p => p.id !== post.id);
-        if (this.activePost?.id === post.id) this.activePost = null;
       }
     });
   }
@@ -330,7 +321,6 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
       next: (updated) => {
         const idx = this.posts.findIndex(p => p.id === updated.id);
         if (idx !== -1) this.posts[idx] = { ...this.posts[idx], ...updated };
-        if (this.activePost?.id === updated.id) this.activePost = { ...this.activePost, ...updated };
         this.isSavingPost = false;
         this.editingPost = null;
       },
@@ -347,66 +337,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   }
 
   openPost(post: PostDto): void {
-    this.activePost = post;
-    this.commentDraft = '';
-    this.replyToComment = null;
-    this.loadComments(post.id);
-  }
-
-  closePost(): void {
-    this.activePost = null;
-    this.postComments = [];
-  }
-
-  loadComments(postId: string): void {
-    this.commentsLoading = true;
-    this.postService.getComments(postId).subscribe({
-      next: (comments) => {
-        this.postComments = comments;
-        this.commentsLoading = false;
-      },
-      error: () => { this.commentsLoading = false; }
-    });
-  }
-
-  submitComment(): void {
-    if (!this.activePost || !this.commentDraft.trim() || this.submittingComment) return;
-    this.submittingComment = true;
-    this.postService.addComment(this.activePost.id, {
-      content: this.commentDraft.trim(),
-      parentCommentId: this.replyToComment?.id
-    }).subscribe({
-      next: (comment) => {
-        if (this.replyToComment) {
-          const parent = this.postComments.find(c => c.id === this.replyToComment!.id);
-          if (parent) parent.replies = [...(parent.replies || []), comment];
-        } else {
-          this.postComments.push(comment);
-        }
-        this.activePost!.commentCount++;
-        this.commentDraft = '';
-        this.replyToComment = null;
-        this.submittingComment = false;
-      },
-      error: () => { this.submittingComment = false; }
-    });
-  }
-
-  setReplyTo(comment: PostCommentDto): void {
-    this.replyToComment = comment;
-  }
-
-  cancelReply(): void {
-    this.replyToComment = null;
-  }
-
-  toggleCommentLike(comment: PostCommentDto): void {
-    this.postService.toggleCommentLike(comment.id).subscribe({
-      next: () => {
-        comment.isLikedByMe = !comment.isLikedByMe;
-        comment.likeCount += comment.isLikedByMe ? 1 : -1;
-      }
-    });
+    this.router.navigate(['/feed/post', post.id]);
   }
 
   voteOnPoll(post: PostDto, optionId: string): void {
@@ -415,7 +346,6 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     this.postService.vote(post.id, dto).subscribe({
       next: (updatedPoll) => {
         post.poll = updatedPoll;
-        if (this.activePost?.id === post.id) this.activePost = { ...this.activePost, poll: updatedPoll };
       }
     });
   }
