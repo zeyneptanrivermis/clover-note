@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs/operators';
 import { NotificationService, NotificationDto } from '../../core/services/notification.service';
 
 @Component({
@@ -23,13 +24,13 @@ export class NotificationsComponent implements OnInit {
   load(): void {
     this.isLoading = true;
     this.page = 1;
-    this.notificationService.getNotifications(1, 30).subscribe({
+    this.notificationService.getNotifications(1, 30).pipe(
+      finalize(() => { this.isLoading = false; })
+    ).subscribe({
       next: (res) => {
-        this.notifications = res.data ?? [];
+        this.notifications = res?.data ?? [];
         this.hasMore = this.notifications.length >= 30;
-        this.isLoading = false;
-      },
-      error: () => { this.isLoading = false; }
+      }
     });
   }
 
@@ -37,14 +38,14 @@ export class NotificationsComponent implements OnInit {
     if (this.loadingMore || !this.hasMore) return;
     this.loadingMore = true;
     this.page++;
-    this.notificationService.getNotifications(this.page, 30).subscribe({
+    this.notificationService.getNotifications(this.page, 30).pipe(
+      finalize(() => { this.loadingMore = false; })
+    ).subscribe({
       next: (res) => {
-        const items = res.data ?? [];
+        const items = res?.data ?? [];
         this.notifications = [...this.notifications, ...items];
         this.hasMore = items.length >= 30;
-        this.loadingMore = false;
-      },
-      error: () => { this.loadingMore = false; }
+      }
     });
   }
 

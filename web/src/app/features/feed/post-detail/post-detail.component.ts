@@ -6,6 +6,7 @@ import { takeUntil } from 'rxjs/operators';
 import { PostService, PostDto, PostCommentDto, VotePollDto } from '../../../core/services/post.service';
 import { AuthService } from '../../auth/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { ProfileService } from '../../../core/services/profile.service';
 
 @Component({
   selector: 'app-post-detail',
@@ -30,6 +31,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
   myVotedOptionIds: string[] = [];
 
   currentUserId = '';
+  currentUserAvatarUrl = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -37,11 +39,15 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     private location: Location,
     private postService: PostService,
     private authService: AuthService,
-    private toast: ToastService
+    private toast: ToastService,
+    private profileService: ProfileService
   ) {}
 
   ngOnInit(): void {
     this.currentUserId = this.authService.getUserId() || '';
+    this.profileService.getMyProfile().pipe(takeUntil(this.destroy$)).subscribe({
+      next: res => { if (res?.data?.avatarUrl) this.currentUserAvatarUrl = res.data.avatarUrl; }
+    });
     this.route.params.pipe(takeUntil(this.destroy$)).subscribe(params => {
       const id = params['id'];
       if (id) this.loadPost(id);

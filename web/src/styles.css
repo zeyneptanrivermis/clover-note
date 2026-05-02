@@ -353,6 +353,21 @@ body.dark-mode .profile-stat-count {
   color: #e7e9ea !important;
 }
 
+/* Footer: dark mode (must be global — ViewEncapsulation.Emulated blocks parent-context selectors) */
+body.dark-mode .footer {
+  background: #16181c !important;
+  border-top: 1px solid #2f3336 !important;
+}
+body.dark-mode .footer-links a {
+  color: #71767b !important;
+}
+body.dark-mode .footer-links a:hover {
+  color: var(--brand) !important;
+}
+body.dark-mode .footer-copy {
+  color: #3f4447 !important;
+}
+
 /* ViewEncapsulation.None drops :host — restore layout styles on the element directly */
 app-messages {
   display: flex;

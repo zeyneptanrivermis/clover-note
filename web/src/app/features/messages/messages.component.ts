@@ -157,7 +157,7 @@ export class MessagesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     this.messagingService.getMessages(id, this.messagesPage).subscribe({
       next: (incoming) => {
-        this.messages = loadMore ? [...incoming, ...this.messages] : incoming;
+        this.messages = loadMore ? [...incoming.reverse(), ...this.messages] : incoming.reverse();
         // If a full page came back, there's likely an older page to fetch.
         this.messagesHasMore = incoming.length >= 30;
         this.messagesLoading = false;
