@@ -333,3 +333,11 @@ body.dark-mode ::-webkit-scrollbar-thumb { background: rgba(47, 51, 54, 0.8); }
 body.dark-mode .bg-green-50 { background-color: rgba(0, 186, 124, 0.08) !important; }
 
 /* Messaging: fully self-contained in messages.component.css */
+
+/* ViewEncapsulation.None drops :host — restore layout styles on the element directly */
+app-messages {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}

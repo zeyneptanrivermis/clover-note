@@ -20,7 +20,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   isLoadingMembers = false;
   currentUserId = '';
 
-  activeTab: 'posts' | 'about' | 'members' | 'story' = 'posts';
+  activeTab: 'posts' | 'members' | 'story' = 'posts';
 
   // Posts
   posts: PostDto[] = [];
