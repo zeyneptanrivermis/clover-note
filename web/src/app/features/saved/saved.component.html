@@ -1,29 +1,28 @@
-<div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-  <div class="flex items-center justify-between mb-8">
-    <div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Saved & Collections</h1>
-      <p class="text-sm font-medium text-slate-500 mt-1">Manage your bookmarked notes and curated collections.</p>
+<div class="flex-1 flex flex-col bg-slate-50/40">
+
+  <!-- Sticky top bar with tabs -->
+  <div class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm border-b border-slate-100">
+    <div class="max-w-5xl mx-auto px-6">
+      <div class="h-[52px] flex items-center">
+        <h1 class="text-sm font-bold text-slate-900">Saved</h1>
+      </div>
+      <div class="flex items-center -mb-px">
+        <button (click)="setTab('saved')"
+          class="px-5 py-3 text-sm font-bold transition-colors border-b-2 -mb-px"
+          [ngClass]="activeTab === 'saved' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">
+          Saved Notes
+        </button>
+        <button (click)="setTab('collections')"
+          class="px-5 py-3 text-sm font-bold transition-colors border-b-2 -mb-px"
+          [ngClass]="activeTab === 'collections' ? 'border-green-500 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'">
+          Collections
+        </button>
+      </div>
     </div>
   </div>
 
-  <div class="bg-white rounded-3xl shadow-[0_2px_20px_rgba(0,0,0,0.04)] border border-slate-100 overflow-hidden">
-    <!-- Tabs -->
-    <div class="flex items-center gap-6 px-6 pt-6 border-b border-slate-100">
-      <button (click)="setTab('saved')"
-        class="pb-4 text-sm font-bold transition-all relative"
-        [class.text-slate-900]="activeTab === 'saved'"
-        [class.text-slate-400]="activeTab !== 'saved'">
-        Saved Notes
-        <span *ngIf="activeTab === 'saved'" class="absolute bottom-0 left-0 w-full h-0.5 bg-green-500 rounded-t-full"></span>
-      </button>
-      <button (click)="setTab('collections')"
-        class="pb-4 text-sm font-bold transition-all relative"
-        [class.text-slate-900]="activeTab === 'collections'"
-        [class.text-slate-400]="activeTab !== 'collections'">
-        Collections
-        <span *ngIf="activeTab === 'collections'" class="absolute bottom-0 left-0 w-full h-0.5 bg-green-500 rounded-t-full"></span>
-      </button>
-    </div>
+  <div class="max-w-5xl mx-auto px-6 py-6 w-full">
+  <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
 
     <!-- Content Area -->
     <div class="p-6">
@@ -193,7 +192,8 @@
           </div>
         </div>
       </div>
-      
+
     </div>
-  </div>
-</div>
+  </div><!-- /bg-white card -->
+  </div><!-- /max-w-5xl -->
+</div><!-- /flex-1 -->
