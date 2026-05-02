@@ -169,6 +169,27 @@ namespace CleanArchitecture.Application.Services
             return repos;
         }
 
+        // ✅ GET COMMUNITY REPOSITORIES
+        public async Task<IEnumerable<RepositoryListDto>> GetCommunityRepositoriesAsync(Guid communityId)
+        {
+            var repos = await _dbContext.Repositories
+                .Where(r => r.CommunityId == communityId && r.DeletedAt == null)
+                .Select(r => new RepositoryListDto
+                {
+                    Id = r.Id,
+                    Name = r.Name,
+                    Description = r.Description,
+                    Visibility = r.Visibility,
+                    Color = r.Color,
+                    CreatedAt = r.Created,
+                    NoteCount = r.Notes.Count(n => n.DeletedAt == null),
+                    MemberCount = r.Members.Count()
+                })
+                .ToListAsync();
+
+            return repos;
+        }
+
         // ✅ UPDATE (OWNER + ADMIN)
         public async Task<bool> UpdateRepositoryAsync(
             Guid repositoryId,

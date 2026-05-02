@@ -756,17 +756,19 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
                     b.Property<string>("RuleDescription")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("RuleName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CommunityId");
 
-                    b.ToTable("CommunityRule");
+                    b.ToTable("CommunityRule", (string)null);
                 });
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Communities.CommunityTag", b =>
@@ -1833,6 +1835,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .HasMaxLength(7)
                         .HasColumnType("character varying(7)");
 
+                    b.Property<Guid?>("CommunityId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("timestamp with time zone");
 
@@ -1864,6 +1869,8 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CommunityId");
 
                     b.HasIndex("OwnerId");
 
@@ -2991,11 +2998,18 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Repositories.Repository", b =>
                 {
+                    b.HasOne("CleanArchitecture.Core.Entities.Communities.Community", "Community")
+                        .WithMany()
+                        .HasForeignKey("CommunityId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "Owner")
                         .WithMany()
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Community");
 
                     b.Navigation("Owner");
                 });

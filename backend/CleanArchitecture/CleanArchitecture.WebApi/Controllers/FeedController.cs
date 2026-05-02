@@ -72,4 +72,19 @@ public class FeedController : ControllerBase
         var result = await _feedService.GetForYouFeedAsync(page, pageSize);
         return Ok(result);
     }
+
+    /// <summary>
+    /// Kullanıcının üye olduğu toplulukların içeriklerini döner.
+    /// Topluluk paylaşımları ve topluluk repolarındaki notlar dahil edilir.
+    /// </summary>
+    /// <param name="page">Sayfa numarası, 1'den başlar.</param>
+    /// <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>
+    [HttpGet("community")]
+    public async Task<IActionResult> GetCommunityFeed(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var result = await _feedService.GetCommunityFeedAsync(page, pageSize);
+        return Ok(result);
+    }
 }

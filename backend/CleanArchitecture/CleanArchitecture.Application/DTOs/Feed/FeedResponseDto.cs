@@ -11,6 +11,7 @@ namespace CleanArchitecture.Core.DTOs.Feed;
 public class FeedResponseDto
 {
     public List<FeedNoteDto> Items { get; set; } = new();
+    public List<FeedPostDto> Posts { get; set; } = new();
 
     /// <summary>
     /// Bir sonraki sayfayı çekmek için kullanılacak opaque cursor.

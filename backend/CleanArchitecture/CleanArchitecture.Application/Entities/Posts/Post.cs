@@ -4,6 +4,7 @@ using CleanArchitecture.Core.Entities.Auth;
 using CleanArchitecture.Core.Entities.Common;
 using CleanArchitecture.Core.Entities.Communities;
 using CleanArchitecture.Core.Entities.Notes;
+using CleanArchitecture.Core.Entities.Polls;
 using CleanArchitecture.Core.Enums;
 
 namespace CleanArchitecture.Core.Entities.Posts;
@@ -41,6 +42,8 @@ public class Post : AuditableEntity, ISoftDeletable
 
     public Note? LinkedNote { get; set; }
 
+    public Poll? Poll { get; set; }
+    
     public ICollection<PostComment> Comments { get; set; }
         = new List<PostComment>();
 }

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.DTOs.Feed;
 using CleanArchitecture.Core.DTOs.Payment;
+using CleanArchitecture.Core.Entities.Posts;
 using CleanArchitecture.Core.Enums;
 using CleanArchitecture.Core.Interfaces.Feed;
 using CleanArchitecture.Core.Wrappers;
@@ -53,7 +54,7 @@ public class FeedService : IFeedService
         }
 
         // 2. Cursor'u parse et
-        (DateTime? afterCreatedAt, Guid? afterId) = ParseCursor(cursor);
+        (DateTime? afterCreatedAt, Guid? afterId, int postPage) = ParseCursor(cursor);
 
         // 3. Feed query
         //    Sıralama: CreatedAt DESC, Id DESC (tie-breaker — UUID v1mc sıraya yakın ama garanti değil)
@@ -161,17 +162,28 @@ public class FeedService : IFeedService
             Pricing = n.IsPaid ? n.Pricing : null,
         }).ToList();
 
-        // 7. NextCursor oluştur (son elemanın createdAt + id'si)
+        // 7. Takip edilen kullanıcıların paylaşımlarını çek (offset-based, postPage cursor'a gömülü)
+        var postsQuery = _db.Posts
+            .Where(p => followingIds.Contains(p.UserId) && p.DeletedAt == null)
+            .OrderByDescending(p => p.Created)
+            .ThenByDescending(p => p.Id)
+            .Skip((postPage - 1) * pageSize)
+            .Take(pageSize);
+
+        var posts = await FetchPostDtosAsync(postsQuery, userId);
+
+        // 8. NextCursor oluştur (son notun createdAt + id + bir sonraki post sayfası)
         string? nextCursor = null;
         if (hasMore && pageItemCount > 0)
         {
             var last = pageItems[^1];
-            nextCursor = BuildCursor(last.CreatedAt, last.Id);
+            nextCursor = BuildCursor(last.CreatedAt, last.Id, postPage + 1);
         }
 
         return new Response<FeedResponseDto>(new FeedResponseDto
         {
             Items = items,
+            Posts = posts,
             NextCursor = nextCursor
         });
     }
@@ -206,11 +218,9 @@ public class FeedService : IFeedService
                 n.Visibility == VisibilityType.Public);
 
         // Zaman penceresi — null ise tüm zamanlar
-        if (withinDays.HasValue)
-        {
-            var cutoff = DateTime.UtcNow.AddDays(-withinDays.Value);
-            baseQuery = baseQuery.Where(n => n.Created >= cutoff);
-        }
+        var cutoff = withinDays.HasValue ? DateTime.UtcNow.AddDays(-withinDays.Value) : (DateTime?)null;
+        if (cutoff.HasValue)
+            baseQuery = baseQuery.Where(n => n.Created >= cutoff.Value);
 
         // Minimum beğeni / görüntüleme filtreleri
         // EF bunları SQL'e correlated subquery olarak çevirir:
@@ -315,9 +325,26 @@ public class FeedService : IFeedService
             Pricing          = n.IsPaid ? n.Pricing : null,
         }).ToList();
 
+        // Trending postları çek
+        var postBaseQuery = _db.Posts.Where(p => p.DeletedAt == null);
+        if (cutoff.HasValue)
+            postBaseQuery = postBaseQuery.Where(p => p.Created >= cutoff.Value);
+
+        var orderedPostQuery = sortBy switch
+        {
+            FeedSortBy.MostLiked  => postBaseQuery.OrderByDescending(p => p.LikeCount).ThenByDescending(p => p.Created),
+            FeedSortBy.MostViewed => postBaseQuery.OrderByDescending(p => p.ViewCount).ThenByDescending(p => p.Created),
+            _                     => postBaseQuery.OrderByDescending(p => p.LikeCount * 2 + p.ViewCount).ThenByDescending(p => p.Created)
+        };
+
+        var posts = await FetchPostDtosAsync(
+            orderedPostQuery.Skip((page - 1) * pageSize).Take(pageSize),
+            userId);
+
         return new Response<TrendingFeedResponseDto>(new TrendingFeedResponseDto
         {
             Items      = items,
+            Posts      = posts,
             TotalCount = totalCount,
             Page       = page,
             PageSize   = pageSize
@@ -524,9 +551,190 @@ public class FeedService : IFeedService
             })
             .ToList();
 
+        // For You postları: üye olunan topluluklar + takip edilen kullanıcılar
+        var forYouFollowingIds = await _db.Follows
+            .Where(f => f.FollowerId == userId && f.Status == FollowStatus.Following)
+            .Select(f => f.FollowingId)
+            .ToListAsync();
+
+        var forYouCommunityIds = await _db.CommunityMembers
+            .Where(cm => cm.UserId == userId && !cm.IsBanned)
+            .Select(cm => cm.CommunityId)
+            .ToListAsync();
+
+        List<FeedPostDto> posts;
+        if (forYouFollowingIds.Count > 0 || forYouCommunityIds.Count > 0)
+        {
+            var postQuery = _db.Posts
+                .Where(p => p.DeletedAt == null && (
+                    forYouFollowingIds.Contains(p.UserId) ||
+                    (p.CommunityId.HasValue && forYouCommunityIds.Contains(p.CommunityId.Value))
+                ))
+                .OrderByDescending(p => p.LikeCount * 2 + p.ViewCount)
+                .ThenByDescending(p => p.Created)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize);
+
+            posts = await FetchPostDtosAsync(postQuery, userId);
+        }
+        else
+        {
+            // Fallback: son 30 günün popüler postları
+            var fallbackCutoff = DateTime.UtcNow.AddDays(-30);
+            var fallbackPostQuery = _db.Posts
+                .Where(p => p.DeletedAt == null && p.Created >= fallbackCutoff)
+                .OrderByDescending(p => p.LikeCount * 2 + p.ViewCount)
+                .ThenByDescending(p => p.Created)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize);
+
+            posts = await FetchPostDtosAsync(fallbackPostQuery, userId);
+        }
+
         return new Response<TrendingFeedResponseDto>(new TrendingFeedResponseDto
         {
             Items      = items,
+            Posts      = posts,
+            TotalCount = totalCount,
+            Page       = page,
+            PageSize   = pageSize
+        });
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //  COMMUNITY FEED
+    // ─────────────────────────────────────────────────────────────────────────
+
+    public async Task<Response<TrendingFeedResponseDto>> GetCommunityFeedAsync(
+        int page = 1,
+        int pageSize = 20)
+    {
+        pageSize = Math.Clamp(pageSize, 1, 50);
+        page = Math.Max(page, 1);
+
+        var userId = _userContext.UserId;
+
+        var communityIds = await _db.CommunityMembers
+            .Where(cm => cm.UserId == userId && !cm.IsBanned)
+            .Select(cm => cm.CommunityId)
+            .ToListAsync();
+
+        if (communityIds.Count == 0)
+        {
+            return new Response<TrendingFeedResponseDto>(new TrendingFeedResponseDto
+            {
+                Page = page, PageSize = pageSize
+            });
+        }
+
+        // Topluluk repolarındaki notlar
+        var communityRepoIds = await _db.Repositories
+            .Where(r => r.CommunityId != null && communityIds.Contains(r.CommunityId.Value) && r.DeletedAt == null)
+            .Select(r => r.Id)
+            .ToListAsync();
+
+        var noteBaseQuery = _db.Notes
+            .Where(n =>
+                n.DeletedAt == null &&
+                n.Visibility == VisibilityType.Public &&
+                n.RepositoryId != null &&
+                communityRepoIds.Contains(n.RepositoryId.Value));
+
+        var totalCount = await noteBaseQuery.CountAsync();
+
+        var rawNotes = await noteBaseQuery
+            .OrderByDescending(n => n.Created)
+            .ThenByDescending(n => n.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(n => new
+            {
+                n.Id,
+                n.Title,
+                n.Description,
+                n.FileUrl,
+                n.FileType,
+                n.Visibility,
+                n.RepositoryId,
+                RepositoryName   = n.Repository != null ? n.Repository.Name : null,
+                n.CreatorId,
+                CreatorName      = n.Creator.Name + " " + n.Creator.Surname,
+                CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
+                CreatedAt        = n.Created,
+                LikeCount        = n.Likes.Count(),
+                ViewCount        = n.Views.Count(),
+                CommentCount     = n.Comments.Count(c => c.DeletedAt == null),
+                IsLikedByMe      = n.Likes.Any(l => l.UserId == userId),
+                IsPaid = _db.ResourcePricings.Any(p =>
+                    p.ResourceType == PaidResourceType.Note &&
+                    p.ResourceId == n.Id &&
+                    p.IsActive),
+                HasAccess = _db.PaidResourceAccesses.Any(a =>
+                    a.UserId == userId &&
+                    a.ResourceType == PaidResourceType.Note &&
+                    a.ResourceId == n.Id &&
+                    a.Status != PaidAccessStatus.Refunded),
+                Pricing = _db.ResourcePricings
+                    .Where(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive)
+                    .Select(p => new ResourcePricingDto
+                    {
+                        Id           = p.Id,
+                        ResourceType = p.ResourceType,
+                        ResourceId   = p.ResourceId,
+                        UnitAmount   = p.UnitAmount,
+                        Currency     = p.Currency,
+                        IsActive     = p.IsActive
+                    })
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
+
+        var creatorIds  = rawNotes.Select(n => n.CreatorId).Distinct().ToList();
+        var usernameMap = await (
+            from appUser in _db.AppUsers
+            join identity in _db.Users on appUser.IdentityId equals identity.Id
+            where creatorIds.Contains(appUser.Id)
+            select new { appUser.Id, identity.UserName }
+        ).ToDictionaryAsync(x => x.Id, x => x.UserName);
+
+        var items = rawNotes.Select(n => new FeedNoteDto
+        {
+            Id               = n.Id,
+            Title            = n.Title,
+            Description      = n.Description,
+            FileUrl          = n.FileUrl,
+            FileType         = n.FileType,
+            Visibility       = n.Visibility.ToString(),
+            RepositoryId     = n.RepositoryId,
+            RepositoryName   = n.RepositoryName,
+            CreatorId        = n.CreatorId,
+            CreatorName      = n.CreatorName?.Trim(),
+            CreatorUsername  = usernameMap.TryGetValue(n.CreatorId, out var uname) ? uname : null,
+            CreatorAvatarUrl = n.CreatorAvatarUrl,
+            CreatedAt        = n.CreatedAt,
+            LikeCount        = n.LikeCount,
+            ViewCount        = n.ViewCount,
+            CommentCount     = n.CommentCount,
+            IsLikedByMe      = n.IsLikedByMe,
+            IsPaid           = n.IsPaid,
+            HasAccess        = !n.IsPaid || n.HasAccess,
+            Pricing          = n.IsPaid ? n.Pricing : null,
+        }).ToList();
+
+        // Topluluk postları
+        var postsQuery = _db.Posts
+            .Where(p => p.CommunityId.HasValue && communityIds.Contains(p.CommunityId.Value) && p.DeletedAt == null)
+            .OrderByDescending(p => p.Created)
+            .ThenByDescending(p => p.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize);
+
+        var posts = await FetchPostDtosAsync(postsQuery, userId);
+
+        return new Response<TrendingFeedResponseDto>(new TrendingFeedResponseDto
+        {
+            Items      = items,
+            Posts      = posts,
             TotalCount = totalCount,
             Page       = page,
             PageSize   = pageSize
@@ -538,39 +746,109 @@ public class FeedService : IFeedService
     // ─────────────────────────────────────────────────────────────────────────
 
 
-    /// <summary>
-    /// Cursor formatı: Base64( "yyyy-MM-ddTHH:mm:ss.fffffffZ|guid" )
-    /// </summary>
-    private static string BuildCursor(DateTime createdAt, Guid id)
+    // ─────────────────────────────────────────────────────────────────────────
+    //  POST HELPER
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private async Task<List<FeedPostDto>> FetchPostDtosAsync(IQueryable<Post> query, Guid userId)
     {
-        var raw = $"{createdAt.ToUniversalTime():O}|{id}";
+        var rawPosts = await query
+            .Select(p => new
+            {
+                p.Id,
+                p.Title,
+                p.Content,
+                p.ImageUrl,
+                PostType         = (int)p.PostType,
+                p.IsPinned,
+                CreatedAt        = p.Created,
+                p.LikeCount,
+                p.CommentCount,
+                p.ViewCount,
+                IsLikedByMe      = _db.PostLikes.Any(l => l.PostId == p.Id && l.UserId == userId),
+                AuthorId         = p.UserId,
+                AuthorName       = p.User.Name + " " + p.User.Surname,
+                AuthorAvatarUrl  = p.User.Profile != null ? p.User.Profile.AvatarUrl : null,
+                p.CommunityId,
+                CommunityName    = p.Community != null ? p.Community.Name : null,
+                p.LinkedNoteId,
+                LinkedNoteTitle  = p.LinkedNote != null ? p.LinkedNote.Title : null,
+            })
+            .ToListAsync();
+
+        if (rawPosts.Count == 0) return new List<FeedPostDto>();
+
+        var authorIds   = rawPosts.Select(p => p.AuthorId).Distinct().ToList();
+        var usernameMap = await (
+            from appUser in _db.AppUsers
+            join identity in _db.Users on appUser.IdentityId equals identity.Id
+            where authorIds.Contains(appUser.Id)
+            select new { appUser.Id, identity.UserName }
+        ).ToDictionaryAsync(x => x.Id, x => x.UserName);
+
+        return rawPosts.Select(p => new FeedPostDto
+        {
+            Id              = p.Id,
+            Title           = p.Title,
+            Content         = p.Content,
+            ImageUrl        = p.ImageUrl,
+            PostType        = p.PostType,
+            IsPinned        = p.IsPinned,
+            CreatedAt       = p.CreatedAt,
+            LikeCount       = p.LikeCount,
+            CommentCount    = p.CommentCount,
+            ViewCount       = p.ViewCount,
+            IsLikedByMe     = p.IsLikedByMe,
+            AuthorId        = p.AuthorId,
+            AuthorName      = p.AuthorName?.Trim(),
+            AuthorUsername  = usernameMap.TryGetValue(p.AuthorId, out var uname) ? uname : null,
+            AuthorAvatarUrl = p.AuthorAvatarUrl,
+            CommunityId     = p.CommunityId,
+            CommunityName   = p.CommunityName,
+            LinkedNoteId    = p.LinkedNoteId,
+            LinkedNoteTitle = p.LinkedNoteTitle,
+        }).ToList();
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //  CURSOR HELPERS
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Cursor formatı: Base64( "yyyy-MM-ddTHH:mm:ss.fffffffZ|guid|postPage" )
+    /// </summary>
+    private static string BuildCursor(DateTime createdAt, Guid id, int postPage)
+    {
+        var raw = $"{createdAt.ToUniversalTime():O}|{id}|{postPage}";
         return Convert.ToBase64String(Encoding.UTF8.GetBytes(raw));
     }
 
-    private static (DateTime? createdAt, Guid? id) ParseCursor(string? cursor)
+    private static (DateTime? createdAt, Guid? id, int postPage) ParseCursor(string? cursor)
     {
         if (string.IsNullOrWhiteSpace(cursor))
-            return (null, null);
+            return (null, null, 1);
 
         try
         {
-            var raw = Encoding.UTF8.GetString(Convert.FromBase64String(cursor));
+            var raw   = Encoding.UTF8.GetString(Convert.FromBase64String(cursor));
             var parts = raw.Split('|');
-            if (parts.Length != 2)
-                return (null, null);
+            if (parts.Length < 2) return (null, null, 1);
 
             if (!DateTime.TryParse(parts[0], null,
                     System.Globalization.DateTimeStyles.RoundtripKind, out var dt))
-                return (null, null);
+                return (null, null, 1);
 
             if (!Guid.TryParse(parts[1], out var guid))
-                return (null, null);
+                return (null, null, 1);
 
-            return (dt, guid);
+            var postPage = 1;
+            if (parts.Length >= 3) int.TryParse(parts[2], out postPage);
+
+            return (dt, guid, Math.Max(postPage, 1));
         }
         catch
         {
-            return (null, null);
+            return (null, null, 1);
         }
     }
 }

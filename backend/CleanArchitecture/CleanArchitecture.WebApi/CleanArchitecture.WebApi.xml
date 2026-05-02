@@ -4,6 +4,12 @@
         <name>CleanArchitecture.WebApi</name>
     </assembly>
     <members>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Activity.ActivityController.GetRecent(System.Int32)">
+            <summary>Oturum açmış kullanıcının son aktivitelerini döner.</summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Activity.ActivityController.GetUserActivity(System.Guid,System.Int32)">
+            <summary>Belirli bir kullanıcının son aktivitelerini döner (profil sayfası için).</summary>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.Create(CleanArchitecture.Core.DTOs.Community.CreateCommunityRequest)">
             <summary>
             Create a Community and become owner.
@@ -111,6 +117,14 @@
             "For You" feed: kullanıcının geçmiş beğenilerine dayalı kişisel öneriler.
             Tag benzerliği, sevilen creator'lar ve co-liker sinyalleri birleştirilerek skorlanır.
             Hiç beğeni yoksa son 30 günün trending notlarına fallback yapar.
+            </summary>
+            <param name="page">Sayfa numarası, 1'den başlar.</param>
+            <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.FeedController.GetCommunityFeed(System.Int32,System.Int32)">
+            <summary>
+            Kullanıcının üye olduğu toplulukların içeriklerini döner.
+            Topluluk paylaşımları ve topluluk repolarındaki notlar dahil edilir.
             </summary>
             <param name="page">Sayfa numarası, 1'den başlar.</param>
             <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>

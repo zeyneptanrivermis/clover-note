@@ -8,6 +8,7 @@ namespace CleanArchitecture.Core.DTOs.Feed;
 public class TrendingFeedResponseDto
 {
     public List<FeedNoteDto> Items { get; set; } = new();
+    public List<FeedPostDto> Posts { get; set; } = new();
 
     /// <summary>Toplam eşleşen not sayısı (UI'da "X sonuç" göstermek için).</summary>
     public int TotalCount { get; set; }

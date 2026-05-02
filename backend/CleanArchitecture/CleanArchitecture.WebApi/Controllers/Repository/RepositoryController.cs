@@ -91,6 +91,14 @@ public class RepositoryController : ControllerBase
         return Ok(new { message = "Repository başarıyla silindi." });
     }
     
+    // GET api/repositories/community/{communityId}
+    [HttpGet("community/{communityId:guid}")]
+    public async Task<IActionResult> GetCommunityRepositories(Guid communityId)
+    {
+        var repos = await _repositoryService.GetCommunityRepositoriesAsync(communityId);
+        return Ok(repos);
+    }
+
     [HttpPost("{repositoryId:guid}/notes/{noteId:guid}")]
     public async Task<IActionResult> AddNote(Guid repositoryId, Guid noteId)
     {

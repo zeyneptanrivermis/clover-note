@@ -36,4 +36,12 @@ public interface IFeedService
     Task<Response<TrendingFeedResponseDto>> GetForYouFeedAsync(
         int page = 1,
         int pageSize = 20);
+
+    /// <summary>
+    /// Kullanıcının üye olduğu toplulukların içeriklerini döner.
+    /// Topluluk paylaşımları ve topluluk repolarındaki notlar dahil edilir.
+    /// </summary>
+    Task<Response<TrendingFeedResponseDto>> GetCommunityFeedAsync(
+        int page = 1,
+        int pageSize = 20);
 }

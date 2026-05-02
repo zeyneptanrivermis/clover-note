@@ -144,6 +144,15 @@ public class NotesController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("community/{communityId}")]
+    public async Task<IActionResult> GetCommunityNotes(Guid communityId)
+    {
+        var result = await _noteService.GetCommunityNotesAsync(communityId);
+        if (!result.Succeeded)
+            return BadRequest(result);
+        return Ok(result);
+    }
+
     [HttpGet("search")]
     public async Task<IActionResult> Search([FromQuery] string query, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
     {

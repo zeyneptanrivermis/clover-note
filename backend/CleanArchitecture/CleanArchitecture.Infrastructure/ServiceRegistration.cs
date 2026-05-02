@@ -28,6 +28,8 @@ using CleanArchitecture.Infrastructure.Services.DirectMessages;
 using CleanArchitecture.Infrastructure.Services.Note;
 using CleanArchitecture.Application.Services;
 using CleanArchitecture.Infrastructure.Services.Contribution;
+using CleanArchitecture.Core.Interfaces.Activity;
+using CleanArchitecture.Infrastructure.Services.Activity;
 using System;
 using System.Text;
 
@@ -153,6 +155,7 @@ namespace CleanArchitecture.Infrastructure
             services.AddScoped<INoteBookmarkService, NoteBookmarkService>();
             services.AddScoped<ICollectionService, CollectionService>();
             services.AddScoped<IContributionService, ContributionService>();
+            services.AddScoped<IActivityService, ActivityService>();
             services.AddHostedService<CommunityStoryCleanupService>();
 
             #region Repositories

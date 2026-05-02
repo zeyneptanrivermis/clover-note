@@ -14,6 +14,7 @@ namespace CleanArchitecture.Core.Interfaces.Service
 
         Task<IEnumerable<RepositoryListDto>> GetUserRepositoriesAsync();
         Task<IEnumerable<RepositoryListDto>> GetOtherUserRepositoriesAsync(Guid userId);
+        Task<IEnumerable<RepositoryListDto>> GetCommunityRepositoriesAsync(Guid communityId);
 
         Task<bool> UpdateRepositoryAsync(Guid repositoryId, string name, string? description, VisibilityType visibility, string? color);
 

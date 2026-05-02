@@ -22,7 +22,14 @@ public class RepositoryConfiguration : IEntityTypeConfiguration<Repository>
             .WithMany()
             .HasForeignKey(x => x.OwnerId)
             .OnDelete(DeleteBehavior.Restrict);
-    
+
+        builder
+            .HasOne(x => x.Community)
+            .WithMany()
+            .HasForeignKey(x => x.CommunityId)
+            .OnDelete(DeleteBehavior.SetNull)
+            .IsRequired(false);
+
         builder
             .HasMany(x => x.Notes)
             .WithOne(n => n.Repository)

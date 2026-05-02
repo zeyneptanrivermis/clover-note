@@ -751,6 +751,59 @@ public class NoteService : INoteService
         return new Response<List<NoteListDto>>(notes);
     }
 
+    public async Task<Response<List<NoteListDto>>> GetCommunityNotesAsync(Guid communityId)
+    {
+        var userId = _userContext.UserId;
+
+        var isMember = await _dbContext.CommunityMembers
+            .AnyAsync(m => m.CommunityId == communityId && m.UserId == userId && !m.IsBanned);
+
+        if (!isMember)
+            return new Response<List<NoteListDto>>("Bu topluluğun üyesi değilsiniz.");
+
+        var communityRepoIds = await _dbContext.Repositories
+            .Where(r => r.CommunityId == communityId && r.DeletedAt == null)
+            .Select(r => r.Id)
+            .ToListAsync();
+
+        if (!communityRepoIds.Any())
+            return new Response<List<NoteListDto>>(new List<NoteListDto>());
+
+        var notes = await _dbContext.Notes
+            .Where(n => n.RepositoryId != null
+                        && communityRepoIds.Contains(n.RepositoryId.Value)
+                        && n.DeletedAt == null)
+            .Include(n => n.Repository)
+            .Include(n => n.Creator)
+                .ThenInclude(u => u.Profile)
+            .OrderByDescending(n => n.Created)
+            .Select(n => new NoteListDto
+            {
+                Id = n.Id,
+                Title = n.Title,
+                Description = n.Description,
+                FileUrl = n.FileUrl,
+                FileType = n.FileType,
+                Visibility = n.Visibility.ToString(),
+                RepositoryId = n.RepositoryId,
+                RepositoryName = n.Repository != null ? n.Repository.Name : null,
+                CreatorId = n.CreatorId,
+                CreatorName = $"{n.Creator.Name} {n.Creator.Surname}".Trim(),
+                CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
+                CreatedAt = n.Created,
+                Tags = new List<string>(),
+                LikeCount = n.Likes.Count,
+                ViewCount = n.Views.Count,
+                CommentCount = n.Comments.Count(c => c.DeletedAt == null),
+                IsLikedByMe = n.Likes.Any(l => l.UserId == userId),
+                IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
+                HasAccess = n.CreatorId == userId || _dbContext.PaidResourceAccesses.Any(a => a.UserId == userId && a.ResourceType == PaidResourceType.Note && a.ResourceId == n.Id && a.Status != PaidAccessStatus.Refunded),
+            })
+            .ToListAsync();
+
+        return new Response<List<NoteListDto>>(notes);
+    }
+
     public async Task<Response<List<NoteListDto>>> GetLikedNotesAsync()
     {
         var userId = _userContext.UserId;
