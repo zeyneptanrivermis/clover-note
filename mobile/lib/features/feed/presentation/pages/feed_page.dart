@@ -4,6 +4,8 @@ import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/feed/presentation/providers/feed_provider.dart';
 import 'package:mobile/features/notes/data/models/note_list_item.dart';
 import 'package:mobile/features/notes/presentation/pages/note_detail_page.dart';
+import 'package:mobile/features/posts/domain/entities/post_entity.dart';
+import 'package:mobile/features/posts/presentation/widgets/post_card.dart';
 import 'package:mobile/shared/ui/domain/note/filter_chip_list.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
@@ -22,6 +24,7 @@ class _FeedPageState extends ConsumerState<FeedPage> {
   static const _feedTypes = {
     'Sizin İçin': FeedType.forYou,
     'Takip Ettiklerim': FeedType.following,
+    'Topluluklar': FeedType.community,
     'Popüler': FeedType.trending,
   };
 
@@ -45,10 +48,6 @@ class _FeedPageState extends ConsumerState<FeedPage> {
   }
 
   void _onFilterSelected(String val) {
-    if (val == 'Topluluklar') {
-      MainWrapper.globalKey.currentState?.switchToTab(3);
-      return;
-    }
     final type = _feedTypes[val];
     if (type != null) {
       ref.read(feedProvider.notifier).loadFeed(type);
@@ -111,7 +110,7 @@ class _FeedPageState extends ConsumerState<FeedPage> {
                 ),
               ),
             )
-          else if (feed.notes.isEmpty)
+          else if (feed.items.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.only(top: 60),
@@ -129,7 +128,7 @@ class _FeedPageState extends ConsumerState<FeedPage> {
             SliverList(
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
-                  if (index == feed.notes.length) {
+                  if (index == feed.items.length) {
                     return feed.isLoadingMore
                         ? const Padding(
                             padding: EdgeInsets.symmetric(vertical: 24),
@@ -137,9 +136,19 @@ class _FeedPageState extends ConsumerState<FeedPage> {
                           )
                         : const SizedBox(height: 120);
                   }
-                  return _NoteFeedCard(note: feed.notes[index]);
+                  
+                  final item = feed.items[index];
+                  if (item is NoteListItem) {
+                    return _NoteFeedCard(note: item);
+                  } else if (item is PostEntity) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: PostCard(post: item, isDark: isDark),
+                    );
+                  }
+                  return const SizedBox.shrink();
                 },
-                childCount: feed.notes.length + 1,
+                childCount: feed.items.length + 1,
               ),
             ),
         ],
@@ -150,9 +159,11 @@ class _FeedPageState extends ConsumerState<FeedPage> {
   String _emptyMessage(FeedType type) {
     switch (type) {
       case FeedType.following:
-        return 'Takip ettiğin kullanıcıların notu yok.';
+        return 'Takip ettiğin kullanıcıların paylaşımı yok.';
       case FeedType.trending:
-        return 'Şu an trend not bulunmuyor.';
+        return 'Şu an popüler içerik bulunmuyor.';
+      case FeedType.community:
+        return 'Katıldığın topluluklarda henüz içerik yok.';
       case FeedType.forYou:
         return 'Henüz öneri yok.';
     }

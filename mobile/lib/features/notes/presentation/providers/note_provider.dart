@@ -7,6 +7,7 @@ import '../../domain/entities/note_entity.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../../domain/usecases/get_notes_usecase.dart';
 import '../../domain/usecases/get_note_by_id_usecase.dart';
+import '../../domain/usecases/get_community_notes_usecase.dart';
 import '../../domain/usecases/create_note_usecase.dart';
 import '../../domain/usecases/update_note_usecase.dart';
 import '../../domain/models/create_note_request.dart';
@@ -38,6 +39,21 @@ final createNoteUseCaseProvider = Provider<CreateNoteUseCase>((ref) {
 
 final updateNoteUseCaseProvider = Provider<UpdateNoteUseCase>((ref) {
   return UpdateNoteUseCase(ref.read(noteRepositoryProvider));
+});
+
+final getCommunityNotesUseCaseProvider = Provider<GetCommunityNotesUseCase>((ref) {
+  return GetCommunityNotesUseCase(ref.read(noteRepositoryProvider));
+});
+
+// Community-specific notes: autoDispose + family — isolated state per communityId
+final communityNotesFamilyProvider =
+    FutureProvider.autoDispose.family<List<NoteEntity>, String>((ref, communityId) async {
+  final useCase = ref.read(getCommunityNotesUseCaseProvider);
+  final result = await useCase(communityId);
+  return result.fold(
+    (f) => throw Exception(f.message),
+    (notes) => notes,
+  );
 });
 
 // ─── State Management ───

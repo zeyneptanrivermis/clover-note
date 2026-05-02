@@ -15,6 +15,7 @@ class CommunityEntity extends Equatable {
   final String ownerName;
   final bool isJoined;
   final int? userRole; // 1=Member, 2=Moderator, 3=Admin, 4=Owner
+  final DateTime? createdAt;
 
   const CommunityEntity({
     required this.id,
@@ -31,6 +32,7 @@ class CommunityEntity extends Equatable {
     required this.ownerName,
     required this.isJoined,
     this.userRole,
+    this.createdAt,
   });
 
   @override
@@ -49,5 +51,6 @@ class CommunityEntity extends Equatable {
         ownerName,
         isJoined,
         userRole,
+        createdAt,
       ];
 }

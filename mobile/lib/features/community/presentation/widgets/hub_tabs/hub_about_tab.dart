@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../../providers/community_provider.dart';
 import '../../pages/community_members_page.dart';
+import 'package:intl/intl.dart';
 
 class HubAboutTab extends ConsumerWidget {
   final bool isDark;
@@ -44,7 +45,7 @@ class HubAboutTab extends ConsumerWidget {
               child: _buildStatCard(
                 Icons.calendar_today,
                 'OLUŞTURULMA',
-                'Eylül 2023',
+                _formatCreatedAt(community.createdAt),
               ),
             ),
             const SizedBox(width: 12),
@@ -53,7 +54,11 @@ class HubAboutTab extends ConsumerWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildStatCard(Icons.trending_up, 'AKTİVİTE', 'Yüksek'),
+              child: _buildStatCard(
+                Icons.trending_up,
+                'AKTİVİTE',
+                _activityLevel(community.memberCount),
+              ),
             ),
           ],
         ),
@@ -61,7 +66,7 @@ class HubAboutTab extends ConsumerWidget {
 
         _buildSectionTitle('Topluluk Kuralları', theme),
         const SizedBox(height: 12),
-        _buildRulesCard(),
+        _buildRulesCard(state.rules, state.rulesLoading),
         const SizedBox(height: 24),
 
         Row(
@@ -98,7 +103,7 @@ class HubAboutTab extends ConsumerWidget {
           childAspectRatio: 2.2,
           children: [
              if (state.members.isNotEmpty)
-              ...state.members.take(3).map((m) => _buildModeratorCard(
+              ...state.members.where((m) => m.role >= 2).take(3).map((m) => _buildModeratorCard(
                 m.userName,
                 m.role == 4 ? 'Sahip' : (m.role == 3 ? 'Admin' : (m.role == 2 ? 'Mod' : 'Üye')),
                 m.avatarUrl ?? '',
@@ -109,6 +114,18 @@ class HubAboutTab extends ConsumerWidget {
         const SizedBox(height: 100),
       ],
     );
+  }
+
+  String _formatCreatedAt(DateTime? date) {
+    if (date == null) return '-';
+    return DateFormat('MMM yyyy', 'tr').format(date);
+  }
+
+  String _activityLevel(int memberCount) {
+    if (memberCount >= 1000) return 'Çok Yüksek';
+    if (memberCount >= 100) return 'Yüksek';
+    if (memberCount >= 10) return 'Orta';
+    return 'Düşük';
   }
 
   Widget _buildSectionTitle(String title, ThemeData theme) {
@@ -182,45 +199,59 @@ class HubAboutTab extends ConsumerWidget {
     );
   }
 
-  Widget _buildRulesCard() {
+  Widget _buildRulesCard(List rules, bool loading) {
+    if (loading) {
+      return const Center(child: Padding(
+        padding: EdgeInsets.all(24),
+        child: CircularProgressIndicator(color: AppColors.brandPrimary),
+      ));
+    }
+
+    if (rules.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : AppColors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.rule_outlined, color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle, size: 20),
+            const SizedBox(width: 12),
+            Text(
+              'Henüz kural eklenmemiş.',
+              style: TextStyle(color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle, fontSize: 14),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurface : AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-        ),
+        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
       ),
       child: Column(
-        children: [
-          _buildRuleRow(
-            '1',
-            'Akademik Dürüstlük',
-            'Paylaşılan notlarda orijinal yazarlara daima atıfta bulunun.',
-          ),
-          _buildRuleRow(
-            '2',
-            'Saygılı Tartışma',
-            'Teorileri saygılı bir şekilde tartışın. Kişisel saldırılara yer vermeyin.',
-          ),
-          _buildRuleRow(
-            '3',
-            'Yalnızca İlgili İçerik',
-            'Gönderiler akademi veya üniversite hayatı ile ilgili olmalıdır.',
-          ),
-        ],
+        children: List.generate(rules.length, (i) {
+          final rule = rules[i];
+          final isLast = i == rules.length - 1;
+          return _buildRuleRow('${i + 1}', rule.ruleName, rule.ruleDescription, isLast: isLast);
+        }),
       ),
     );
   }
 
-  Widget _buildRuleRow(String index, String title, String body) {
+  Widget _buildRuleRow(String index, String title, String body, {bool isLast = false}) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
             color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-            width: index == '3' ? 0 : 1,
+            width: isLast ? 0 : 1,
           ),
         ),
       ),
@@ -231,20 +262,18 @@ class HubAboutTab extends ConsumerWidget {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.lightPrimary.withOpacity(0.1)
-                  : const Color(0xFFF1F5FF),
+              color: isDark ? AppColors.brandPrimary.withOpacity(0.15) : AppColors.brandPrimarySoft,
               shape: BoxShape.circle,
             ),
             child: Center(
-                child: Text(
-                  index,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.lightPrimary,
-                  ),
+              child: Text(
+                index,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.brandPrimary,
                 ),
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -265,9 +294,7 @@ class HubAboutTab extends ConsumerWidget {
                   body,
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark
-                        ? AppColors.darkSubtle
-                        : AppColors.lightSubtle,
+                    color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
                   ),
                 ),
               ],

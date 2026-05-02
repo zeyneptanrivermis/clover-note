@@ -5,6 +5,7 @@ import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../domain/entities/community_entity.dart';
 import '../providers/community_provider.dart';
+import '../../domain/usecases/update_community_rules_usecase.dart';
 import 'community_members_page.dart';
 
 class CommunityManagementPage extends ConsumerStatefulWidget {
@@ -30,6 +31,10 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
   late int _selectedVisibility;
   bool _isSaving = false;
 
+  // Rules state
+  final List<_RuleEntry> _rules = [];
+  bool _rulesSaving = false;
+
   static const _visibilityLabels = ['Public', 'Private', 'Shared'];
 
   @override
@@ -38,12 +43,30 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
     _nameController = TextEditingController(text: widget.community.name);
     _descController = TextEditingController(text: widget.community.description);
     _selectedVisibility = _visibilityIndex(widget.community.visibility);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadRules());
+  }
+
+  void _loadRules() {
+    final existing = ref.read(communityProvider).rules;
+    setState(() {
+      _rules.clear();
+      for (final r in existing) {
+        _rules.add(_RuleEntry(
+          nameCtrl: TextEditingController(text: r.ruleName),
+          descCtrl: TextEditingController(text: r.ruleDescription),
+        ));
+      }
+    });
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _descController.dispose();
+    for (final r in _rules) {
+      r.nameCtrl.dispose();
+      r.descCtrl.dispose();
+    }
     super.dispose();
   }
 
@@ -105,14 +128,16 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: CustomTabSwitcher(
-              tabs: const ['Üyeler', 'Ayarlar'],
+              tabs: const ['Üyeler', 'Ayarlar', 'Kurallar'],
               onTabChanged: (index) => setState(() => _currentTabIndex = index),
             ),
           ),
           const SizedBox(height: 24),
           Expanded(child: _currentTabIndex == 0
               ? _buildMembersTab(isDark)
-              : _buildSettingsTab(isDark)),
+              : _currentTabIndex == 1
+                  ? _buildSettingsTab(isDark)
+                  : _buildRulesTab(isDark)),
         ],
       ),
     );
@@ -235,8 +260,140 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
     );
   }
 
+  Widget _buildRulesTab(bool isDark) {
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      children: [
+        _sectionHeader('TOPLULUK KURALLARI (maks. 5)', isDark),
+        ..._rules.asMap().entries.map((e) => _buildRuleCard(e.key, e.value, isDark)),
+        if (_rules.length < 5)
+          GestureDetector(
+            onTap: () => setState(() => _rules.add(_RuleEntry(
+              nameCtrl: TextEditingController(),
+              descCtrl: TextEditingController(),
+            ))),
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: AppColors.brandPrimary.withOpacity(0.3),
+                  style: BorderStyle.solid,
+                ),
+                color: AppColors.brandPrimary.withOpacity(0.05),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.add_circle_outline, color: AppColors.brandPrimary, size: 18),
+                  SizedBox(width: 8),
+                  Text('Kural Ekle', style: TextStyle(color: AppColors.brandPrimary, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 24),
+        _rulesSaving
+            ? const Center(child: CircularProgressIndicator(color: AppColors.brandPrimary))
+            : ElevatedButton(
+                onPressed: _saveRules,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.brandPrimary,
+                  foregroundColor: AppColors.white,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  elevation: 0,
+                ),
+                child: Text('Kuralları Kaydet', style: GoogleFonts.lexend(fontWeight: FontWeight.bold)),
+              ),
+        const SizedBox(height: 32),
+      ],
+    );
+  }
+
+  Widget _buildRuleCard(int index, _RuleEntry entry, bool isDark) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.white.withOpacity(0.04) : AppColors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? AppColors.white.withOpacity(0.06) : AppColors.black.withOpacity(0.06),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: AppColors.brandPrimary.withOpacity(0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(
+                    '${index + 1}',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.brandPrimary),
+                  ),
+                ),
+              ),
+              const Spacer(),
+              GestureDetector(
+                onTap: () => setState(() {
+                  entry.nameCtrl.dispose();
+                  entry.descCtrl.dispose();
+                  _rules.removeAt(index);
+                }),
+                child: Icon(Icons.close, size: 18, color: isDark ? AppColors.white38 : AppColors.black38),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _inputField('Kural başlığı', entry.nameCtrl, isDark),
+          const SizedBox(height: 8),
+          _inputField('Açıklama', entry.descCtrl, isDark, maxLines: 2),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _saveRules() async {
+    for (final r in _rules) {
+      if (r.nameCtrl.text.trim().length < 3) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Kural başlığı en az 3 karakter olmalı.')),
+        );
+        return;
+      }
+      if (r.descCtrl.text.trim().length < 10) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Açıklama en az 10 karakter olmalı.')),
+        );
+        return;
+      }
+    }
+    setState(() => _rulesSaving = true);
+    final requests = _rules.map((r) => UpdateCommunityRuleRequest(
+      ruleName: r.nameCtrl.text.trim(),
+      ruleDescription: r.descCtrl.text.trim(),
+    )).toList();
+    final success = await ref.read(communityProvider.notifier).updateRules(widget.communityId, requests);
+    if (!mounted) return;
+    setState(() => _rulesSaving = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(success ? 'Kurallar güncellendi.' : 'Güncelleme başarısız.'),
+      backgroundColor: success ? Colors.green : Colors.redAccent,
+    ));
+  }
+
   Widget _visibilityTile(int index, String label, bool isDark) {
     final selected = _selectedVisibility == index;
+
     return GestureDetector(
       onTap: () => setState(() => _selectedVisibility = index),
       child: Container(
@@ -285,4 +442,10 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
       ),
     );
   }
+}
+
+class _RuleEntry {
+  final TextEditingController nameCtrl;
+  final TextEditingController descCtrl;
+  _RuleEntry({required this.nameCtrl, required this.descCtrl});
 }

@@ -26,6 +26,9 @@ import '../../domain/usecases/unban_member_usecase.dart';
 import '../../domain/usecases/upload_image_usecase.dart';
 import '../../domain/usecases/update_community_story_usecase.dart';
 import '../../domain/usecases/update_community_usecase.dart';
+import '../../domain/entities/community_rule_entity.dart';
+import '../../domain/usecases/get_community_rules_usecase.dart';
+import '../../domain/usecases/update_community_rules_usecase.dart';
 
 // ─── Dependency Injection ───
 
@@ -115,6 +118,14 @@ final updateCommunityUseCaseProvider = Provider<UpdateCommunityUseCase>((ref) {
   return UpdateCommunityUseCase(ref.read(communityRepositoryProvider));
 });
 
+final getCommunityRulesUseCaseProvider = Provider<GetCommunityRulesUseCase>((ref) {
+  return GetCommunityRulesUseCase(ref.read(communityRepositoryProvider));
+});
+
+final updateCommunityRulesUseCaseProvider = Provider<UpdateCommunityRulesUseCase>((ref) {
+  return UpdateCommunityRulesUseCase(ref.read(communityRepositoryProvider));
+});
+
 // ─── State ───
 
 class CommunityState {
@@ -125,6 +136,8 @@ class CommunityState {
   final CommunityEntity? selectedCommunity;
   final List<CommunityMemberEntity> members;
   final List<CommunityInvitationEntity> invitations;
+  final List<CommunityRuleEntity> rules;
+  final bool rulesLoading;
 
   const CommunityState({
     this.isLoading = false,
@@ -134,6 +147,8 @@ class CommunityState {
     this.selectedCommunity,
     this.members = const [],
     this.invitations = const [],
+    this.rules = const [],
+    this.rulesLoading = false,
   });
 
   CommunityState copyWith({
@@ -144,6 +159,8 @@ class CommunityState {
     CommunityEntity? selectedCommunity,
     List<CommunityMemberEntity>? members,
     List<CommunityInvitationEntity>? invitations,
+    List<CommunityRuleEntity>? rules,
+    bool? rulesLoading,
     bool clearError = false,
     bool clearActionError = false,
   }) {
@@ -155,6 +172,8 @@ class CommunityState {
       selectedCommunity: selectedCommunity ?? this.selectedCommunity,
       members: members ?? this.members,
       invitations: invitations ?? this.invitations,
+      rules: rules ?? this.rules,
+      rulesLoading: rulesLoading ?? this.rulesLoading,
     );
   }
 }
@@ -181,6 +200,8 @@ class CommunityNotifier extends StateNotifier<CommunityState> {
   final UploadImageUseCase _uploadImage;
   final UpdateCommunityStoryUseCase _updateCommunityStory;
   final UpdateCommunityUseCase _updateCommunity;
+  final GetCommunityRulesUseCase _getCommunityRules;
+  final UpdateCommunityRulesUseCase _updateCommunityRules;
 
   CommunityNotifier({
     required GetCommunitiesUseCase getCommunities,
@@ -202,7 +223,11 @@ class CommunityNotifier extends StateNotifier<CommunityState> {
     required UploadImageUseCase uploadImage,
     required UpdateCommunityStoryUseCase updateCommunityStory,
     required UpdateCommunityUseCase updateCommunity,
-  })  : _uploadImage = uploadImage,
+    required GetCommunityRulesUseCase getCommunityRules,
+    required UpdateCommunityRulesUseCase updateCommunityRules,
+  })  : _getCommunityRules = getCommunityRules,
+        _updateCommunityRules = updateCommunityRules,
+        _uploadImage = uploadImage,
         _updateCommunityStory = updateCommunityStory,
         _updateCommunity = updateCommunity,
         _getCommunities = getCommunities,
@@ -563,6 +588,36 @@ class CommunityNotifier extends StateNotifier<CommunityState> {
     );
   }
 
+  // ── Rules ──
+
+  Future<void> fetchRules(String communityId) async {
+    state = state.copyWith(rulesLoading: true);
+    final result = await _getCommunityRules(communityId);
+    result.fold(
+      (failure) => state = state.copyWith(rulesLoading: false, actionError: failure.message),
+      (rules) => state = state.copyWith(rulesLoading: false, rules: rules),
+    );
+  }
+
+  Future<bool> updateRules(String communityId, List<UpdateCommunityRuleRequest> rules) async {
+    state = state.copyWith(rulesLoading: true);
+    final result = await _updateCommunityRules(UpdateCommunityRulesParams(
+      communityId: communityId,
+      rules: rules,
+    ));
+    return result.fold(
+      (failure) {
+        state = state.copyWith(rulesLoading: false, actionError: failure.message);
+        return false;
+      },
+      (success) {
+        if (success) fetchRules(communityId);
+        state = state.copyWith(rulesLoading: false);
+        return success;
+      },
+    );
+  }
+
   void clearErrors() => state = state.copyWith(clearError: true, clearActionError: true);
 }
 
@@ -589,5 +644,7 @@ final communityProvider = StateNotifierProvider<CommunityNotifier, CommunityStat
     uploadImage: ref.read(uploadImageUseCaseProvider),
     updateCommunityStory: ref.read(updateCommunityStoryUseCaseProvider),
     updateCommunity: ref.read(updateCommunityUseCaseProvider),
+    getCommunityRules: ref.read(getCommunityRulesUseCaseProvider),
+    updateCommunityRules: ref.read(updateCommunityRulesUseCaseProvider),
   );
 });

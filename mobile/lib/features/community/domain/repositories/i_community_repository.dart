@@ -3,6 +3,7 @@ import '../../../../core/error/failures.dart';
 import '../entities/community_entity.dart';
 import '../entities/community_member_entity.dart';
 import '../entities/community_invitation_entity.dart';
+import '../entities/community_rule_entity.dart';
 
 abstract class ICommunityRepository {
   // Communities
@@ -42,6 +43,13 @@ abstract class ICommunityRepository {
   Future<Either<Failure, bool>> declineInvitation(String invitationId);
   Future<Either<Failure, List<CommunityInvitationEntity>>> getMyInvitations();
   Future<Either<Failure, bool>> cancelInvitation(String invitationId);
+
+  // Rules
+  Future<Either<Failure, List<CommunityRuleEntity>>> getCommunityRules(String communityId);
+  Future<Either<Failure, bool>> updateCommunityRules({
+    required String communityId,
+    required List<Map<String, String>> rules,
+  });
 
   // Members
   Future<Either<Failure, List<CommunityMemberEntity>>> getCommunityMembers(String communityId);

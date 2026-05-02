@@ -5,6 +5,7 @@ import '../../../../core/network/api/api_endpoints.dart';
 import '../models/community_model.dart';
 import '../models/community_member_model.dart';
 import '../models/community_invitation_model.dart';
+import '../models/community_rule_model.dart';
 
 abstract class CommunityRemoteDataSource {
   Future<List<CommunityModel>> getAllCommunities();
@@ -56,6 +57,8 @@ abstract class CommunityRemoteDataSource {
   });
   Future<bool> unbanMember(String communityId, String userId);
   Future<bool> updateCommunityStory(String communityId, String storyUrl);
+  Future<List<CommunityRuleModel>> getCommunityRules(String communityId);
+  Future<bool> updateCommunityRules(String communityId, List<Map<String, String>> rules);
 }
 
 class CommunityRemoteDataSourceImpl implements CommunityRemoteDataSource {
@@ -255,6 +258,26 @@ class CommunityRemoteDataSourceImpl implements CommunityRemoteDataSource {
       ApiEndpoints.communityStory(communityId),
       data: '"$storyUrl"',
       options: Options(contentType: 'application/json'),
+    );
+    return response.statusCode == 200;
+  }
+
+  @override
+  Future<List<CommunityRuleModel>> getCommunityRules(String communityId) async {
+    final response = await _dio.get(ApiEndpoints.communityRules(communityId));
+    final raw = _unwrap(response);
+    final list = raw is List ? raw : [];
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map((e) => CommunityRuleModel.fromJson(e))
+        .toList();
+  }
+
+  @override
+  Future<bool> updateCommunityRules(String communityId, List<Map<String, String>> rules) async {
+    final response = await _dio.put(
+      ApiEndpoints.communityRules(communityId),
+      data: {'rules': rules},
     );
     return response.statusCode == 200;
   }

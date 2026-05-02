@@ -62,6 +62,9 @@ class _CreateNewsPageState extends ConsumerState<CreateNewsPage> {
           );
       if (!mounted) return;
       if (post != null) {
+        if (_selectedCommunityId != null) {
+          ref.invalidate(communityPostsFamilyProvider(_selectedCommunityId!));
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Haber yayınlandı!'),
@@ -120,7 +123,7 @@ class _CreateNewsPageState extends ConsumerState<CreateNewsPage> {
                 hint: 'Paylaşılacak topluluğu seçin',
                 value: _selectedCommunityId,
                 items: joinedCommunities
-                  .where((c) => c.userRole != null && c.userRole! >= 3)
+                  .where((c) => c.userRole != null && c.userRole! >= 1)
                   .map((c) => HubSelectItem(
                     value: c.id as String?,
                     label: c.name as String,

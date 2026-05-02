@@ -11,6 +11,7 @@ import '../../domain/models/create_repository_request.dart';
 import '../../domain/models/update_repository_request.dart';
 import '../../domain/models/create_invitation_request.dart';
 import '../../domain/usecases/get_repositories_usecase.dart';
+import '../../domain/usecases/get_community_repositories_usecase.dart';
 import '../../domain/usecases/get_repository_usecase.dart';
 import '../../domain/usecases/create_repository_usecase.dart';
 import '../../domain/usecases/update_repository_usecase.dart';
@@ -40,6 +41,21 @@ final repositoryRepositoryProvider = Provider<IRepositoryRepository>((ref) {
 
 final getRepositoriesUseCaseProvider = Provider<GetRepositoriesUseCase>((ref) {
   return GetRepositoriesUseCase(ref.read(repositoryRepositoryProvider));
+});
+
+final getCommunityRepositoriesUseCaseProvider =
+    Provider<GetCommunityRepositoriesUseCase>((ref) {
+  return GetCommunityRepositoriesUseCase(ref.read(repositoryRepositoryProvider));
+});
+
+final communityRepositoriesFamilyProvider =
+    FutureProvider.autoDispose.family<List<RepositoryEntity>, String>((ref, communityId) async {
+  final useCase = ref.read(getCommunityRepositoriesUseCaseProvider);
+  final result = await useCase(communityId);
+  return result.fold(
+    (f) => throw Exception(f.message),
+    (repos) => repos,
+  );
 });
 
 final getRepositoryUseCaseProvider = Provider<GetRepositoryUseCase>((ref) {

@@ -55,12 +55,17 @@ class _FilterChipListState extends State<FilterChipList> {
         margin: const EdgeInsets.symmetric(horizontal: 24),
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.black : AppColors.n900,
+          color: isDark ? AppColors.black : AppColors.white,
           borderRadius: BorderRadius.circular(32),
+          border: isDark 
+              ? null 
+              : Border.all(color: AppColors.n100, width: 1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              blurRadius: 12,
+              color: isDark 
+                  ? Colors.black.withOpacity(0.3) 
+                  : Colors.black.withOpacity(0.05),
+              blurRadius: 15,
               offset: const Offset(0, 4),
             ),
           ],
@@ -90,9 +95,18 @@ class _FilterChipListState extends State<FilterChipList> {
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? (isDark ? AppColors.darkMatte : AppColors.n0)
+                        ? (isDark ? AppColors.darkMatte : AppColors.white)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(24),
+                    boxShadow: (isSelected && !isDark)
+                        ? [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            )
+                          ]
+                        : null,
                   ),
                   child: Row(
                     children: [
@@ -102,7 +116,7 @@ class _FilterChipListState extends State<FilterChipList> {
                           size: 18,
                           color: isSelected
                               ? (isDark ? AppColors.n0 : AppColors.brandPrimary)
-                              : AppColors.n400,
+                              : (isDark ? AppColors.n500 : AppColors.n400),
                         ),
                       if (isSelected) ...[
                         if (icon != null) const SizedBox(width: 8),

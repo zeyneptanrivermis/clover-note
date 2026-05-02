@@ -47,6 +47,7 @@ class _CommunityHubPageState extends ConsumerState<CommunityHubPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(communityProvider.notifier).fetchCommunityDetail(widget.communityId);
       ref.read(communityProvider.notifier).fetchMembers(widget.communityId);
+      ref.read(communityProvider.notifier).fetchRules(widget.communityId);
     });
   }
 
@@ -512,9 +513,9 @@ class _CommunityHubPageState extends ConsumerState<CommunityHubPage>
           controller: _tabController,
           children: [
             HubAboutTab(isDark: isDark),
-            HubNotesTab(isDark: isDark),
+            HubNotesTab(isDark: isDark, communityId: widget.communityId),
             HubRepositoriesTab(isDark: isDark, communityId: widget.communityId),
-            HubFeedTab(isDark: isDark),
+            HubFeedTab(isDark: isDark, communityId: widget.communityId),
           ],
         ),
       ),

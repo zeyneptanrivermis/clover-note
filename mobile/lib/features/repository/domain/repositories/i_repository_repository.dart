@@ -11,6 +11,7 @@ abstract class IRepositoryRepository {
   // Repositories
   Future<Either<Failure, List<RepositoryEntity>>> getRepositories();
   Future<Either<Failure, List<RepositoryEntity>>> getUserRepositories(String userId);
+  Future<Either<Failure, List<RepositoryEntity>>> getCommunityRepositories(String communityId);
   Future<Either<Failure, RepositoryEntity>> getRepository(String repositoryId);
   Future<Either<Failure, RepositoryEntity>> createRepository(CreateRepositoryRequest request);
   Future<Either<Failure, bool>> updateRepository(String repositoryId, UpdateRepositoryRequest request);

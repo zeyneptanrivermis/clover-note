@@ -16,9 +16,15 @@ class CommunityModel extends CommunityEntity {
     required super.ownerName,
     required super.isJoined,
     super.userRole,
+    super.createdAt,
   });
 
   factory CommunityModel.fromJson(Map<String, dynamic> json) {
+    DateTime? createdAt;
+    final rawDate = json['createdAt'] as String?;
+    if (rawDate != null) {
+      createdAt = DateTime.tryParse(rawDate);
+    }
     return CommunityModel(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -34,6 +40,7 @@ class CommunityModel extends CommunityEntity {
       ownerName: json['ownerName'] as String? ?? '',
       isJoined: json['isJoined'] as bool? ?? false,
       userRole: json['userRole'] as int?,
+      createdAt: createdAt,
     );
   }
 
@@ -52,5 +59,6 @@ class CommunityModel extends CommunityEntity {
         'ownerName': ownerName,
         'isJoined': isJoined,
         'userRole': userRole,
+        'createdAt': createdAt?.toIso8601String(),
       };
 }

@@ -1,95 +1,80 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile/core/models/activity_model.dart';
 import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/core/services/activity_service.dart';
+import 'package:mobile/features/profile/presentation/providers/activity_provider.dart';
 
-class ActivityTab extends StatefulWidget {
+class ActivityTab extends ConsumerWidget {
   final bool isDark;
+  /// Başka birinin profili görüntüleniyorsa dolu olur; null ise kendi profilimiz.
+  final String? userId;
 
-  const ActivityTab({super.key, required this.isDark});
-
-  @override
-  State<ActivityTab> createState() => _ActivityTabState();
-}
-
-class _ActivityTabState extends State<ActivityTab>
-    with AutomaticKeepAliveClientMixin {
-  final ActivityService _activityService = ActivityService();
+  const ActivityTab({super.key, required this.isDark, this.userId});
 
   @override
-  bool get wantKeepAlive => true;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = userId != null
+        ? userActivityProvider(userId!)
+        : myActivityProvider;
 
-  @override
-  void initState() {
-    super.initState();
-    _activityService.addListener(_handleUpdate);
+    final async = ref.watch(provider);
+
+    return async.when(
+      loading: () => const Center(child: CircularProgressIndicator(color: AppColors.brandPrimary)),
+      error: (_, __) => _buildEmpty(),
+      data: (activities) => activities.isEmpty
+          ? _buildEmpty()
+          : _buildTimeline(activities),
+    );
   }
 
-  @override
-  void dispose() {
-    _activityService.removeListener(_handleUpdate);
-    super.dispose();
-  }
-
-  void _handleUpdate() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    final activities = _activityService.activities;
-
+  Widget _buildTimeline(List<ActivityModel> activities) {
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-      child: Column(
+      child: Stack(
         children: [
-          if (activities.isEmpty)
-            _buildEmptyState()
-          else
-            Stack(
-              children: [
-                Positioned(
-                  left: 19,
-                  top: 24,
-                  bottom: 24,
-                  child: Container(
-                    width: 2,
-                    color: widget.isDark
-                        ? AppColors.white.withOpacity(0.05)
-                        : AppColors.lightSurface,
-                  ),
-                ),
-                Column(
-                  children: List.generate(activities.length, (index) {
-                    final activity = activities[index];
-                    return _buildTimelineItem(
-                      icon: activity.icon,
-                      iconColor: activity.iconColor,
-                      bgColor: activity.bgColor,
-                      title: activity.title,
-                      subtitle: activity.subtitle,
-                      time: activity.time,
-                      isLast: index == activities.length - 1,
-                    );
-                  }),
-                ),
-              ],
+          Positioned(
+            left: 19,
+            top: 24,
+            bottom: 24,
+            child: Container(
+              width: 2,
+              color: isDark
+                  ? AppColors.white.withOpacity(0.05)
+                  : AppColors.lightSurface,
             ),
+          ),
+          Column(
+            children: List.generate(activities.length, (index) {
+              final a = activities[index];
+              return _buildTimelineItem(
+                icon: a.icon,
+                iconColor: a.iconColor,
+                bgColor: a.bgColor,
+                title: a.title,
+                subtitle: a.subtitle,
+                time: a.time,
+                isLast: index == activities.length - 1,
+              );
+            }),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmpty() {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
+      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 18),
       child: Column(
         children: [
           Icon(
             Icons.history_toggle_off_rounded,
             size: 64,
-            color: widget.isDark ? AppColors.darkSubtle.withOpacity(0.3) : AppColors.lightSubtle.withOpacity(0.3),
+            color: isDark
+                ? AppColors.darkSubtle.withOpacity(0.3)
+                : AppColors.lightSubtle.withOpacity(0.3),
           ),
           const SizedBox(height: 16),
           Text(
@@ -97,7 +82,9 @@ class _ActivityTabState extends State<ActivityTab>
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: widget.isDark ? AppColors.white.withOpacity(0.5) : AppColors.lightHeading.withOpacity(0.5),
+              color: isDark
+                  ? AppColors.white.withOpacity(0.5)
+                  : AppColors.lightHeading.withOpacity(0.5),
             ),
           ),
           const SizedBox(height: 8),
@@ -106,7 +93,7 @@ class _ActivityTabState extends State<ActivityTab>
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
-              color: widget.isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+              color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
             ),
           ),
         ],
@@ -132,7 +119,7 @@ class _ActivityTabState extends State<ActivityTab>
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: widget.isDark ? iconColor.withOpacity(0.1) : bgColor,
+              color: isDark ? iconColor.withOpacity(0.1) : bgColor,
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.white, width: 2),
               boxShadow: [
@@ -156,7 +143,7 @@ class _ActivityTabState extends State<ActivityTab>
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: widget.isDark ? AppColors.white : AppColors.lightHeading,
+                    color: isDark ? AppColors.white : AppColors.lightHeading,
                   ),
                 ),
                 Text(
@@ -164,7 +151,7 @@ class _ActivityTabState extends State<ActivityTab>
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: widget.isDark ? AppColors.lightSubtle : const Color(0xFF475569),
+                    color: isDark ? AppColors.lightSubtle : const Color(0xFF475569),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -185,12 +172,3 @@ class _ActivityTabState extends State<ActivityTab>
     );
   }
 }
-
-
-
-
-
-
-
-
-
