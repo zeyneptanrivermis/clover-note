@@ -1,0 +1,94 @@
+import { Component, OnInit } from '@angular/core';
+import { NotificationService, NotificationDto } from '../../core/services/notification.service';
+
+@Component({
+  selector: 'app-notifications',
+  templateUrl: './notifications.component.html',
+  standalone: false
+})
+export class NotificationsComponent implements OnInit {
+  notifications: NotificationDto[] = [];
+  isLoading = false;
+  isMarkingAll = false;
+  page = 1;
+  hasMore = false;
+  loadingMore = false;
+
+  constructor(private notificationService: NotificationService) {}
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.isLoading = true;
+    this.page = 1;
+    this.notificationService.getNotifications(1, 30).subscribe({
+      next: (res) => {
+        this.notifications = res.data ?? [];
+        this.hasMore = this.notifications.length >= 30;
+        this.isLoading = false;
+      },
+      error: () => { this.isLoading = false; }
+    });
+  }
+
+  loadMore(): void {
+    if (this.loadingMore || !this.hasMore) return;
+    this.loadingMore = true;
+    this.page++;
+    this.notificationService.getNotifications(this.page, 30).subscribe({
+      next: (res) => {
+        const items = res.data ?? [];
+        this.notifications = [...this.notifications, ...items];
+        this.hasMore = items.length >= 30;
+        this.loadingMore = false;
+      },
+      error: () => { this.loadingMore = false; }
+    });
+  }
+
+  markRead(n: NotificationDto): void {
+    if (n.isRead) return;
+    this.notificationService.markAsRead(n.id).subscribe({
+      next: () => { n.isRead = true; }
+    });
+  }
+
+  markAllRead(): void {
+    if (this.isMarkingAll) return;
+    this.isMarkingAll = true;
+    this.notificationService.markAllAsRead().subscribe({
+      next: () => {
+        this.notifications.forEach(n => n.isRead = true);
+        this.isMarkingAll = false;
+      },
+      error: () => { this.isMarkingAll = false; }
+    });
+  }
+
+  get unreadCount(): number {
+    return this.notifications.filter(n => !n.isRead).length;
+  }
+
+  formatDate(dateStr: string): string {
+    const d = new Date(dateStr);
+    const diff = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  getTypeIcon(type?: string): string {
+    switch (type?.toLowerCase()) {
+      case 'like': return 'heart';
+      case 'comment': return 'chat';
+      case 'follow': return 'person';
+      case 'message': return 'message';
+      case 'mention': return 'at';
+      default: return 'bell';
+    }
+  }
+}
