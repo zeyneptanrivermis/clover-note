@@ -109,7 +109,7 @@
             <!-- Notification list -->
             <div *ngIf="!isLoadingNotifications && notifications.length > 0">
               <div *ngFor="let notification of notifications"
-                (click)="markNotificationAsRead(notification.id)"
+                (click)="navigateFromDropdown(notification)"
                 [class]="'flex gap-3 px-4 py-3.5 hover:bg-slate-50 cursor-pointer transition-colors border-b border-slate-50 last:border-0 relative' + (!notification.isRead ? ' bg-green-50' : '')">
 
                 <!-- Unread indicator bar -->

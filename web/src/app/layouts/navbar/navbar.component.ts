@@ -248,6 +248,24 @@ export class NavbarComponent implements OnInit {
     }
   }
 
+  navigateFromDropdown(notification: NotificationDto): void {
+    this.showNotifications = false;
+    if (!notification.isRead) {
+      notification.isRead = true;
+      this.notificationService.markAsRead(notification.id).subscribe();
+    }
+    const id = notification.referenceId;
+    if (!id) return;
+    switch (notification.referenceType) {
+      case 'Post':         this.router.navigate(['/feed/post', id]); break;
+      case 'Note':         this.router.navigate(['/notes', id]); break;
+      case 'Community':    this.router.navigate(['/community', id]); break;
+      case 'User':         this.router.navigate(['/profile', id]); break;
+      case 'Conversation': this.router.navigate(['/messages'], { queryParams: { conversationId: id } }); break;
+      case 'RepositoryInvitation': this.router.navigate(['/repository/invitations']); break;
+    }
+  }
+
   markAllAsRead(): void {
     this.notificationService.markAllAsRead().subscribe({
       next: () => { this.notifications.forEach(n => n.isRead = true); }

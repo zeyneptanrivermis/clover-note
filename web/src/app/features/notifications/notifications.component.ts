@@ -62,7 +62,7 @@ export class NotificationsComponent implements OnInit {
       case 'Community':    this.router.navigate(['/community', id]); break;
       case 'User':         this.router.navigate(['/profile', id]); break;
       case 'Conversation': this.router.navigate(['/messages'], { queryParams: { conversationId: id } }); break;
-      case 'RepositoryInvitation': this.router.navigate(['/repository']); break;
+      case 'RepositoryInvitation': this.router.navigate(['/repository/invitations']); break;
     }
   }
 
