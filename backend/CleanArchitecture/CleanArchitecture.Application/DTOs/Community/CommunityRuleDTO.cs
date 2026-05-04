@@ -25,7 +25,7 @@ namespace CleanArchitecture.Core.DTOs.Community
         public string RuleName { get; set; } = null!;
         
         [Required(ErrorMessage = "Kural açıklaması zorunludur")]
-        [StringLength(500, MinimumLength = 10, ErrorMessage = "Kural açıklaması 10-500 karakter arası olmalıdır")]
+        [StringLength(500, MinimumLength = 3, ErrorMessage = "Kural açıklaması 3-500 karakter arası olmalıdır")]
         public string RuleDescription { get; set; } = null!;
     }
 }
