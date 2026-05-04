@@ -101,8 +101,39 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     });
   }
 
+  get flatComments(): { comment: PostCommentDto; depth: number }[] {
+    const result: { comment: PostCommentDto; depth: number }[] = [];
+    const flatten = (list: PostCommentDto[], depth: number) => {
+      for (const c of list) {
+        result.push({ comment: c, depth });
+        if (c.replies?.length) flatten(c.replies, depth + 1);
+      }
+    };
+    flatten(this.comments, 0);
+    return result;
+  }
+
+  private findInTree(id: string, list: PostCommentDto[]): PostCommentDto | null {
+    for (const c of list) {
+      if (c.id === id) return c;
+      const found = this.findInTree(id, c.replies || []);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  private removeFromTree(id: string, list: PostCommentDto[]): boolean {
+    const idx = list.findIndex(c => c.id === id);
+    if (idx !== -1) { list.splice(idx, 1); return true; }
+    for (const c of list) {
+      if (this.removeFromTree(id, c.replies || [])) return true;
+    }
+    return false;
+  }
+
   setReplyTo(comment: PostCommentDto | null): void {
     this.replyTo = comment;
+    if (comment) setTimeout(() => document.querySelector('textarea')?.focus(), 50);
   }
 
   submitComment(): void {
@@ -114,7 +145,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     }).pipe(takeUntil(this.destroy$)).subscribe({
       next: comment => {
         if (this.replyTo) {
-          const parent = this.comments.find(c => c.id === this.replyTo!.id);
+          const parent = this.findInTree(this.replyTo.id, this.comments);
           if (parent) parent.replies = [...(parent.replies || []), comment];
         } else {
           this.comments = [...this.comments, comment];
@@ -128,15 +159,11 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-  deleteComment(commentId: string, parentId?: string): void {
+  deleteComment(commentId: string): void {
     this.postService.deleteComment(commentId).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
-        if (parentId) {
-          const parent = this.comments.find(c => c.id === parentId);
-          if (parent) parent.replies = parent.replies.filter(r => r.id !== commentId);
-        } else {
-          this.comments = this.comments.filter(c => c.id !== commentId);
-        }
+        this.removeFromTree(commentId, this.comments);
+        this.comments = [...this.comments];
         if (this.post) this.post.commentCount--;
       }
     });

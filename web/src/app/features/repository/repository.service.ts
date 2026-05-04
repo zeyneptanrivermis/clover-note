@@ -26,6 +26,16 @@ export class RepositoryService {
     };
   }
 
+  private getJsonHeaders() {
+    const token = this.authService.getToken();
+    return {
+      headers: new HttpHeaders({
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      })
+    };
+  }
+
   // =========================
   // 🔹 REPOSITORIES
   // =========================
@@ -153,7 +163,7 @@ export class RepositoryService {
     return this.http.put(
       `${this.baseUrl}/${repoId}/members/${userId}/role`,
       data,
-      this.getHeaders()
+      this.getJsonHeaders()
     );
   }
 

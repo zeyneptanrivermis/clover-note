@@ -47,7 +47,7 @@
     <!-- Notifications list -->
     <div *ngIf="!isLoading && notifications.length > 0" class="space-y-1">
       <div *ngFor="let n of notifications"
-        (click)="markRead(n)"
+        (click)="navigate(n)"
         class="group relative bg-white rounded-2xl border transition-all cursor-pointer"
         [ngClass]="n.isRead ? 'border-slate-100 hover:border-slate-200 hover:shadow-sm' : 'border-green-100 bg-green-50/30 hover:border-green-200 hover:shadow-sm'">
 

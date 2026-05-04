@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 import { NotificationService, NotificationDto } from '../../core/services/notification.service';
 
@@ -15,7 +16,7 @@ export class NotificationsComponent implements OnInit {
   hasMore = false;
   loadingMore = false;
 
-  constructor(private notificationService: NotificationService) {}
+  constructor(private notificationService: NotificationService, private router: Router) {}
 
   ngOnInit(): void {
     this.load();
@@ -28,7 +29,7 @@ export class NotificationsComponent implements OnInit {
       finalize(() => { this.isLoading = false; })
     ).subscribe({
       next: (res) => {
-        this.notifications = res?.data ?? [];
+        this.notifications = res?.data?.items ?? [];
         this.hasMore = this.notifications.length >= 30;
       }
     });
@@ -42,11 +43,27 @@ export class NotificationsComponent implements OnInit {
       finalize(() => { this.loadingMore = false; })
     ).subscribe({
       next: (res) => {
-        const items = res?.data ?? [];
+        const items = res?.data?.items ?? [];
         this.notifications = [...this.notifications, ...items];
         this.hasMore = items.length >= 30;
       }
     });
+  }
+
+  navigate(n: NotificationDto): void {
+    if (!n.isRead) {
+      this.notificationService.markAsRead(n.id).subscribe({ next: () => { n.isRead = true; } });
+    }
+    const id = n.referenceId;
+    if (!id) return;
+    switch (n.referenceType) {
+      case 'Post':         this.router.navigate(['/feed/post', id]); break;
+      case 'Note':         this.router.navigate(['/notes', id]); break;
+      case 'Community':    this.router.navigate(['/community', id]); break;
+      case 'User':         this.router.navigate(['/profile', id]); break;
+      case 'Conversation': this.router.navigate(['/messages'], { queryParams: { conversationId: id } }); break;
+      case 'RepositoryInvitation': this.router.navigate(['/repository']); break;
+    }
   }
 
   markRead(n: NotificationDto): void {

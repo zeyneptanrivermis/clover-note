@@ -218,7 +218,7 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
 
   updateMemberRole(userId: string, newRole: number) {
     if (!this.repo) return;
-    this.repoService.updateMemberRole(this.repo.id, userId, { role: newRole }).subscribe({
+    this.repoService.updateMemberRole(this.repo.id, userId, { newRole }).subscribe({
       next: () => {
         this.loadMembers(this.repo.id);
       }
