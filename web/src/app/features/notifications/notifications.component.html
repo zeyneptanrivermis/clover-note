@@ -48,8 +48,8 @@
     <div *ngIf="!isLoading && notifications.length > 0" class="space-y-1">
       <div *ngFor="let n of notifications"
         (click)="navigate(n)"
-        class="group relative bg-white rounded-2xl border transition-all cursor-pointer"
-        [ngClass]="n.isRead ? 'border-slate-100 hover:border-slate-200 hover:shadow-sm' : 'border-green-100 bg-green-50/30 hover:border-green-200 hover:shadow-sm'">
+        class="group relative bg-white dark:bg-slate-800 rounded-2xl border transition-all cursor-pointer"
+        [ngClass]="n.isRead ? 'border-slate-100 dark:border-slate-700 hover:border-slate-200 dark:hover:border-slate-600 hover:shadow-sm' : 'border-green-100 dark:border-green-900 bg-green-50/30 dark:bg-green-900/10 hover:border-green-200 dark:hover:border-green-800 hover:shadow-sm'">
 
         <!-- Unread dot -->
         <div *ngIf="!n.isRead"
@@ -69,17 +69,17 @@
           </div>
 
           <div class="flex-1 min-w-0">
-            <p *ngIf="n.title" class="text-sm font-bold text-slate-800 leading-snug">{{ n.title }}</p>
-            <p class="text-sm leading-snug" [ngClass]="n.title ? 'text-slate-500 mt-0.5' : 'font-medium text-slate-800'">{{ n.message }}</p>
-            <p class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1.5">
-              <span *ngIf="n.actorName" class="font-semibold text-slate-500">{{ n.actorName }}</span>
+            <p *ngIf="n.title" class="text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug">{{ n.title }}</p>
+            <p class="text-sm leading-snug" [ngClass]="n.title ? 'text-slate-500 dark:text-slate-400 mt-0.5' : 'font-medium text-slate-800 dark:text-slate-100'">{{ n.message }}</p>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1.5 flex items-center gap-1.5">
+              <span *ngIf="n.actorName" class="font-semibold text-slate-500 dark:text-slate-400">{{ n.actorName }}</span>
               <span *ngIf="n.actorName">·</span>
               {{ formatDate(n.createdAt) }}
             </p>
           </div>
 
           <span *ngIf="!n.isRead"
-            class="flex-shrink-0 px-2 py-0.5 text-[9px] font-bold bg-green-100 text-green-700 rounded-full uppercase tracking-wide self-start mt-0.5">
+            class="flex-shrink-0 px-2 py-0.5 text-[9px] font-bold bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 rounded-full uppercase tracking-wide self-start mt-0.5">
             New
           </span>
         </div>
