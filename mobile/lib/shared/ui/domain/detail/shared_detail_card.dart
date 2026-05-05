@@ -12,6 +12,7 @@ class SharedDetailCard extends StatelessWidget {
   final bool isOwner;
   final int likeCount;
   final int commentCount;
+  final int viewCount;
   final bool isLiked;
   final bool isSaved;
   final VoidCallback? onLike;
@@ -35,6 +36,7 @@ class SharedDetailCard extends StatelessWidget {
     this.isOwner = false,
     this.likeCount = 0,
     this.commentCount = 0,
+    this.viewCount = 0,
     this.isLiked = false,
     this.isSaved = false,
     this.onLike,
@@ -213,28 +215,45 @@ class SharedDetailCard extends StatelessWidget {
                   onTap: onComment,
                   child: Row(
                     children: [
-                      Icon(Icons.chat_bubble, color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.8), size: 20),
+                      Icon(Icons.chat_bubble_outline_rounded, color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.8), size: 20),
                       const SizedBox(width: 8),
                       Text('$commentCount', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
                     ],
                   ),
                 ),
                 const Spacer(),
+                Icon(
+                  Icons.visibility_outlined,
+                  size: 16,
+                  color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '$viewCount',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
+                  ),
+                ),
+                const SizedBox(width: 16),
                 GestureDetector(
                   onTap: onShare,
                   child: Icon(Icons.share_outlined, color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle, size: 22),
                 ),
-                const SizedBox(width: 20),
-                GestureDetector(
-                  onTap: onSave,
-                  child: Icon(
-                    isSaved ? Icons.bookmark_rounded : Icons.bookmark_outline,
-                    color: isSaved
-                        ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                        : (isDark ? AppColors.darkSubtle : AppColors.lightSubtle),
-                    size: 22,
+                if (onSave != null) ...[
+                  const SizedBox(width: 20),
+                  GestureDetector(
+                    onTap: onSave,
+                    child: Icon(
+                      isSaved ? Icons.bookmark_rounded : Icons.bookmark_outline,
+                      color: isSaved
+                          ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
+                          : (isDark ? AppColors.darkSubtle : AppColors.lightSubtle),
+                      size: 22,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

@@ -41,7 +41,7 @@ public class FeedController : ControllerBase
     /// <param name="sortBy">Sıralama türü: Trending (varsayılan), MostLiked, MostViewed.</param>
     /// <param name="withinDays">Kaç günlük veri dahil edilsin (varsayılan: 7, maks: 3650). Boş bırakılırsa tüm zamanlar gösterilir.</param>
     /// <param name="minLikeCount">Minimum beğeni sayısı filtresi. Boş bırakılırsa filtre uygulanmaz.</param>
-    /// <param name="minViewCount">Minimum görüntüleme sayısı filtresi. Boş bırakılırsa filtre uygulanmaz.</param>
+    /// <param name="minViewCount">Minimum görüntülenme sayısı filtresi. Boş bırakılırsa filtre uygulanmaz.</param>
     /// <param name="page">Sayfa numarası, 1'den başlar.</param>
     /// <param name="pageSize">Sayfa boyutu (varsayılan: 20, maks: 50).</param>
     [HttpGet("trending")]

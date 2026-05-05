@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -17,6 +18,7 @@ import 'package:mobile/features/repository/presentation/providers/repository_pro
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:mobile/shared/ui/layout/custom_app_bar.dart';
 import 'package:mobile/core/network/api/dio_client.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class RepositoryDetailPage extends ConsumerStatefulWidget {
   final RepositoryEntity repository;
@@ -243,9 +245,12 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
                                   invitedUserName: invitedUserName.trim(),
                                   role: role));
                           if (mounted) {
-                            _snack(ok
-                                ? 'Davet başarıyla gönderildi.'
-                                : 'Davet gönderilemedi.');
+                            CloverAlert.show(
+                              context,
+                              title: ok ? 'Başarılı' : 'Hata',
+                              message: ok ? 'Davet başarıyla gönderildi.' : 'Davet gönderilemedi.',
+                              type: ok ? CloverAlertType.success : CloverAlertType.error,
+                            );
                           }
                         },
                         child: Text('Davet Gönder',
@@ -281,7 +286,12 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
 
   Future<void> _saveSettings() async {
     if (_nameCtrl.text.trim().isEmpty) {
-      _snack('Depo adı boş olamaz.');
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'Depo adı boş olamaz.',
+        type: CloverAlertType.warning,
+      );
       return;
     }
     final ok = await ref.read(repositoryProvider.notifier).updateRepository(
@@ -310,46 +320,43 @@ class _RepositoryDetailPageState extends ConsumerState<RepositoryDetailPage>
         );
       });
     }
-    _snack(ok ? 'Değişiklikler kaydedildi.' : 'Kaydedilemedi.');
+    CloverAlert.show(
+      context,
+      title: ok ? 'Başarılı' : 'Hata',
+      message: ok ? 'Değişiklikler kaydedildi.' : 'Kaydedilemedi.',
+      type: ok ? CloverAlertType.success : CloverAlertType.error,
+    );
   }
-
   Future<void> _deleteRepo() async {
-    if (!await _confirm(
-        'Depoyu Sil', 'Bu işlem geri alınamaz. Emin misiniz?')) return;
-    final ok = await ref
-        .read(repositoryProvider.notifier)
-        .deleteRepository(_repo.id);
-    if (ok && mounted) Navigator.pop(context);
+    CloverAlert.show(
+      context,
+      title: 'Depoyu Sil',
+      message: 'Bu işlem geri alınamaz. Emin misiniz?',
+      type: CloverAlertType.error,
+      confirmText: 'Depoyu Sil',
+      onConfirm: () async {
+        final ok = await ref.read(repositoryProvider.notifier).deleteRepository(_repo.id);
+        if (ok && mounted) Navigator.pop(context);
+      },
+    );
   }
 
-  Future<bool> _confirm(String title, String body) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(title,
-              style: GoogleFonts.lexend(fontWeight: FontWeight.bold)),
-          content: Text(body),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('İptal')),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.errorPrimary,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10))),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Onayla'),
-            ),
-          ],
-        ),
-      ) ??
-      false;
+  Future<bool> _confirm(String title, String body) async {
+    final completer = Completer<bool>();
+    CloverAlert.show(
+      context,
+      title: title,
+      message: body,
+      type: CloverAlertType.warning,
+      confirmText: 'Onayla',
+      cancelText: 'İptal',
+      onConfirm: () => completer.complete(true),
+      onCancel: () => completer.complete(false),
+    );
+    return completer.future;
+  }
 
-  void _snack(String msg) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(msg)));
+  void _snack(String msg) => CloverAlert.show(context, title: 'Bilgi', message: msg);
 
   // ─── Build ───
 

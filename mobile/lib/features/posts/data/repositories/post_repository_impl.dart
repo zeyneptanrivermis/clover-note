@@ -161,4 +161,13 @@ class PostRepositoryImpl implements IPostRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, bool>> recordView(String postId) async {
+    try {
+      return Right(await _remoteDataSource.recordView(postId));
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }

@@ -29,11 +29,11 @@ class PasswordStrengthMeter extends StatelessWidget {
       case 2:
         return AppColors.statusWarning;
       case 3:
-        return Colors.blue; 
+        return const Color(0xFF6FAF87); // Lighter brand green
       case 4:
-        return AppColors.statusSuccess;
+        return AppColors.brandPrimary;
       default:
-        return AppColors.bgDarkSecondary;
+        return AppColors.n200;
     }
   }
 
@@ -72,7 +72,7 @@ class PasswordStrengthMeter extends StatelessWidget {
                       height: 4,
                       margin: const EdgeInsets.symmetric(horizontal: 2),
                       decoration: BoxDecoration(
-                        color: index < strength ? color : AppColors.bgDarkSecondary,
+                        color: index < strength ? color : AppColors.n200,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),

@@ -84,9 +84,9 @@ class _MyNotesTabState extends ConsumerState<MyNotesTab>
                   return CompactNoteCard(
                     noteId: note.id,
                     title: note.title ?? 'Adsız Not',
-                    subtitle: 'Yüklenme tarihi: ${note.id.substring(0, 8)}...', // Örnek tarih formatı
-                    likes: '0', // API'den gelirse güncellenebilir
-                    downloads: '0',
+                    subtitle: 'Tarih: ${note.createdAt.day}/${note.createdAt.month}/${note.createdAt.year}',
+                    likes: note.likeCount.toString(),
+                    downloads: note.viewCount.toString(),
                     hasImage: false,
                   );
                 },

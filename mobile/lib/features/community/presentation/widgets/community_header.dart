@@ -226,7 +226,12 @@ class CommunityHeader extends StatelessWidget {
                 children: [
                   _infoItem(Icons.group_outlined, memberCount),
                   const SizedBox(width: 12),
-                  _infoItem(Icons.public_outlined, visibility),
+                  _infoItem(
+                    visibility.toLowerCase().contains('private') || visibility.toLowerCase().contains('özel')
+                        ? Icons.lock_outline
+                        : Icons.public_outlined,
+                    visibility,
+                  ),
                 ],
               ),
               

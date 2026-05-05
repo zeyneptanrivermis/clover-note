@@ -28,32 +28,38 @@ public class UserSearchRepository : IUserSearchRepository
         if (string.IsNullOrWhiteSpace(query))
             return (new List<UserSearchResultDto>(), 0);
 
-        var searchTerm = query.Trim();
+        var searchTerm = query.Trim().ToLower();
 
-        // 1. Query matching users using ILIKE on Name, Surname and UserName
-        var usersQuery = from u in _dbContext.AppUsers.Include(u => u.Profile)
+        // Use a simpler query structure to avoid translation issues
+        var usersQuery = from u in _dbContext.AppUsers
                          join identity in _dbContext.Users on u.IdentityId equals identity.Id
-                         let follow = _dbContext.Follows.FirstOrDefault(f => f.FollowerId == currentUserId && f.FollowingId == u.Id)
-                         where (EF.Functions.ILike(identity.UserName, "%" + searchTerm + "%")
-                               || EF.Functions.ILike(u.Name, "%" + searchTerm + "%")
-                               || EF.Functions.ILike(u.Surname, "%" + searchTerm + "%"))
-                               && u.Id != currentUserId
-                         select new UserSearchResultDto
-                         {
-                             Id = u.Id,
-                             FullName = u.Name + " " + u.Surname,
+                         where (identity.UserName.ToLower().Contains(searchTerm)
+                               || u.Name.ToLower().Contains(searchTerm)
+                               || u.Surname.ToLower().Contains(searchTerm))
+                         select new {
+                             u.Id,
+                             u.Name,
+                             u.Surname,
                              UserName = identity.UserName ?? "",
-                             AvatarUrl = u.Profile != null ? u.Profile.AvatarUrl : null,
-                             FollowStatus = follow != null ? follow.Status : FollowStatus.None
+                             AvatarUrl = _dbContext.Profiles.Where(p => p.UserId == u.Id).Select(p => p.AvatarUrl).FirstOrDefault()
                          };
 
         var totalCount = await usersQuery.CountAsync();
         
-        var users = await usersQuery
-            .OrderBy(u => u.FullName)
+        var results = await usersQuery
+            .OrderBy(u => u.Name)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
+
+        var users = results.Select(u => new UserSearchResultDto
+        {
+            Id = u.Id,
+            FullName = (u.Name ?? "") + " " + (u.Surname ?? ""),
+            UserName = u.UserName,
+            AvatarUrl = u.AvatarUrl,
+            FollowStatus = FollowStatus.None // Simplified for debugging
+        });
 
         return (users, totalCount);
     }

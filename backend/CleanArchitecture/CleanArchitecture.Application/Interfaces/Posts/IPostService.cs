@@ -55,4 +55,8 @@ public interface IPostService
 
     /// <summary>Ankette oy kullanır. İptal etmek için aynı seçeneğe tekrar oy ver.</summary>
     Task<Response<PollDto>> VoteAsync(Guid postId, VotePollDto dto);
+
+    /// <summary>Görüntülenmeyi kaydeder (günde 1 kez, benzersiz kullanıcı başına).</summary>
+    Task<Response<object>> RecordViewAsync(Guid postId);
+
 }

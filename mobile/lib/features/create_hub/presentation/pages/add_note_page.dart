@@ -14,6 +14,7 @@ import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
 import 'package:mobile/shared/ui/widgets/hub_segmented_control.dart';
 import 'package:mobile/shared/ui/widgets/hub_button.dart';
 import 'package:mobile/shared/ui/widgets/hub_select.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 
 class AddNotePage extends ConsumerStatefulWidget {
@@ -66,12 +67,22 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
 
   Future<void> _publishNote() async {
     if (_titleController.text.trim().isEmpty) {
-      TopNotification.show(context: context, title: 'Başlık Eksik', message: 'Lütfen bir başlık giriniz.', onTap: () {});
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'Lütfen bir başlık giriniz.',
+        type: CloverAlertType.warning,
+      );
       return;
     }
 
     if (_selectedFile == null) {
-      TopNotification.show(context: context, title: 'Dosya Eksik', message: 'Lütfen bir dosya seçiniz.', onTap: () {});
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'Lütfen bir dosya seçiniz.',
+        type: CloverAlertType.warning,
+      );
       return;
     }
 
@@ -101,7 +112,12 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
         }
       }
       if (mounted) {
-        TopNotification.show(context: context, title: 'Başarılı', message: 'Not başarıyla yayınlandı', onTap: () {});
+        CloverAlert.show(
+          context,
+          title: 'Başarılı',
+          message: 'Not başarıyla yayınlandı',
+          type: CloverAlertType.success,
+        );
         Navigator.pop(context);
       }
     }

@@ -9,6 +9,7 @@ import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
 import 'package:mobile/shared/ui/widgets/hub_button.dart';
 import 'package:mobile/shared/ui/widgets/hub_select.dart';
 import 'package:mobile/shared/ui/widgets/hub_segmented_control.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class CreatePollPage extends ConsumerStatefulWidget {
   const CreatePollPage({super.key});
@@ -68,15 +69,30 @@ class _CreatePollPageState extends ConsumerState<CreatePollPage> {
     final options = _optionControllers.map((c) => c.text.trim()).where((s) => s.isNotEmpty).toList();
 
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Başlık boş olamaz.')));
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'Başlık boş olamaz.',
+        type: CloverAlertType.warning,
+      );
       return;
     }
     if (question.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Soru boş olamaz.')));
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'Soru boş olamaz.',
+        type: CloverAlertType.warning,
+      );
       return;
     }
     if (options.length < 2) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('En az 2 seçenek girilmeli.')));
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'En az 2 seçenek girilmeli.',
+        type: CloverAlertType.warning,
+      );
       return;
     }
 
@@ -102,19 +118,22 @@ class _CreatePollPageState extends ConsumerState<CreatePollPage> {
         if (_selectedCommunityId != null) {
           ref.invalidate(communityPostsFamilyProvider(_selectedCommunityId!));
         }
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Anket oluşturuldu!'),
-            backgroundColor: AppColors.brandPrimary,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
+        CloverAlert.show(
+          context,
+          title: 'Başarılı',
+          message: 'Anket oluşturuldu!',
+          type: CloverAlertType.success,
         );
         Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Hata: $e')));
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'Anket oluşturulurken bir hata oluştu.',
+          type: CloverAlertType.error,
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

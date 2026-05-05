@@ -8,6 +8,7 @@ import '../widgets/user_search_invite_field.dart';
 import '../../domain/entities/member_entity.dart';
 import '../../domain/models/create_invitation_request.dart';
 import 'package:mobile/shared/ui/widgets/hub_select.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class RepositoryManagementPage extends ConsumerStatefulWidget {
   final String repoName;
@@ -88,12 +89,11 @@ class _RepositoryManagementPageState
                     ));
                 if (mounted) {
                   final error = ref.read(repositoryProvider).actionError;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                          success ? 'Davet gönderildi.' : (error ?? 'Davet gönderilemedi.')),
-                      backgroundColor: success ? Colors.green : Colors.redAccent,
-                    ),
+                  CloverAlert.show(
+                    context,
+                    title: success ? 'Başarılı' : 'Hata',
+                    message: success ? 'Davet gönderildi.' : (error ?? 'Davet gönderilemedi.'),
+                    type: success ? CloverAlertType.success : CloverAlertType.error,
                   );
                 }
               },
@@ -114,29 +114,18 @@ class _RepositoryManagementPageState
       await notifier.updateMemberRole(widget.repositoryId, member.userId, 3);
     } else if (action == 'remove') {
       final isSelf = member.userId == ref.read(authProvider).user?.id;
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(isSelf ? 'Depodan Ayrıl' : 'Üyeyi Kaldır',
-              style: GoogleFonts.lexend(fontWeight: FontWeight.bold)),
-          content: Text(isSelf 
-            ? 'Bu depodan ayrılmak istediğinize emin misiniz?'
-            : '${member.fullName ?? member.userName} depodan kaldırılsın mı?'),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('İptal')),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Kaldır'),
-            ),
-          ],
-        ),
+      CloverAlert.show(
+        context,
+        title: isSelf ? 'Depodan Ayrıl' : 'Üyeyi Kaldır',
+        message: isSelf 
+          ? 'Bu depodan ayrılmak istediğinize emin misiniz?'
+          : '${member.fullName ?? member.userName} depodan kaldırılsın mı?',
+        type: CloverAlertType.error,
+        confirmText: isSelf ? 'Ayrıl' : 'Kaldır',
+        onConfirm: () async {
+          await notifier.removeMember(widget.repositoryId, member.userId);
+        },
       );
-      if (confirmed == true) {
-        await notifier.removeMember(widget.repositoryId, member.userId);
-      }
     }
   }
 
@@ -423,36 +412,22 @@ class _RepositoryManagementPageState
           ),
           const SizedBox(height: 12),
           ElevatedButton(
-            onPressed: () async {
-              final confirmed = await showDialog<bool>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  title: Text('Depoyu Sil',
-                      style:
-                          GoogleFonts.lexend(fontWeight: FontWeight.bold)),
-                  content: const Text(
-                      'Bu depo kalıcı olarak silinecek. Emin misiniz?'),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(ctx, false),
-                        child: const Text('İptal')),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.redAccent),
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Sil'),
-                    ),
-                  ],
-                ),
+            onPressed: () {
+              CloverAlert.show(
+                context,
+                title: 'Depoyu Sil',
+                message: 'Bu depo kalıcı olarak silinecek. Emin misiniz?',
+                type: CloverAlertType.error,
+                confirmText: 'Sil',
+                onConfirm: () async {
+                  final success = await ref
+                      .read(repositoryProvider.notifier)
+                      .deleteRepository(widget.repositoryId);
+                  if (success && mounted) {
+                    Navigator.pop(context);
+                  }
+                },
               );
-              if (confirmed == true && mounted) {
-                final success = await ref
-                    .read(repositoryProvider.notifier)
-                    .deleteRepository(widget.repositoryId);
-                if (success && mounted) {
-                  Navigator.pop(context);
-                }
-              }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,

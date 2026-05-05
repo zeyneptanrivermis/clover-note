@@ -21,7 +21,8 @@ class FilterChipList extends StatefulWidget {
 }
 
 class _FilterChipListState extends State<FilterChipList> {
-  late int _selectedIndex;
+  int _selectedIndex = 0;
+  bool _initialized = false;
 
   @override
   void initState() {
@@ -30,6 +31,7 @@ class _FilterChipListState extends State<FilterChipList> {
         ? widget.filters.indexOf(widget.initialValue!) 
         : 0;
     if (_selectedIndex == -1) _selectedIndex = 0;
+    _initialized = true;
   }
 
   @override
@@ -47,13 +49,17 @@ class _FilterChipListState extends State<FilterChipList> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_initialized) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     return Center(
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 24),
-        padding: const EdgeInsets.all(6),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width - 32,
+        ),
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: isDark ? AppColors.black : AppColors.white,
           borderRadius: BorderRadius.circular(32),
@@ -70,71 +76,80 @@ class _FilterChipListState extends State<FilterChipList> {
             ),
           ],
         ),
-        child: IntrinsicHeight(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: List.generate(widget.filters.length, (index) {
-              final isSelected = _selectedIndex == index;
-              final label = widget.filters[index];
-              final icon = widget.icons != null && widget.icons!.length > index
-                  ? widget.icons![index]
-                  : null;
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          child: IntrinsicHeight(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(widget.filters.length, (index) {
+                final isSelected = _selectedIndex == index;
+                final label = widget.filters[index];
+                final icon = widget.icons != null && widget.icons!.length > index
+                    ? widget.icons![index]
+                    : null;
 
-              return GestureDetector(
-                onTap: () {
-                  setState(() => _selectedIndex = index);
-                  widget.onSelected(label);
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOutCubic,
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isSelected ? 20 : 16,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? (isDark ? AppColors.darkMatte : AppColors.white)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: (isSelected && !isDark)
-                        ? [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            )
-                          ]
-                        : null,
-                  ),
-                  child: Row(
-                    children: [
-                      if (icon != null)
-                        Icon(
-                          icon,
-                          size: 18,
-                          color: isSelected
-                              ? (isDark ? AppColors.n0 : AppColors.brandPrimary)
-                              : (isDark ? AppColors.n500 : AppColors.n400),
-                        ),
-                      if (isSelected) ...[
-                        if (icon != null) const SizedBox(width: 8),
-                        Text(
-                          label,
-                          style: TextStyle(
-                            color: isDark ? AppColors.n0 : AppColors.brandPrimary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            letterSpacing: -0.2,
+                return GestureDetector(
+                  onTap: () {
+                    setState(() => _selectedIndex = index);
+                    widget.onSelected(label);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isSelected ? 18 : 12,
+                      vertical: 8,
+                    ),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.brandPrimary
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: AppColors.brandPrimary.withOpacity(0.3),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                )
+                              ]
+                            : null,
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Row(
+                            children: [
+                              if (icon != null)
+                                Icon(
+                                  icon,
+                                  size: 18,
+                                  color: isSelected
+                                      ? AppColors.white
+                                      : AppColors.brandPrimary.withOpacity(0.7),
+                                ),
+                              if (isSelected) ...[
+                                if (icon != null) const SizedBox(width: 8),
+                                Text(
+                                  label,
+                                  style: TextStyle(
+                                    color: AppColors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                        ),
-                      ],
-                    ],
+                        ],
+                      ),
                   ),
-                ),
-              );
-            }),
+                );
+              }),
+            ),
           ),
         ),
       ),

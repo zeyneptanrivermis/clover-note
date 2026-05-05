@@ -27,6 +27,8 @@ import '../providers/collection_provider.dart';
 import '../widgets/save_note_sheet.dart';
 import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
 import 'package:mobile/shared/ui/widgets/hub_select.dart';
+import 'package:mobile/shared/ui/domain/detail/shared_detail_card.dart';
+import 'package:mobile/shared/ui/widgets/clover_comment_section.dart';
 
 class NoteDetailPage extends ConsumerStatefulWidget {
   final String? noteId;
@@ -308,214 +310,77 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
             child: Column(
               children: [
                 if (widget.isSubPage) SliverPageLayout.box(context),
-                // Note Main Card
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurface : AppColors.white,
-                    borderRadius: BorderRadius.circular(32),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.black.withOpacity(isDark ? 0.3 : 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                    border: Border.all(
-                      color: isDark ? AppColors.darkBorder.withOpacity(0.5) : AppColors.lightBorder.withOpacity(0.5),
-                    ),
+                SharedDetailCard(
+                  title: detail.title,
+                  description: detail.description,
+                  creatorName: detail.creatorName,
+                  creatorAvatarUrl: detail.creatorAvatarUrl,
+                  subtitle: hasRepo ? detail.repositoryName : '${detail.createdAt.day}/${detail.createdAt.month}/${detail.createdAt.year}',
+                  tagText: 'NOT',
+                  isOwner: isOwner,
+                  likeCount: _likeCount,
+                  commentCount: detail.commentCount,
+                  viewCount: detail.viewCount,
+                  isLiked: _isLiked,
+                  isSaved: ref.watch(bookmarkProvider.select((s) => s.bookmarkStatus[detail.id] ?? false)),
+                  onLike: _toggleLike,
+                  onComment: () {},
+                  onShare: () => _shareNote(detail),
+                  onSave: () => _showCollectionSelector(detail.id),
+                  onEdit: () => _showEditNoteSheet(context, detail),
+                  onSetPricing: () => showSetPricingSheet(
+                    context,
+                    resourceType: PaidResourceType.note,
+                    resourceId: _noteId,
+                    existing: pricing,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  customContent: Column(
                     children: [
-                      // Author Info Header
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 20,
-                              backgroundImage: hasAvatar ? NetworkImage(detail.creatorAvatarUrl!) : null,
-                              backgroundColor: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.1),
-                              child: !hasAvatar
-                                  ? Icon(Icons.person, size: 20, color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                                  : null,
+                      if (isPaidAndLocked)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: AppColors.brandPrimary.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColors.brandPrimary.withOpacity(0.3)),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    detail.creatorName ?? '',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                      color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
-                                    ),
-                                  ),
-                                  if (hasRepo)
-                                    RichText(
-                                      text: TextSpan(
-                                        text: 'şurada: ',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
-                                        ),
-                                        children: [
-                                          TextSpan(
-                                            text: detail.repositoryName,
-                                            style: TextStyle(
-                                              color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                  else
-                                    Text(
-                                      '${detail.createdAt.day}/${detail.createdAt.month}/${detail.createdAt.year}',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            if (isOwner) ...[
-                              IconButton(
-                                constraints: const BoxConstraints(),
-                                padding: const EdgeInsets.all(4),
-                                icon: Icon(Icons.edit_note_rounded, 
-                                  size: 18, 
-                                  color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary),
-                                onPressed: () => _showEditNoteSheet(context, detail),
-                              ),
-                              const SizedBox(width: 4),
-                              IconButton(
-                                constraints: const BoxConstraints(),
-                                padding: const EdgeInsets.all(4),
-                                icon: Icon(Icons.sell_rounded, 
-                                  size: 16, 
-                                  color: AppColors.warningPrimary),
-                                onPressed: () => showSetPricingSheet(
-                                  context,
-                                  resourceType: PaidResourceType.note,
-                                  resourceId: _noteId,
-                                  existing: pricing,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                            ],
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.08),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                'NOT',
-                                style: TextStyle(
-                                  color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Title and Description
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                            child: Column(
                               children: [
-                                Expanded(
-                                  child: Text(
-                                    detail.title,
-                                    style: TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                      color: isDark ? AppColors.white : AppColors.lightHeading,
-                                    ),
+                                Text(
+                                  'Bu not ücretlidir. Erişmek için satın almalısınız.',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark ? Colors.white : AppColors.lightHeading,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                ElevatedButton.icon(
+                                  onPressed: pricing == null ? null : () async {
+                                    await showPurchaseSheet(
+                                      context,
+                                      pricing: pricing!,
+                                      resourceTitle: detail.title,
+                                    );
+                                    if (mounted) _fetchDetailSilent();
+                                  },
+                                  icon: const Icon(Icons.shopping_cart),
+                                  label: Text(pricing == null
+                                      ? 'Fiyat Yükleniyor...'
+                                      : 'ŞİMDİ SATIN AL - ${pricing.formattedPrice}'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.brandPrimary,
+                                    foregroundColor: Colors.white,
+                                    minimumSize: const Size(double.infinity, 50),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 12),
-                            
-                            const SizedBox(height: 12),
-
-                            if (detail.description != null && detail.description!.isNotEmpty) ...[
-                              Text(
-                                detail.description!,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  height: 1.5,
-                                  color: isDark ? AppColors.white.withOpacity(0.9) : AppColors.lightHeading.withOpacity(0.8),
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                            ],
-
-                            // ── SATIN AL BUTONU (Sayfa İçinde - Ücretli ise) ──
-                            if (isPaidAndLocked)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 16.0),
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.brandPrimary.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: AppColors.brandPrimary.withOpacity(0.3)),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        'Bu not ücretlidir. Erişmek için satın almalısınız.',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          color: isDark ? Colors.white : AppColors.lightHeading,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      ElevatedButton.icon(
-                                        onPressed: pricing == null ? null : () async {
-                                          await showPurchaseSheet(
-                                            context,
-                                            pricing: pricing!,
-                                            resourceTitle: detail.title,
-                                          );
-                                          if (mounted) _fetchDetailSilent();
-                                        },
-                                        icon: const Icon(Icons.shopping_cart),
-                                        label: Text(pricing == null
-                                            ? 'Fiyat Yükleniyor...'
-                                            : 'ŞİMDİ SATIN AL - ${pricing.formattedPrice}'),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.brandPrimary,
-                                          foregroundColor: Colors.white,
-                                          minimumSize: const Size(double.infinity, 50),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                          ],
+                          ),
                         ),
-                      ),
-
-                      // PDF Preview
                       Padding(
                         padding: const EdgeInsets.all(16.0),
                         child: ClipRRect(
@@ -598,7 +463,6 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                                         ],
                                       ),
                               ),
-                              // Paid lock overlay
                               if (isPaidAndLocked)
                                 Positioned.fill(
                                   child: BackdropFilter(
@@ -682,55 +546,6 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                           ),
                         ),
                       ),
-
-                      // Actions Footer
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                        child: Row(
-                          children: [
-                            GestureDetector(
-                              onTap: _toggleLike,
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    _isLiked ? Icons.favorite : Icons.favorite_border,
-                                    color: Colors.redAccent.withOpacity(_isLiked ? 1.0 : 0.8),
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text('$_likeCount', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 24),
-                            _buildAction(
-                              Icons.chat_bubble,
-                              '${_comments.isNotEmpty ? _comments.length : detail.commentCount}',
-                              isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                            ),
-                            const Spacer(),
-                            GestureDetector(
-                              onTap: () => _shareNote(detail),
-                              child: Icon(Icons.share_outlined, color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle, size: 22),
-                            ),
-                            const SizedBox(width: 20),
-                            GestureDetector(
-                              onTap: () {
-                                _showCollectionSelector(detail.id);
-                              },
-                              child: Icon(
-                                ref.watch(bookmarkProvider.select((s) => s.bookmarkStatus[detail.id] ?? false))
-                                    ? Icons.bookmark_rounded
-                                    : Icons.bookmark_outline,
-                                color: (ref.watch(bookmarkProvider.select((s) => s.bookmarkStatus[detail.id] ?? false)))
-                                    ? (isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                                    : (isDark ? AppColors.darkSubtle : AppColors.lightSubtle),
-                                size: 22,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -750,29 +565,23 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
               ],
             ),
           ),
-          if (!widget.isSubPage)
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: CustomBottomNavBar(
-                currentIndex: 0,
-                isHubOpen: false,
-                onTap: (index) {
-                  if (Navigator.of(context).canPop()) {
-                    Navigator.popUntil(context, (route) => route.isFirst);
-                  }
-                  MainWrapper.globalKey.currentState?.switchToTab(index);
-                },
-                onAddTap: () {
-                  if (Navigator.of(context).canPop()) {
-                    Navigator.popUntil(context, (route) => route.isFirst);
-                  }
-                  MainWrapper.globalKey.currentState?.openHub();
-                },
-              ),
-            ),
         ],
+      ),
+      bottomNavigationBar: widget.isSubPage ? null : CustomBottomNavBar(
+        currentIndex: 0,
+        isHubOpen: false,
+        onTap: (index) {
+          if (Navigator.of(context).canPop()) {
+            Navigator.popUntil(context, (route) => route.isFirst);
+          }
+          MainWrapper.globalKey.currentState?.switchToTab(index);
+        },
+        onAddTap: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.popUntil(context, (route) => route.isFirst);
+          }
+          MainWrapper.globalKey.currentState?.openHub();
+        },
       ),
     );
   }
@@ -1161,247 +970,45 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
   }
 
   Widget _buildCommentsSection(bool isDark) {
+    // Map CommentModel to CloverComment
+    final List<CloverComment> mappedComments = _comments.map((c) => _mapToCloverComment(c)).toList();
+
     return Padding(
       padding: const EdgeInsets.all(16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Yorumlar',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          if (_isLoadingComments)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (_comments.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                'Henüz yorum yapılmamış.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            )
-          else
-            ..._comments.map((c) => _buildCommentItem(
-              isDark: isDark,
-              userName: c.userName,
-              userAvatarUrl: c.userAvatarUrl,
-              content: c.content,
-              time: '${c.created.day}/${c.created.month} ${c.created.hour.toString().padLeft(2,'0')}:${c.created.minute.toString().padLeft(2,'0')}',
-            )),
-
-          const SizedBox(height: 20),
-
-          // Comment Input
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: !_isCommenting
-                ? GestureDetector(
-                    key: const ValueKey('comment_button'),
-                    onTap: () => setState(() => _isCommenting = true),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.1),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.add_comment_rounded, size: 18, color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Yorum Ekle',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : Container(
-                    key: const ValueKey('comment_input'),
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkSurface.withOpacity(0.9) : AppColors.white.withOpacity(0.9),
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: (isDark ? AppColors.darkBorder : AppColors.lightBorder).withOpacity(0.5),
-                      width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.black.withOpacity(isDark ? 0.2 : 0.04),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TextField(
-                          controller: _commentController,
-                          maxLines: null,
-                          minLines: 1,
-                          autofocus: true,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                            color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
-                            height: 1.5,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Düşüncelerini bir not bırak...',
-                            hintStyle: TextStyle(
-                              fontSize: 15,
-                              color: isDark ? AppColors.darkSubtle.withOpacity(0.5) : AppColors.lightSubtle.withOpacity(0.5),
-                            ),
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  _isCommenting = false;
-                                  _commentController.clear();
-                                });
-                              },
-                              style: TextButton.styleFrom(
-                                foregroundColor: isDark ? AppColors.darkSubtle : AppColors.lightSubtle,
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                              ),
-                              child: const Text('Vazgeç', style: TextStyle(fontWeight: FontWeight.w600)),
-                            ),
-                            const SizedBox(width: 8),
-                            ElevatedButton(
-                              onPressed: _submitComment,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: isDark ? AppColors.darkPrimary : AppColors.lightPrimary,
-                                foregroundColor: AppColors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              ),
-                              child: const Text('Paylaş', style: TextStyle(fontWeight: FontWeight.w800)),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-          ),
-        ],
+      child: CloverCommentSection(
+        comments: mappedComments,
+        isLoading: _isLoadingComments,
+        onSubmit: (content, parentId) {
+          _submitCommentWithParent(content, parentId);
+        },
       ),
     );
   }
 
-  Widget _buildCommentItem({
-    required bool isDark,
-    required String userName,
-    String? userAvatarUrl,
-    required String content,
-    required String time,
-  }) {
-    final hasAvatar = userAvatarUrl != null && userAvatarUrl.isNotEmpty;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          CircleAvatar(
-            radius: 14,
-            backgroundImage: hasAvatar ? NetworkImage(userAvatarUrl!) : null,
-            backgroundColor: (isDark ? AppColors.darkPrimary : AppColors.lightPrimary).withOpacity(0.1),
-            child: !hasAvatar
-                ? Icon(Icons.person, size: 14, color: isDark ? AppColors.darkPrimary : AppColors.lightPrimary)
-                : null,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurface : AppColors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(24),
-                      topRight: Radius.circular(24),
-                      bottomRight: Radius.circular(24),
-                      bottomLeft: Radius.circular(4),
-                    ),
-                    border: Border.all(
-                      color: (isDark ? AppColors.darkBorder : AppColors.lightBorder).withOpacity(0.5),
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        userName,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: isDark ? AppColors.darkHeading : AppColors.lightHeading,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        content,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: Alignment.bottomRight,
-                        child: Text(time, style: const TextStyle(fontSize: 10, color: Colors.grey)),
-                      ),
-                    ],
-                  ),
-                ),
-                
-              ],
-            ),
-          ),
-        ],
-      ),
+  CloverComment _mapToCloverComment(CommentModel c) {
+    return CloverComment(
+      id: c.id,
+      content: c.content,
+      createdAt: c.created,
+      authorName: c.userName,
+      authorAvatarUrl: c.userAvatarUrl,
+      parentCommentId: c.parentCommentId,
+      // Note comments are flat in model, but shared widget handles structure if parentId is present
+      replies: _comments
+          .where((r) => r.parentCommentId == c.id)
+          .map((r) => _mapToCloverComment(r))
+          .toList(),
     );
+  }
+
+  Future<void> _submitCommentWithParent(String content, String? parentId) async {
+    final newComment = await _repo.addComment(_noteId, content, parentCommentId: parentId);
+    if (!mounted) return;
+    if (newComment != null) {
+      setState(() {
+        _comments.insert(0, newComment);
+      });
+    }
   }
 
   void _showEditNoteSheet(BuildContext context, NoteListItem note) async {

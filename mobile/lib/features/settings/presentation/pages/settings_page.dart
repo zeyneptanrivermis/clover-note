@@ -11,6 +11,7 @@ import '../../../../features/profile/data/models/profile_model.dart';
 import '../../../../features/profile/data/repositories/profile_repository.dart';
 import 'package:mobile/core/network/api/api_endpoints.dart';
 import '../../../navigation/presentation/pages/main_wrapper.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -76,8 +77,11 @@ class _SettingsPageState extends State<SettingsPage> {
     } catch (e) {
       setState(() => _isPrivateProfile = !value);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gizlilik ayarı güncellenemedi.')),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'Gizlilik ayarı güncellenemedi.',
+          type: CloverAlertType.error,
         );
       }
     }
@@ -486,93 +490,55 @@ class _SettingsPageState extends State<SettingsPage> {
   // ─── Diyaloglar ────────────────────────────────────────────
 
   void _showLogoutDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Çıkış Yap',
-            style: TextStyle(fontWeight: FontWeight.w800)),
-        content: const Text(
-            'Oturumunuzu kapatmak istediğinizden emin misiniz?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('İptal',
-                style: TextStyle(color: AppColors.lightSubtle)),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              try {
-                final token = await DioClient.instance.storage
-                    .read('refresh_token');
-                if (token != null) {
-                  await DioClient.instance.dio.post(
-                    ApiEndpoints.logout,
-                    data: '"$token"',
-                  );
-                }
-              } catch (_) {}
-              await DioClient.instance.storage.clearAll();
-              if (context.mounted) {
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                    AppRouter.auth, (_) => false);
-              }
-            },
-            child: Text('Çıkış Yap',
-                style: TextStyle(
-                    color: AppColors.warningPrimary,
-                    fontWeight: FontWeight.w700)),
-          ),
-        ],
-      ),
+    CloverAlert.show(
+      context,
+      title: 'Çıkış Yap',
+      message: 'Oturumunuzu kapatmak istediğinizden emin misiniz?',
+      type: CloverAlertType.warning,
+      confirmText: 'Çıkış Yap',
+      onConfirm: () async {
+        try {
+          final token = await DioClient.instance.storage.read('refresh_token');
+          if (token != null) {
+            await DioClient.instance.dio.post(
+              ApiEndpoints.logout,
+              data: '"$token"',
+            );
+          }
+        } catch (_) {}
+        await DioClient.instance.storage.clearAll();
+        if (context.mounted) {
+          Navigator.of(context).pushNamedAndRemoveUntil(AppRouter.auth, (_) => false);
+        }
+      },
     );
   }
 
   void _showDeleteConfirmationDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Hesabı Sil',
-            style: TextStyle(fontWeight: FontWeight.w800)),
-        content: const Text(
-            'Hesabınızı silmek istediğinizden emin misiniz?\nBu işlem geri alınamaz.'),
-        actions: [
-          TextButton(
-            child: Text('Vazgeç',
-                style: TextStyle(color: AppColors.lightSubtle)),
-            onPressed: () => Navigator.pop(context),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              try {
-                await DioClient.instance.dio
-                    .delete(ApiEndpoints.deleteUser);
-                await DioClient.instance.storage.clearAll();
-                if (context.mounted) {
-                  Navigator.of(context).pushNamedAndRemoveUntil(
-                      AppRouter.auth, (_) => false);
-                }
-              } catch (_) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('Hesap silinemedi.')),
-                  );
-                }
-              }
-            },
-            child: Text('Sil',
-                style: TextStyle(
-                    color: AppColors.errorPrimary,
-                    fontWeight: FontWeight.w700)),
-          ),
-        ],
-      ),
+    CloverAlert.show(
+      context,
+      title: 'Hesabı Sil',
+      message: 'Hesabınızı silmek istediğinizden emin misiniz?\nBu işlem geri alınamaz.',
+      type: CloverAlertType.error,
+      confirmText: 'Hesabı Sil',
+      onConfirm: () async {
+        try {
+          await DioClient.instance.dio.delete(ApiEndpoints.deleteUser);
+          await DioClient.instance.storage.clearAll();
+          if (context.mounted) {
+            Navigator.of(context).pushNamedAndRemoveUntil(AppRouter.auth, (_) => false);
+          }
+        } catch (_) {
+          if (context.mounted) {
+            CloverAlert.show(
+              context,
+              title: 'Hata',
+              message: 'Hesap silinemedi.',
+              type: CloverAlertType.error,
+            );
+          }
+        }
+      },
     );
   }
 }

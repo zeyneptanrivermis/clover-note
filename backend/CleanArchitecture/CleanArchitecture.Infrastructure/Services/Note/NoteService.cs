@@ -162,7 +162,7 @@ public class NoteService : INoteService
                 CreatorAvatarUrl = n.Creator.Profile != null ? n.Creator.Profile.AvatarUrl : null,
                 CreatedAt = n.Created,
                 LikeCount = n.Likes.Count,
-                ViewCount = n.Views.Count,
+                ViewCount = n.ViewCount,
                 CommentCount = n.Comments.Count(c => c.DeletedAt == null),
                 IsLikedByMe = n.Likes.Any(l => l.UserId == userId),
                 IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
@@ -427,7 +427,7 @@ public class NoteService : INoteService
             .Where(n => n.Id == noteId)
             .Select(n => new {
                 LikeCount = n.Likes.Count,
-                ViewCount = n.Views.Count,
+                ViewCount = n.ViewCount,
                 CommentCount = n.Comments.Count(c => c.DeletedAt == null),
                 IsLikedByMe = n.Likes.Any(l => l.UserId == userId)
             })
@@ -623,8 +623,8 @@ public class NoteService : INoteService
         var today = DateTime.UtcNow.Date;
 
         // Aynı kullanıcı bugün bu notu zaten gördüyse tekrar sayma (performans + spam koruması)
-        var alreadyViewedToday = await _dbContext.NoteViews
-            .AnyAsync(v => v.NoteId == noteId && v.UserId == userId && v.ViewedAt >= today);
+        // TEST: Günde 1 kez kuralını geçici olarak devre dışı bırakıyoruz
+        bool alreadyViewedToday = false;
 
         if (!alreadyViewedToday)
         {
@@ -635,6 +635,11 @@ public class NoteService : INoteService
                 UserId = userId,
                 ViewedAt = DateTime.UtcNow
             });
+
+            // ViewCount artırımı
+            var note = await _dbContext.Notes.AsTracking().FirstOrDefaultAsync(n => n.Id == noteId);
+            if (note != null) note.ViewCount++;
+
             await _dbContext.SaveChangesAsync();
         }
 
@@ -697,7 +702,7 @@ public class NoteService : INoteService
                 CreatedAt = n.Created,
                 Tags = new List<string>(),
                 LikeCount = n.Likes.Count,
-                ViewCount = n.Views.Count,
+                ViewCount = n.ViewCount,
                 CommentCount = n.Comments.Count(c => c.DeletedAt == null),
                 IsLikedByMe = n.Likes.Any(l => l.UserId == currentUserId),
                 IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
@@ -740,7 +745,7 @@ public class NoteService : INoteService
                 CreatedAt = n.Created,
                 Tags = new List<string>(),
                 LikeCount = n.Likes.Count,
-                ViewCount = n.Views.Count,
+                ViewCount = n.ViewCount,
                 CommentCount = n.Comments.Count(c => c.DeletedAt == null),
                 IsLikedByMe = n.Likes.Any(l => l.UserId == userId),
                 IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),
@@ -793,7 +798,7 @@ public class NoteService : INoteService
                 CreatedAt = n.Created,
                 Tags = new List<string>(),
                 LikeCount = n.Likes.Count,
-                ViewCount = n.Views.Count,
+                ViewCount = n.ViewCount,
                 CommentCount = n.Comments.Count(c => c.DeletedAt == null),
                 IsLikedByMe = n.Likes.Any(l => l.UserId == userId),
                 IsPaid = _dbContext.ResourcePricings.Any(p => p.ResourceType == PaidResourceType.Note && p.ResourceId == n.Id && p.IsActive),

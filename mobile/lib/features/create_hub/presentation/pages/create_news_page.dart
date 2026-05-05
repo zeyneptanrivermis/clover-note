@@ -9,6 +9,7 @@ import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
 import 'package:mobile/shared/ui/widgets/hub_button.dart';
 import 'package:mobile/shared/ui/widgets/hub_select.dart';
 import 'package:mobile/shared/ui/widgets/hub_segmented_control.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class CreateNewsPage extends ConsumerStatefulWidget {
   const CreateNewsPage({super.key});
@@ -42,8 +43,11 @@ class _CreateNewsPageState extends ConsumerState<CreateNewsPage> {
   Future<void> _submit() async {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Başlık boş olamaz.')),
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'Başlık boş olamaz.',
+        type: CloverAlertType.warning,
       );
       return;
     }
@@ -65,20 +69,21 @@ class _CreateNewsPageState extends ConsumerState<CreateNewsPage> {
         if (_selectedCommunityId != null) {
           ref.invalidate(communityPostsFamilyProvider(_selectedCommunityId!));
         }
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Haber yayınlandı!'),
-            backgroundColor: AppColors.brandPrimary,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
+        CloverAlert.show(
+          context,
+          title: 'Başarılı',
+          message: 'Haber yayınlandı!',
+          type: CloverAlertType.success,
         );
         Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: $e')),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'Haber yayınlanamadı.',
+          type: CloverAlertType.error,
         );
       }
     } finally {

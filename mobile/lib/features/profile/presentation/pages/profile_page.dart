@@ -18,6 +18,9 @@ import '../widgets/tabs/my_notes_tab.dart';
 import '../widgets/tabs/repositories_tab.dart';
 import '../widgets/tabs/communities_tab.dart';
 import '../widgets/tabs/posts_tab.dart';
+import 'package:mobile/features/notes/data/repositories/note_repository_impl.dart';
+import 'package:mobile/features/posts/presentation/providers/post_provider.dart';
+import 'package:mobile/features/posts/domain/models/create_post_request.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile/features/profile/data/models/profile_model.dart';
 import 'package:mobile/features/profile/data/models/streak_model.dart';
@@ -30,6 +33,7 @@ import 'edit_profile_page.dart';
 import 'package:mobile/core/services/signalr_service.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'dart:async';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 import 'package:mobile/core/enums/follow_status.dart';
 import 'follow_list_page.dart';
@@ -46,6 +50,7 @@ class ProfilePage extends ConsumerStatefulWidget {
 class _ProfilePageState extends ConsumerState<ProfilePage>
     with TickerProviderStateMixin {
   late TabController _tabController;
+  bool _tabControllerInitialized = false;
   final ProfileRepository _profileRepository = ProfileRepository();
   final EnumRepository _enumRepository = EnumRepository();
   final FollowService _followService = FollowService();
@@ -64,6 +69,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
   bool _isUploadingAvatar = false;
   int _followerCount = 0;
   int _followingCount = 0;
+  int _postCount = 0;
+  int _noteCount = 0;
   bool _isFollowing = false;
   bool _isFollowLoading = false;
   bool _isStartingDm = false;
@@ -83,6 +90,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
   void initState() {
     super.initState();
     _tabController = TabController(length: _tabCount, vsync: this);
+    _tabControllerInitialized = true;
     _loadProfile();
 
     _followSubscription =
@@ -163,19 +171,53 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
           _username = data.username;
           _showActivityTimeline = showTimeline;
           _streakData = streakData;
-          _isLoading = false;
         });
 
+        // Ekstra: Post ve Not sayılarını çek
+        try {
+          final postsUseCase = ref.read(getUserPostsUseCaseProvider);
+          final noteRepository = NoteRepositoryImpl();
+          
+          final profileId = data.id ?? widget.userId;
+          if (profileId != null) {
+            final postResults = await postsUseCase(GetPagedPostsParams(id: profileId));
+            final noteResults = widget.userId != null 
+                ? await noteRepository.getUserNotes(profileId)
+                : await noteRepository.getMyNotes();
+
+            if (mounted) {
+              setState(() {
+                postResults.fold((_) => _postCount = 0, (list) => _postCount = list.length);
+                _noteCount = noteResults.length;
+              });
+            }
+          }
+        } catch (e) {
+          debugPrint('Sayılar yüklenirken hata: $e');
+        }
+
         // TabController'ı yeni uzunluğa göre yeniden oluştur
-        _tabController.dispose();
+        if (_tabControllerInitialized) {
+          _tabController.dispose();
+        }
         _tabController = TabController(length: _tabCount, vsync: this);
+        _tabControllerInitialized = true;
+
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
       }
     } catch (e) {
       debugPrint('Profil yükleme hatası: $e');
       if (mounted) {
         setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Profil yüklenemedi: ${e.toString()}')),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'Profil yüklenemedi.',
+          type: CloverAlertType.error,
         );
       }
     }
@@ -209,8 +251,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('İşlem sırasında bir hata oluştu.')),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'İşlem sırasında bir hata oluştu.',
+          type: CloverAlertType.error,
         );
       }
     } finally {
@@ -225,16 +270,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
       final conv = await ref.read(messagingProvider.notifier).openDirect(widget.userId!);
       if (!mounted) return;
       if (conv == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Konuşma başlatılamadı.')),
-        );
+        if (mounted) {
+          CloverAlert.show(
+            context,
+            title: 'Bilgi',
+            message: 'Konuşma başlatılamadı.',
+            type: CloverAlertType.warning,
+          );
+        }
         return;
       }
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => ChatPage(
-            conversationId: conv.id,
+            conversationId: conv!.id,
             displayName: '${_firstName ?? ""} ${_lastName ?? ""}'.trim(),
             displayAvatarUrl: _avatarUrl,
             isGroup: false,
@@ -244,8 +294,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
     } catch (e) {
       debugPrint('openDirect error: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Konuşma başlatılamadı.')),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'Konuşma başlatılamadı.',
+          type: CloverAlertType.error,
         );
       }
     } finally {
@@ -272,16 +325,22 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
             _avatarUrl = formattedNewAvatarUrl;
             _isUploadingAvatar = false;
           });
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Profil fotoğrafı güncellendi!')),
+          CloverAlert.show(
+            context,
+            title: 'Başarılı',
+            message: 'Profil fotoğrafı güncellendi!',
+            type: CloverAlertType.success,
           );
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isUploadingAvatar = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Yükleme sırasında bir hata oluştu.')),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'Yükleme sırasında bir hata oluştu.',
+          type: CloverAlertType.error,
         );
       }
     }
@@ -509,22 +568,19 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                                 _avatarUrl = newUrl;
                                 _isUploadingAvatar = false;
                               });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: const Text('Profil fotoğrafı güncellendi!'),
-                                  behavior: SnackBarBehavior.floating,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  backgroundColor: AppColors.brandPrimary,
-                                ),
+                              CloverAlert.show(
+                                context,
+                                title: 'Başarılı',
+                                message: 'Profil fotoğrafı güncellendi!',
+                                type: CloverAlertType.success,
                               );
                             } catch (e) {
                               setState(() => _isUploadingAvatar = false);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Hata: $e'),
-                                  behavior: SnackBarBehavior.floating,
-                                  backgroundColor: AppColors.errorPrimary,
-                                ),
+                              CloverAlert.show(
+                                context,
+                                title: 'Hata',
+                                message: 'Bir hata oluştu.',
+                                type: CloverAlertType.error,
                               );
                             }
                           },
@@ -596,7 +652,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
 
   @override
   void dispose() {
-    _tabController.dispose();
+    if (_tabControllerInitialized) {
+      _tabController.dispose();
+    }
     _followSubscription?.cancel();
     super.dispose();
   }
@@ -673,6 +731,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                     isOwnProfile: isOwnProfile,
                     followerCount: _followerCount,
                     followingCount: _followingCount,
+                    postCount: _postCount,
+                    noteCount: _noteCount,
                     followStatus: _followStatus,
                     isFollowLoading: _isFollowLoading,
                     onFollowTap: _handleFollowTap,
@@ -724,14 +784,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage>
                         tabs: [
                           _buildTab('Genel Bakış', 0),
                           if (isOwnProfile) ...[
-                            _buildTab('Postlarım', 1),
+                            _buildTab('Paylaşımlarım', 1),
                             _buildTab('Notlarım', 2),
                             _buildTab('Depolarım', 3),
                             _buildTab('Beğenilerim', 4),
                             _buildTab('Kaydedilenlerim', 5),
                             if (_showActivityTimeline) _buildTab('Aktivitem', 6),
                           ] else ...[
-                            _buildTab('Postlar', 1),
+                            _buildTab('Paylaşımlar', 1),
                             _buildTab('Notlar', 2),
                             _buildTab('Depolar', 3),
                           ],
@@ -978,13 +1038,11 @@ class _FollowListPageState extends State<_FollowListPage> {
                                   setState(() {
                                     _list.removeAt(i);
                                   });
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('$name takipten çıkarıldı.'),
-                                      backgroundColor: AppColors.brandPrimary,
-                                      behavior: SnackBarBehavior.floating,
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                    ),
+                                  CloverAlert.show(
+                                    context,
+                                    title: 'Başarılı',
+                                    message: '$name takipten çıkarıldı.',
+                                    type: CloverAlertType.success,
                                   );
                                 } catch (e) {
                                   // Hata durumunda kullanıcıyı bilgilendir

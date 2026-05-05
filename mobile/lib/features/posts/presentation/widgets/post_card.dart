@@ -134,12 +134,12 @@ class PostCard extends StatelessWidget {
             Row(
               children: [
                 _buildActionIcon(
-                  post.isLikedByMe ? Icons.thumb_up : Icons.thumb_up_outlined,
+                  post.isLikedByMe ? Icons.favorite : Icons.favorite_border,
                   '${post.likeCount}',
-                  post.isLikedByMe ? AppColors.brandPrimary : null,
+                  post.isLikedByMe ? Colors.redAccent : null,
                 ),
                 const SizedBox(width: 16),
-                _buildActionIcon(Icons.chat_bubble_outline, '${post.commentCount}'),
+                _buildActionIcon(Icons.chat_bubble_outline_rounded, '${post.commentCount}'),
                 const Spacer(),
                 Icon(
                   Icons.visibility_outlined,

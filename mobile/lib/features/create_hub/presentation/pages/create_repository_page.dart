@@ -8,6 +8,7 @@ import 'package:mobile/features/repository/presentation/providers/repository_pro
 import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
 import 'package:mobile/shared/ui/widgets/hub_segmented_control.dart';
 import 'package:mobile/shared/ui/widgets/hub_button.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class CreateRepositoryPage extends ConsumerStatefulWidget {
   const CreateRepositoryPage({super.key});
@@ -51,8 +52,11 @@ class _CreateRepositoryPageState extends ConsumerState<CreateRepositoryPage> {
   Future<void> _submit() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Depo adı boş olamaz.')),
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'Depo adı boş olamaz.',
+        type: CloverAlertType.warning,
       );
       return;
     }

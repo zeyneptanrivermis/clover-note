@@ -19,6 +19,7 @@ class NoteListItem {
   final bool isLiked;
   final int likeCount;
   final int commentCount;
+  final int viewCount;
   final bool isPaid;
   final bool hasAccess;
   final PricingEntity? pricing;
@@ -40,6 +41,7 @@ class NoteListItem {
     this.isLiked = false,
     this.likeCount = 0,
     this.commentCount = 0,
+    this.viewCount = 0,
     this.isPaid = false,
     this.hasAccess = true,
     this.pricing,
@@ -61,6 +63,7 @@ class NoteListItem {
       isLiked: json['isLikedByMe'] as bool? ?? json['isLiked'] as bool? ?? false,
       likeCount: json['likeCount'] as int? ?? 0,
       commentCount: json['commentCount'] as int? ?? 0,
+      viewCount: json['viewCount'] as int? ?? 0,
       isPaid: (json['isPaid'] ?? json['IsPaid']) as bool? ?? false,
       hasAccess: (json['hasAccess'] ?? json['HasAccess']) as bool? ?? false,
       pricing: (json['pricing'] ?? json['Pricing']) != null 

@@ -1,8 +1,9 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/base/base.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class NewPasswordView extends ConsumerStatefulWidget {
   final String email;
@@ -36,12 +37,22 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
     final confirmPassword = _confirmPasswordController.text;
 
     if (password.isEmpty || confirmPassword.isEmpty) {
-      _showSnackBar('Lütfen tüm alanları doldurun.', isError: true);
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'Lütfen tüm alanları doldurun.',
+        type: CloverAlertType.warning,
+      );
       return;
     }
 
     if (password != confirmPassword) {
-      _showSnackBar('Åifreler eşleşmiyor.', isError: true);
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'Şifreler eşleşmiyor.',
+        type: CloverAlertType.warning,
+      );
       return;
     }
 
@@ -57,35 +68,23 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
 
     if (success) {
       Navigator.of(context).popUntil((route) => route.isFirst);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Åifreniz başarıyla güncellendi. Giriş yapabilirsiniz.'),
-          backgroundColor: Colors.green.shade700,
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+      CloverAlert.show(
+        context,
+        title: 'Başarılı',
+        message: 'Şifreniz başarıyla güncellendi. Giriş yapabilirsiniz.',
+        type: CloverAlertType.success,
       );
     } else {
       final error = ref.read(authProvider).errorMessage;
       if (error != null) {
-        _showSnackBar(error, isError: true);
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: error,
+          type: CloverAlertType.error,
+        );
       }
     }
-  }
-
-  void _showSnackBar(String message, {bool isError = false}) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
   }
 
   @override
@@ -110,7 +109,7 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Åifre Güncelle',
+          'Şifre Güncelle',
           style: theme.textTheme.headlineMedium?.copyWith(
             color: isDark ? AppColors.white : AppColors.lightHeading,
             fontSize: 16,
@@ -126,7 +125,7 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
           children: [
             const SizedBox(height: 16),
             Text(
-              'Yeni Åifre',
+              'Yeni Şifre',
               style: theme.textTheme.headlineLarge?.copyWith(
                 fontSize: 24,
                 color: isDark ? AppColors.white : AppColors.brandHeading,
@@ -144,10 +143,10 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
             ),
             const SizedBox(height: 32),
 
-            _buildLabel('Yeni Åifre', theme, isDark),
+            _buildLabel('Yeni Şifre', theme, isDark),
             const SizedBox(height: 8),
             AppTextField(
-              label: 'Yeni Åifre',
+              label: 'Yeni Şifre',
               controller: _passwordController,
               hintText: 'Yeni şifrenizi girin',
               obscureText: !_isPasswordVisible,
@@ -164,12 +163,12 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
             ),
             const SizedBox(height: 16),
 
-            _buildLabel('Åifre Tekrar', theme, isDark),
+            _buildLabel('Şifre Tekrar', theme, isDark),
             const SizedBox(height: 8),
             AppTextField(
-              label: 'Åifre Tekrar',
+              label: 'Şifre Tekrar',
               controller: _confirmPasswordController,
-              hintText: 'Åifrenizi tekrar girin',
+              hintText: 'Şifrenizi tekrar girin',
               obscureText: !_isConfirmPasswordVisible,
               enabled: !isLoading,
               suffixIcon: IconButton(
@@ -218,7 +217,7 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
                         ),
                       )
                     : const Text(
-                        'Åifremi Güncelle',
+                        'Şifremi Güncelle',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -243,4 +242,3 @@ class _NewPasswordViewState extends ConsumerState<NewPasswordView> {
     );
   }
 }
-

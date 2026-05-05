@@ -12,6 +12,8 @@ class ProfileHeader extends StatelessWidget {
   final VoidCallback? onAvatarTap;
   final int followerCount;
   final int followingCount;
+  final int postCount;
+  final int noteCount;
   final bool isOwnProfile;
   final int followStatus; // 0: None, 1: Pending, 2: Following
   final bool isFollowLoading;
@@ -32,6 +34,8 @@ class ProfileHeader extends StatelessWidget {
     this.onAvatarTap,
     this.followerCount = 0,
     this.followingCount = 0,
+    this.postCount = 0,
+    this.noteCount = 0,
     this.isOwnProfile = true,
     this.followStatus = 0,
     this.isFollowLoading = false,
@@ -43,6 +47,8 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final int shareCount = postCount + noteCount;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -59,9 +65,17 @@ class ProfileHeader extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _buildStatItem(context, '0', 'posts'),
-                    _buildStatItem(context, followerCount.toString(), 'followers'),
-                    _buildStatItem(context, followingCount.toString(), 'following'),
+                    _buildStatItem(context, shareCount.toString(), 'Paylaşım'),
+                    GestureDetector(
+                      onTap: onFollowersTap,
+                      behavior: HitTestBehavior.opaque,
+                      child: _buildStatItem(context, followerCount.toString(), 'Takipçi'),
+                    ),
+                    GestureDetector(
+                      onTap: onFollowingTap,
+                      behavior: HitTestBehavior.opaque,
+                      child: _buildStatItem(context, followingCount.toString(), 'Takip'),
+                    ),
                   ],
                 ),
               ),

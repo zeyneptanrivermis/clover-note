@@ -12,6 +12,7 @@ class DiscoveryNoteCard extends ConsumerWidget {
   final String author;
   final String rating;
   final String reviews;
+  final String viewCount;
   final String tag; // TYPED, HANDWRITTEN
   final Color? color;
   final String noteId;
@@ -22,6 +23,7 @@ class DiscoveryNoteCard extends ConsumerWidget {
     required this.author,
     required this.rating,
     required this.reviews,
+    required this.viewCount,
     required this.tag,
     this.color,
     required this.noteId,
@@ -157,6 +159,20 @@ class DiscoveryNoteCard extends ConsumerWidget {
                       const SizedBox(width: 4),
                       Text(
                         '$rating ($reviews)',
+                        style: const TextStyle(
+                          color: AppColors.lightBody,
+                          fontSize: 10,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.visibility_rounded,
+                        size: 12,
+                        color: AppColors.lightBody.withOpacity(0.7),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        viewCount,
                         style: const TextStyle(
                           color: AppColors.lightBody,
                           fontSize: 10,

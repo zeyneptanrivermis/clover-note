@@ -28,6 +28,8 @@ public class Note : AuditableEntity, ISoftDeletable
     public int ShareCount { get; set; }
 
     public DateTime? DeletedAt { get; set; }
+    public int ViewCount { get; set; }
+
 
     public Repository? Repository { get; set; } = null!;
 

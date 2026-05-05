@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
@@ -6,6 +7,7 @@ import 'package:mobile/features/auth/presentation/widgets/password_strength_mete
 import 'package:mobile/shared/ui/base/base.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/features/auth/presentation/pages/complete_profile_page.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class RegisterView extends ConsumerStatefulWidget {
   final VoidCallback onLogin;
@@ -45,7 +47,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
 
   Future<void> _handleRegister() async {
     if (!_acceptTerms) {
-      _showSnackBar('Kullanım koşullarını kabul etmelisiniz.', isError: true);
+      _showAlert('Kullanım koşullarını kabul etmelisiniz.', isError: true);
       return;
     }
 
@@ -62,12 +64,12 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
         email.isEmpty ||
         password.isEmpty ||
         confirmPassword.isEmpty) {
-      _showSnackBar('Lütfen tüm alanları doldurun.', isError: true);
+      _showAlert('Lütfen tüm alanları doldurun.', isError: true);
       return;
     }
 
     if (password != confirmPassword) {
-      _showSnackBar('Şifreler eşleşmiyor.', isError: true);
+      _showAlert('Şifreler eşleşmiyor.', isError: true);
       return;
     }
 
@@ -91,53 +93,48 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
     } else {
       final error = ref.read(authProvider).errorMessage;
       if (error != null) {
-        _showSnackBar(error, isError: true);
+        _showAlert(error, isError: true);
       }
     }
   }
 
-  void _showSnackBar(String message, {bool isError = false}) {
+  void _showAlert(String message, {bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Colors.red.shade700 : Colors.green.shade700,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(16),
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+    CloverAlert.show(
+      context,
+      title: isError ? 'Hata' : 'Başarılı',
+      message: message,
+      type: isError ? CloverAlertType.error : CloverAlertType.success,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final primaryColor = theme.colorScheme.primary;
     final authState = ref.watch(authProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           'Hesap Oluştur',
           style: GoogleFonts.outfit(
-            fontSize: 26,
+            fontSize: 28,
             fontWeight: FontWeight.bold,
-            color: isDark ? AppColors.white : AppColors.n900,
+            color: AppColors.brandPrimary,
+            letterSpacing: -0.5,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          'Akademik ağınıza katılmak için kayıt olun.',
+          'Akademik ağınızı oluşturmak için kayıt olun.',
           style: GoogleFonts.inter(
-            fontSize: 13,
-            color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
+            fontSize: 14,
+            color: AppColors.n600,
+            height: 1.4,
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 12),
 
         Row(
           children: [
@@ -146,6 +143,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                 label: 'Ad',
                 controller: _firstNameController,
                 hintText: 'Adınız',
+                labelColor: AppColors.brandPrimary,
                 enabled: !authState.isLoading,
               ),
             ),
@@ -155,48 +153,52 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                 label: 'Soyad',
                 controller: _lastNameController,
                 hintText: 'Soyadınız',
+                labelColor: AppColors.brandPrimary,
                 enabled: !authState.isLoading,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 6),
 
         AppTextField(
           label: 'Kullanıcı Adı',
           controller: _usernameController,
           hintText: '@kullanici',
+          labelColor: AppColors.brandPrimary,
           prefixIcon: Icon(
             Icons.alternate_email,
             size: 20,
-            color: isDark ? AppColors.n500 : AppColors.n400,
+            color: AppColors.brandPrimary,
           ),
           enabled: !authState.isLoading,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 6),
 
         AppTextField(
           label: 'E-posta',
           controller: _emailController,
           hintText: 'isim@email.com',
+          labelColor: AppColors.brandPrimary,
           prefixIcon: Icon(
             Icons.email_outlined,
             size: 20,
-            color: isDark ? AppColors.n500 : AppColors.n400,
+            color: AppColors.brandPrimary,
           ),
           keyboardType: TextInputType.emailAddress,
           enabled: !authState.isLoading,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 6),
 
         AppTextField(
           label: 'Şifre',
           controller: _passwordController,
-          hintText: 'Min. 6 karakter',
+          hintText: 'Minimum 6 karakter',
+          labelColor: AppColors.brandPrimary,
           prefixIcon: Icon(
             Icons.lock_outline,
             size: 20,
-            color: isDark ? AppColors.n500 : AppColors.n400,
+            color: AppColors.brandPrimary,
           ),
           obscureText: !_isPasswordVisible,
           enabled: !authState.isLoading,
@@ -204,7 +206,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
           suffixIcon: IconButton(
             icon: Icon(
               _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-              color: AppColors.lightSubtle,
+              color: AppColors.n400,
               size: 20,
             ),
             onPressed: () =>
@@ -212,16 +214,17 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
           ),
         ),
         PasswordStrengthMeter(password: _passwordController.text),
-        const SizedBox(height: 14),
+        const SizedBox(height: 6),
 
         AppTextField(
           label: 'Şifre Tekrar',
           controller: _confirmPasswordController,
           hintText: 'Şifrenizi tekrar girin',
+          labelColor: AppColors.brandPrimary,
           prefixIcon: Icon(
             Icons.security_outlined,
             size: 20,
-            color: isDark ? AppColors.n500 : AppColors.n400,
+            color: AppColors.brandPrimary,
           ),
           obscureText: !_isConfirmPasswordVisible,
           enabled: !authState.isLoading,
@@ -230,14 +233,14 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
               _isConfirmPasswordVisible
                   ? Icons.visibility
                   : Icons.visibility_off,
-              color: AppColors.lightSubtle,
+              color: AppColors.n400,
               size: 20,
             ),
             onPressed: () => setState(
                 () => _isConfirmPasswordVisible = !_isConfirmPasswordVisible),
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 10),
 
         GestureDetector(
           onTap: () => setState(() => _acceptTerms = !_acceptTerms),
@@ -251,11 +254,11 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                   value: _acceptTerms,
                   onChanged: (v) =>
                       setState(() => _acceptTerms = v ?? false),
-                  activeColor: primaryColor,
+                  activeColor: AppColors.brandPrimary,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4)),
+                      borderRadius: BorderRadius.circular(6)),
                   side: BorderSide(
-                      color: isDark ? AppColors.n600 : AppColors.n300,
+                      color: AppColors.n300,
                       width: 1.5),
                   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   visualDensity: VisualDensity.compact,
@@ -267,28 +270,40 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                   TextSpan(
                     style: GoogleFonts.inter(
                       fontSize: 13,
-                      color:
-                          isDark ? AppColors.darkBody : AppColors.lightBody,
+                      color: AppColors.n600,
+                      height: 1.4,
                     ),
-                    children: [
-                      const TextSpan(text: 'Kullanım '),
-                      TextSpan(
-                        text: 'Koşullarını',
-                        style: TextStyle(
-                          color: primaryColor,
-                          fontWeight: FontWeight.w600,
+                      children: [
+                        const TextSpan(text: 'Kullanım '),
+                        TextSpan(
+                          text: 'Koşullarını',
+                          style: TextStyle(
+                            color: AppColors.brandPrimary,
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () => _showTermsDialog(
+                                  'Kullanım Koşulları',
+                                  'CloverNote platformuna hoş geldiniz. Bu uygulamayı kullanarak, akademik dürüstlük ilkelerine uymayı, paylaşılan notların telif haklarına saygı göstermeyi ve topluluk kurallarını ihlal etmemeyi kabul etmiş sayılırsınız. Platform, sağlanan içeriklerin doğruluğu konusunda garanti vermez; sorumluluk kullanıcıya aittir.',
+                                ),
                         ),
-                      ),
-                      const TextSpan(text: ' ve '),
-                      TextSpan(
-                        text: 'Gizlilik Politikasını',
-                        style: TextStyle(
-                          color: primaryColor,
-                          fontWeight: FontWeight.w600,
+                        const TextSpan(text: ' ve '),
+                        TextSpan(
+                          text: 'Gizlilik Politikasını',
+                          style: TextStyle(
+                            color: AppColors.brandPrimary,
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () => _showTermsDialog(
+                                  'Gizlilik Politikası',
+                                  'Kişisel verileriniz, KVKK uyarınca CloverNote hizmetlerini sunmak, güvenliği sağlamak ve kullanıcı deneyimini iyileştirmek amacıyla işlenmektedir. E-posta adresiniz ve akademik bilgileriniz izniniz dışında üçüncü taraflarla paylaşılmaz. Verileriniz şifrelenmiş sunucularımızda güvenle saklanmaktadır.',
+                                ),
                         ),
-                      ),
-                      const TextSpan(text: ' kabul ediyorum.'),
-                    ],
+                        const TextSpan(text: ' kabul ediyorum.'),
+                      ],
                   ),
                 ),
               ),
@@ -296,7 +311,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
           ),
         ),
 
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
         AppButton(
           text: 'Kayıt Ol',
           onPressed: _handleRegister,
@@ -305,4 +320,16 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
       ],
     );
   }
+
+  void _showTermsDialog(String title, String content) {
+    CloverAlert.show(
+      context,
+      title: title,
+      message: content,
+      type: CloverAlertType.info,
+      confirmText: 'Anladım',
+    );
+  }
 }
+
+

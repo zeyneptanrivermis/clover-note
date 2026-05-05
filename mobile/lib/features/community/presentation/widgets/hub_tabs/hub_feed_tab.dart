@@ -5,6 +5,7 @@ import 'package:mobile/features/posts/presentation/providers/post_provider.dart'
 import 'package:mobile/features/posts/domain/entities/post_entity.dart';
 import 'package:mobile/features/posts/presentation/pages/post_detail_page.dart';
 import 'package:mobile/features/posts/presentation/widgets/post_card.dart';
+import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
 
 class HubFeedTab extends ConsumerWidget {
   final bool isDark;
@@ -82,9 +83,9 @@ class HubFeedTab extends ConsumerWidget {
 
   Widget _buildPinnedPost(BuildContext context, ThemeData theme, PostEntity post) {
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => PostDetailPage(postId: post.id, initialPost: post)),
+      onTap: () => MainWrapper.globalKey.currentState?.pushPage(
+        PostDetailPage(postId: post.id, initialPost: post, isSubPage: true),
+        title: post.title,
       ),
       child: Container(
         padding: const EdgeInsets.all(16),

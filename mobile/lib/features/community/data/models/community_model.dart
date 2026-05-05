@@ -35,13 +35,25 @@ class CommunityModel extends CommunityEntity {
       categoryId: json['categoryId'] as int? ?? 0,
       category: json['category'] as String? ?? '',
       memberCount: json['memberCount'] as int? ?? 0,
-      visibility: json['visibility'] as String? ?? 'Public',
+      visibility: _parseVisibility(json['visibility']),
       ownerId: json['ownerId'] as String? ?? '',
       ownerName: json['ownerName'] as String? ?? '',
       isJoined: json['isJoined'] as bool? ?? false,
       userRole: json['userRole'] as int?,
       createdAt: createdAt,
     );
+  }
+
+  static String _parseVisibility(dynamic value) {
+    if (value is int) {
+      switch (value) {
+        case 1: return 'Public';
+        case 2: return 'Private';
+        case 3: return 'Shared';
+        default: return 'Public';
+      }
+    }
+    return value?.toString() ?? 'Public';
   }
 
   Map<String, dynamic> toJson() => {

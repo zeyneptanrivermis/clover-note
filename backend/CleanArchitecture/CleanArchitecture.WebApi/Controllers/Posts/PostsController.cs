@@ -139,6 +139,13 @@ public class PostsController : ControllerBase
 
     // ── POLL ─────────────────────────────────────────────────────────────────
 
+    /// <summary>Görüntülenmeyi kaydeder (günde 1 kez, benzersiz kullanıcı başına).</summary>
+    [HttpPost("{id}/view")]
+    public async Task<IActionResult> RecordView(Guid id)
+    {
+        return Ok(await _postService.RecordViewAsync(id));
+    }
+
     /// <summary>
     /// Ankete oy kullanır. Aynı seçeneğe tekrar oy vermek iptal eder (toggle).
     /// IsMultipleChoice=false ise OptionIds tek eleman içermeli.
@@ -149,4 +156,5 @@ public class PostsController : ControllerBase
         var result = await _postService.VoteAsync(id, dto);
         return result.Succeeded ? Ok(result) : BadRequest(result);
     }
+
 }

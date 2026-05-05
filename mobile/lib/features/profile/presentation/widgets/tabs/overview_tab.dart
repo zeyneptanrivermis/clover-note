@@ -49,7 +49,6 @@ class _OverviewTabState extends ConsumerState<OverviewTab>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (widget.showStreak) ...[
-            _buildSectionHeader('KATKI SERİSİ'),
             const SizedBox(height: 16),
             _buildStreakCard(),
             const SizedBox(height: 32),

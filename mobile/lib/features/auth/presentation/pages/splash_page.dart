@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mobile/core/router/app_router.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/core/services/services.dart';
@@ -73,26 +72,13 @@ class _SplashPageState extends ConsumerState<SplashPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SvgPicture.asset(
-              'assets/images/dark_mode.svg', 
-              height: 180,
-              fit: BoxFit.contain,
-              placeholderBuilder: (context) => const Icon(
-                Icons.school, 
-                size: 100, 
-                color: Color(0xFF6366F1), // Primary brand color
-              ),
-            ),
             if (_isChecking || !_isAnimationFinished)
-              const Padding(
-                padding: EdgeInsets.only(top: 40),
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3,
-                    valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6366F1)),
-                  ),
+              const SizedBox(
+                width: 40,
+                height: 40,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6366F1)),
                 ),
               ),
           ],

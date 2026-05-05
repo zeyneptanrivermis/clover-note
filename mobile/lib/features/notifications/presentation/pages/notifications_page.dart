@@ -12,6 +12,7 @@ import '../../../repository/presentation/pages/invitation_detail_page.dart';
 import '../../../community/presentation/pages/community_invitation_detail_page.dart';
 import '../../../messaging/presentation/pages/chat_page.dart';
 import '../../../messaging/presentation/providers/messaging_provider.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class NotificationsPage extends ConsumerStatefulWidget {
   final bool isSubPage;
@@ -196,8 +197,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             .read(notificationControllerProvider)
             .acceptFollowRequest(n.actorId, n.id);
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(ok ? 'Takip isteği kabul edildi.' : 'İşlem başarısız.')),
+          CloverAlert.show(
+            context,
+            title: ok ? 'Başarılı' : 'Hata',
+            message: ok ? 'Takip isteği kabul edildi.' : 'İşlem başarısız.',
+            type: ok ? CloverAlertType.success : CloverAlertType.error,
           );
         }
       },
@@ -206,8 +210,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             .read(notificationControllerProvider)
             .rejectFollowRequest(n.actorId, n.id);
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(ok ? 'Takip isteği reddedildi.' : 'İşlem başarısız.')),
+          CloverAlert.show(
+            context,
+            title: ok ? 'Başarılı' : 'Hata',
+            message: ok ? 'Takip isteği reddedildi.' : 'İşlem başarısız.',
+            type: ok ? CloverAlertType.success : CloverAlertType.error,
           );
         }
       },
@@ -242,8 +249,11 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             .leaveConversation(n.referenceId);
         await ref.read(notificationControllerProvider).markAsRead(n.id);
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(ok ? 'Grup daveti reddedildi.' : 'Islem basarisiz.')),
+          CloverAlert.show(
+            context,
+            title: ok ? 'Bilgi' : 'Hata',
+            message: ok ? 'Grup daveti reddedildi.' : 'İşlem başarısız.',
+            type: ok ? CloverAlertType.info : CloverAlertType.error,
           );
         }
       },

@@ -15,6 +15,7 @@ class AppTextField extends StatefulWidget {
   final int maxLines;
   final bool enabled;
   final bool? obscureText;
+  final Color? labelColor;
 
   const AppTextField({
     super.key,
@@ -30,6 +31,7 @@ class AppTextField extends StatefulWidget {
     this.maxLines = 1,
     this.enabled = true,
     this.obscureText,
+    this.labelColor,
   });
 
   @override
@@ -77,7 +79,7 @@ class _AppTextFieldState extends State<AppTextField> {
               fontWeight: FontWeight.w500,
             ),
             filled: true,
-            fillColor: isDark ? AppColors.n900 : AppColors.n50,
+            fillColor: Theme.of(context).colorScheme.surface,
             errorText: widget.errorText,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 20,
@@ -131,7 +133,7 @@ class _AppTextFieldState extends State<AppTextField> {
       style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w700,
-        color: isDark ? AppColors.n400 : AppColors.n600,
+        color: widget.labelColor ?? (isDark ? AppColors.n400 : AppColors.n600),
         letterSpacing: 0.2,
       ),
     );

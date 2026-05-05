@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
 import 'package:mobile/shared/ui/widgets/hub_select.dart';
 import 'package:mobile/shared/ui/widgets/hub_button.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class CompleteProfilePage extends StatefulWidget {
   const CompleteProfilePage({super.key});
@@ -209,19 +210,26 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
         await _profileRepository.updateInterests(_selectedInterests);
       }
 
-      if (mounted) _showSuccessDialog();
+      if (mounted) {
+        CloverAlert.show(
+          context,
+          title: 'Hoş Geldin!',
+          message: 'Profilin başarıyla oluşturuldu. Akademik yolculuğun başlıyor.',
+          type: CloverAlertType.success,
+          confirmText: 'Hadi Başlayalım',
+          onConfirm: () {
+            Navigator.of(context).pushNamedAndRemoveUntil(AppRouter.home, (route) => false);
+          },
+        );
+      }
     } catch (e) {
       if (mounted) {
         final message = e is ApiException ? e.message : 'Bir hata oluştu.';
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            backgroundColor: AppColors.statusError,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: message,
+          type: CloverAlertType.error,
         );
       }
     } finally {
@@ -229,61 +237,6 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
     }
   }
 
-  void _showSuccessDialog() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => Dialog(
-        backgroundColor: AppColors.transparent,
-        elevation: 0,
-        child: Container(
-          padding: const EdgeInsets.all(32),
-          decoration: BoxDecoration(
-            color: AppColors.n0,
-            borderRadius: BorderRadius.circular(32),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.successPrimary,
-                size: 80,
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'Hoş Geldin!',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.lightHeading,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Profilin başarıyla oluşturuldu. Akademik yolculuğun başlıyor.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: AppColors.lightSubtle,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 32),
-              AppButton(
-                text: 'Hadi Başlayalım',
-                onPressed: () {
-                  Navigator.of(
-                    context,
-                  ).pushNamedAndRemoveUntil(AppRouter.home, (route) => false);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {

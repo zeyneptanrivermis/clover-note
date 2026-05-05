@@ -9,6 +9,7 @@ class NoteEntity {
   final String? description;
   final int likeCount;
   final int commentCount;
+  final int viewCount;
   final String? repositoryId;
   final String? repositoryName;
   final DateTime createdAt;
@@ -23,6 +24,7 @@ class NoteEntity {
     this.description,
     this.likeCount = 0,
     this.commentCount = 0,
+    this.viewCount = 0,
     this.repositoryId,
     this.repositoryName,
     required this.createdAt,

@@ -12,6 +12,7 @@ import 'package:mobile/shared/ui/layout/layout.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../notes/presentation/providers/note_provider.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class DiscoveryPage extends ConsumerStatefulWidget {
   const DiscoveryPage({super.key});
@@ -82,8 +83,11 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
     } catch (e) {
       print('TAKİP HATASI: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('İşlem başarısız: $e')),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'İşlem başarısız.',
+          type: CloverAlertType.error,
         );
       }
     }
@@ -321,6 +325,7 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage> {
               author: note.repositoryName ?? 'Anonim',
               rating: '4.9',
               reviews: note.likeCount.toString(),
+              viewCount: note.viewCount.toString(),
               tag: 'DİJİTAL',
               color: AppColors.lightPrimary,
             );

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.DTOs.Posts;
 using CleanArchitecture.Core.Entities.Communities;
+using CleanArchitecture.Core.Entities.Interactions;
 using CleanArchitecture.Core.Entities.Posts;
 using CleanArchitecture.Core.Entities.Polls;
 using CleanArchitecture.Core.Enums;
@@ -360,6 +361,33 @@ public class PostService : IPostService
     //  POLL VOTE
     // ─────────────────────────────────────────────────────────────────────────
 
+    public async Task<Response<object>> RecordViewAsync(Guid postId)
+    {
+        var userId = _userContext.UserId;
+        var today = DateTime.UtcNow.Date;
+
+        // TEST: Günde 1 kez kuralını geçici olarak devre dışı bırakıyoruz (her girişte artsın diye)
+        bool alreadyViewed = false; 
+        
+        if (!alreadyViewed)
+        {
+            await _db.PostViews.AddAsync(new PostView
+            {
+                Id = Guid.NewGuid(),
+                PostId   = postId,
+                UserId   = userId,
+                ViewedAt = DateTime.UtcNow
+            });
+
+            var post = await _db.Posts.AsTracking().FirstOrDefaultAsync(p => p.Id == postId);
+            if (post != null) post.ViewCount++;
+
+            await _db.SaveChangesAsync();
+        }
+
+        return new Response<object>(new { recorded = !alreadyViewed });
+    }
+
     public async Task<Response<PollDto>> VoteAsync(Guid postId, VotePollDto dto)
     {
         var userId = _userContext.UserId;
@@ -549,4 +577,5 @@ public class PostService : IPostService
             Replies         = replies
         };
     }
+
 }

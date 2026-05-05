@@ -52,9 +52,10 @@ namespace CleanArchitecture.Infrastructure.Services.Community
         {
             var userId = _userContext.UserId;
 
+            // 0 (FollowersOnly) is not applicable for communities, default to Public (1)
             if (request.Visibility == VisibilityType.FollowersOnly)
             {
-                return new Response<Guid>("Communities cannot be set to 'Followers Only' visibility. Please choose Public, Private, or Shared.");
+                request.Visibility = VisibilityType.Public;
             }
 
             var community = new CleanArchitecture.Core.Entities.Communities.Community
@@ -340,13 +341,17 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 (member.Role != CommunityMemberRole.Owner && member.Role != CommunityMemberRole.Admin))
                 return new Response<bool>("Only the owner or admin can update the community.");
 
-            if (request.Visibility == VisibilityType.FollowersOnly)
-                return new Response<bool>("Communities cannot be set to 'Followers Only' visibility.");
+            if (request.Visibility.HasValue)
+            {
+                if (request.Visibility == VisibilityType.FollowersOnly)
+                    community.Visibility = VisibilityType.Public;
+                else
+                    community.Visibility = request.Visibility.Value;
+            }
 
             if (request.Name != null) community.Name = request.Name;
             if (request.Description != null) community.Description = request.Description;
             if (request.Category.HasValue) community.Category = request.Category.Value;
-            if (request.Visibility.HasValue) community.Visibility = request.Visibility.Value;
             if (request.AvatarUrl != null) community.AvatarUrl = request.AvatarUrl;
             if (request.BannerUrl != null) community.BannerUrl = request.BannerUrl;
 

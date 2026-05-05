@@ -7,6 +7,7 @@ import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart'
 import 'package:mobile/shared/ui/base/base.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_provider.dart';
 import 'package:mobile/core/services/signalr_service.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class LoginView extends ConsumerStatefulWidget {
   final VoidCallback onSignUp;
@@ -38,7 +39,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      _showSnackBar('Lütfen e-posta ve şifrenizi girin.', isError: true);
+      _showAlert('Lütfen e-posta ve şifrenizi girin.', isError: true);
       return;
     }
 
@@ -56,54 +57,48 @@ class _LoginViewState extends ConsumerState<LoginView> {
     } else {
       final error = ref.read(authProvider).errorMessage;
       if (error != null) {
-        _showSnackBar(error, isError: true);
+        _showAlert(error, isError: true);
       }
     }
   }
 
-  void _showSnackBar(String message, {bool isError = false}) {
+  void _showAlert(String message, {bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor:
-            isError ? AppColors.errorPrimary : AppColors.successPrimary,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(16),
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+    CloverAlert.show(
+      context,
+      title: isError ? 'Hata' : 'Başarılı',
+      message: message,
+      type: isError ? CloverAlertType.error : CloverAlertType.success,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final primaryColor = theme.colorScheme.primary;
     final authState = ref.watch(authProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           'Hoş Geldiniz',
           style: GoogleFonts.outfit(
-            fontSize: 26,
+            fontSize: 28,
             fontWeight: FontWeight.bold,
-            color: isDark ? AppColors.white : AppColors.n900,
+            color: AppColors.brandPrimary,
+            letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         Text(
           'Akademik notlarınıza erişmek için giriş yapın.',
           style: GoogleFonts.inter(
-            fontSize: 13,
-            color: isDark ? AppColors.darkSubtle : AppColors.lightBody,
+            fontSize: 14,
+            color: AppColors.n600,
+            height: 1.4,
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 32),
 
         AppTextField(
           label: 'E-posta',
@@ -112,12 +107,12 @@ class _LoginViewState extends ConsumerState<LoginView> {
           prefixIcon: Icon(
             Icons.email_outlined,
             size: 20,
-            color: isDark ? AppColors.n500 : AppColors.n400,
+            color: AppColors.brandPrimary,
           ),
           keyboardType: TextInputType.emailAddress,
           enabled: !authState.isLoading,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
 
         AppTextField(
           label: 'Şifre',
@@ -126,21 +121,21 @@ class _LoginViewState extends ConsumerState<LoginView> {
           prefixIcon: Icon(
             Icons.lock_outline,
             size: 20,
-            color: isDark ? AppColors.n500 : AppColors.n400,
+            color: AppColors.brandPrimary,
           ),
           obscureText: !_isPasswordVisible,
           enabled: !authState.isLoading,
           suffixIcon: IconButton(
             icon: Icon(
               _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-              color: AppColors.lightSubtle,
+              color: AppColors.n400,
               size: 20,
             ),
             onPressed: () =>
                 setState(() => _isPasswordVisible = !_isPasswordVisible),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
 
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -157,11 +152,11 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       value: _rememberMe,
                       onChanged: (v) =>
                           setState(() => _rememberMe = v ?? false),
-                      activeColor: primaryColor,
+                      activeColor: AppColors.brandPrimary,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4)),
+                          borderRadius: BorderRadius.circular(6)),
                       side: BorderSide(
-                          color: isDark ? AppColors.n600 : AppColors.n300,
+                          color: AppColors.n300,
                           width: 1.5),
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
@@ -172,7 +167,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                     'Beni hatırla',
                     style: GoogleFonts.inter(
                       fontSize: 13,
-                      color: isDark ? AppColors.darkBody : AppColors.lightBody,
+                      color: AppColors.n600,
                     ),
                   ),
                 ],
@@ -194,7 +189,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
               child: Text(
                 'Şifremi unuttum',
                 style: GoogleFonts.inter(
-                  color: primaryColor,
+                  color: AppColors.brandPrimary,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -203,7 +198,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
           ],
         ),
 
-        const SizedBox(height: 28),
+        const SizedBox(height: 40),
         AppButton(
           text: 'Giriş Yap',
           onPressed: _handleSignIn,
@@ -213,3 +208,5 @@ class _LoginViewState extends ConsumerState<LoginView> {
     );
   }
 }
+
+

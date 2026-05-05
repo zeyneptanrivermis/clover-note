@@ -10,6 +10,8 @@ using CleanArchitecture.Core.Wrappers;
 using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
 
+using CleanArchitecture.Core.DTOs.Community;
+
 namespace CleanArchitecture.Infrastructure.Services.Community
 {
     public class CommunityMemberService : ICommunityMemberService
@@ -23,25 +25,45 @@ namespace CleanArchitecture.Infrastructure.Services.Community
             _userContext = userContext;
         }
 
-        public async Task<Response<IEnumerable<CommunityMember>>> GetCommunityMembersAsync(Guid communityId)
+        public async Task<Response<IEnumerable<CommunityMemberDto>>> GetCommunityMembersAsync(Guid communityId)
         {
             var userId = _userContext.UserId;
 
             var community = await _dbContext.Communities.FindAsync(communityId);
-            if (community == null) return new Response<IEnumerable<CommunityMember>>("Community not found.");
+            if (community == null) return new Response<IEnumerable<CommunityMemberDto>>("Community not found.");
 
             if (community.Visibility == VisibilityType.Private)
             {
                 var isMember = await _dbContext.CommunityMembers.AnyAsync(m => m.CommunityId == communityId && m.UserId == userId);
-                if (!isMember) return new Response<IEnumerable<CommunityMember>>("Unauthorized. This community is private.");
+                if (!isMember) return new Response<IEnumerable<CommunityMemberDto>>("Unauthorized. This community is private.");
             }
 
             var members = await _dbContext.CommunityMembers
                 .Include(m => m.User)
+                    .ThenInclude(u => u.Profile)
                 .Where(m => m.CommunityId == communityId)
+                .Select(m => new CommunityMemberDto
+                {
+                    UserId = m.UserId,
+                    UserName = m.User.Name, // Using Name as fallback for UserName
+                    FullName = $"{m.User.Name} {m.User.Surname}",
+                    AvatarUrl = m.User.Profile != null ? m.User.Profile.AvatarUrl : null,
+                    Role = (int)m.Role,
+                    JoinedAt = m.JoinedAt,
+                    IsBanned = m.IsBanned,
+                    BanReason = m.BanReason
+                })
                 .ToListAsync();
 
-            return new Response<IEnumerable<CommunityMember>>(members);
+            // Self-healing: Sync member count if mismatch detected
+            if (community.MemberCount != members.Count)
+            {
+                community.MemberCount = members.Count;
+                _dbContext.Communities.Update(community);
+                await _dbContext.SaveChangesAsync();
+            }
+
+            return new Response<IEnumerable<CommunityMemberDto>>(members);
         }
 
         public async Task<Response<bool>> ChangeMemberRoleAsync(Guid communityId, Guid userId, CommunityMemberRole newRole)

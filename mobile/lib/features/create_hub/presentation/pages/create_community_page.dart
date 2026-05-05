@@ -9,6 +9,9 @@ import 'package:mobile/shared/ui/widgets/hub_text_field.dart';
 import 'package:mobile/shared/ui/widgets/hub_button.dart';
 import 'package:mobile/shared/ui/widgets/hub_select.dart';
 import 'package:mobile/shared/ui/widgets/hub_segmented_control.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
+
+import 'package:mobile/core/enums/visibility_type.dart';
 
 class CreateCommunityPage extends ConsumerStatefulWidget {
   const CreateCommunityPage({super.key});
@@ -22,7 +25,7 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
   final _descriptionController = TextEditingController();
   final _avatarUrlController = TextEditingController();
   final _bannerUrlController = TextEditingController();
-  int _visibility = 0;
+  int _visibility = VisibilityType.public.value;
   int _selectedCategory = 1;
   bool _isCreating = false;
 
@@ -55,7 +58,12 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
 
   Future<void> _handleCreate() async {
     if (_nameController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lütfen bir topluluk adı girin.')));
+      CloverAlert.show(
+        context,
+        title: 'Uyarı',
+        message: 'Lütfen bir topluluk adı girin.',
+        type: CloverAlertType.warning,
+      );
       return;
     }
 
@@ -137,10 +145,10 @@ class _CreateCommunityPageState extends ConsumerState<CreateCommunityPage> {
             const SizedBox(height: 12),
             HubSegmentedControl<int>(
               value: _visibility,
-              items: const [
-                HubSegmentedItem(value: 0, label: 'Açık', icon: Icons.public_rounded),
-                HubSegmentedItem(value: 1, label: 'Özel', icon: Icons.lock_rounded),
-                HubSegmentedItem(value: 2, label: 'Paylaşımlı', icon: Icons.group_rounded),
+              items: [
+                HubSegmentedItem(value: VisibilityType.public.value, label: 'Açık', icon: Icons.public_rounded),
+                HubSegmentedItem(value: VisibilityType.private.value, label: 'Özel', icon: Icons.lock_rounded),
+                HubSegmentedItem(value: VisibilityType.shared.value, label: 'Paylaşımlı', icon: Icons.group_rounded),
               ],
               onChanged: (v) => setState(() => _visibility = v),
               description: _visibilityDescription(),

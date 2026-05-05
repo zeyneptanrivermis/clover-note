@@ -1,11 +1,14 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ApiEndpoints {
+  static bool get _isEmulator =>
+      !kIsWeb && Platform.isAndroid && File('/dev/socket/qemu_pipe').existsSync();
+
   static String get serverUrl {
-    if (kIsWeb) {
-      return 'http://127.0.0.1:5000';
-    }
-    return 'http://10.0.2.2:5000';
+    if (kIsWeb) return 'http://127.0.0.1:5000';
+    if (_isEmulator) return 'http://10.0.2.2:5000';
+    return 'http://localhost:5000'; // replace with your local IP for physical device
   }
 
   static String get baseUrl => '$serverUrl/api/';
@@ -136,8 +139,8 @@ class ApiEndpoints {
   static String joinCommunity(String id) => 'Community/$id/join';
   static String leaveCommunity(String id) => 'Community/$id/leave';
   static String communityStory(String id) => 'Community/$id/story';
-  static String communityNotes(String id) => 'Community/$id/notes';
-  static String communityRepositories(String id) => 'Community/$id/repositories';
+  static String communityNotes(String id) => 'Notes/community/$id';
+  static String communityRepositories(String id) => 'repositories/community/$id';
   static String communityRules(String id) => 'Community/$id/rules';
 
   // Community Invitation
@@ -213,6 +216,7 @@ class ApiEndpoints {
   static String communityPosts(String communityId) => 'Posts/community/$communityId';
   static String userPosts(String userId) => 'Posts/user/$userId';
   static String likePost(String id) => 'Posts/$id/like';
+  static String viewPost(String id) => 'Posts/$id/view';
   static String pinPost(String id) => 'Posts/$id/pin';
   static String postComments(String id) => 'Posts/$id/comments';
   static String deletePostComment(String commentId) => 'Posts/comments/$commentId';

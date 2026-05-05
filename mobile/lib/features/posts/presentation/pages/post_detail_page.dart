@@ -6,6 +6,9 @@ import 'package:mobile/features/posts/presentation/providers/post_provider.dart'
 import 'package:mobile/shared/ui/layout/layout.dart';
 import 'package:mobile/shared/ui/domain/detail/shared_detail_card.dart';
 import 'package:mobile/features/navigation/presentation/pages/main_wrapper.dart';
+import 'package:mobile/features/posts/domain/models/create_post_request.dart';
+import 'package:mobile/shared/ui/widgets/clover_comment_section.dart';
+import 'package:share_plus/share_plus.dart';
 
 class PostDetailPage extends ConsumerStatefulWidget {
   final String postId;
@@ -27,6 +30,10 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
   PostEntity? _post;
   bool _isLoading = true;
   String? _error;
+  bool _isCommenting = false;
+  final TextEditingController _commentController = TextEditingController();
+  PostCommentEntity? _replyingToComment;
+  final Set<String> _expandedCommentIds = {};
 
   @override
   void initState() {
@@ -37,6 +44,8 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _fetchPost();
+      _fetchComments();
+      _recordView();
     });
   }
 
@@ -60,6 +69,45 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
           _error = 'Bir hata oluştu: $e';
         });
       }
+    }
+  }
+
+  Future<void> _recordView() async {
+    try {
+      await ref.read(postProvider.notifier).recordView(widget.postId);
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _fetchComments() async {
+    try {
+      await ref.read(postProvider.notifier).fetchComments(widget.postId);
+    } catch (_) {}
+  }
+
+  Future<void> _submitComment() async {
+    final text = _commentController.text.trim();
+    if (text.isEmpty) return;
+    
+    await ref.read(postProvider.notifier).addComment(
+      AddCommentParams(
+        postId: widget.postId, 
+        content: text,
+        parentCommentId: _replyingToComment?.id,
+      ),
+    );
+    
+    if (mounted) {
+      setState(() {
+        _isCommenting = false;
+        _replyingToComment = null;
+        _commentController.clear();
+      });
     }
   }
 
@@ -148,10 +196,11 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                   tagText: 'POST',
                   likeCount: post.likeCount,
                   commentCount: post.commentCount,
+                  viewCount: post.viewCount,
                   isLiked: post.isLikedByMe,
                   onLike: _toggleLike,
                   onShare: () {
-                    // Implement share
+                    Share.share('${post.title}\n\n${post.content ?? ''}');
                   },
                   onComment: () {
                     // Scroll to comments
@@ -170,34 +219,66 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
                         )
                       : null,
                 ),
-                // Yorumlar vs eklenebilir
+                // Yorumlar Bölümü
+                _buildCommentsSection(),
               ],
             ),
           ),
-          if (!widget.isSubPage)
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: CustomBottomNavBar(
-                currentIndex: 0,
-                isHubOpen: false,
-                onTap: (index) {
-                  if (Navigator.of(context).canPop()) {
-                    Navigator.popUntil(context, (route) => route.isFirst);
-                  }
-                  MainWrapper.globalKey.currentState?.switchToTab(index);
-                },
-                onAddTap: () {
-                  if (Navigator.of(context).canPop()) {
-                    Navigator.popUntil(context, (route) => route.isFirst);
-                  }
-                  MainWrapper.globalKey.currentState?.openHub();
-                },
-              ),
-            ),
         ],
       ),
+      bottomNavigationBar: widget.isSubPage ? null : CustomBottomNavBar(
+        currentIndex: 0,
+        isHubOpen: false,
+        onTap: (index) {
+          if (Navigator.of(context).canPop()) {
+            Navigator.popUntil(context, (route) => route.isFirst);
+          }
+          MainWrapper.globalKey.currentState?.switchToTab(index);
+        },
+        onAddTap: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.popUntil(context, (route) => route.isFirst);
+          }
+          MainWrapper.globalKey.currentState?.openHub();
+        },
+      ),
+    );
+  }
+
+  Widget _buildCommentsSection() {
+    final commentState = ref.watch(postProvider);
+    
+    // Map PostCommentEntity to CloverComment
+    final List<CloverComment> mappedComments = commentState.comments.map((c) => _mapToCloverComment(c)).toList();
+
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: CloverCommentSection(
+        comments: mappedComments,
+        isLoading: commentState.isLoading,
+        isActionLoading: commentState.isActionLoading,
+        onSubmit: (content, parentId) {
+          ref.read(postProvider.notifier).addComment(
+            AddCommentParams(
+              postId: widget.postId,
+              content: content,
+              parentCommentId: parentId,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  CloverComment _mapToCloverComment(PostCommentEntity c) {
+    return CloverComment(
+      id: c.id,
+      content: c.content,
+      createdAt: c.createdAt,
+      authorName: c.authorName ?? 'Kullanıcı',
+      authorAvatarUrl: c.authorAvatarUrl,
+      parentCommentId: c.parentCommentId,
+      replies: c.replies.map((r) => _mapToCloverComment(r)).toList(),
     );
   }
 }

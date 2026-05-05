@@ -20,4 +20,5 @@ abstract class IPostRepository {
   Future<Either<Failure, bool>> voteOnPoll(VotePollParams params);
   Future<Either<Failure, bool>> closePoll(String postId);
   Future<Either<Failure, bool>> deletePoll(String postId);
+  Future<Either<Failure, bool>> recordView(String postId);
 }

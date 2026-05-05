@@ -23,15 +23,15 @@ class SearchRepositoryImpl implements ISearchRepository {
           : response.data as Map<String, dynamic>? ?? {};
 
       return Right(GlobalSearchResultEntity(
-        users: (raw['users'] as List<dynamic>? ?? [])
+        users: ((raw['users'] ?? raw['Users']) as List<dynamic>? ?? [])
             .whereType<Map<String, dynamic>>()
             .map(UserSearchResult.fromJson)
             .toList(),
-        communities: (raw['communities'] as List<dynamic>? ?? [])
+        communities: ((raw['communities'] ?? raw['Communities']) as List<dynamic>? ?? [])
             .whereType<Map<String, dynamic>>()
             .map(CommunityModel.fromJson)
             .toList(),
-        notes: (raw['notes'] as List<dynamic>? ?? [])
+        notes: ((raw['notes'] ?? raw['Notes']) as List<dynamic>? ?? [])
             .whereType<Map<String, dynamic>>()
             .map(NoteListItem.fromJson)
             .toList(),

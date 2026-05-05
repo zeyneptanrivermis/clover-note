@@ -28,18 +28,28 @@ public class UserService : IUserService
 
     public async Task<PagedResponse<UserSearchResultDto>> SearchUsersAsync(string query, int pageNumber, int pageSize)
     {
-        var appUser = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == _authenticatedUser.UserId);
-        var currentUserId = appUser?.Id ?? Guid.Empty;
-        
-        var (users, totalItems) = await _searchRepository.SearchUsersAsync(
-            query, 
-            pageNumber, 
-            pageSize, 
-            currentUserId);
-
-        return new PagedResponse<UserSearchResultDto>(users.ToList(), pageNumber, pageSize)
+        try 
         {
-             // totalItems logic is usually handled by PagedResponse, but for simplicity we follow the current pattern
-        };
+            var appUser = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == _authenticatedUser.UserId);
+            var currentUserId = appUser?.Id ?? Guid.Empty;
+
+            Console.WriteLine($"[UserService] Searching for users with query: '{query}'");
+            var (users, totalItems) = await _searchRepository.SearchUsersAsync(
+                query, 
+                pageNumber, 
+                pageSize, 
+                currentUserId);
+            
+            var userList = users.ToList();
+            Console.WriteLine($"[UserService] Found {userList.Count} users.");
+
+            return new PagedResponse<UserSearchResultDto>(userList, pageNumber, pageSize);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[UserService] ERROR during search: {ex.Message}");
+            Console.WriteLine(ex.StackTrace);
+            throw;
+        }
     }
 }

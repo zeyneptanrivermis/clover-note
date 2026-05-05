@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import '../providers/repository_provider.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class InvitationDetailPage extends ConsumerStatefulWidget {
   final String invitationId;
@@ -34,13 +35,19 @@ class _InvitationDetailPageState extends ConsumerState<InvitationDetailPage> {
     if (!mounted) return;
     setState(() => _actionLoading = false);
     if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Davet kabul edildi!')),
+      CloverAlert.show(
+        context,
+        title: 'Başarılı',
+        message: 'Davet kabul edildi!',
+        type: CloverAlertType.success,
       );
       Navigator.pop(context);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Davet kabul edilemedi.')),
+      CloverAlert.show(
+        context,
+        title: 'Hata',
+        message: 'Davet kabul edilemedi.',
+        type: CloverAlertType.error,
       );
     }
   }
@@ -52,13 +59,19 @@ class _InvitationDetailPageState extends ConsumerState<InvitationDetailPage> {
     if (!mounted) return;
     setState(() => _actionLoading = false);
     if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Davet reddedildi.')),
+      CloverAlert.show(
+        context,
+        title: 'Başarılı',
+        message: 'Davet reddedildi.',
+        type: CloverAlertType.success,
       );
       Navigator.pop(context);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Davet reddedilemedi.')),
+      CloverAlert.show(
+        context,
+        title: 'Hata',
+        message: 'Davet reddedilemedi.',
+        type: CloverAlertType.error,
       );
     }
   }

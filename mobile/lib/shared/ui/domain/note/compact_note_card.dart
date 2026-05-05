@@ -102,13 +102,13 @@ class CompactNoteCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       const Icon(
-                        Icons.download,
+                        Icons.visibility_rounded,
                         size: 12,
                         color: AppColors.lightBody,
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        downloads,
+                        downloads, // keeping parameter name 'downloads' for now to avoid breaking callers, but it represents views
                         style: const TextStyle(
                           color: AppColors.lightBody,
                           fontSize: 10,

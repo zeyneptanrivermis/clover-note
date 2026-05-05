@@ -157,10 +157,12 @@ class _HubSelectState<T> extends State<HubSelect<T>> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final selectedItem = widget.items.firstWhere(
-      (item) => item.value == widget.value,
-      orElse: () => HubSelectItem(value: widget.value as T, label: widget.hint),
-    );
+    final selectedItem = widget.value == null
+        ? null
+        : widget.items.firstWhere(
+            (item) => item.value == widget.value,
+            orElse: () => HubSelectItem(value: widget.value as T, label: widget.hint),
+          );
 
     return CompositedTransformTarget(
       link: _layerLink,
@@ -209,7 +211,7 @@ class _HubSelectState<T> extends State<HubSelect<T>> {
                 children: [
                   Expanded(
                     child: Text(
-                      widget.value != null ? selectedItem.label : widget.hint,
+                      selectedItem?.label ?? widget.hint,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,

@@ -108,6 +108,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<PostComment> PostComments => Set<PostComment>();
     public DbSet<PostCommentLike> PostCommentLikes => Set<PostCommentLike>();
     public DbSet<PostReport> PostReports => Set<PostReport>();
+    public DbSet<PostView> PostViews => Set<PostView>();
 
     // POLLS
     public DbSet<Poll> Polls => Set<Poll>();

@@ -1030,6 +1030,31 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.ToTable("NoteViews", (string)null);
                 });
 
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Interactions.PostView", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("uuid_generate_v1mc()");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ViewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PostViews", (string)null);
+                });
+
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Notes.Note", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1077,6 +1102,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<int>("ViewCount")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Visibility")
                         .HasColumnType("integer");
@@ -1488,6 +1516,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Property<Guid>("PostId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("PostId1")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Question")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -1496,6 +1527,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PostId");
+
+                    b.HasIndex("PostId1")
+                        .IsUnique();
 
                     b.ToTable("Polls", (string)null);
                 });
@@ -2691,6 +2725,25 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Interactions.PostView", b =>
+                {
+                    b.HasOne("CleanArchitecture.Core.Entities.Posts.Post", "Post")
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Post");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Notes.Note", b =>
                 {
                     b.HasOne("CleanArchitecture.Core.Entities.Auth.User", "Creator")
@@ -2844,6 +2897,10 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("CleanArchitecture.Core.Entities.Posts.Post", null)
+                        .WithOne("Poll")
+                        .HasForeignKey("CleanArchitecture.Core.Entities.Polls.Poll", "PostId1");
 
                     b.Navigation("Post");
                 });
@@ -3255,6 +3312,8 @@ namespace CleanArchitecture.Infrastructure.Migrations
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Posts.Post", b =>
                 {
                     b.Navigation("Comments");
+
+                    b.Navigation("Poll");
                 });
 
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Repositories.Repository", b =>

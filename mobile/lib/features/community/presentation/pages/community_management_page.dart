@@ -4,9 +4,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/shared/ui/layout/layout.dart';
 import '../../domain/entities/community_entity.dart';
-import '../providers/community_provider.dart';
+import 'package:mobile/core/enums/visibility_type.dart';
+import 'package:mobile/features/community/presentation/providers/community_provider.dart';
 import '../../domain/usecases/update_community_rules_usecase.dart';
 import 'community_members_page.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class CommunityManagementPage extends ConsumerStatefulWidget {
   final String communityId;
@@ -23,6 +25,7 @@ class CommunityManagementPage extends ConsumerStatefulWidget {
       _CommunityManagementPageState();
 }
 
+
 class _CommunityManagementPageState extends ConsumerState<CommunityManagementPage> {
   int _currentTabIndex = 0;
 
@@ -35,14 +38,18 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
   final List<_RuleEntry> _rules = [];
   bool _rulesSaving = false;
 
-  static const _visibilityLabels = ['Public', 'Private', 'Shared'];
+  static const _visibilityLabels = {
+    1: 'Public',
+    2: 'Private',
+    3: 'Shared',
+  };
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.community.name);
     _descController = TextEditingController(text: widget.community.description);
-    _selectedVisibility = _visibilityIndex(widget.community.visibility);
+    _selectedVisibility = _visibilityValue(widget.community.visibility);
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadRules());
   }
 
@@ -70,14 +77,16 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
     super.dispose();
   }
 
-  int _visibilityIndex(String visibility) {
+  int _visibilityValue(String visibility) {
     switch (visibility.toLowerCase()) {
+      case 'public':
+        return VisibilityType.public.value;
       case 'private':
-        return 1;
+        return VisibilityType.private.value;
       case 'shared':
-        return 2;
+        return VisibilityType.shared.value;
       default:
-        return 0;
+        return VisibilityType.public.value;
     }
   }
 
@@ -89,12 +98,14 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
       description: _descController.text.trim(),
       visibility: _selectedVisibility,
     );
-    if (!mounted) return;
-    setState(() => _isSaving = false);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(success ? 'Topluluk güncellendi.' : 'Güncelleme başarısız.'),
-      backgroundColor: success ? Colors.green : Colors.redAccent,
-    ));
+    if (mounted) {
+      CloverAlert.show(
+        context,
+        title: success ? 'Başarılı' : 'Hata',
+        message: success ? 'Topluluk güncellendi.' : 'Güncelleme başarısız.',
+        type: success ? CloverAlertType.success : CloverAlertType.error,
+      );
+    }
   }
 
   @override
@@ -194,7 +205,7 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
         _inputField('Açıklama', _descController, isDark, maxLines: 3),
         const SizedBox(height: 24),
         _sectionHeader('GÖRÜNÜRLÜK', isDark),
-        ..._visibilityLabels.asMap().entries.map((e) => _visibilityTile(
+        ..._visibilityLabels.entries.map((e) => _visibilityTile(
               e.key,
               e.value,
               isDark,
@@ -365,14 +376,20 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
   Future<void> _saveRules() async {
     for (final r in _rules) {
       if (r.nameCtrl.text.trim().length < 3) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Kural başlığı en az 3 karakter olmalı.')),
+        CloverAlert.show(
+          context,
+          title: 'Uyarı',
+          message: 'Kural başlığı en az 3 karakter olmalı.',
+          type: CloverAlertType.warning,
         );
         return;
       }
       if (r.descCtrl.text.trim().length < 10) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Açıklama en az 10 karakter olmalı.')),
+        CloverAlert.show(
+          context,
+          title: 'Uyarı',
+          message: 'Açıklama en az 10 karakter olmalı.',
+          type: CloverAlertType.warning,
         );
         return;
       }
@@ -383,12 +400,14 @@ class _CommunityManagementPageState extends ConsumerState<CommunityManagementPag
       ruleDescription: r.descCtrl.text.trim(),
     )).toList();
     final success = await ref.read(communityProvider.notifier).updateRules(widget.communityId, requests);
-    if (!mounted) return;
-    setState(() => _rulesSaving = false);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(success ? 'Kurallar güncellendi.' : 'Güncelleme başarısız.'),
-      backgroundColor: success ? Colors.green : Colors.redAccent,
-    ));
+    if (mounted) {
+      CloverAlert.show(
+        context,
+        title: success ? 'Başarılı' : 'Hata',
+        message: success ? 'Kurallar güncellendi.' : 'Güncelleme başarısız.',
+        type: success ? CloverAlertType.success : CloverAlertType.error,
+      );
+    }
   }
 
   Widget _visibilityTile(int index, String label, bool isDark) {

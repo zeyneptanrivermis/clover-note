@@ -205,28 +205,25 @@ public class FeedService : IFeedService
             withinDays = Math.Clamp(withinDays.Value, 1, 3650);
         if (minLikeCount.HasValue)
             minLikeCount = Math.Max(minLikeCount.Value, 0);
-        if (minViewCount.HasValue)
-            minViewCount = Math.Max(minViewCount.Value, 0);
         page = Math.Max(page, 1);
 
         var userId = _userContext.UserId;
 
-        // Sadece herkese açık, silinmemiş notlar
+        // Sadece herkese açık, silinmemiş, başkasına ait notlar
         var baseQuery = _db.Notes
             .Where(n =>
                 n.DeletedAt == null &&
-                n.Visibility == VisibilityType.Public);
+                n.Visibility == VisibilityType.Public &&
+                n.CreatorId != userId);
 
         // Zaman penceresi — null ise tüm zamanlar
         var cutoff = withinDays.HasValue ? DateTime.UtcNow.AddDays(-withinDays.Value) : (DateTime?)null;
         if (cutoff.HasValue)
             baseQuery = baseQuery.Where(n => n.Created >= cutoff.Value);
 
-        // Minimum beğeni / görüntüleme filtreleri
-        // EF bunları SQL'e correlated subquery olarak çevirir:
-        //   WHERE (SELECT COUNT(*) FROM NoteLikes WHERE NoteId = n.Id) >= @minLikeCount
         if (minLikeCount.HasValue)
             baseQuery = baseQuery.Where(n => n.Likes.Count() >= minLikeCount.Value);
+
         if (minViewCount.HasValue)
             baseQuery = baseQuery.Where(n => n.Views.Count() >= minViewCount.Value);
 
@@ -283,7 +280,7 @@ public class FeedService : IFeedService
                                                  .ThenByDescending(n => n.CreatedAt),
             FeedSortBy.MostViewed => scoredQuery.OrderByDescending(n => n.ViewCount)
                                                  .ThenByDescending(n => n.CreatedAt),
-            _                     => scoredQuery.OrderByDescending(n => n.LikeCount * 2 + n.ViewCount)
+            _                     => scoredQuery.OrderByDescending(n => n.LikeCount)
                                                  .ThenByDescending(n => n.CreatedAt)
         };
 
@@ -325,8 +322,8 @@ public class FeedService : IFeedService
             Pricing          = n.IsPaid ? n.Pricing : null,
         }).ToList();
 
-        // Trending postları çek
-        var postBaseQuery = _db.Posts.Where(p => p.DeletedAt == null);
+        // Trending postları çek (kendi postlarını hariç tut)
+        var postBaseQuery = _db.Posts.Where(p => p.DeletedAt == null && p.UserId != userId);
         if (cutoff.HasValue)
             postBaseQuery = postBaseQuery.Where(p => p.Created >= cutoff.Value);
 
@@ -334,7 +331,7 @@ public class FeedService : IFeedService
         {
             FeedSortBy.MostLiked  => postBaseQuery.OrderByDescending(p => p.LikeCount).ThenByDescending(p => p.Created),
             FeedSortBy.MostViewed => postBaseQuery.OrderByDescending(p => p.ViewCount).ThenByDescending(p => p.Created),
-            _                     => postBaseQuery.OrderByDescending(p => p.LikeCount * 2 + p.ViewCount).ThenByDescending(p => p.Created)
+            _                     => postBaseQuery.OrderByDescending(p => p.LikeCount).ThenByDescending(p => p.Created)
         };
 
         var posts = await FetchPostDtosAsync(
@@ -566,11 +563,11 @@ public class FeedService : IFeedService
         if (forYouFollowingIds.Count > 0 || forYouCommunityIds.Count > 0)
         {
             var postQuery = _db.Posts
-                .Where(p => p.DeletedAt == null && (
+                .Where(p => p.DeletedAt == null && p.UserId != userId && (
                     forYouFollowingIds.Contains(p.UserId) ||
                     (p.CommunityId.HasValue && forYouCommunityIds.Contains(p.CommunityId.Value))
                 ))
-                .OrderByDescending(p => p.LikeCount * 2 + p.ViewCount)
+                .OrderByDescending(p => p.LikeCount)
                 .ThenByDescending(p => p.Created)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize);
@@ -582,8 +579,8 @@ public class FeedService : IFeedService
             // Fallback: son 30 günün popüler postları
             var fallbackCutoff = DateTime.UtcNow.AddDays(-30);
             var fallbackPostQuery = _db.Posts
-                .Where(p => p.DeletedAt == null && p.Created >= fallbackCutoff)
-                .OrderByDescending(p => p.LikeCount * 2 + p.ViewCount)
+                .Where(p => p.DeletedAt == null && p.UserId != userId && p.Created >= fallbackCutoff)
+                .OrderByDescending(p => p.LikeCount)
                 .ThenByDescending(p => p.Created)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize);

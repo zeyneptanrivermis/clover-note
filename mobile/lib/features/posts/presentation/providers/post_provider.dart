@@ -17,6 +17,7 @@ import '../../domain/usecases/pin_post_usecase.dart';
 import '../../domain/usecases/toggle_post_like_usecase.dart';
 import '../../domain/usecases/update_post_usecase.dart';
 import '../../domain/usecases/vote_poll_usecase.dart';
+import '../../domain/usecases/record_post_view_usecase.dart';
 
 // ─── Dependency Injection ───────────────────────────────────────────────────
 
@@ -74,6 +75,9 @@ final voteOnPollUseCaseProvider = Provider<VoteOnPollUseCase>((ref) =>
 
 final closePollUseCaseProvider = Provider<ClosePollUseCase>((ref) =>
     ClosePollUseCase(ref.read(postRepositoryProvider)));
+
+final recordPostViewUseCaseProvider = Provider<RecordPostViewUseCase>((ref) =>
+    RecordPostViewUseCase(ref.read(postRepositoryProvider)));
 
 // Community-specific posts: autoDispose + family so each community has isolated state
 // that doesn't pollute the global feed postProvider.
@@ -144,6 +148,7 @@ final postProvider = StateNotifierProvider<PostNotifier, PostState>((ref) {
     toggleCommentLikeUseCase: ref.read(toggleCommentLikeUseCaseProvider),
     voteOnPollUseCase: ref.read(voteOnPollUseCaseProvider),
     closePollUseCase: ref.read(closePollUseCaseProvider),
+    recordPostViewUseCase: ref.read(recordPostViewUseCaseProvider),
   );
 });
 
@@ -163,6 +168,7 @@ class PostNotifier extends StateNotifier<PostState> {
   final ToggleCommentLikeUseCase _toggleCommentLikeUseCase;
   final VoteOnPollUseCase _voteOnPollUseCase;
   final ClosePollUseCase _closePollUseCase;
+  final RecordPostViewUseCase _recordPostViewUseCase;
 
   PostNotifier({
     required CreatePostUseCase createPostUseCase,
@@ -180,6 +186,7 @@ class PostNotifier extends StateNotifier<PostState> {
     required ToggleCommentLikeUseCase toggleCommentLikeUseCase,
     required VoteOnPollUseCase voteOnPollUseCase,
     required ClosePollUseCase closePollUseCase,
+    required RecordPostViewUseCase recordPostViewUseCase,
   })  : _createPostUseCase = createPostUseCase,
         _getPostByIdUseCase = getPostByIdUseCase,
         _updatePostUseCase = updatePostUseCase,
@@ -195,6 +202,7 @@ class PostNotifier extends StateNotifier<PostState> {
         _toggleCommentLikeUseCase = toggleCommentLikeUseCase,
         _voteOnPollUseCase = voteOnPollUseCase,
         _closePollUseCase = closePollUseCase,
+        _recordPostViewUseCase = recordPostViewUseCase,
         super(PostState());
 
   Future<void> fetchCommunityPosts(String communityId, {int page = 1}) async {
@@ -336,6 +344,10 @@ class PostNotifier extends StateNotifier<PostState> {
     result.fold((_) {}, (_) => fetchCommunityPosts(
         state.posts.firstWhere((p) => p.id == id, orElse: () => state.posts.first).communityId ?? ''));
     return result.isRight();
+  }
+
+  Future<void> recordView(String postId) async {
+    await _recordPostViewUseCase(postId);
   }
 
   void clearError() => state = state.copyWith(errorMessage: null);

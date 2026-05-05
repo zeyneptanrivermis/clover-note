@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 import '../../../discovery/data/follow_service.dart';
 import '../../../../core/models/user_search_result.dart';
 import '../../../../core/models/follow_status_model.dart';
@@ -91,8 +92,11 @@ class _FollowListPageState extends State<FollowListPage> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('İşlem başarısız: $e')),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'İşlem başarısız oldu.',
+          type: CloverAlertType.error,
         );
       }
     }
@@ -106,16 +110,22 @@ class _FollowListPageState extends State<FollowListPage> {
           _changed = true;
           _lastStatus = status;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Takipçi çıkarıldı.')),
+        CloverAlert.show(
+          context,
+          title: 'Başarılı',
+          message: 'Takipçi çıkarıldı.',
+          type: CloverAlertType.success,
         );
         widget.onRefresh?.call(); // Profil sayfasını anında tetikle
         _fetchUsers();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('İşlem başarısız: $e')),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'İşlem başarısız oldu.',
+          type: CloverAlertType.error,
         );
       }
     }

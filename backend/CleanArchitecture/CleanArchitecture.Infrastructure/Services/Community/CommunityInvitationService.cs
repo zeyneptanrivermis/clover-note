@@ -90,8 +90,8 @@ namespace CleanArchitecture.Infrastructure.Services.Community
                 type: "CommunityInvitation",
                 title: "Topluluk Daveti",
                 message: $"{inviterName}, sizi '{community.Name}' topluluğuna davet etti.",
-                referenceType: "Community",
-                referenceId: communityId
+                referenceType: "CommunityInvitation",
+                referenceId: invitation.Id
             );
 
             return new Response<bool>(true, "Invitation sent successfully.");

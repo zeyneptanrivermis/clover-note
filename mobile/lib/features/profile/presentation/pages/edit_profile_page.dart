@@ -13,6 +13,7 @@ import '../widgets/edit_profile/interests_editor.dart';
 import '../widgets/edit_profile/profile_text_fields.dart';
 import 'package:mobile/core/network/api/api_endpoints.dart';
 import 'package:mobile/shared/ui/widgets/hub_select.dart';
+import 'package:mobile/shared/ui/widgets/clover_alert.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -116,15 +117,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profil başarıyla güncellendi.')),
+        CloverAlert.show(
+          context,
+          title: 'Başarılı',
+          message: 'Profil başarıyla güncellendi.',
+          type: CloverAlertType.success,
         );
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Hata: ${e.toString()}')),
+        CloverAlert.show(
+          context,
+          title: 'Hata',
+          message: 'Profil güncellenirken bir hata oluştu.',
+          type: CloverAlertType.error,
         );
       }
     } finally {
@@ -153,8 +160,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
         });
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Avatar yüklenemedi.')),
+          CloverAlert.show(
+            context,
+            title: 'Hata',
+            message: 'Avatar yüklenemedi.',
+            type: CloverAlertType.error,
           );
         }
       } finally {
