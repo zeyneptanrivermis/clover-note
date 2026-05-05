@@ -1,8 +1,10 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FeedService, FeedNoteItem, FeedSortBy } from '../../core/services/feed.service';
+import { FeedService, FeedNoteItem, FeedPostItem, FeedSortBy } from '../../core/services/feed.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
-import { PostService, PostDto, PostType, PostCommentDto } from '../../core/services/post.service';
+import { PostService, PostDto, PostType } from '../../core/services/post.service';
 import { ProfileService } from '../../core/services/profile.service';
 import { AuthService } from '../auth/auth.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -15,16 +17,19 @@ type FeedTab = 'following' | 'trending' | 'for-you' | 'posts';
   templateUrl: './feed.component.html',
   styleUrl: './feed.component.css'
 })
-export class FeedComponent implements OnInit {
+export class FeedComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
   activeTab: FeedTab = 'following';
 
   followingNotes: FeedNoteItem[] = [];
+  followingPosts: FeedPostItem[] = [];
   followingCursor: string | null = null;
   followingHasMore = false;
   followingLoading = false;
   followingLoadingMore = false;
 
   trendingNotes: FeedNoteItem[] = [];
+  trendingPosts: FeedPostItem[] = [];
   trendingSortBy: FeedSortBy = 'Trending';
   trendingWithinDays: number | null = null;
   trendingPage = 1;
@@ -33,6 +38,7 @@ export class FeedComponent implements OnInit {
   trendingLoadingMore = false;
 
   forYouNotes: FeedNoteItem[] = [];
+  forYouPosts: FeedPostItem[] = [];
   forYouPage = 1;
   forYouHasMore = false;
   forYouLoading = false;
@@ -56,6 +62,9 @@ export class FeedComponent implements OnInit {
   myPostsLoading = false;
 
   // Post actions
+  likingPostId: string | null = null;
+  myVotedOptions: { [postId: string]: string[] } = {};
+  votingPostId: string | null = null;
   activePostMenu: string | null = null;
   editingPost: PostDto | null = null;
   editTitle = '';
@@ -64,11 +73,6 @@ export class FeedComponent implements OnInit {
   editError = '';
 
   // Inline comments
-  expandedPostId: string | null = null;
-  postComments: { [postId: string]: PostCommentDto[] } = {};
-  commentsLoading: { [postId: string]: boolean } = {};
-  newCommentText: { [postId: string]: string } = {};
-  submittingComment: { [postId: string]: boolean } = {};
 
   // Post compose
   showPostCompose = false;
@@ -95,12 +99,17 @@ export class FeedComponent implements OnInit {
     private profileService: ProfileService,
     private authService: AuthService,
     private toastService: ToastService,
-    private router: Router,
+    public router: Router,
     private route: ActivatedRoute
   ) {}
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   ngOnInit(): void {
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       if (params['tab']) {
         this.activeTab = params['tab'] as FeedTab;
         if (this.activeTab === 'trending' && this.trendingNotes.length === 0) this.loadTrendingFeed();
@@ -151,35 +160,65 @@ export class FeedComponent implements OnInit {
         }
         
         this.postService.getUserPosts(profileId).subscribe({
-          next: (posts) => { 
-            console.log('Loaded my posts with Profile ID:', posts);
-            this.myPosts = posts; 
-            this.myPostsLoading = false; 
+          next: (posts) => {
+            this.myPosts = posts;
+            this.myPostsLoading = false;
           },
-          error: (err) => { 
-            console.error('Error loading my posts:', err);
-            this.myPostsLoading = false; 
-          }
+          error: () => { this.myPostsLoading = false; }
         });
       },
-      error: (err) => {
-        console.error('Error loading profile for posts:', err);
-        this.myPostsLoading = false;
-      }
+      error: () => { this.myPostsLoading = false; }
     });
   }
 
-  getPostAuthorAvatar(post: PostDto): string {
+  getPostAuthorAvatar(post: PostDto | FeedPostItem): string {
     if (post.authorAvatarUrl) return post.authorAvatarUrl;
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(post.authorName || 'U')}&background=10B981&color=fff&size=40`;
   }
 
+  toggleFeedPostLike(event: Event, post: FeedPostItem): void {
+    event.stopPropagation();
+    const prev = post.isLikedByMe;
+    post.isLikedByMe = !prev;
+    post.likeCount += prev ? -1 : 1;
+    this.postService.toggleLike(post.id).subscribe({
+      error: () => {
+        post.isLikedByMe = prev;
+        post.likeCount += prev ? 1 : -1;
+      }
+    });
+  }
+
+  voteOnPoll(event: Event, post: PostDto, optionId: string): void {
+    event.stopPropagation();
+    if (this.myVotedOptions[post.id]?.length || this.votingPostId === post.id) return;
+    this.votingPostId = post.id;
+    this.postService.vote(post.id, { optionIds: [optionId] }).subscribe({
+      next: poll => {
+        post.poll = poll;
+        this.myVotedOptions[post.id] = [optionId];
+        this.votingPostId = null;
+      },
+      error: () => { this.votingPostId = null; }
+    });
+  }
+
+  getPollPct(post: PostDto, voteCount: number): number {
+    const total = post.poll?.options.reduce((s, o) => s + o.voteCount, 0) ?? 0;
+    return total === 0 ? 0 : Math.round((voteCount / total) * 100);
+  }
+
   togglePostLike(event: Event, post: PostDto): void {
     event.stopPropagation();
+    const prev = post.isLikedByMe;
+    post.isLikedByMe = !prev;
+    post.likeCount += prev ? -1 : 1;
+    this.likingPostId = post.id;
+    setTimeout(() => { if (this.likingPostId === post.id) this.likingPostId = null; }, 400);
     this.postService.toggleLike(post.id).subscribe({
-      next: () => {
-        post.isLikedByMe = !post.isLikedByMe;
-        post.likeCount += post.isLikedByMe ? 1 : -1;
+      error: () => {
+        post.isLikedByMe = prev;
+        post.likeCount += prev ? 1 : -1;
       }
     });
   }
@@ -191,6 +230,7 @@ export class FeedComponent implements OnInit {
     } else {
       this.followingLoading = true;
       this.followingNotes = [];
+      this.followingPosts = [];
       this.followingCursor = null;
     }
 
@@ -198,6 +238,7 @@ export class FeedComponent implements OnInit {
     this.feedService.getFollowingFeed(cursor).subscribe({
       next: (res) => {
         this.followingNotes = loadMore ? [...this.followingNotes, ...res.items] : res.items;
+        this.followingPosts = loadMore ? [...this.followingPosts, ...(res.posts ?? [])] : (res.posts ?? []);
         this.followingCursor = res.nextCursor;
         this.followingHasMore = res.hasMore;
         this.followingLoading = false;
@@ -218,12 +259,14 @@ export class FeedComponent implements OnInit {
     } else {
       this.trendingPage = 1;
       this.trendingNotes = [];
+      this.trendingPosts = [];
       this.trendingLoading = true;
     }
 
     this.feedService.getTrendingFeed(this.trendingSortBy, this.trendingWithinDays, undefined, undefined, this.trendingPage).subscribe({
       next: (res) => {
         this.trendingNotes = loadMore ? [...this.trendingNotes, ...res.items] : res.items;
+        this.trendingPosts = loadMore ? [...this.trendingPosts, ...(res.posts ?? [])] : (res.posts ?? []);
         this.trendingHasMore = res.hasMore;
         this.trendingLoading = false;
         this.trendingLoadingMore = false;
@@ -243,12 +286,14 @@ export class FeedComponent implements OnInit {
     } else {
       this.forYouPage = 1;
       this.forYouNotes = [];
+      this.forYouPosts = [];
       this.forYouLoading = true;
     }
 
     this.feedService.getForYouFeed(this.forYouPage).subscribe({
       next: (res) => {
         this.forYouNotes = loadMore ? [...this.forYouNotes, ...res.items] : res.items;
+        this.forYouPosts = loadMore ? [...this.forYouPosts, ...(res.posts ?? [])] : (res.posts ?? []);
         this.forYouHasMore = res.hasMore;
         this.forYouLoading = false;
         this.forYouLoadingMore = false;
@@ -273,6 +318,10 @@ export class FeedComponent implements OnInit {
   openNote(note: FeedNoteItem): void {
     this.router.navigate(['/notes', note.id]);
   }
+
+  /** Type-cast helpers for template discriminated union */
+  asNote(data: FeedNoteItem | FeedPostItem): FeedNoteItem { return data as FeedNoteItem; }
+  asPost(data: FeedNoteItem | FeedPostItem): FeedPostItem { return data as FeedPostItem; }
 
   toggleLike(event: Event, note: FeedNoteItem): void {
     event.stopPropagation();
@@ -306,10 +355,25 @@ export class FeedComponent implements OnInit {
     return type.split('/')[1]?.toUpperCase() || 'FILE';
   }
 
-  get activeNotes(): any[] {
+  get activeNotes(): FeedNoteItem[] {
     if (this.activeTab === 'following') return this.followingNotes;
     if (this.activeTab === 'trending') return this.trendingNotes;
     return this.forYouNotes;
+  }
+
+  get activePosts(): FeedPostItem[] {
+    if (this.activeTab === 'following') return this.followingPosts;
+    if (this.activeTab === 'trending') return this.trendingPosts;
+    return this.forYouPosts;
+  }
+
+  /** Notes and posts merged, sorted by createdAt DESC. Each item has a `kind` discriminator. */
+  get activeFeedItems(): Array<{ kind: 'note'; data: FeedNoteItem } | { kind: 'post'; data: FeedPostItem }> {
+    const notes = this.activeNotes.map(n => ({ kind: 'note' as const, data: n, ts: new Date(n.createdAt).getTime() }));
+    const posts = this.activePosts.map(p => ({ kind: 'post' as const, data: p, ts: new Date(p.createdAt).getTime() }));
+    return [...notes, ...posts]
+      .sort((a, b) => b.ts - a.ts)
+      .map(({ kind, data }) => ({ kind, data } as { kind: 'note'; data: FeedNoteItem } | { kind: 'post'; data: FeedPostItem }));
   }
 
   get isLoading(): boolean {
@@ -437,52 +501,6 @@ export class FeedComponent implements OnInit {
     this.postService.delete(post.id).subscribe({
       next: () => { this.myPosts = this.myPosts.filter(p => p.id !== post.id); }
     });
-  }
-
-  toggleComments(event: Event, post: PostDto): void {
-    event.stopPropagation();
-    if (this.expandedPostId === post.id) {
-      this.expandedPostId = null;
-      return;
-    }
-    this.expandedPostId = post.id;
-    if (!this.postComments[post.id]) {
-      this.commentsLoading[post.id] = true;
-      this.postService.getComments(post.id).subscribe({
-        next: (comments) => { this.postComments[post.id] = comments; this.commentsLoading[post.id] = false; },
-        error: () => { this.commentsLoading[post.id] = false; }
-      });
-    }
-  }
-
-  submitPostComment(post: PostDto): void {
-    const text = (this.newCommentText[post.id] || '').trim();
-    if (!text || this.submittingComment[post.id]) return;
-    this.submittingComment[post.id] = true;
-    this.postService.addComment(post.id, { content: text }).subscribe({
-      next: (comment) => {
-        if (!this.postComments[post.id]) this.postComments[post.id] = [];
-        this.postComments[post.id] = [...this.postComments[post.id], comment];
-        post.commentCount++;
-        this.newCommentText[post.id] = '';
-        this.submittingComment[post.id] = false;
-      },
-      error: () => { this.submittingComment[post.id] = false; }
-    });
-  }
-
-  deletePostComment(post: PostDto, commentId: string): void {
-    this.postService.deleteComment(commentId).subscribe({
-      next: () => {
-        this.postComments[post.id] = this.postComments[post.id].filter(c => c.id !== commentId);
-        post.commentCount--;
-      }
-    });
-  }
-
-  getCommentAvatar(comment: PostCommentDto): string {
-    if (comment.authorAvatarUrl) return comment.authorAvatarUrl;
-    return `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.authorName || 'U')}&background=10B981&color=fff&size=32`;
   }
 
   getCurrentUserId(): string | null {

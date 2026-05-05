@@ -7,6 +7,7 @@ import { MessagingService } from '../../core/services/messaging.service';
 import { FollowService } from '../../core/services/follow.service';
 import { CommunityService } from '../../features/community/community.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { RepositoryService } from '../../features/repository/repository.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -20,6 +21,7 @@ export class SidebarComponent implements OnInit {
   unreadMessageCount = 0;
   pendingCount = 0;
   communityInviteCount = 0;
+  repoInviteCount = 0;
   isDarkMode$: any;
 
   constructor(
@@ -30,6 +32,7 @@ export class SidebarComponent implements OnInit {
     private followService: FollowService,
     private communityService: CommunityService,
     private themeService: ThemeService,
+    private repositoryService: RepositoryService,
     private router: Router
   ) {
     this.isDarkMode$ = this.themeService.isDarkMode$;
@@ -49,6 +52,13 @@ export class SidebarComponent implements OnInit {
         next: (res: any) => {
           const data = Array.isArray(res) ? res : (res?.data ?? []);
           this.communityInviteCount = data.filter((i: any) => i.status === 0).length;
+        },
+        error: () => {}
+      });
+      this.repositoryService.getMyInvitations().subscribe({
+        next: (res: any) => {
+          const data = Array.isArray(res) ? res : (res?.data ?? []);
+          this.repoInviteCount = Array.isArray(data) ? data.length : 0;
         },
         error: () => {}
       });

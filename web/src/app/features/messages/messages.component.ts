@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import {
@@ -19,6 +19,7 @@ type Panel = 'conversations' | 'requests';
   standalone: false,
   templateUrl: './messages.component.html',
   styleUrl: './messages.component.css',
+  encapsulation: ViewEncapsulation.None,
 })
 export class MessagesComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild('messageListRef') private messageListRef!: ElementRef<HTMLElement>;
@@ -156,7 +157,7 @@ export class MessagesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     this.messagingService.getMessages(id, this.messagesPage).subscribe({
       next: (incoming) => {
-        this.messages = loadMore ? [...incoming, ...this.messages] : incoming;
+        this.messages = loadMore ? [...incoming.reverse(), ...this.messages] : incoming.reverse();
         // If a full page came back, there's likely an older page to fetch.
         this.messagesHasMore = incoming.length >= 30;
         this.messagesLoading = false;

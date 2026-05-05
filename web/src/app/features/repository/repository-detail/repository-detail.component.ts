@@ -4,6 +4,8 @@ import { RepositoryService } from '../repository.service';
 import { NoteService } from '../../../core/services/note.service';
 import { FollowService, UserSearchResultDto } from '../../../core/services/follow.service';
 import { AuthService } from '../../auth/auth.service';
+import { PaymentService, PaidAccess } from '../../../core/services/payment.service';
+import { SearchService } from '../../../core/services/search.service';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Component({
@@ -58,13 +60,25 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
   inviteMessage = '';
   private inviteSearchSubject = new Subject<string>();
 
+  // Access management
+  showAccessPanel = false;
+  accessList: PaidAccess[] = [];
+  isLoadingAccess = false;
+  isGrantingAccess = false;
+  isRevokingAccess: string | null = null;
+  grantUserQuery = '';
+  grantUserResults: any[] = [];
+  isSearchingGrantUser = false;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private repoService: RepositoryService,
     private noteService: NoteService,
     private followService: FollowService,
-    private authService: AuthService
+    private authService: AuthService,
+    private paymentService: PaymentService,
+    private searchService: SearchService
   ) {
     this.currentUserId = this.authService.getUserId() || '';
   }
@@ -204,7 +218,7 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
 
   updateMemberRole(userId: string, newRole: number) {
     if (!this.repo) return;
-    this.repoService.updateMemberRole(this.repo.id, userId, { role: newRole }).subscribe({
+    this.repoService.updateMemberRole(this.repo.id, userId, { newRole }).subscribe({
       next: () => {
         this.loadMembers(this.repo.id);
       }
@@ -333,6 +347,67 @@ export class RepositoryDetailComponent implements OnInit, OnDestroy {
 
   goToNewNote() {
     this.router.navigate(['/notes'], { queryParams: { repositoryId: this.repositoryId } });
+  }
+
+  // =========================
+  // ACCESS MANAGEMENT
+  // =========================
+
+  openAccessPanel(): void {
+    this.showAccessPanel = true;
+    if (this.accessList.length === 0) this.loadAccessList();
+  }
+
+  loadAccessList(): void {
+    if (!this.repo) return;
+    this.isLoadingAccess = true;
+    this.paymentService.getResourceAccessList(1, this.repo.id).subscribe({
+      next: (res) => { this.accessList = res.data ?? []; this.isLoadingAccess = false; },
+      error: () => { this.isLoadingAccess = false; }
+    });
+  }
+
+  searchGrantUser(): void {
+    if (!this.grantUserQuery.trim()) { this.grantUserResults = []; return; }
+    this.isSearchingGrantUser = true;
+    this.searchService.searchUsers(this.grantUserQuery, 1, 8).subscribe({
+      next: (users) => { this.grantUserResults = users; this.isSearchingGrantUser = false; },
+      error: () => { this.isSearchingGrantUser = false; }
+    });
+  }
+
+  grantAccess(userId: string): void {
+    if (!this.repo || this.isGrantingAccess) return;
+    this.isGrantingAccess = true;
+    this.paymentService.grantAccess(1, this.repo.id, userId).subscribe({
+      next: () => {
+        this.isGrantingAccess = false;
+        this.grantUserQuery = '';
+        this.grantUserResults = [];
+        this.loadAccessList();
+      },
+      error: () => { this.isGrantingAccess = false; }
+    });
+  }
+
+  revokeAccess(accessId: string): void {
+    if (this.isRevokingAccess) return;
+    this.isRevokingAccess = accessId;
+    this.paymentService.revokeAccess(accessId).subscribe({
+      next: () => {
+        this.accessList = this.accessList.filter(a => a.id !== accessId);
+        this.isRevokingAccess = null;
+      },
+      error: () => { this.isRevokingAccess = null; }
+    });
+  }
+
+  getAccessStatusLabel(status: number): string {
+    return status === 0 ? 'Purchased' : status === 1 ? 'Granted' : 'Refunded';
+  }
+
+  getAccessStatusClass(status: number): string {
+    return status === 0 ? 'bg-blue-50 text-blue-600' : status === 1 ? 'bg-green-50 text-green-600' : 'bg-slate-50 text-slate-400';
   }
 
   formatDate(dateStr: any): string {

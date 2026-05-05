@@ -109,7 +109,7 @@
             <!-- Notification list -->
             <div *ngIf="!isLoadingNotifications && notifications.length > 0">
               <div *ngFor="let notification of notifications"
-                (click)="markNotificationAsRead(notification.id)"
+                (click)="navigateFromDropdown(notification)"
                 [class]="'flex gap-3 px-4 py-3.5 hover:bg-slate-50 cursor-pointer transition-colors border-b border-slate-50 last:border-0 relative' + (!notification.isRead ? ' bg-green-50' : '')">
 
                 <!-- Unread indicator bar -->
@@ -204,6 +204,14 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <!-- Footer: See all -->
+          <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50/50">
+            <a routerLink="/notifications" (click)="showNotifications = false"
+              class="block text-center text-xs font-bold text-green-600 hover:text-green-700 transition-colors py-1">
+              See all notifications →
+            </a>
           </div>
         </div>
       </div>

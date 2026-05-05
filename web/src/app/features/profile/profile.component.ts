@@ -8,12 +8,13 @@ import { MessagingService } from '../../core/services/messaging.service';
 import { RepositoryService } from '../repository/repository.service';
 import { NoteService, NoteListItem } from '../../core/services/note.service';
 import { CommunityService } from '../community/community.service';
-import { PostService, PostDto, PostType, PostCommentDto } from '../../core/services/post.service';
+import { PostService, PostDto, PostType } from '../../core/services/post.service';
 import { CollectionService, CollectionDto, CollectionNoteDto } from '../../core/services/collection.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 import { ContributionService, ContributionStreakDto } from '../../core/services/contribution.service';
 import { ToastService } from '../../core/services/toast.service';
+import { ActivityService, UserActivityDto } from '../../core/services/activity.service';
 
 @Component({
   selector: 'app-profile',
@@ -51,6 +52,7 @@ export class ProfileComponent implements OnInit {
   postComposeError = '';
 
   // Post actions
+  likingPostId: string | null = null;
   activePostMenu: string | null = null;
   editingPost: PostDto | null = null;
   editTitle = '';
@@ -59,11 +61,6 @@ export class ProfileComponent implements OnInit {
   editError = '';
 
   // Inline comments
-  expandedPostId: string | null = null;
-  postComments: { [postId: string]: PostCommentDto[] } = {};
-  commentsLoading: { [postId: string]: boolean } = {};
-  newCommentText: { [postId: string]: string } = {};
-  submittingComment: { [postId: string]: boolean } = {};
   
   // Note Attachment
   linkedNoteId: string | null = null;
@@ -72,7 +69,7 @@ export class ProfileComponent implements OnInit {
   myNotes: NoteListItem[] = [];
   isLoadingNotesList = false;
 
-  activityLog: { type: string; title: string; timestamp: string }[] = [];
+  activityLog: UserActivityDto[] = [];
 
   userRepos: any[] = [];
   isLoadingRepos = false;
@@ -229,7 +226,8 @@ export class ProfileComponent implements OnInit {
     public router: Router,
     private fb: FormBuilder,
     private contributionService: ContributionService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private activityService: ActivityService
   ) {}
 
   openDirectMessage(): void {
@@ -249,7 +247,6 @@ export class ProfileComponent implements OnInit {
     this.initForm();
     this.subscribeToProfile();
     this.loadEnums();
-    this.loadActivityLog();
 
     this.route.queryParamMap.subscribe(qp => {
       const tab = qp.get('tab');
@@ -272,6 +269,7 @@ export class ProfileComponent implements OnInit {
         this.loadLikedNotes();
         this.loadJoinedCommunities();
         this.loadMyPosts();
+        this.loadActivityLog();
       }
     });
   }
@@ -351,6 +349,7 @@ export class ProfileComponent implements OnInit {
                 this.loadUserRepos(res.data.id);
                 this.loadUserPosts(res.data.id);
                 this.loadStreak(res.data.id);
+                this.loadActivityLog(res.data.id);
               }
             } else {
               this.loadStreak();
@@ -422,7 +421,6 @@ export class ProfileComponent implements OnInit {
   }
 
   editProfile(): void {
-    console.log('editProfile called', this.profile);
     if (this.profile) {
       // Backend Profile returns raw enum (e.g. "BogaziciUniversitesi") 
       // while EnumController returns spaced string ("Bogazici Universitesi")
@@ -610,12 +608,14 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  loadActivityLog(): void {
-    try {
-      this.activityLog = JSON.parse(localStorage.getItem('clover_activity_log') || '[]');
-    } catch {
-      this.activityLog = [];
-    }
+  loadActivityLog(userId?: string): void {
+    const action$ = userId
+      ? this.activityService.getUserActivity(userId, 8)
+      : this.activityService.getRecent(8);
+    action$.subscribe({
+      next: (items) => { this.activityLog = items; },
+      error: () => { this.activityLog = []; }
+    });
   }
 
   formatActivityDate(timestamp: string): string {
@@ -630,27 +630,40 @@ export class ProfileComponent implements OnInit {
 
   generateHeatmap(): void {
     const history = this.streakData?.history || this.profile?.contributionHistory || [];
-    if (history.length) {
-      this.heatmapCells = history.map(day => {
-        let level = 'bg-slate-100';
-        if (day.count > 0 && day.count <= 2) level = 'bg-green-500/20';
-        else if (day.count > 2 && day.count <= 5) level = 'bg-green-500/40';
-        else if (day.count > 5 && day.count <= 8) level = 'bg-green-500/60';
-        else if (day.count > 8) level = 'bg-green-500';
-        return { 
-          classes: level,
-          count: day.count,
-          date: day.date
-        };
-      });
-    } else {
-      // Fill with empty cells if no history
-      this.heatmapCells = Array(365).fill(0).map((_, i) => ({ 
-        classes: 'bg-slate-100',
-        count: 0,
-        date: ''
-      }));
+
+    const countMap = new Map<string, number>();
+    for (const day of history) {
+      countMap.set(day.date.substring(0, 10), day.count);
     }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayStr = today.toISOString().substring(0, 10);
+
+    // Start on the Sunday of the week that is 51 full weeks before the current week
+    const startDate = new Date(today);
+    startDate.setDate(startDate.getDate() - 51 * 7 - today.getDay());
+
+    const cells: { classes: string; count: number; date: string }[] = [];
+    const cur = new Date(startDate);
+    while (cur <= today) {
+      const dateStr = cur.toISOString().substring(0, 10);
+      const count = countMap.get(dateStr) || 0;
+      const isToday = dateStr === todayStr;
+
+      let level = 'bg-slate-100 dark:bg-slate-700/60';
+      if (count > 0 && count <= 2) level = 'bg-green-500/30';
+      else if (count > 2 && count <= 5) level = 'bg-green-500/50';
+      else if (count > 5 && count <= 8) level = 'bg-green-500/70';
+      else if (count > 8) level = 'bg-green-500';
+
+      if (isToday) level += ' ring-2 ring-green-500 ring-offset-1 ring-offset-white dark:ring-offset-slate-800';
+
+      cells.push({ classes: level, count, date: dateStr });
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    this.heatmapCells = cells;
   }
 
   openFollowersModal(): void {
@@ -808,58 +821,17 @@ export class ProfileComponent implements OnInit {
 
   togglePostLike(event: Event, post: PostDto): void {
     event.stopPropagation();
+    const prev = post.isLikedByMe;
+    post.isLikedByMe = !prev;
+    post.likeCount += prev ? -1 : 1;
+    this.likingPostId = post.id;
+    setTimeout(() => { if (this.likingPostId === post.id) this.likingPostId = null; }, 400);
     this.postService.toggleLike(post.id).subscribe({
-      next: () => {
-        post.isLikedByMe = !post.isLikedByMe;
-        post.likeCount += post.isLikedByMe ? 1 : -1;
+      error: () => {
+        post.isLikedByMe = prev;
+        post.likeCount += prev ? 1 : -1;
       }
     });
-  }
-
-  toggleComments(event: Event, post: PostDto): void {
-    event.stopPropagation();
-    if (this.expandedPostId === post.id) {
-      this.expandedPostId = null;
-      return;
-    }
-    this.expandedPostId = post.id;
-    if (!this.postComments[post.id]) {
-      this.commentsLoading[post.id] = true;
-      this.postService.getComments(post.id).subscribe({
-        next: (comments) => { this.postComments[post.id] = comments; this.commentsLoading[post.id] = false; },
-        error: () => { this.commentsLoading[post.id] = false; }
-      });
-    }
-  }
-
-  submitPostComment(post: PostDto): void {
-    const text = (this.newCommentText[post.id] || '').trim();
-    if (!text || this.submittingComment[post.id]) return;
-    this.submittingComment[post.id] = true;
-    this.postService.addComment(post.id, { content: text }).subscribe({
-      next: (comment) => {
-        if (!this.postComments[post.id]) this.postComments[post.id] = [];
-        this.postComments[post.id] = [...this.postComments[post.id], comment];
-        post.commentCount++;
-        this.newCommentText[post.id] = '';
-        this.submittingComment[post.id] = false;
-      },
-      error: () => { this.submittingComment[post.id] = false; }
-    });
-  }
-
-  deletePostComment(post: PostDto, commentId: string): void {
-    this.postService.deleteComment(commentId).subscribe({
-      next: () => {
-        this.postComments[post.id] = this.postComments[post.id].filter(c => c.id !== commentId);
-        post.commentCount--;
-      }
-    });
-  }
-
-  getCommentAvatar(comment: PostCommentDto): string {
-    if (comment.authorAvatarUrl) return comment.authorAvatarUrl;
-    return `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.authorName || 'U')}&background=10B981&color=fff&size=32`;
   }
 
   getCurrentUserId(): string | null {
@@ -1040,13 +1012,8 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  private logActivity(type: string, title: string): void {
-    try {
-      const log = JSON.parse(localStorage.getItem('clover_activity_log') || '[]');
-      log.unshift({ type, title, timestamp: new Date().toISOString() });
-      localStorage.setItem('clover_activity_log', JSON.stringify(log.slice(0, 50)));
-      this.activityLog = log.slice(0, 50);
-    } catch {}
+  private logActivity(_type: string, _title: string): void {
+    this.loadActivityLog();
   }
 
 }

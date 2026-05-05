@@ -62,6 +62,19 @@
       </span>
     </a>
 
+    <a routerLink="/notifications"
+      routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
+      class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
+      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+      </svg>
+      <span class="flex-1">Notifications</span>
+      <span *ngIf="unreadCount > 0"
+        class="ml-auto text-[10px] font-bold bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full leading-none">
+        {{ unreadCount > 99 ? '99+' : unreadCount }}
+      </span>
+    </a>
+
     <a routerLink="/messages"
       routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
@@ -91,7 +104,11 @@
       <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
       </svg>
-      <span>Invitations</span>
+      <span class="flex-1">Invitations</span>
+      <span *ngIf="repoInviteCount > 0"
+        class="min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-red-500 text-white text-[10px] font-bold rounded-full leading-none">
+        {{ repoInviteCount > 9 ? '9+' : repoInviteCount }}
+      </span>
     </a>
 
     <a routerLink="/saved"

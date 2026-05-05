@@ -4,7 +4,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { CommunityService, CommunityCategoryOption } from '../community.service';
 import { AuthService } from '../../auth/auth.service';
 import { FollowService, UserSearchResultDto } from '../../../core/services/follow.service';
-import { PostService, PostDto, PostCommentDto, CreatePostDto, PostType } from '../../../core/services/post.service';
+import { PostService, PostDto, CreatePostDto, PostType } from '../../../core/services/post.service';
 import { NoteService, NoteListItem } from '../../../core/services/note.service';
 
 @Component({
@@ -20,11 +20,12 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   isLoadingMembers = false;
   currentUserId = '';
 
-  activeTab: 'posts' | 'about' | 'members' | 'story' = 'posts';
+  activeTab: 'posts' | 'members' | 'story' = 'posts';
 
   // Posts
   posts: PostDto[] = [];
   postsLoading = false;
+  postsLoadError = false;
   postsPage = 1;
   postsHasMore = false;
   postsLoadingMore = false;
@@ -33,6 +34,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   showPostCompose = false;
   newPostTitle = '';
   newPostContent = '';
+  postSubmitError = '';
   newPostType: PostType = 1;
   newPollQuestion = '';
   newPollOptions: string[] = ['', ''];
@@ -44,14 +46,6 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   selectedNote: NoteListItem | null = null;
   showNotePicker = false;
   isLoadingNotes = false;
-
-  // Post detail / comments
-  activePost: PostDto | null = null;
-  postComments: PostCommentDto[] = [];
-  commentsLoading = false;
-  commentDraft = '';
-  replyToComment: PostCommentDto | null = null;
-  submittingComment = false;
 
   // Story modal
   showStoryModal = false;
@@ -93,6 +87,14 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   editPostContent = '';
   isSavingPost = false;
   editPostError = '';
+
+  // Community Rules
+  rules: { id?: string; ruleName: string; ruleDescription: string; displayOrder?: number }[] = [];
+  rulesLoading = false;
+  showRulesEditor = false;
+  editRules: { ruleName: string; ruleDescription: string }[] = [];
+  isSavingRules = false;
+  rulesError = '';
 
   // Leave/Delete
   isLeaving = false;
@@ -167,6 +169,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
         this.community = res?.data ?? res;
         this.loadMembers();
         this.loadPosts();
+        this.loadRules();
       },
       error: () => {
         this.isLoading = false;
@@ -192,10 +195,12 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
         this.postsHasMore = items.length >= 20;
         this.postsLoading = false;
         this.postsLoadingMore = false;
+        this.postsLoadError = false;
       },
       error: () => {
         this.postsLoading = false;
         this.postsLoadingMore = false;
+        if (!loadMore) this.postsLoadError = true;
       }
     });
   }
@@ -210,6 +215,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     this.newPollMultiple = false;
     this.selectedNote = null;
     this.showNotePicker = false;
+    this.postSubmitError = '';
   }
 
   toggleNotePicker(): void {
@@ -252,11 +258,15 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   }
 
   submitPost(): void {
+    this.postSubmitError = '';
     if (!this.newPostTitle.trim() || this.isCreatingPost) return;
-    if (this.newPostType === 1 && !this.newPostContent.trim() && !this.selectedNote) return;
+    if (this.newPostType === 1 && !this.newPostContent.trim() && !this.selectedNote) {
+      this.postSubmitError = 'Please add some content or attach a note.';
+      return;
+    }
     if (this.newPostType === 2) {
-      if (!this.newPollQuestion.trim()) return;
-      if (this.newPollOptions.filter(o => o.trim()).length < 2) return;
+      if (!this.newPollQuestion.trim()) { this.postSubmitError = 'Poll question is required.'; return; }
+      if (this.newPollOptions.filter(o => o.trim()).length < 2) { this.postSubmitError = 'At least 2 poll options are required.'; return; }
     }
 
     const dto: CreatePostDto = {
@@ -280,7 +290,10 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
         this.showPostCompose = false;
         this.selectedNote = null;
       },
-      error: () => { this.isCreatingPost = false; }
+      error: (err: any) => {
+        this.isCreatingPost = false;
+        this.postSubmitError = err?.error?.message || 'Failed to create post. Please try again.';
+      }
     });
   }
 
@@ -297,7 +310,6 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     this.postService.delete(post.id).subscribe({
       next: () => {
         this.posts = this.posts.filter(p => p.id !== post.id);
-        if (this.activePost?.id === post.id) this.activePost = null;
       }
     });
   }
@@ -321,7 +333,6 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
       next: (updated) => {
         const idx = this.posts.findIndex(p => p.id === updated.id);
         if (idx !== -1) this.posts[idx] = { ...this.posts[idx], ...updated };
-        if (this.activePost?.id === updated.id) this.activePost = { ...this.activePost, ...updated };
         this.isSavingPost = false;
         this.editingPost = null;
       },
@@ -338,66 +349,7 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
   }
 
   openPost(post: PostDto): void {
-    this.activePost = post;
-    this.commentDraft = '';
-    this.replyToComment = null;
-    this.loadComments(post.id);
-  }
-
-  closePost(): void {
-    this.activePost = null;
-    this.postComments = [];
-  }
-
-  loadComments(postId: string): void {
-    this.commentsLoading = true;
-    this.postService.getComments(postId).subscribe({
-      next: (comments) => {
-        this.postComments = comments;
-        this.commentsLoading = false;
-      },
-      error: () => { this.commentsLoading = false; }
-    });
-  }
-
-  submitComment(): void {
-    if (!this.activePost || !this.commentDraft.trim() || this.submittingComment) return;
-    this.submittingComment = true;
-    this.postService.addComment(this.activePost.id, {
-      content: this.commentDraft.trim(),
-      parentCommentId: this.replyToComment?.id
-    }).subscribe({
-      next: (comment) => {
-        if (this.replyToComment) {
-          const parent = this.postComments.find(c => c.id === this.replyToComment!.id);
-          if (parent) parent.replies = [...(parent.replies || []), comment];
-        } else {
-          this.postComments.push(comment);
-        }
-        this.activePost!.commentCount++;
-        this.commentDraft = '';
-        this.replyToComment = null;
-        this.submittingComment = false;
-      },
-      error: () => { this.submittingComment = false; }
-    });
-  }
-
-  setReplyTo(comment: PostCommentDto): void {
-    this.replyToComment = comment;
-  }
-
-  cancelReply(): void {
-    this.replyToComment = null;
-  }
-
-  toggleCommentLike(comment: PostCommentDto): void {
-    this.postService.toggleCommentLike(comment.id).subscribe({
-      next: () => {
-        comment.isLikedByMe = !comment.isLikedByMe;
-        comment.likeCount += comment.isLikedByMe ? 1 : -1;
-      }
-    });
+    this.router.navigate(['/feed/post', post.id]);
   }
 
   voteOnPoll(post: PostDto, optionId: string): void {
@@ -406,7 +358,6 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     this.postService.vote(post.id, dto).subscribe({
       next: (updatedPoll) => {
         post.poll = updatedPoll;
-        if (this.activePost?.id === post.id) this.activePost = { ...this.activePost, poll: updatedPoll };
       }
     });
   }
@@ -424,6 +375,58 @@ export class CommunityDetailComponent implements OnInit, OnDestroy {
     if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
     if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  loadRules() {
+    this.rulesLoading = true;
+    this.communityService.getRules(this.communityId).subscribe({
+      next: (res: any) => {
+        // Backend returns Response<List<CommunityRuleDto>> with a data wrapper
+        const data = res?.data ?? res;
+        this.rules = Array.isArray(data) ? data : [];
+        this.rulesLoading = false;
+      },
+      error: () => { this.rulesLoading = false; }
+    });
+  }
+
+  openRulesEditor() {
+    this.editRules = this.rules.map(r => ({ ruleName: r.ruleName, ruleDescription: r.ruleDescription }));
+    if (this.editRules.length === 0) this.editRules.push({ ruleName: '', ruleDescription: '' });
+    this.rulesError = '';
+    this.showRulesEditor = true;
+  }
+
+  addEditRule() {
+    if (this.editRules.length < 5) this.editRules.push({ ruleName: '', ruleDescription: '' });
+  }
+
+  removeEditRule(i: number) {
+    if (this.editRules.length > 1) this.editRules.splice(i, 1);
+  }
+
+  saveRules() {
+    const valid = this.editRules.filter(r => r.ruleName.trim() && r.ruleDescription.trim());
+    if (valid.length === 0) { this.rulesError = 'At least one rule is required.'; return; }
+    this.isSavingRules = true;
+    this.rulesError = '';
+    this.communityService.updateRules(this.communityId, valid).subscribe({
+      next: () => {
+        this.isSavingRules = false;
+        this.showRulesEditor = false;
+        this.loadRules();
+      },
+      error: (err: any) => {
+        this.isSavingRules = false;
+        const body = err?.error;
+        if (body?.errors) {
+          const msgs = Object.values(body.errors as Record<string, string[]>).flat();
+          this.rulesError = msgs[0] || 'Failed to save rules.';
+        } else {
+          this.rulesError = body?.message || 'Failed to save rules.';
+        }
+      }
+    });
   }
 
   loadMembers() {

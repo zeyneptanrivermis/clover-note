@@ -21,7 +21,12 @@ export interface NotificationDto {
 export interface NotificationResponse {
   succeeded: boolean;
   message: string;
-  data: NotificationDto[];
+  data: {
+    items: NotificationDto[];
+    totalCount: number;
+    page: number;
+    pageSize: number;
+  };
 }
 
 export interface UnreadCountResponse {

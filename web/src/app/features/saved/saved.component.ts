@@ -1,6 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { AuthService } from '../../features/auth/auth.service';
 import { CollectionService, CollectionDto, CollectionNoteDto } from '../../core/services/collection.service';
 
@@ -10,7 +12,8 @@ import { CollectionService, CollectionDto, CollectionNoteDto } from '../../core/
   templateUrl: './saved.component.html',
   styleUrls: ['./saved.component.css']
 })
-export class SavedComponent implements OnInit {
+export class SavedComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
   activeTab: 'saved' | 'collections' = 'saved';
 
   savedNotes: any[] = [];
@@ -34,8 +37,13 @@ export class SavedComponent implements OnInit {
     private route: ActivatedRoute
   ) {}
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   ngOnInit(): void {
-    this.route.queryParamMap.subscribe(qp => {
+    this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe(qp => {
       const tab = qp.get('tab');
       if (tab === 'collections') {
         this.activeTab = 'collections';

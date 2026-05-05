@@ -16,8 +16,8 @@ public class PollConfiguration : IEntityTypeConfiguration<Poll>
 
         builder
             .HasOne(x => x.Post)
-            .WithMany()
-            .HasForeignKey(x => x.PostId)
+            .WithOne(x => x.Poll)
+            .HasForeignKey<Poll>(x => x.PostId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

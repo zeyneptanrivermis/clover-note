@@ -131,9 +131,25 @@
 
     <!-- DISCOVER -->
     <div class="space-y-3">
-      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-        {{ joinedCommunities.length > 0 ? 'Discover More' : 'Discover Communities' }}
-      </p>
+      <div class="flex items-center justify-between">
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+          {{ joinedCommunities.length > 0 ? 'Discover More' : 'Discover Communities' }}
+        </p>
+      </div>
+
+      <!-- Category filter pills -->
+      <div *ngIf="categories.length > 0" class="flex flex-wrap gap-2">
+        <button (click)="selectedCategory = null"
+          class="px-3 py-1.5 text-xs font-bold rounded-full border transition-all"
+          [ngClass]="selectedCategory === null ? 'bg-green-500 text-white border-green-500' : 'bg-white text-slate-500 border-slate-200 hover:border-green-300 hover:text-green-600'">
+          All
+        </button>
+        <button *ngFor="let cat of categories" (click)="selectedCategory = selectedCategory === cat.id ? null : cat.id"
+          class="px-3 py-1.5 text-xs font-bold rounded-full border transition-all"
+          [ngClass]="selectedCategory === cat.id ? 'bg-green-500 text-white border-green-500' : 'bg-white text-slate-500 border-slate-200 hover:border-green-300 hover:text-green-600'">
+          {{ cat.name }}
+        </button>
+      </div>
 
       <!-- Loading -->
       <div *ngIf="isLoading" class="flex justify-center py-12">

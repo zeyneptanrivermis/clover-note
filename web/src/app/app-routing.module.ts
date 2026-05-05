@@ -30,6 +30,7 @@ const routes: Routes = [
         { path: 'create-hub', loadChildren: () => import('./features/create-hub/create-hub.module').then(m => m.CreateHubModule) },
         { path: 'messages', loadChildren: () => import('./features/messages/messages.module').then(m => m.MessagesModule) },
         { path: 'saved', loadChildren: () => import('./features/saved/saved.module').then(m => m.SavedModule) },
+        { path: 'notifications', loadChildren: () => import('./features/notifications/notifications.module').then(m => m.NotificationsModule) },
       ]
     }
 ];
