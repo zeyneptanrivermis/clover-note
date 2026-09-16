@@ -29,7 +29,7 @@ using CleanArchitecture.Infrastructure.Services.Note;
 using CleanArchitecture.Application.Services;
 using CleanArchitecture.Infrastructure.Services.Contribution;
 using CleanArchitecture.Core.Interfaces.Activity;
-using CleanArchitecture.Infrastructure.Services.Activity;
+using CleanArchitecture.Infrastructure.Services.Storage;
 using System;
 using System.Text;
 
@@ -148,10 +148,20 @@ namespace CleanArchitecture.Infrastructure
             services.AddScoped<IRepositoryInvitationService, RepositoryInvitationService>();
             services.AddScoped<ICommunityService, CommunityService>();
             services.AddScoped<ICommunityMemberService, CommunityMemberService>();
-            services.AddScoped<ICommunityInvitationService, CommunityInvitationService>();
+            services.Configure<R2Settings>(configuration.GetSection("R2Settings"));
+            var r2Settings = configuration.GetSection("R2Settings").Get<R2Settings>() ?? new R2Settings();
+            if (!r2Settings.UseLocalStorageFallback)
+            {
+                services.AddScoped<IFileStorage, CloudflareR2StorageService>();
+            }
+            else
+            {
+                services.AddScoped<IFileStorage, LocalStorageService>();
+            }
+
             services.AddScoped<IBlobService, BlobStorageService>();
+            services.AddScoped<INoteStorage, NoteStorage>();
             services.AddScoped<IDirectMessageService, DirectMessageService>();
-            services.AddScoped<IFeedService, FeedService>();
             services.AddScoped<INoteBookmarkService, NoteBookmarkService>();
             services.AddScoped<ICollectionService, CollectionService>();
             services.AddScoped<IContributionService, ContributionService>();

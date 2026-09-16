@@ -22,8 +22,11 @@ public class StripePaymentService : IStripePaymentService
     public StripePaymentService(IOptions<StripeSettings> settings)
     {
         _settings = settings.Value;
-        // SDK'ya global key ata (thread-safe, uygulama ömrü boyunca geçerli)
-        StripeConfiguration.ApiKey = _settings.SecretKey;
+        // Stripe aktifse ve key mevcutsa SDK'ya ata (thread-safe, uygulama ömrü boyunca geçerli)
+        if (_settings.IsEnabled && !string.IsNullOrWhiteSpace(_settings.SecretKey))
+        {
+            StripeConfiguration.ApiKey = _settings.SecretKey;
+        }
     }
 
     /// <inheritdoc />
@@ -35,6 +38,11 @@ public class StripePaymentService : IStripePaymentService
         string successUrl,
         string cancelUrl)
     {
+        if (!_settings.IsEnabled)
+        {
+            throw new InvalidOperationException("Stripe ödeme altyapısı geçici olarak devre dışıdır.");
+        }
+
         var options = new SessionCreateOptions
         {
             Mode = "payment",               // one-time ödeme
@@ -72,6 +80,11 @@ public class StripePaymentService : IStripePaymentService
     /// <inheritdoc />
     public object ConstructWebhookEvent(string payload, string stripeSignatureHeader)
     {
+        if (!_settings.IsEnabled)
+        {
+            throw new InvalidOperationException("Stripe ödeme altyapısı geçici olarak devre dışıdır.");
+        }
+
         // Stripe imzasını doğrular; geçersizse StripeException fırlatır
         return EventUtility.ConstructEvent(
             payload,

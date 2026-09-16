@@ -4,6 +4,7 @@ services:
   postgres:
     image: postgres:16
     container_name: academicnotes_db
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -12,6 +13,35 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d academicnotes_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - academicnotes_net
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: academicnotes_api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5000
+      - ConnectionStrings__DefaultConnection=Host=postgres;Database=academicnotes_db;Username=postgres;Password=postgres;Port=5432
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - academicnotes_net
 
 volumes:
   postgres_data:
+
+networks:
+  academicnotes_net:
+    driver: bridge

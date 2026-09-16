@@ -8,8 +8,10 @@ using CleanArchitecture.Core.Entities.Payments;
 using CleanArchitecture.Core.Enums;
 using CleanArchitecture.Core.Interfaces.Payment;
 using CleanArchitecture.Core.Wrappers;
+using CleanArchitecture.Core.Settings;
 using CleanArchitecture.Infrastructure.Contexts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CleanArchitecture.Infrastructure.Services.Payment;
 
@@ -23,15 +25,18 @@ public class PaidAccessService : IPaidAccessService
     private readonly ApplicationDbContext   _db;
     private readonly IStripePaymentService  _stripe;
     private readonly IUserContext           _userContext;
+    private readonly StripeSettings         _stripeSettings;
 
     public PaidAccessService(
         ApplicationDbContext  db,
         IStripePaymentService stripe,
-        IUserContext          userContext)
+        IUserContext          userContext,
+        IOptions<StripeSettings> stripeSettings)
     {
-        _db          = db;
-        _stripe      = stripe;
-        _userContext = userContext;
+        _db             = db;
+        _stripe         = stripe;
+        _userContext    = userContext;
+        _stripeSettings = stripeSettings.Value;
     }
 
     // ══════════════════════════════════════════════════════════════════════
@@ -48,6 +53,9 @@ public class PaidAccessService : IPaidAccessService
         string successUrl,
         string cancelUrl)
     {
+        if (!_stripeSettings.IsEnabled)
+            return new Response<CheckoutSessionDto>("Ödeme sistemi geçici olarak devre dışıdır.");
+
         try
         {
             var userId = _userContext.UserId;
@@ -238,6 +246,9 @@ public class PaidAccessService : IPaidAccessService
     /// </summary>
     public async Task<bool> HasAccessAsync(PaidResourceType resourceType, Guid resourceId, Guid userId)
     {
+        // Ödeme altyapısı devre dışıysa paywall uygulanmaz, tüm kullanıcılar içeriğe erişebilir.
+        if (!_stripeSettings.IsEnabled) return true;
+
         // 1. Sahibi her zaman erişebilir
         if (await IsOwnerAsync(resourceType, resourceId, userId)) return true;
 
@@ -324,11 +335,15 @@ public class PaidAccessService : IPaidAccessService
     /// Kaynağa fiyat atar veya mevcut fiyatı günceller.
     /// Yalnızca kaynak sahibi yapabilir.
     /// </summary>
-    public async Task<Response<ResourcePricingDto>> SetPricingAsync(CreatePricingDto dto){
-    var ownerId = _userContext.UserId;
+    public async Task<Response<ResourcePricingDto>> SetPricingAsync(CreatePricingDto dto)
+    {
+        if (!_stripeSettings.IsEnabled)
+            return new Response<ResourcePricingDto>("Ödeme altyapısı geçici olarak devre dışıdır.");
 
-    if (!await IsOwnerAsync(dto.ResourceType, dto.ResourceId, ownerId))
-        return new Response<ResourcePricingDto>("Yalnızca kaynak sahibi fiyat belirleyebilir.");
+        var ownerId = _userContext.UserId;
+
+        if (!await IsOwnerAsync(dto.ResourceType, dto.ResourceId, ownerId))
+            return new Response<ResourcePricingDto>("Yalnızca kaynak sahibi fiyat belirleyebilir.");
 
     // Stripe'ta otomatik product + price oluştur
     var productService = new Stripe.ProductService();
@@ -417,6 +432,9 @@ public class PaidAccessService : IPaidAccessService
     /// </summary>
     public async Task<Response<ResourcePricingDto?>> GetPricingAsync(PaidResourceType resourceType, Guid resourceId)
     {
+        if (!_stripeSettings.IsEnabled)
+            return new Response<ResourcePricingDto?>(data: null, message: "Ödeme altyapısı geçici olarak devre dışıdır.");
+
         var pricing = await _db.ResourcePricings
             .FirstOrDefaultAsync(p =>
                 p.ResourceType == resourceType &&
@@ -452,6 +470,9 @@ public class PaidAccessService : IPaidAccessService
 
     public async Task<Response<object>> VerifyAndRecordSessionAsync(string sessionId)
     {
+        if (!_stripeSettings.IsEnabled)
+            return new Response<object>("Ödeme sistemi geçici olarak devre dışıdır.");
+
         try
         {
             var exists = await _db.PaidResourceAccesses.AnyAsync(a => a.StripeSessionId == sessionId);

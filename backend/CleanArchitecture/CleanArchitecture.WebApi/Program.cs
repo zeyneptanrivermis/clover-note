@@ -9,6 +9,7 @@ using CleanArchitecture.Infrastructure.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -46,7 +47,7 @@ builder.Services.AddControllers(options =>
     options.ModelBinderProviders.Insert(0, new CleanArchitecture.WebApi.Binders.JsonModelBinderProvider());
 });
 builder.Services.AddApiVersioningExtension();
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks().AddDbContextCheck<CleanArchitecture.Infrastructure.Contexts.ApplicationDbContext>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IAuthenticatedUserService, AuthenticatedUserService>();
@@ -54,10 +55,18 @@ builder.Services.AddScoped<IRealTimeNotifier, SignalRNotifier>();
 
 //Build the application
 var app = builder.Build();
-using (var scope = app.Services.CreateScope())
+
+var uploadsDir = Path.Combine(app.Environment.ContentRootPath, "uploads");
+if (!Directory.Exists(uploadsDir))
 {
-    scope.ServiceProvider.GetRequiredService<IBlobService>();
+    Directory.CreateDirectory(uploadsDir);
 }
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(uploadsDir),
+    RequestPath = "/uploads"
+});
+
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -97,13 +106,15 @@ using (var scope = app.Services.CreateScope())
     var loggerFactory = services.GetRequiredService<ILoggerFactory>();
     try
     {
+        var dbContext = services.GetRequiredService<CleanArchitecture.Infrastructure.Contexts.ApplicationDbContext>();
+        await dbContext.Database.MigrateAsync();
+
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
         await CleanArchitecture.Infrastructure.Seeds.DefaultRoles.SeedAsync(userManager, roleManager);
         await CleanArchitecture.Infrastructure.Seeds.DefaultSuperAdmin.SeedAsync(userManager, roleManager);
         await CleanArchitecture.Infrastructure.Seeds.DefaultBasicUser.SeedAsync(userManager, roleManager);
-        var dbContext = services.GetRequiredService<CleanArchitecture.Infrastructure.Contexts.ApplicationDbContext>();
         await CleanArchitecture.Infrastructure.Seeds.DefaultTestUsers.SeedAsync(userManager, dbContext);
         await CleanArchitecture.Infrastructure.Seeds.DefaultTestContent.SeedAsync(dbContext);
         Log.Information("Finished Seeding Default Data");
