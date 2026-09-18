@@ -1,0 +1,76 @@
+.feed-topbar {
+  background-color: var(--surface-card);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.feed-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  transition: all var(--duration-fast) var(--ease-spring);
+  background: transparent;
+  cursor: pointer;
+}
+
+.feed-tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.feed-tab-btn.active {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+  font-weight: 700;
+}
+
+.feed-pill-container {
+  background-color: var(--surface-subtle);
+  border-radius: var(--radius-lg);
+  padding: 0.25rem;
+}
+
+.feed-pill-btn {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  border-radius: var(--radius-md);
+  transition: all var(--duration-fast) ease;
+  color: var(--text-secondary);
+}
+
+.feed-pill-btn.active {
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-weight: 700;
+  box-shadow: var(--shadow-xs);
+}
+
+.feed-compose-trigger {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-muted);
+  transition: all var(--duration-fast) ease;
+}
+
+.feed-compose-trigger:hover {
+  border-color: var(--brand-soft-border);
+  color: var(--brand);
+}
+
+.feed-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--duration-fast) ease;
+}
+
+.feed-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-md);
+}

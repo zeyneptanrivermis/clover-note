@@ -241,7 +241,7 @@ namespace CleanArchitecture.Infrastructure.Services
             
             // Origin boş gelirse (mobile app) fallback kullan
             if (string.IsNullOrWhiteSpace(origin))
-                origin = "http://localhost:5000";
+                origin = "http://localhost:5050";
             
             var _enpointUri = new Uri(string.Concat($"{origin}/", route));
             var verificationUri = QueryHelpers.AddQueryString(_enpointUri.ToString(), "userId", user.Id.ToString());

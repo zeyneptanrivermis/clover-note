@@ -13,7 +13,7 @@ export class SignalRService implements OnDestroy {
 
   private get hubUrl(): string {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return `${protocol}//localhost:${port}/hubs/notification`;
   }
 

@@ -1,0 +1,75 @@
+<div class="p-4 border-t msg-input-wrapper">
+  <!-- Reply to banner -->
+  <div
+    *ngIf="replyToMessage"
+    class="flex items-center justify-between gap-2 mb-2 px-4 py-2 rounded-2xl msg-reply-banner border-l-4 border-[var(--brand)]">
+    <div class="flex-1 min-w-0">
+      <p class="text-[11px] font-bold text-[var(--brand)]">↩ Replying to {{ replyToMessage.senderName }}</p>
+      <p class="text-[12px] text-[var(--text-secondary)] truncate">{{ replyToMessage.content || '📎 Note' }}</p>
+    </div>
+    <button
+      (click)="onCancelReply()"
+      class="p-1 text-[var(--text-muted)] hover:text-red-500 transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Main Input Capsule (Mockup Style) -->
+  <div class="relative flex items-center rounded-full msg-input-capsule px-4 py-1.5 transition-all shadow-sm">
+    <input
+      [(ngModel)]="draftText"
+      (keydown)="onKeyDown($event)"
+      type="text"
+      placeholder="Type your message here..."
+      class="flex-1 py-2 text-[13.5px] bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+    />
+
+    <!-- Send Pill Button (Mockup Style) -->
+    <button
+      (click)="onSend()"
+      [disabled]="!draftText.trim() || sending"
+      class="px-5 py-2 rounded-full font-bold text-[13px] text-white flex items-center justify-center transition-all duration-150 active:scale-95 msg-send-pill"
+      [class.opacity-40]="!draftText.trim() || sending"
+      [class.cursor-not-allowed]="!draftText.trim() || sending">
+      <span *ngIf="!sending">Send</span>
+      <svg *ngIf="sending" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+        <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Bottom Action Icons (Mockup Style: GIF, Image, Emoji) -->
+  <div class="flex items-center gap-3 px-2 pt-2.5">
+    <!-- GIF Button -->
+    <button
+      type="button"
+      title="Insert GIF"
+      class="msg-toolbar-btn px-2 py-0.5 text-[11px] font-extrabold rounded-md uppercase tracking-wider">
+      GIF
+    </button>
+
+    <!-- Image / Media Button -->
+    <button
+      type="button"
+      title="Attach Image"
+      class="msg-toolbar-btn p-1 rounded-md">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+      </svg>
+    </button>
+
+    <!-- Emoji Picker Button -->
+    <button
+      type="button"
+      title="Insert Emoji"
+      (click)="insertEmoji('😊')"
+      class="msg-toolbar-btn p-1 rounded-md">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    </button>
+  </div>
+</div>

@@ -13,3 +13,36 @@
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.comm-topbar {
+  background-color: var(--surface-card);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.comm-search-input {
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: var(--radius-xl);
+  transition: all var(--duration-fast) ease;
+}
+
+.comm-search-input:focus {
+  border-color: var(--brand);
+  background-color: var(--surface-card);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.comm-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--duration-fast) ease;
+}
+
+.comm-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-md);
+}
+

@@ -206,7 +206,7 @@ export class NoteDetailComponent implements OnInit {
 
   private get commentUrl(): string {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return `${protocol}//localhost:${port}/api/notes/${this.noteId}/comments`;
   }
 
@@ -298,7 +298,7 @@ export class NoteDetailComponent implements OnInit {
 
   private get bookmarkUrl(): string {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return `${protocol}//localhost:${port}/api/notebookmark`;
   }
 

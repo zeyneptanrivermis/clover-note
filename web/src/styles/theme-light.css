@@ -1,0 +1,101 @@
+/**
+ * Light Theme Semantics — Tier 2
+ * 
+ * Active by default on :root and explicitly on body.light-mode.
+ * Maps primitive tokens into semantic light surfaces, text contrast, and layered shadows.
+ */
+
+:root,
+body.light-mode {
+  /* -------------------------------------------------------------
+   * 1. Brand Tokens
+   * ----------------------------------------------------------- */
+  --brand: var(--brand-500);
+  --brand-hover: var(--brand-600);
+  --brand-active: var(--brand-700);
+  --brand-soft: var(--brand-50);
+  --brand-soft-border: var(--brand-200);
+  --brand-ring: rgba(25, 195, 125, 0.22);
+
+  /* -------------------------------------------------------------
+   * 2. Light Surface Hierarchy
+   * ----------------------------------------------------------- */
+  --surface-canvas: var(--pure-white);
+  --surface-subtle: var(--neutral-50);
+  --surface-muted: var(--neutral-100);
+  --surface-card: var(--pure-white);
+  --surface-overlay: var(--pure-white);
+
+  /* -------------------------------------------------------------
+   * 3. Light Borders & Dividers
+   * ----------------------------------------------------------- */
+  --border-subtle: var(--neutral-100);
+  --border-default: var(--neutral-200);
+  --border-strong: var(--neutral-300);
+
+  /* -------------------------------------------------------------
+   * 4. Light Text Hierarchy
+   * ----------------------------------------------------------- */
+  --text-primary: var(--pure-black);
+  --text-secondary: var(--neutral-600);
+  --text-muted: var(--neutral-500);
+  --text-faint: var(--neutral-400);
+  --text-inverse: var(--pure-white);
+
+  /* -------------------------------------------------------------
+   * 5. Light Status Overlays
+   * ----------------------------------------------------------- */
+  --status-success: var(--color-success);
+  --status-success-bg: var(--brand-50);
+  --status-error: var(--color-error);
+  --status-error-bg: #fef2f2;
+  --status-warning: var(--color-warning);
+  --status-warning-bg: #fffbeb;
+  --status-info: var(--color-info);
+  --status-info-bg: #eff6ff;
+
+  /* -------------------------------------------------------------
+   * 6. Light Elevation Shadows (Layered Anti-AI)
+   * ----------------------------------------------------------- */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.09), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --shadow-brand: 0 4px 14px 0 rgba(25, 195, 125, 0.22);
+  --shadow-brand-lg: 0 8px 24px 0 rgba(25, 195, 125, 0.32);
+
+  /* Legacy aliases for existing views */
+  --bg-base: var(--surface-canvas);
+  --bg-muted: var(--surface-subtle);
+  --surface: var(--surface-card);
+  --border: var(--border-default);
+  --text-strong: var(--text-primary);
+  --text-default: var(--text-primary);
+  --shadow-soft: var(--shadow-sm);
+  --shadow-elevated: var(--shadow-md);
+}
+
+/* -------------------------------------------------------------
+ * Light Mode Scrollbar
+ * ----------------------------------------------------------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.3);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.5);
+  background-clip: padding-box;
+}

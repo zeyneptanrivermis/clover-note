@@ -8,6 +8,7 @@ import { FollowService } from '../../core/services/follow.service';
 import { CommunityService } from '../../features/community/community.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { RepositoryService } from '../../features/repository/repository.service';
+import { LanguageService } from '../../core/services/language.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -33,6 +34,7 @@ export class SidebarComponent implements OnInit {
     private communityService: CommunityService,
     private themeService: ThemeService,
     private repositoryService: RepositoryService,
+    public langService: LanguageService,
     private router: Router
   ) {
     this.isDarkMode$ = this.themeService.isDarkMode$;

@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+
+.msg-input-wrapper {
+  background: var(--surface-card);
+  border-color: var(--border-subtle);
+}
+
+.msg-input-capsule {
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.msg-input-capsule:focus-within {
+  border-color: var(--brand);
+  background: var(--surface-card);
+  box-shadow: 0 0 0 2px var(--brand-ring);
+}
+
+.msg-send-pill {
+  background: var(--brand);
+}
+
+.msg-send-pill:not([disabled]):hover {
+  background: var(--brand-hover);
+}
+
+.msg-toolbar-btn {
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.msg-toolbar-btn:hover {
+  color: var(--text-primary);
+  background: var(--surface-muted);
+}
+
+.msg-reply-banner {
+  background: var(--surface-muted);
+}

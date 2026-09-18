@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, HostBinding, NgZone, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../features/auth/auth.service';
 import { ProfileService, UserProfile } from '../../core/services/profile.service';
@@ -6,6 +6,9 @@ import { NotificationService, NotificationDto } from '../../core/services/notifi
 import { FollowService } from '../../core/services/follow.service';
 import { RepositoryService } from '../../features/repository/repository.service';
 import { CommunityService } from '../../features/community/community.service';
+import { LanguageService, SupportedLang } from '../../core/services/language.service';
+import { ThemeService } from '../../core/services/theme.service';
+import { MessagingService } from '../../core/services/messaging.service';
 
 @Component({
   selector: 'app-navbar',
@@ -13,7 +16,7 @@ import { CommunityService } from '../../features/community/community.service';
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css'
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent implements OnInit, OnDestroy {
   searchQuery: string = '';
   currentDate: Date = new Date();
   showNotifications: boolean = false;
@@ -21,7 +24,16 @@ export class NavbarComponent implements OnInit {
   hasAvatarError: boolean = false;
   notifications: NotificationDto[] = [];
   unreadCount: number = 0;
+  unreadMessageCount: number = 0;
   isLoadingNotifications: boolean = false;
+  isDarkMode$: any;
+
+  // Dynamic Scroll Hide/Show state
+  @HostBinding('class.nav-hidden') isNavHidden: boolean = false;
+  private lastScrollTop: number = 0;
+  private scrollThreshold: number = 8;
+  private scrollCleanup?: () => void;
+  private profileMenuTimer?: any;
 
   profileData: UserProfile | null = null;
   isLoading: boolean = false;
@@ -39,10 +51,18 @@ export class NavbarComponent implements OnInit {
     private followService: FollowService,
     private repositoryService: RepositoryService,
     private communityService: CommunityService,
-    private router: Router
-  ) {}
+    public langService: LanguageService,
+    private themeService: ThemeService,
+    private messagingService: MessagingService,
+    private router: Router,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef
+  ) {
+    this.isDarkMode$ = this.themeService.isDarkMode$;
+  }
 
   ngOnInit(): void {
+    this.setupScrollListener();
     if (this.authService.isLoggedIn()) {
       this.isLoading = true;
       this.subscribeToProfile();
@@ -51,7 +71,28 @@ export class NavbarComponent implements OnInit {
       this.notificationService.unreadCount$.subscribe(count => {
         this.unreadCount = count;
       });
+      this.messagingService.unreadCount$.subscribe(c => {
+        this.unreadMessageCount = c;
+      });
+      this.messagingService.getConversations().subscribe();
     }
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
+  }
+
+  isCompleteProfilePage(): boolean {
+    return this.router.url.includes('/profile/complete');
+  }
+
+  goToSaved(): void {
+    this.showProfileMenu = false;
+    this.router.navigate(['/my-space'], { queryParams: { tab: 'saved' } });
+  }
+
+  goToNewNote(): void {
+    this.router.navigate(['/my-space'], { queryParams: { tab: 'notes', action: 'upload' } });
   }
 
   @HostListener('document:click', ['$event'])
@@ -82,6 +123,24 @@ export class NavbarComponent implements OnInit {
     const p = this.profileData;
     if (!p) return 'U';
     return ((p.firstName?.[0] || '') + (p.lastName?.[0] || '')).toUpperCase() || 'U';
+  }
+
+  get firstName(): string {
+    const p = this.profileData;
+    if (p?.firstName) return p.firstName.trim();
+    if (this.profile.name && this.profile.name !== 'User') {
+      return this.profile.name.split(' ')[0].trim();
+    }
+    return '';
+  }
+
+  get friendlyGreeting(): string {
+    const name = this.firstName;
+    const isTr = this.langService.currentLang === 'tr';
+    if (name) {
+      return isTr ? `Selam, ${name}` : `Hey, ${name}`;
+    }
+    return isTr ? 'Profil' : 'Profile';
   }
 
   loadProfile(): void {
@@ -309,5 +368,90 @@ export class NavbarComponent implements OnInit {
 
   onAvatarError(): void {
     this.hasAvatarError = true;
+  }
+
+  private setupScrollListener(): void {
+    const handleScroll = (event: Event) => {
+      const target = event.target as HTMLElement | Document;
+      let scrollTop = 0;
+
+      if (target instanceof HTMLElement && target.scrollHeight > target.clientHeight) {
+        scrollTop = target.scrollTop;
+      } else {
+        const mainEl = document.querySelector('main');
+        if (mainEl && mainEl.scrollHeight > mainEl.clientHeight) {
+          scrollTop = mainEl.scrollTop;
+        } else {
+          scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        }
+      }
+
+      const delta = scrollTop - this.lastScrollTop;
+      let nextHidden = this.isNavHidden;
+
+      // Always show when near the very top (first 30px)
+      if (scrollTop < 30) {
+        nextHidden = false;
+      } else if (delta > 4 && scrollTop > 40) {
+        // Scrolling DOWN -> hide upwards with animation
+        nextHidden = true;
+      } else if (delta < -4) {
+        // Scrolling UP -> immediately restore
+        nextHidden = false;
+      }
+
+      if (nextHidden !== this.isNavHidden) {
+        this.ngZone.run(() => {
+          this.isNavHidden = nextHidden;
+          if (nextHidden) {
+            this.showNotifications = false;
+            this.showProfileMenu = false;
+          }
+          this.cdr.detectChanges();
+        });
+      }
+
+      this.lastScrollTop = Math.max(0, scrollTop);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+
+    let mainElCleanup: (() => void) | undefined;
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      mainEl.addEventListener('scroll', handleScroll, { passive: true });
+      mainElCleanup = () => mainEl.removeEventListener('scroll', handleScroll);
+    }
+
+    this.scrollCleanup = () => {
+      window.removeEventListener('scroll', handleScroll, true);
+      if (mainElCleanup) {
+        mainElCleanup();
+      }
+    };
+  }
+
+  onProfileMouseEnter(): void {
+    if (this.profileMenuTimer) {
+      clearTimeout(this.profileMenuTimer);
+      this.profileMenuTimer = undefined;
+    }
+    this.showProfileMenu = true;
+    this.showNotifications = false;
+  }
+
+  onProfileMouseLeave(): void {
+    this.profileMenuTimer = setTimeout(() => {
+      this.showProfileMenu = false;
+    }, 180);
+  }
+
+  ngOnDestroy(): void {
+    if (this.profileMenuTimer) {
+      clearTimeout(this.profileMenuTimer);
+    }
+    if (this.scrollCleanup) {
+      this.scrollCleanup();
+    }
   }
 }

@@ -1,0 +1,81 @@
+<div class="h-full w-full flex flex-col lg:flex-row overflow-hidden select-none bg-white">
+  
+  <!-- LEFT HERO PANEL (No dividing border, Seamless Pure White Canvas) -->
+  <div class="relative w-full lg:w-[48%] xl:w-[46%] flex flex-col justify-center p-[4%] lg:p-[4.5%] h-full overflow-hidden flex-shrink-0">
+    
+    <!-- Ambient Luminous Glow (Very soft brand aura) -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <div class="absolute top-[20%] right-[5%] w-[420px] h-[420px] rounded-full bg-brand-500/10 blur-[110px]"></div>
+      <div class="absolute bottom-[10%] left-[10%] w-[320px] h-[320px] rounded-full bg-emerald-400/8 blur-[90px]"></div>
+    </div>
+
+    <!-- Center Composition: Content Left + Large Vibrant Clover Right -->
+    <div class="relative z-10 w-full flex items-center justify-between gap-6">
+      
+      <!-- Text & Features Section (Clean & Airy) -->
+      <div class="w-full lg:w-[50%] space-y-4">
+        
+        <!-- Academic Network Platform Badge (Directly above the headline) -->
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-brand-50/80 border border-brand-200/70 shadow-xs transition-all duration-300 hover:bg-brand-100/60 group w-fit">
+          <div class="w-5 h-5 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-xs">
+            <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+              <path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5" />
+              <circle cx="12" cy="12" r="1.5" />
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[11px] font-bold text-brand-800 tracking-wide font-sans leading-tight">{{ badgeTitleKey | transloco }}</span>
+            <span class="text-[9px] text-brand-600/90 leading-tight hidden sm:inline">{{ badgeDescKey | transloco }}</span>
+          </div>
+        </div>
+
+        <!-- Hero Headline (Green accented branding) -->
+        <h1 class="text-[clamp(1.5rem,2.3vw,2.3rem)] font-heading font-extrabold tracking-tight text-brand-600 leading-[1.18]">
+          {{ heroTitleKey | transloco }}
+        </h1>
+
+        <!-- Hero Description -->
+        <p class="text-[clamp(0.82rem,0.9vw,0.88rem)] text-neutral-600 font-sans leading-relaxed">
+          {{ heroDescKey | transloco }}
+        </p>
+
+        <!-- Feature Pills -->
+        <div class="pt-2 flex flex-col gap-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-50/90 border border-neutral-200/80 text-[11px] font-medium text-neutral-700 w-fit shadow-2xs">
+            <app-icon name="check" [size]="12" class="text-brand-500"></app-icon>
+            <span>{{ 'AUTH.PILL_PEER_NOTES' | transloco }}</span>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-50/90 border border-neutral-200/80 text-[11px] font-medium text-neutral-700 w-fit shadow-2xs">
+            <app-icon name="check" [size]="12" class="text-brand-500"></app-icon>
+            <span>{{ 'AUTH.PILL_DECENTRALIZED' | transloco }}</span>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-50/90 border border-neutral-200/80 text-[11px] font-medium text-neutral-700 w-fit shadow-2xs">
+            <app-icon name="check" [size]="12" class="text-brand-500"></app-icon>
+            <span>{{ 'AUTH.PILL_COMMUNITY' | transloco }}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Large Vibrant Clover Mesh (Enlarged, vivid emerald lines & clear visibility) -->
+      <div class="hidden lg:flex w-[50%] items-center justify-center relative">
+        <div class="w-full max-w-[420px] aspect-square flex items-center justify-center transform scale-110">
+          <app-clovernote-mesh></app-clovernote-mesh>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- RIGHT FORM PANEL (Seamless Pure White, NO left border) -->
+  <div class="w-full lg:w-[52%] xl:w-[54%] flex flex-col justify-center bg-white text-black p-[5%] sm:p-[6%] lg:p-[6%] xl:p-[7%] h-full relative overflow-y-auto selection:bg-brand-500 selection:text-white flex-shrink-0">
+    
+    <!-- Main Dynamic Content (Login / Register Slot) -->
+    <div class="w-full max-w-[92%] sm:max-w-[80%] lg:max-w-[84%] xl:max-w-[76%] mx-auto">
+      <ng-content></ng-content>
+    </div>
+
+  </div>
+
+</div>

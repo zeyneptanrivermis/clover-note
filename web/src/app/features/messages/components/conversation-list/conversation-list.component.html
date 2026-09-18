@@ -1,0 +1,199 @@
+<div class="flex flex-col h-full msg-list-container select-none">
+  <!-- Search Header -->
+  <div class="p-3.5 pb-2.5 border-b msg-border">
+    <div class="relative flex items-center mb-2.5">
+      <svg class="absolute left-3.5 w-4 h-4 text-[var(--text-muted)] pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        placeholder="Search for something"
+        class="w-full pl-10 pr-4 py-2 text-[13px] rounded-full msg-search-input transition-all placeholder:text-[var(--text-muted)] text-[var(--text-primary)] focus:outline-none"
+      />
+      <button
+        *ngIf="searchQuery"
+        (click)="searchQuery = ''"
+        class="absolute right-3 p-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Tabs (Chats / Requests) -->
+    <div class="flex rounded-full msg-tab-pills p-1 gap-1">
+      <button
+        (click)="onSelectPanel('conversations')"
+        class="relative flex-1 py-1.5 text-[12px] font-semibold rounded-full transition-all duration-150 flex items-center justify-center gap-1.5"
+        [class.msg-tab-active]="activePanel === 'conversations'"
+        [class.msg-tab-inactive]="activePanel !== 'conversations'">
+        <span>Chats</span>
+        <span
+          *ngIf="totalUnreadCount > 0"
+          class="min-w-[18px] h-[18px] px-1 bg-[var(--brand)] text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">
+          {{ totalUnreadCount > 9 ? '9+' : totalUnreadCount }}
+        </span>
+      </button>
+
+      <button
+        (click)="onSelectPanel('requests')"
+        class="relative flex-1 py-1.5 text-[12px] font-semibold rounded-full transition-all duration-150 flex items-center justify-center gap-1.5"
+        [class.msg-tab-active]="activePanel === 'requests'"
+        [class.msg-tab-inactive]="activePanel !== 'requests'">
+        <span>Requests</span>
+        <span
+          *ngIf="pendingRequestsCount > 0"
+          class="min-w-[18px] h-[18px] px-1 bg-amber-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">
+          {{ pendingRequestsCount }}
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Conversations Panel -->
+  <div *ngIf="activePanel === 'conversations'" class="flex-1 overflow-y-auto min-h-0">
+    <!-- Skeleton Loading -->
+    <div *ngIf="conversationsLoading" class="p-2 space-y-1">
+      <div *ngFor="let i of [1,2,3,4,5,6]" class="flex items-center gap-3.5 px-3 py-3 rounded-xl animate-pulse">
+        <div class="w-12 h-12 rounded-full msg-skeleton flex-shrink-0"></div>
+        <div class="flex-1 space-y-2">
+          <div class="h-3.5 msg-skeleton rounded-full w-2/5"></div>
+          <div class="h-2.5 msg-skeleton rounded-full w-3/4 opacity-60"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!conversationsLoading && filteredConversations.length === 0" class="flex flex-col items-center justify-center py-16 px-6 text-center">
+      <div class="w-14 h-14 rounded-full msg-empty-icon flex items-center justify-center mb-3">
+        <svg class="w-6 h-6 text-[var(--brand)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+        </svg>
+      </div>
+      <p class="text-[13px] font-bold text-[var(--text-primary)] mb-1">
+        {{ searchQuery ? 'No chats found' : 'No conversations yet' }}
+      </p>
+      <p class="text-[11px] text-[var(--text-muted)] max-w-[200px]">
+        {{ searchQuery ? 'Try a different search keyword' : 'Start messaging someone from community or discovery' }}
+      </p>
+    </div>
+
+    <!-- List Items -->
+    <div *ngIf="!conversationsLoading && filteredConversations.length > 0" class="divide-y msg-divider">
+      <button
+        *ngFor="let conv of filteredConversations"
+        (click)="onSelectConversation(conv)"
+        class="w-full flex items-center gap-3.5 px-4 py-3 text-left transition-all duration-150 relative msg-item group"
+        [class.msg-item-active]="activeConversation?.id === conv.id">
+
+        <!-- Active Left Indicator Bar (Mockup Style) -->
+        <div
+          *ngIf="activeConversation?.id === conv.id"
+          class="absolute left-0 top-0 bottom-0 w-[4px] bg-[var(--brand)] rounded-r-full">
+        </div>
+
+        <!-- Avatar -->
+        <div class="relative flex-shrink-0">
+          <img
+            [src]="getConversationAvatar(conv)"
+            class="w-11 h-11 rounded-full object-cover ring-1 ring-[var(--border-subtle)]"
+            alt=""
+          />
+          <span
+            *ngIf="conv.unreadCount > 0"
+            class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-[var(--brand)] text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-2 ring-[var(--surface-card)]">
+            {{ conv.unreadCount > 9 ? '9+' : conv.unreadCount }}
+          </span>
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1 min-w-0 pr-1">
+          <div class="flex items-baseline justify-between gap-1 mb-1">
+            <h3
+              class="text-[13.5px] font-semibold text-[var(--text-primary)] truncate"
+              [class.font-bold]="conv.unreadCount > 0">
+              {{ getConversationName(conv) }}
+            </h3>
+            <span class="text-[10px] text-[var(--text-faint)] flex-shrink-0">
+              {{ formatTime(conv.lastMessageAt || conv.createdAt) }}
+            </span>
+          </div>
+
+          <p class="text-[12px] text-[var(--text-secondary)] truncate leading-snug">
+            <ng-container *ngIf="conv.lastMessage">
+              <span *ngIf="conv.lastMessage.senderName !== getConversationName(conv)" class="text-[var(--text-muted)] font-medium">
+                {{ conv.lastMessage.senderName }}:
+              </span>
+              <span>{{ conv.lastMessage.content || '📎 Note' }}</span>
+            </ng-container>
+            <span *ngIf="!conv.lastMessage" class="text-[var(--text-muted)] italic">No messages yet</span>
+          </p>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Message Requests Panel -->
+  <div *ngIf="activePanel === 'requests'" class="flex-1 overflow-y-auto min-h-0">
+    <div *ngIf="requestsLoading" class="p-3 space-y-2.5">
+      <div *ngFor="let i of [1,2,3]" class="p-3 rounded-2xl msg-skeleton-card animate-pulse space-y-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full msg-skeleton"></div>
+          <div class="flex-1 space-y-1.5">
+            <div class="h-3 msg-skeleton rounded-full w-1/2"></div>
+            <div class="h-2 msg-skeleton rounded-full w-3/4 opacity-60"></div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <div class="flex-1 h-8 msg-skeleton rounded-xl"></div>
+          <div class="flex-1 h-8 msg-skeleton rounded-xl"></div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!requestsLoading && messageRequests.length === 0" class="flex flex-col items-center justify-center py-16 px-6 text-center">
+      <div class="w-14 h-14 rounded-full msg-empty-icon flex items-center justify-center mb-3">
+        <svg class="w-6 h-6 text-[var(--brand)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <p class="text-[13px] font-bold text-[var(--text-primary)] mb-1">No requests</p>
+      <p class="text-[11px] text-[var(--text-muted)]">Message requests from new contacts will appear here.</p>
+    </div>
+
+    <div *ngIf="!requestsLoading && messageRequests.length > 0" class="p-3 space-y-2.5">
+      <div
+        *ngFor="let req of messageRequests"
+        class="p-3.5 rounded-2xl border msg-request-box transition-all">
+        <div class="flex items-start gap-3 mb-3">
+          <img
+            [src]="req.senderAvatarUrl || 'https://ui-avatars.com/api/?name=' + req.senderName + '&background=19C37D&color=fff&size=40'"
+            class="w-10 h-10 rounded-full object-cover flex-shrink-0"
+            alt=""
+          />
+          <div class="flex-1 min-w-0">
+            <h4 class="text-[13px] font-bold text-[var(--text-primary)] truncate">{{ req.senderName }}</h4>
+            <p *ngIf="req.previewContent" class="text-[11.5px] text-[var(--text-secondary)] mt-0.5 line-clamp-2">
+              {{ req.previewContent }}
+            </p>
+            <p class="text-[10px] text-[var(--text-faint)] mt-1">{{ formatTime(req.sentAt) }}</p>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button
+            (click)="onAcceptRequest(req)"
+            class="flex-1 py-1.5 bg-[var(--brand)] hover:bg-[var(--brand-hover)] active:scale-95 text-white text-[12px] font-bold rounded-xl transition-all shadow-sm">
+            Accept
+          </button>
+          <button
+            (click)="onRejectRequest(req)"
+            class="flex-1 py-1.5 msg-decline-btn text-[12px] font-semibold rounded-xl transition-all">
+            Decline
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

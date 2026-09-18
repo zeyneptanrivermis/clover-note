@@ -1,9 +1,9 @@
-<div class="flex flex-col min-h-screen">
-  <app-navbar></app-navbar>
+<div class="h-screen w-full flex flex-col overflow-hidden bg-white text-black">
+  <app-navbar class="flex-shrink-0 z-30"></app-navbar>
 
-  <main class="flex-1 bg-slate-50">
+  <main class="flex-1 w-full overflow-hidden relative bg-white">
     <router-outlet></router-outlet>
   </main>
 
-  <app-footer></app-footer>
+  <app-footer class="flex-shrink-0 z-20"></app-footer>
 </div>

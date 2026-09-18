@@ -1,1 +1,66 @@
-/* No extra styles needed — all Tailwind */
+:host {
+  display: block;
+  width: 100%;
+}
+
+.complete-profile-page {
+  background: var(--surface-canvas);
+}
+
+.header-icon-box {
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-soft-border);
+}
+
+.profile-card {
+  background: var(--surface-card);
+  border-color: var(--border-subtle);
+}
+
+.progress-track {
+  background: var(--surface-muted);
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, var(--brand-400), var(--brand));
+}
+
+.avatar-circle {
+  background: var(--surface-muted);
+}
+
+.avatar-loading-placeholder {
+  background: var(--brand-soft);
+}
+
+.avatar-edit-btn {
+  background: var(--brand);
+  border-color: var(--surface-card);
+}
+
+.avatar-edit-btn:hover {
+  background: var(--brand-hover);
+}
+
+.input-field,
+.select-field {
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.input-field:focus,
+.select-field:focus {
+  border-color: var(--brand);
+  background: var(--surface-card);
+  box-shadow: 0 0 0 2px var(--brand-ring);
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+}
+
+.error-banner {
+  background: var(--status-error-bg);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}

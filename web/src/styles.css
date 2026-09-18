@@ -1,377 +1,62 @@
-/* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
-@import "@angular/material/prebuilt-themes/indigo-pink.css";
 
-/*
- * Design tokens — kept in sync with mobile/lib/core/theme/app_colors.dart so
- * web and mobile share the same brand language. Values mirror the Tailwind
- * green/slate scale so existing utility classes continue to work.
- */
-:root {
-  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+/* -------------------------------------------------------------
+ * Tier 1: Primitives & Tokens
+ * ----------------------------------------------------------- */
+@import "./styles/tokens.css";
 
-  /* Brand */
-  --brand: #22c55e;
-  --brand-hover: #16a34a;
-  --brand-soft: #dcfce7;
-  --brand-ring: rgba(34, 197, 94, 0.18);
+/* -------------------------------------------------------------
+ * Tier 2: Semantics & Themes
+ * ----------------------------------------------------------- */
+@import "./styles/theme-light.css";
+@import "./styles/theme-dark.css";
+@import "./styles/typography.css";
 
-  /* Light Theme (Default) */
-  --bg-base: #ffffff;
-  --bg-muted: #f8fafc;
-  --surface: #ffffff;
-  --border-subtle: #f1f5f9;
-  --border: #e2e8f0;
-  --text-strong: #0f172a;
-  --text-default: #1e293b;
-  --text-muted: #64748b;
-  --text-faint: #94a3b8;
-  --shadow-soft: 0 2px 12px rgba(15, 23, 42, 0.04);
-  --shadow-elevated: 0 8px 32px rgba(15, 23, 42, 0.10);
+/* -------------------------------------------------------------
+ * Tier 3: Components & Micro-interactions
+ * ----------------------------------------------------------- */
+@import "./styles/components.css";
+@import "./styles/animations.css";
 
-  /* Shared Tokens */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-}
-
-* {
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.1s ease;
-}
-
+/* -------------------------------------------------------------
+ * Global HTML & Body Resets (Light = Pure White, Dark = OLED Black)
+ * ----------------------------------------------------------- */
+html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--bg-base);
-  color: var(--text-default);
+  min-height: 100%;
+  width: 100%;
+  font-family: var(--font-sans);
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Light mode defaults (Pure White background) */
+body,
+body.light-mode {
+  background-color: #ffffff !important;
+  color: #09090b !important;
 }
 
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes slideInRight {
-  from { transform: translateX(20px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-
-.animate-fade { animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) both; }
-.animate-scale { animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.animate-slide { animation: slideInRight 0.3s ease-out both; }
-
-@keyframes heartPop {
-  0%   { transform: scale(1); }
-  40%  { transform: scale(1.4); }
-  70%  { transform: scale(0.9); }
-  100% { transform: scale(1); }
-}
-.heart-pop { animation: heartPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-
-.stagger-1 { animation-delay: 50ms; }
-.stagger-2 { animation-delay: 100ms; }
-.stagger-3 { animation-delay: 150ms; }
-.stagger-4 { animation-delay: 200ms; }
-.stagger-5 { animation-delay: 250ms; }
-
-/* Brand-styled primary action — preferred over hand-rolled gradient classes */
-.btn-brand {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  font-weight: 700;
-  color: #fff;
-  background: var(--brand);
-  border-radius: 0.75rem;
-  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
-  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.18);
-}
-.btn-brand:hover { background: var(--brand-hover); box-shadow: 0 6px 20px rgba(34, 197, 94, 0.28); }
-.btn-brand:active { transform: scale(0.97); }
-.btn-brand:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
-
-/* Soft tonal pill — badges, labels */
-.tag-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.125rem 0.5rem;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  border-radius: 9999px;
-}
-
-/* Card preset — matches mobile's elevated surface */
-.surface-card {
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-soft);
-}
-
-/* Scrollbar polish — keep it understated like mobile */
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
-  border-radius: 9999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); background-clip: padding-box; }
-
-/* Native date/select arrow tweak — keep close to mobile chevron */
-input[type="date"]::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-  opacity: 0.5;
-  transition: opacity 150ms ease;
-}
-input[type="date"]:hover::-webkit-calendar-picker-indicator { opacity: 0.85; }
-
-/*
- * ============================================================
- * DARK MODE — Twitter "Lights Out" palette
- * #000000 base / #16181c surface / #202327 card / #2f3336 border
- * ============================================================
- */
-
+/* Dark mode overrides (True OLED Black background) */
 body.dark-mode {
-  /* Brand — slightly brighter green for OLED */
-  --brand: #00ba7c;
-  --brand-hover: #00d68f;
-  --brand-soft: rgba(0, 186, 124, 0.12);
-  --brand-ring: rgba(0, 186, 124, 0.2);
-
-  /* Override light-theme design tokens so var() usages auto-adapt */
-  --bg-base: #000000;
-  --bg-muted: #000000;
-  --surface: #16181c;
-  --border-subtle: #2f3336;
-  --border: #2f3336;
-  --text-strong: #e7e9ea;
-  --text-default: #e7e9ea;
-  --text-muted: #71767b;
-  --text-faint: #536471;
-  --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.4);
-  --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.6);
-
-  /* Internal dark palette aliases (used below) */
-  --dm-base: #000000;
-  --dm-surface: #16181c;
-  --dm-card: #202327;
-  --dm-border: #2f3336;
-  --dm-text: #e7e9ea;
-  --dm-muted: #71767b;
-
-  background-color: #000000;
-  color: #e7e9ea;
+  background-color: #000000 !important;
+  color: #f4f4f5 !important;
 }
 
-/* ── Page base ── */
-body.dark-mode main { background-color: var(--dm-base) !important; }
-
-/* ── Backgrounds: solid ── */
-body.dark-mode .bg-white        { background-color: var(--dm-surface) !important; }
-body.dark-mode .bg-slate-50     { background-color: var(--dm-base) !important; }
-body.dark-mode .bg-slate-100    { background-color: var(--dm-card) !important; }
-body.dark-mode .bg-slate-200    { background-color: var(--dm-card) !important; }
-body.dark-mode .bg-gray-50      { background-color: var(--dm-base) !important; }
-body.dark-mode .bg-gray-100     { background-color: var(--dm-card) !important; }
-
-/* ── Backgrounds: opacity variants ── */
-/* bg-white/* → surface with matching opacity */
-body.dark-mode .bg-white\/5   { background-color: rgba(22, 24, 28, 0.05) !important; }
-body.dark-mode .bg-white\/10  { background-color: rgba(22, 24, 28, 0.10) !important; }
-body.dark-mode .bg-white\/20  { background-color: rgba(22, 24, 28, 0.20) !important; }
-body.dark-mode .bg-white\/80  { background-color: rgba(22, 24, 28, 0.85) !important; }
-body.dark-mode .bg-white\/90  { background-color: rgba(22, 24, 28, 0.92) !important; }
-body.dark-mode .bg-white\/95  { background-color: rgba(22, 24, 28, 0.97) !important; }
-
-/* bg-slate-50/* → near-black (page/section wrappers) */
-body.dark-mode .bg-slate-50\/30 { background-color: rgba(0, 0, 0, 0.30) !important; }
-body.dark-mode .bg-slate-50\/40 { background-color: rgba(0, 0, 0, 0.0) !important; }   /* page wrapper → fully transparent over #000 body */
-body.dark-mode .bg-slate-50\/50 { background-color: rgba(22, 24, 28, 0.50) !important; }
-body.dark-mode .bg-slate-50\/60 { background-color: rgba(22, 24, 28, 0.60) !important; }
-body.dark-mode .bg-slate-50\/80 { background-color: rgba(22, 24, 28, 0.80) !important; }
-
-/* bg-slate-100/* → card-level surfaces */
-body.dark-mode .bg-slate-100\/50 { background-color: rgba(32, 35, 39, 0.50) !important; }
-body.dark-mode .bg-slate-100\/60 { background-color: rgba(32, 35, 39, 0.60) !important; }
-body.dark-mode .bg-slate-100\/70 { background-color: rgba(32, 35, 39, 0.70) !important; }
-body.dark-mode .bg-slate-100\/80 { background-color: rgba(32, 35, 39, 0.85) !important; }
-
-/* bg-slate-900/* → modal backdrops (keep dark, just deepen) */
-body.dark-mode .bg-slate-900\/40 { background-color: rgba(0, 0, 0, 0.60) !important; }
-body.dark-mode .bg-slate-900\/60 { background-color: rgba(0, 0, 0, 0.75) !important; }
-body.dark-mode .bg-slate-900\/80 { background-color: rgba(0, 0, 0, 0.85) !important; }
-
-/* ── Hover backgrounds ── */
-body.dark-mode .hover\:bg-white:hover,
-body.dark-mode .hover\:bg-slate-50:hover,
-body.dark-mode .hover\:bg-slate-100:hover,
-body.dark-mode .hover\:bg-slate-200:hover  { background-color: rgba(231, 233, 234, 0.05) !important; }
-body.dark-mode .hover\:bg-slate-100\/80:hover { background-color: rgba(32, 35, 39, 0.9) !important; }
-
-/* ── Surface-card utility ── */
-body.dark-mode .surface-card { background-color: var(--dm-surface) !important; }
-
-/* ── Typography ── */
-body.dark-mode h1,
-body.dark-mode h2,
-body.dark-mode h3,
-body.dark-mode h4,
-body.dark-mode h5,
-body.dark-mode h6,
-body.dark-mode .text-slate-950,
-body.dark-mode .text-slate-900,
-body.dark-mode .text-slate-800 { color: #e7e9ea !important; }
-
-body.dark-mode .text-slate-700,
-body.dark-mode .text-slate-600 { color: #e7e9ea !important; }
-
-body.dark-mode .text-slate-500,
-body.dark-mode .text-slate-400,
-body.dark-mode .text-slate-300 { color: #71767b !important; }
-
-body.dark-mode .hover\:text-slate-900:hover,
-body.dark-mode .hover\:text-slate-800:hover { color: #e7e9ea !important; }
-
-/* ── Borders ── */
-body.dark-mode .border-slate-50,
-body.dark-mode .border-slate-100,
-body.dark-mode .border-slate-200,
-body.dark-mode .border-slate-300   { border-color: var(--dm-border) !important; }
-body.dark-mode .border-slate-200\/60,
-body.dark-mode .border-slate-200\/80 { border-color: rgba(47, 51, 54, 0.6) !important; }
-body.dark-mode .divide-slate-50 > * + * { border-color: var(--dm-border) !important; }
-
-/* .border class (just width) — only override if also used for color */
-body.dark-mode .border { border-color: var(--dm-border) !important; }
-
-/* ── Forms & Inputs ── */
-body.dark-mode input:not(.msg-textarea):not(.msg-edit-input),
-body.dark-mode textarea:not(.msg-textarea),
-body.dark-mode select {
-  background-color: var(--dm-surface) !important;
-  color: #e7e9ea !important;
-  border-color: var(--dm-border) !important;
-  box-shadow: none !important;
-}
-body.dark-mode input:not(.msg-textarea):not(.msg-edit-input):focus,
-body.dark-mode textarea:not(.msg-textarea):focus {
-  border-color: var(--brand) !important;
-  background-color: var(--dm-card) !important;
+/* Global Selection */
+::selection {
+  background-color: var(--brand-500);
+  color: #ffffff;
 }
 
-/* ── Brand green ── */
-body.dark-mode .text-green-500,
-body.dark-mode .text-green-600   { color: var(--brand) !important; }
-body.dark-mode .text-green-700   { color: var(--brand) !important; }
-
-body.dark-mode .bg-green-500,
-body.dark-mode .bg-green-600     { background-color: var(--brand) !important; }
-
-body.dark-mode .bg-green-50      { background-color: var(--brand-soft) !important; }
-body.dark-mode .bg-green-100     { background-color: rgba(0, 186, 124, 0.15) !important; }
-body.dark-mode .border-green-200 { border-color: rgba(0, 186, 124, 0.25) !important; }
-
-/* ── Amber (badges, paid labels) ── */
-body.dark-mode .bg-amber-50      { background-color: rgba(245, 158, 11, 0.08) !important; }
-body.dark-mode .border-amber-100 { border-color: rgba(245, 158, 11, 0.2) !important; }
-body.dark-mode .text-amber-600,
-body.dark-mode .text-amber-700   { color: #fbbf24 !important; }
-
-/* ── Rose / Red ── */
-body.dark-mode .bg-rose-50       { background-color: rgba(244, 63, 94, 0.06) !important; }
-body.dark-mode .bg-red-50        { background-color: rgba(239, 68, 68, 0.06) !important; }
-body.dark-mode .hover\:bg-red-50:hover { background-color: rgba(239, 68, 68, 0.1) !important; }
-
-/* ── Purple (poll badges) ── */
-body.dark-mode .bg-purple-50     { background-color: rgba(147, 51, 234, 0.08) !important; }
-body.dark-mode .text-purple-600  { color: #c084fc !important; }
-body.dark-mode .border-purple-100 { border-color: rgba(147, 51, 234, 0.2) !important; }
-
-/* ── Orange / Blue (heatmap stats cards) ── */
-body.dark-mode .bg-orange-50\/50 { background-color: rgba(249, 115, 22, 0.05) !important; border-color: rgba(249, 115, 22, 0.1) !important; }
-body.dark-mode .bg-blue-50\/50   { background-color: rgba(59, 130, 246, 0.05) !important; border-color: rgba(59, 130, 246, 0.1) !important; }
-
-/* ── Modals / Overlays ── */
-body.dark-mode .bg-slate-900\/80 { background-color: rgba(0, 0, 0, 0.85) !important; }
-body.dark-mode .bg-black\/50     { background-color: rgba(0, 0, 0, 0.7) !important; }
-
-/* ── Contribution heatmap ── */
-body.dark-mode .bg-green-500\/20 { background-color: rgba(0, 186, 124, 0.15) !important; }
-body.dark-mode .bg-green-500\/40 { background-color: rgba(0, 186, 124, 0.35) !important; }
-body.dark-mode .bg-green-500\/60 { background-color: rgba(0, 186, 124, 0.60) !important; }
-
-/* ── Dropdowns / Toasts / Search overlay ── */
-body.dark-mode .toast-container .bg-white,
-body.dark-mode .search-overlay .bg-white {
-  background-color: var(--dm-surface) !important;
-  border-color: var(--dm-border) !important;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6) !important;
-}
-
-/* ── Scrollbar (dark) ── */
-body.dark-mode ::-webkit-scrollbar-thumb { background: rgba(47, 51, 54, 0.8); }
-
-/* ── Notification unread highlight ── */
-body.dark-mode .bg-green-50 { background-color: rgba(0, 186, 124, 0.08) !important; }
-
-/* Messaging: fully self-contained in messages.component.css */
-
-/* Profile: dark default banner + hero text contrast */
-body.dark-mode .profile-default-banner {
-  background-image: linear-gradient(135deg, #0d2a1a 0%, #0a1f14 50%, #071a0f 100%) !important;
-}
-body.dark-mode .profile-hero-name {
-  color: #e7e9ea !important;
-  text-shadow: none !important;
-}
-body.dark-mode .profile-hero-username {
-  color: #71767b !important;
-  text-shadow: none !important;
-}
-body.dark-mode .profile-hero-bio {
-  color: #71767b !important;
-}
-body.dark-mode .profile-stat-count {
-  color: #e7e9ea !important;
-}
-
-/* Footer: dark mode (must be global — ViewEncapsulation.Emulated blocks parent-context selectors) */
-body.dark-mode .footer {
-  background: #16181c !important;
-  border-top: 1px solid #2f3336 !important;
-}
-body.dark-mode .footer-links a {
-  color: #71767b !important;
-}
-body.dark-mode .footer-links a:hover {
-  color: var(--brand) !important;
-}
-body.dark-mode .footer-copy {
-  color: #3f4447 !important;
-}
-
-/* ViewEncapsulation.None drops :host — restore layout styles on the element directly */
-app-messages {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
+/* Box sizing reset */
+*, *::before, *::after {
+  box-sizing: border-box;
 }

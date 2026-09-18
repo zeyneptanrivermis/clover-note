@@ -1,141 +1,369 @@
-<div class="min-h-screen bg-slate-50/40 p-6">
-  <div class="max-w-2xl mx-auto space-y-6">
+<div class="settings-page">
+  <div class="settings-shell">
 
-    <!-- Header -->
-    <div>
-      <h1 class="text-xl font-bold text-slate-900">Settings</h1>
-      <p class="text-sm text-slate-400 mt-1">Manage your account preferences.</p>
-    </div>
-
-    <!-- Privacy -->
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100">
-        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Privacy</p>
-        <p class="text-xs text-slate-400 mt-0.5">Control who can see your profile and content.</p>
-      </div>
-      <div class="px-6 py-5 flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <p class="text-sm font-semibold text-slate-800">Private Profile</p>
-          <p class="text-xs text-slate-400 mt-0.5">Only followers can see your notes and activity.</p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          [attr.aria-checked]="isPrivate"
-          [disabled]="isUpdatingPrivacy"
-          (click)="togglePrivacy()"
-          class="relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/30 disabled:opacity-50"
-          [ngClass]="isPrivate ? 'bg-green-500' : 'bg-slate-200'">
-          <span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform"
-            [ngClass]="isPrivate ? 'translate-x-5' : 'translate-x-0.5'"></span>
-        </button>
-      </div>
-      <p *ngIf="privacyMessage" class="px-6 pb-5 -mt-2 text-xs font-semibold text-green-600">{{ privacyMessage }}</p>
-    </div>
-
-    <!-- Account -->
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100">
-        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Account</p>
-        <p class="text-xs text-slate-400 mt-0.5">Manage your session and account access.</p>
-      </div>
-      <div class="px-6 py-5 flex items-center justify-between gap-4">
-        <div class="min-w-0">
-          <p class="text-sm font-semibold text-slate-800">Sign Out</p>
-          <p class="text-xs text-slate-400 mt-0.5">End your session on this device.</p>
-        </div>
-        <button (click)="logout()" [disabled]="isLoggingOut"
-          class="flex-shrink-0 px-4 py-2 border border-slate-200 hover:border-slate-300 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition-all disabled:opacity-50 flex items-center gap-2">
-          <span *ngIf="isLoggingOut" class="w-3.5 h-3.5 border-2 border-slate-300 border-t-slate-700 rounded-full animate-spin"></span>
-          {{ isLoggingOut ? 'Signing out…' : 'Sign Out' }}
-        </button>
-      </div>
-    </div>
-
-    <!-- Default Avatars -->
-    <div *ngIf="defaultAvatars.length > 0" class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-100">
-        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Default Avatars</p>
-        <p class="text-xs text-slate-400 mt-0.5">Pick a preset avatar or upload a photo from your profile page.</p>
-      </div>
-      <div class="px-6 py-5 space-y-4">
-        <div class="grid grid-cols-6 gap-3">
-          <button *ngFor="let avatar of defaultAvatars"
-            type="button"
-            (click)="selectAvatar(avatar)"
-            class="aspect-square rounded-xl overflow-hidden border-2 transition-all focus:outline-none hover:scale-105"
-            [ngClass]="selectedAvatar === avatar ? 'border-green-500 ring-2 ring-green-500/30 shadow-md shadow-green-500/10' : 'border-slate-200 hover:border-slate-300'">
-            <img [src]="avatar" class="w-full h-full object-cover" alt="avatar" />
-          </button>
-        </div>
-        <p *ngIf="avatarSuccessMessage" class="text-xs font-semibold text-green-600">{{ avatarSuccessMessage }}</p>
-        <p *ngIf="avatarErrorMessage" class="text-xs font-semibold text-red-500">{{ avatarErrorMessage }}</p>
-        <button type="button" (click)="applyAvatar()" [disabled]="!selectedAvatar || isSettingAvatar"
-          class="flex items-center gap-1.5 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none">
-          <span *ngIf="isSettingAvatar" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-          {{ isSettingAvatar ? 'Applying…' : 'Apply Avatar' }}
-        </button>
-      </div>
-    </div>
-
-    <!-- Danger Zone -->
-    <div class="bg-red-50 border border-red-100 rounded-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b border-red-100">
-        <p class="text-[10px] font-bold text-red-400 uppercase tracking-widest">Danger Zone</p>
-        <p class="text-xs text-red-400/80 mt-0.5">Irreversible actions — proceed with caution.</p>
-      </div>
-      <div class="px-6 py-5 flex items-center justify-between gap-4">
+    <!-- Page Header -->
+    <header class="settings-header">
+      <div class="flex items-center justify-between gap-4">
         <div>
-          <p class="text-sm font-semibold text-slate-800">Delete Account</p>
-          <p class="text-xs text-slate-500 mt-0.5">Permanently delete your account and all data. This cannot be undone.</p>
+          <h1 class="settings-page-title">{{ 'SETTINGS.TITLE' | transloco }}</h1>
+          <p class="settings-page-subtitle">{{ 'SETTINGS.SUBTITLE' | transloco }}</p>
         </div>
-        <button (click)="openDeleteModal()"
-          class="flex-shrink-0 px-4 py-2 text-sm font-bold text-red-600 border border-red-200 rounded-xl hover:bg-red-100 hover:border-red-300 transition-all active:scale-95">
-          Delete Account
+        <!-- Saved Toast Indicator -->
+        <div *ngIf="savedNotice" class="saved-badge animate-fade-in">
+          <app-icon name="check" [size]="14"></app-icon>
+          <span>{{ 'SETTINGS.SAVED' | transloco }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Horizontal Tabs Bar (Pill style matching reference design) -->
+    <div class="settings-tabs-strip">
+      <div class="settings-tabs-list">
+        <button type="button"
+          (click)="setActiveTab('notifications')"
+          class="settings-tab"
+          [class.active]="activeTab === 'notifications'">
+          {{ 'SETTINGS.TABS.NOTIFICATIONS' | transloco }}
+        </button>
+
+        <button type="button"
+          (click)="setActiveTab('appearance')"
+          class="settings-tab"
+          [class.active]="activeTab === 'appearance'">
+          {{ 'SETTINGS.TABS.APPEARANCE' | transloco }}
+        </button>
+
+        <button type="button"
+          (click)="setActiveTab('privacy')"
+          class="settings-tab"
+          [class.active]="activeTab === 'privacy'">
+          {{ 'SETTINGS.TABS.PRIVACY' | transloco }}
+        </button>
+
+        <button type="button"
+          (click)="setActiveTab('account')"
+          class="settings-tab"
+          [class.active]="activeTab === 'account'">
+          {{ 'SETTINGS.TABS.ACCOUNT' | transloco }}
         </button>
       </div>
     </div>
 
+    <!-- Main Content Body -->
+    <main class="settings-content">
+
+      <!-- =========================================================
+           TAB 1: NOTIFICATIONS (Exact layout as reference mockup)
+           ========================================================= -->
+      <section *ngIf="activeTab === 'notifications'" class="settings-section animate-fade-in">
+        <div class="section-intro">
+          <h2 class="section-title">{{ 'SETTINGS.NOTIF.TITLE' | transloco }}</h2>
+          <p class="section-desc">{{ 'SETTINGS.NOTIF.SUBTITLE' | transloco }}</p>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Row 1: Comments -->
+        <div class="settings-row">
+          <div class="row-meta">
+            <h3 class="row-title">{{ 'SETTINGS.NOTIF.COMMENTS' | transloco }}</h3>
+            <p class="row-desc">{{ 'SETTINGS.NOTIF.COMMENTS_DESC' | transloco }}</p>
+          </div>
+          <div class="row-switches">
+            <button type="button" (click)="toggleNotif('commentsPush')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.commentsPush">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.PUSH' | transloco }}</span>
+            </button>
+
+            <button type="button" (click)="toggleNotif('commentsEmail')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.commentsEmail">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.EMAIL' | transloco }}</span>
+            </button>
+
+            <button type="button" (click)="toggleNotif('commentsSms')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.commentsSms">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.SMS' | transloco }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Tags & Mentions -->
+        <div class="settings-row">
+          <div class="row-meta">
+            <h3 class="row-title">{{ 'SETTINGS.NOTIF.TAGS' | transloco }}</h3>
+            <p class="row-desc">{{ 'SETTINGS.NOTIF.TAGS_DESC' | transloco }}</p>
+          </div>
+          <div class="row-switches">
+            <button type="button" (click)="toggleNotif('tagsPush')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.tagsPush">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.PUSH' | transloco }}</span>
+            </button>
+
+            <button type="button" (click)="toggleNotif('tagsEmail')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.tagsEmail">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.EMAIL' | transloco }}</span>
+            </button>
+
+            <button type="button" (click)="toggleNotif('tagsSms')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.tagsSms">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.SMS' | transloco }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 3: Reminders -->
+        <div class="settings-row">
+          <div class="row-meta">
+            <h3 class="row-title">{{ 'SETTINGS.NOTIF.REMINDERS' | transloco }}</h3>
+            <p class="row-desc">{{ 'SETTINGS.NOTIF.REMINDERS_DESC' | transloco }}</p>
+          </div>
+          <div class="row-switches">
+            <button type="button" (click)="toggleNotif('remindersPush')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.remindersPush">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.PUSH' | transloco }}</span>
+            </button>
+
+            <button type="button" (click)="toggleNotif('remindersEmail')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.remindersEmail">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.EMAIL' | transloco }}</span>
+            </button>
+
+            <button type="button" (click)="toggleNotif('remindersSms')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.remindersSms">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.SMS' | transloco }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 4: More Activity -->
+        <div class="settings-row">
+          <div class="row-meta">
+            <h3 class="row-title">{{ 'SETTINGS.NOTIF.ACTIVITY' | transloco }}</h3>
+            <p class="row-desc">{{ 'SETTINGS.NOTIF.ACTIVITY_DESC' | transloco }}</p>
+          </div>
+          <div class="row-switches">
+            <button type="button" (click)="toggleNotif('activityPush')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.activityPush">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.PUSH' | transloco }}</span>
+            </button>
+
+            <button type="button" (click)="toggleNotif('activityEmail')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.activityEmail">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.EMAIL' | transloco }}</span>
+            </button>
+
+            <button type="button" (click)="toggleNotif('activitySms')" class="switch-row group">
+              <span class="custom-toggle" [class.on]="notifications.activitySms">
+                <span class="toggle-pip"></span>
+              </span>
+              <span class="toggle-text">{{ 'SETTINGS.NOTIF.SMS' | transloco }}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: APPEARANCE (Theme & Language)
+           ========================================================= -->
+      <section *ngIf="activeTab === 'appearance'" class="settings-section animate-fade-in">
+        <div class="section-intro">
+          <h2 class="section-title">{{ 'SETTINGS.APPEARANCE.TITLE' | transloco }}</h2>
+          <p class="section-desc">{{ 'SETTINGS.APPEARANCE.SUBTITLE' | transloco }}</p>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Theme Row -->
+        <div class="settings-row">
+          <div class="row-meta">
+            <h3 class="row-title">{{ 'SETTINGS.APPEARANCE.THEME' | transloco }}</h3>
+            <p class="row-desc">{{ 'SETTINGS.APPEARANCE.THEME_DESC' | transloco }}</p>
+          </div>
+          <div class="row-actions">
+            <div class="pill-group">
+              <button type="button"
+                (click)="setTheme(false)"
+                class="pill-btn"
+                [class.active]="!(themeService.isDarkMode$ | async)">
+                <app-icon name="sun" [size]="14"></app-icon>
+                <span>{{ 'NAV.LIGHT_MODE' | transloco }}</span>
+              </button>
+              <button type="button"
+                (click)="setTheme(true)"
+                class="pill-btn"
+                [class.active]="(themeService.isDarkMode$ | async)">
+                <app-icon name="moon" [size]="14"></app-icon>
+                <span>{{ 'NAV.DARK_MODE' | transloco }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Language Row -->
+        <div class="settings-row">
+          <div class="row-meta">
+            <h3 class="row-title">{{ 'SETTINGS.APPEARANCE.LANG' | transloco }}</h3>
+            <p class="row-desc">{{ 'SETTINGS.APPEARANCE.LANG_DESC' | transloco }}</p>
+          </div>
+          <div class="row-actions">
+            <div class="pill-group">
+              <button type="button"
+                (click)="setLanguage('tr')"
+                class="pill-btn"
+                [class.active]="langService.currentLang === 'tr'">
+                {{ 'NAV.LANG_TR' | transloco }} (TR)
+              </button>
+              <button type="button"
+                (click)="setLanguage('en')"
+                class="pill-btn"
+                [class.active]="langService.currentLang === 'en'">
+                {{ 'NAV.LANG_EN' | transloco }} (EN)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: PRIVACY
+           ========================================================= -->
+      <section *ngIf="activeTab === 'privacy'" class="settings-section animate-fade-in">
+        <div class="section-intro">
+          <h2 class="section-title">{{ 'SETTINGS.PRIVACY.TITLE' | transloco }}</h2>
+          <p class="section-desc">{{ 'SETTINGS.PRIVACY.SUBTITLE' | transloco }}</p>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Private Profile Row -->
+        <div class="settings-row">
+          <div class="row-meta">
+            <h3 class="row-title">{{ 'SETTINGS.PRIVACY.PRIVATE_PROFILE' | transloco }}</h3>
+            <p class="row-desc">{{ 'SETTINGS.PRIVACY.PRIVATE_PROFILE_DESC' | transloco }}</p>
+            <p *ngIf="privacyMessage" class="status-inline-msg">{{ privacyMessage }}</p>
+          </div>
+          <div class="row-actions">
+            <button type="button"
+              role="switch"
+              [attr.aria-checked]="isPrivate"
+              [disabled]="isUpdatingPrivacy"
+              (click)="togglePrivacy()"
+              class="custom-toggle lg"
+              [class.on]="isPrivate">
+              <span class="toggle-pip"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 4: ACCOUNT
+           ========================================================= -->
+      <section *ngIf="activeTab === 'account'" class="settings-section animate-fade-in">
+        <div class="section-intro">
+          <h2 class="section-title">{{ 'SETTINGS.ACCOUNT.TITLE' | transloco }}</h2>
+          <p class="section-desc">{{ 'SETTINGS.ACCOUNT.SUBTITLE' | transloco }}</p>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Email Row -->
+        <div class="settings-row">
+          <div class="row-meta">
+            <h3 class="row-title">{{ 'SETTINGS.ACCOUNT.EMAIL' | transloco }}</h3>
+            <p class="row-desc font-mono">{{ profile?.email || 'student@university.edu.tr' }}</p>
+          </div>
+          <div class="row-actions">
+            <span class="verified-pill">
+              <app-icon name="check" [size]="12"></app-icon>
+              <span>{{ 'SETTINGS.ACCOUNT.VERIFIED' | transloco }}</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Logout Session Row -->
+        <div class="settings-row">
+          <div class="row-meta">
+            <h3 class="row-title">{{ 'SETTINGS.ACCOUNT.SESSION' | transloco }}</h3>
+            <p class="row-desc">{{ 'SETTINGS.ACCOUNT.LOGOUT_DESC' | transloco }}</p>
+          </div>
+          <div class="row-actions">
+            <button type="button" (click)="logout()" [disabled]="isLoggingOut" class="btn-clean-secondary">
+              <app-icon name="log-out" [size]="14"></app-icon>
+              <span>{{ isLoggingOut ? '...' : ('SETTINGS.ACCOUNT.LOGOUT' | transloco) }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Danger Row: Delete Account -->
+        <div class="settings-row danger-zone">
+          <div class="row-meta">
+            <h3 class="row-title danger-text">{{ 'SETTINGS.ACCOUNT.DELETE_TITLE' | transloco }}</h3>
+            <p class="row-desc">{{ 'SETTINGS.ACCOUNT.DELETE_DESC' | transloco }}</p>
+          </div>
+          <div class="row-actions">
+            <button type="button" (click)="openDeleteModal()" class="btn-clean-danger">
+              <app-icon name="trash-2" [size]="14"></app-icon>
+              <span>{{ 'SETTINGS.ACCOUNT.DELETE_BTN' | transloco }}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
+<!-- Delete Account Confirmation Modal -->
 <div *ngIf="showDeleteModal"
-  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+  class="modal-backdrop animate-fade-in"
   (click)="closeDeleteModal()">
-  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6 space-y-5"
-    (click)="$event.stopPropagation()">
-
-    <div class="flex justify-center">
-      <div class="w-14 h-14 rounded-2xl bg-red-100 flex items-center justify-center">
-        <svg class="w-7 h-7 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-        </svg>
-      </div>
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-icon-wrap">
+      <app-icon name="alert-triangle" [size]="24"></app-icon>
     </div>
 
-    <div class="text-center">
-      <h3 class="text-lg font-bold text-slate-900">Delete Account</h3>
-      <p class="text-sm text-slate-500 mt-1">All your data will be permanently deleted. This action cannot be undone.</p>
+    <div class="modal-text">
+      <h3 class="modal-title">{{ 'SETTINGS.ACCOUNT.DELETE_TITLE' | transloco }}</h3>
+      <p class="modal-subtitle">{{ 'SETTINGS.ACCOUNT.DELETE_DESC' | transloco }}</p>
     </div>
 
-    <p *ngIf="deleteError" class="text-sm text-red-600 text-center bg-red-50 rounded-xl px-4 py-2">
+    <p *ngIf="deleteError" class="modal-error-banner">
       {{ deleteError }}
     </p>
 
-    <div class="flex gap-3">
-      <button (click)="closeDeleteModal()" [disabled]="isDeleting"
-        class="flex-1 py-2.5 text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors disabled:opacity-50">
-        Cancel
+    <div class="modal-actions">
+      <button type="button" (click)="closeDeleteModal()" [disabled]="isDeleting" class="btn-modal-cancel">
+        {{ 'COMMON.CANCEL' | transloco }}
       </button>
-      <button (click)="confirmDelete()" [disabled]="isDeleting"
-        class="flex-1 py-2.5 text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2">
+      <button type="button" (click)="confirmDelete()" [disabled]="isDeleting" class="btn-modal-danger">
         <svg *ngIf="isDeleting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
         </svg>
-        {{ isDeleting ? 'Deleting…' : 'Yes, Delete' }}
+        <span>{{ isDeleting ? '...' : ('SETTINGS.ACCOUNT.DELETE_BTN' | transloco) }}</span>
       </button>
     </div>
   </div>

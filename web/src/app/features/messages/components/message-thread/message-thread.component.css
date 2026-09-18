@@ -1,0 +1,63 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.msg-thread-scroll {
+  background: var(--surface-canvas);
+}
+
+.msg-date-badge {
+  color: var(--text-faint);
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+
+.msg-bubble-sent {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.msg-bubble-received {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+:host-context(body.dark-mode) .msg-bubble-received,
+:host-context(.dark-mode) .msg-bubble-received {
+  background: var(--surface-subtle);
+  border-color: var(--border-subtle);
+}
+
+.msg-bubble-deleted {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.msg-reply-quote {
+  background: var(--surface-muted);
+}
+
+.msg-load-more-btn {
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.msg-load-more-btn:hover {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.msg-skeleton {
+  background: var(--surface-muted);
+}
+
+.msg-edit-box {
+  background: var(--surface-card);
+  border-color: var(--border-subtle);
+}

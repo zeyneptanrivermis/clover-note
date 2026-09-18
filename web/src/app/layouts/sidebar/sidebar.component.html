@@ -1,109 +1,91 @@
-<aside class="hidden lg:flex w-64 flex-col border-r border-slate-100 bg-white sticky top-[61px] h-[calc(100vh-61px)]">
+<aside class="hidden lg:flex sidebar-container">
 
   <!-- Quick New Note button -->
   <div class="px-4 pt-4 pb-3">
     <a routerLink="/notes"
-      class="flex items-center justify-center gap-2 w-full py-2.5 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 hover:shadow-md transition-all active:scale-95">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
-      </svg>
+      class="btn-primary w-full py-2.5 text-sm font-semibold gap-2">
+      <app-icon name="plus" [size]="18" [strokeWidth]="2.5"></app-icon>
       New Note
     </a>
   </div>
 
   <!-- Nav -->
-  <nav class="flex-1 px-3 space-y-0.5 overflow-y-auto pb-4">
+  <nav class="sidebar-nav-scroll space-y-0.5">
 
-    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-3 pt-2 pb-1.5">Main</p>
+    <p class="sidebar-section-title">Main</p>
 
     <a routerLink="/feed"
-      routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
+      routerLinkActive="active"
       [routerLinkActiveOptions]="{exact: true}"
-      class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-      </svg>
-      <span>Home</span>
+      class="sidebar-link">
+      <app-icon name="home" [size]="18" class="text-current"></app-icon>
+      <span>{{ 'NAV.HOME' | transloco }}</span>
     </a>
 
     <a routerLink="/discovery"
-      routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
-      class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-      </svg>
+      routerLinkActive="active"
+      class="sidebar-link">
+      <app-icon name="compass" [size]="18" class="text-current"></app-icon>
       <span class="flex-1">Explore</span>
       <span *ngIf="pendingCount > 0"
-        class="ml-auto text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full leading-none">
+        class="ml-auto text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 px-1.5 py-0.5 rounded-full leading-none">
         {{ pendingCount }}
       </span>
     </a>
 
     <a routerLink="/notes"
-      routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
-      class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
+      routerLinkActive="active"
+      class="sidebar-link">
+      <app-icon name="book-open" [size]="18" class="text-current"></app-icon>
       <span class="flex-1">My Notes</span>
-      <span *ngIf="profile?.notesCount" class="text-[10px] font-bold text-slate-400">{{ profile?.notesCount }}</span>
+      <span *ngIf="profile?.notesCount" class="text-[10px] font-bold" style="color: var(--text-muted);">{{ profile?.notesCount }}</span>
     </a>
 
     <a routerLink="/community"
-      routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
-      class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-      </svg>
+      routerLinkActive="active"
+      class="sidebar-link">
+      <app-icon name="users" [size]="18" class="text-current"></app-icon>
       <span class="flex-1">Communities</span>
       <span *ngIf="communityInviteCount > 0"
-        class="ml-auto text-[10px] font-bold bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full leading-none">
+        class="ml-auto text-[10px] font-bold bg-brand-500/15 text-brand-600 dark:text-brand-400 px-1.5 py-0.5 rounded-full leading-none">
         {{ communityInviteCount }}
       </span>
     </a>
 
     <a routerLink="/notifications"
-      routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
-      class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-      </svg>
+      routerLinkActive="active"
+      class="sidebar-link">
+      <app-icon name="bell" [size]="18" class="text-current"></app-icon>
       <span class="flex-1">Notifications</span>
       <span *ngIf="unreadCount > 0"
-        class="ml-auto text-[10px] font-bold bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full leading-none">
+        class="ml-auto text-[10px] font-bold bg-brand-500/15 text-brand-600 dark:text-brand-400 px-1.5 py-0.5 rounded-full leading-none">
         {{ unreadCount > 99 ? '99+' : unreadCount }}
       </span>
     </a>
 
     <a routerLink="/messages"
-      routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
-      class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-      </svg>
+      routerLinkActive="active"
+      class="sidebar-link">
+      <app-icon name="message-square" [size]="18" class="text-current"></app-icon>
       <span class="flex-1">Messages</span>
       <span *ngIf="unreadMessageCount > 0"
-        class="ml-auto text-[10px] font-bold bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full leading-none">
+        class="ml-auto text-[10px] font-bold bg-brand-500/15 text-brand-600 dark:text-brand-400 px-1.5 py-0.5 rounded-full leading-none">
         {{ unreadMessageCount > 99 ? '99+' : unreadMessageCount }}
       </span>
     </a>
 
     <a routerLink="/repository"
-      routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
+      routerLinkActive="active"
       [routerLinkActiveOptions]="{exact: true}"
-      class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-      </svg>
+      class="sidebar-link">
+      <app-icon name="folder" [size]="18" class="text-current"></app-icon>
       <span>Repositories</span>
     </a>
 
     <a routerLink="/repository/invitations"
-      routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
-      class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-      </svg>
+      routerLinkActive="active"
+      class="sidebar-link">
+      <app-icon name="mail" [size]="18" class="text-current"></app-icon>
       <span class="flex-1">Invitations</span>
       <span *ngIf="repoInviteCount > 0"
         class="min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-red-500 text-white text-[10px] font-bold rounded-full leading-none">
@@ -112,50 +94,54 @@
     </a>
 
     <a routerLink="/saved"
-      routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
+      routerLinkActive="active"
       [routerLinkActiveOptions]="{exact: false}"
-      class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-      <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-      </svg>
+      class="sidebar-link">
+      <app-icon name="bookmark" [size]="18" class="text-current"></app-icon>
       <span>Saved & Collections</span>
     </a>
 
-    <div class="pt-3 mt-1 border-t border-slate-100 space-y-0.5">
-      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-3 pt-1 pb-1.5">Appearance</p>
+    <!-- Appearance Section with Theme & Language Switches -->
+    <div class="sidebar-divider space-y-0.5">
+      <p class="sidebar-section-title">Appearance</p>
       
-      <button (click)="toggleTheme()"
-        class="w-[calc(100%-24px)] mx-3 flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
+      <!-- Theme Switcher Button -->
+      <button (click)="toggleTheme()" class="sidebar-link">
         <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
-          <svg *ngIf="!(isDarkMode$ | async)" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M16.243 16.243l.707.707M7.757 7.757l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
-          </svg>
-          <svg *ngIf="(isDarkMode$ | async)" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-          </svg>
+          <app-icon [name]="(isDarkMode$ | async) ? 'sun' : 'moon'" [size]="18" class="text-current"></app-icon>
         </div>
-        <span>{{ (isDarkMode$ | async) ? 'Light Mode' : 'Dark Mode' }}</span>
+        <span class="flex-1 text-left">{{ (isDarkMode$ | async) ? 'Light Mode' : 'Dark Mode' }}</span>
+      </button>
+
+      <!-- Language Switcher Button -->
+      <button (click)="langService.toggleLanguage()" class="sidebar-link"
+        [title]="langService.currentLang === 'tr' ? 'Switch to English' : 'Türkçe\'ye Geç'">
+        <div class="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+          <app-icon name="globe" [size]="18" class="text-current"></app-icon>
+        </div>
+        <span class="flex-1 text-left">{{ langService.currentLang === 'tr' ? 'Türkçe' : 'English' }}</span>
+        <span class="px-2 py-0.5 text-[10px] font-bold rounded-md uppercase font-mono tracking-wider"
+          style="background-color: var(--surface-muted); color: var(--text-secondary); border: 1px solid var(--border-default);">
+          {{ langService.currentLang }}
+        </span>
       </button>
     </div>
 
-    <div class="pt-3 mt-1 border-t border-slate-100 space-y-0.5">
-      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-3 pt-1 pb-1.5">Account</p>
+    <!-- Account Section -->
+    <div class="sidebar-divider space-y-0.5">
+      <p class="sidebar-section-title">Account</p>
 
       <a routerLink="/profile"
-        routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
+        routerLinkActive="active"
+        class="sidebar-link">
+        <app-icon name="user" [size]="18" class="text-current"></app-icon>
         <span>Profile</span>
       </a>
 
       <a routerLink="/settings"
-        routerLinkActive="bg-green-50 text-green-700 font-semibold border-l-2 border-green-500"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors text-sm font-medium border-l-2 border-transparent">
-        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
+        routerLinkActive="active"
+        class="sidebar-link">
+        <app-icon name="settings" [size]="18" class="text-current"></app-icon>
         <span>Settings</span>
       </a>
     </div>
@@ -163,32 +149,31 @@
 
   <!-- User Profile Footer -->
   <div *ngIf="profile" (click)="goToProfile()"
-    class="mx-3 mb-3 p-3 rounded-2xl border border-slate-100 bg-slate-50/60 hover:bg-slate-100/80 cursor-pointer transition-all group">
+    class="sidebar-profile-card mx-3 mb-3 p-3 rounded-2xl cursor-pointer transition-all group"
+    style="background-color: var(--surface-subtle); border: 1px solid var(--border-default);">
     <div class="flex items-center gap-3">
       <img [src]="avatarUrl" [alt]="displayName"
-        class="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-sm flex-shrink-0" />
+        class="w-9 h-9 rounded-full object-cover shadow-xs flex-shrink-0"
+        style="border: 2px solid var(--surface-canvas);" />
       <div class="min-w-0 flex-1">
-        <p class="text-sm font-bold text-slate-800 truncate leading-tight group-hover:text-green-700 transition-colors">{{ displayName }}</p>
-        <p class="text-xs text-slate-400 truncate leading-tight">{{ username }}</p>
+        <p class="text-sm font-semibold truncate leading-tight group-hover:text-brand-500 transition-colors"
+          style="color: var(--text-primary);">{{ displayName }}</p>
+        <p class="text-xs truncate leading-tight font-sans"
+          style="color: var(--text-muted);">{{ username }}</p>
       </div>
-      <svg class="w-4 h-4 text-slate-300 group-hover:text-green-400 flex-shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-      </svg>
+      <app-icon name="chevron-right" [size]="16" class="transition-colors group-hover:text-brand-500" style="color: var(--text-muted);"></app-icon>
     </div>
     <!-- Stats row -->
-    <div class="flex items-center gap-4 mt-2.5 pt-2.5 border-t border-slate-200/60">
-      <div class="flex items-center gap-1 text-xs text-slate-500">
-        <svg class="w-3.5 h-3.5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        <span class="font-semibold text-slate-700">{{ profile.notesCount || 0 }}</span>
+    <div class="flex items-center gap-4 mt-2.5 pt-2.5"
+      style="border-top: 1px solid var(--border-subtle);">
+      <div class="flex items-center gap-1 text-xs" style="color: var(--text-secondary);">
+        <app-icon name="book-open" [size]="14" class="text-brand-500"></app-icon>
+        <span class="font-semibold" style="color: var(--text-primary);">{{ profile.notesCount || 0 }}</span>
         <span>notes</span>
       </div>
-      <div class="flex items-center gap-1 text-xs text-slate-500">
-        <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span class="font-semibold text-slate-700">{{ profile.followersCount || 0 }}</span>
+      <div class="flex items-center gap-1 text-xs" style="color: var(--text-secondary);">
+        <app-icon name="users" [size]="14" class="text-blue-500"></app-icon>
+        <span class="font-semibold" style="color: var(--text-primary);">{{ profile.followersCount || 0 }}</span>
         <span>followers</span>
       </div>
     </div>

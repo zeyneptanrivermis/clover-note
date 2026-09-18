@@ -1,0 +1,165 @@
+<div
+  #scrollContainer
+  class="flex-1 overflow-y-auto px-6 py-4 msg-thread-scroll">
+
+  <!-- Load earlier button -->
+  <div class="flex justify-center mb-4" *ngIf="messagesHasMore || loadingMore">
+    <button
+      *ngIf="messagesHasMore && !loadingMore"
+      (click)="onLoadMore()"
+      class="px-4 py-1.5 text-[11px] font-semibold rounded-full msg-load-more-btn transition-all">
+      ↑ Load earlier messages
+    </button>
+    <div *ngIf="loadingMore" class="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+      <svg class="w-3.5 h-3.5 animate-spin text-[var(--brand)]" fill="none" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" class="opacity-25"></circle>
+        <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+      </svg>
+      <span>Loading older messages…</span>
+    </div>
+  </div>
+
+  <!-- Skeleton Loading -->
+  <div *ngIf="messagesLoading" class="space-y-4 py-4">
+    <div *ngFor="let i of [1,2,3,4,5]"
+      class="flex items-end gap-3"
+      [class.flex-row-reverse]="i % 2 === 0">
+      <div class="w-8 h-8 rounded-full msg-skeleton animate-pulse flex-shrink-0"></div>
+      <div class="h-10 rounded-2xl animate-pulse msg-skeleton" [style.width.px]="120 + (i * 35)"></div>
+    </div>
+  </div>
+
+  <!-- Messages List -->
+  <ng-container *ngIf="!messagesLoading">
+    <ng-container *ngFor="let msg of messages; let i = index">
+
+      <!-- Date Divider (Mockup Style: TODAY AT 7:01AM) -->
+      <div *ngIf="shouldShowDateDivider(i)" class="flex items-center justify-center my-6">
+        <span class="text-[11px] font-bold tracking-wider msg-date-badge">
+          {{ formatDateDivider(msg.sentAt) }}
+        </span>
+      </div>
+
+      <!-- Message Row -->
+      <div
+        class="flex items-end gap-2.5 mb-3 group/msg relative transition-all"
+        [class.flex-row-reverse]="isOwnMessage(msg)"
+        [class.justify-start]="!isOwnMessage(msg)">
+
+        <!-- Avatar (Shown for both incoming and outgoing as in mockup!) -->
+        <img
+          [src]="getAvatar(msg)"
+          class="w-8 h-8 rounded-full object-cover flex-shrink-0 mb-1 ring-1 ring-[var(--border-subtle)]"
+          [alt]="msg.senderName"
+        />
+
+        <!-- Message Body Container -->
+        <div
+          class="flex flex-col max-w-[70%]"
+          [class.items-end]="isOwnMessage(msg)"
+          [class.items-start]="!isOwnMessage(msg)">
+
+          <!-- Sender name for group chats -->
+          <span
+            *ngIf="!isOwnMessage(msg) && activeConversation?.type === 1"
+            class="text-[11px] font-bold text-[var(--brand)] mb-1 px-1">
+            {{ msg.senderName }}
+          </span>
+
+          <!-- Reply Quote Preview -->
+          <div
+            *ngIf="msg.replyTo"
+            class="mb-1.5 px-3 py-1.5 rounded-xl border-l-4 border-[var(--brand)] text-[11px] msg-reply-quote max-w-full">
+            <span class="font-bold text-[var(--brand)]">{{ msg.replyTo.senderName }}</span>
+            <p class="truncate text-[var(--text-secondary)]">{{ msg.replyTo.content || '📎 Shared Note' }}</p>
+          </div>
+
+          <!-- Bubble -->
+          <div
+            *ngIf="!msg.isDeleted"
+            class="relative px-4 py-2.5 text-[13.5px] leading-relaxed break-words shadow-sm"
+            [ngClass]="isOwnMessage(msg)
+              ? 'msg-bubble-sent rounded-2xl rounded-br-sm'
+              : 'msg-bubble-received rounded-2xl rounded-bl-sm'">
+            <p class="whitespace-pre-wrap select-text">{{ msg.content }}</p>
+          </div>
+
+          <!-- Deleted Message Placeholder -->
+          <div
+            *ngIf="msg.isDeleted"
+            class="px-4 py-2 rounded-2xl text-[12px] italic msg-bubble-deleted">
+            🚫 This message was deleted
+          </div>
+
+          <!-- Meta & Actions Row -->
+          <div
+            class="flex items-center gap-2 mt-1 px-1"
+            [class.flex-row-reverse]="isOwnMessage(msg)">
+            <span class="text-[10px] text-[var(--text-faint)] select-none">
+              {{ formatMessageTime(msg.editedAt || msg.sentAt) }}
+              <span *ngIf="msg.editedAt" class="italic opacity-80"> · edited</span>
+            </span>
+
+            <!-- Quick Action Buttons (Reply / Edit / Delete) -->
+            <div
+              *ngIf="!msg.isDeleted"
+              class="flex items-center gap-1 opacity-0 group-hover/msg:opacity-100 transition-opacity">
+              <button
+                (click)="onReply(msg)"
+                title="Reply"
+                class="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                </svg>
+              </button>
+
+              <ng-container *ngIf="isOwnMessage(msg)">
+                <button
+                  (click)="onStartEdit(msg)"
+                  title="Edit"
+                  class="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--brand)] hover:bg-[var(--surface-muted)] transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+                <button
+                  (click)="onDelete(msg)"
+                  title="Delete"
+                  class="p-1 rounded-md text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </ng-container>
+            </div>
+          </div>
+
+          <!-- Inline Edit Form -->
+          <div
+            *ngIf="editingMessageId === msg.id"
+            class="mt-2 flex items-center gap-2 w-full p-2 rounded-xl border msg-edit-box">
+            <input
+              [(ngModel)]="editDraftText"
+              (keydown.enter)="onSubmitEdit()"
+              (keydown.escape)="onCancelEdit()"
+              class="flex-1 px-3 py-1.5 text-[12.5px] rounded-lg bg-[var(--surface-muted)] text-[var(--text-primary)] border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--brand)]"
+              autofocus
+            />
+            <button
+              (click)="onSubmitEdit()"
+              class="px-3 py-1.5 bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-white text-[11px] font-bold rounded-lg transition-colors">
+              Save
+            </button>
+            <button
+              (click)="onCancelEdit()"
+              class="px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+              Cancel
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </ng-container>
+  </ng-container>
+</div>

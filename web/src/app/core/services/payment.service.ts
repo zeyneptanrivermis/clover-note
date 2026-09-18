@@ -50,7 +50,7 @@ export const RESOURCE_TYPE = { Note: 0, Repository: 1 } as const;
 export class PaymentService {
   private get baseUrl(): string {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return `${protocol}//localhost:${port}/api/v1/Payment`;
   }
 

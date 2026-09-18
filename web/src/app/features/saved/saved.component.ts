@@ -68,7 +68,7 @@ export class SavedComponent implements OnInit, OnDestroy {
   loadSavedNotes(): void {
     this.isLoadingSaved = true;
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     const url = `${protocol}//localhost:${port}/api/notebookmark/my-bookmarks`;
     const token = this.authService.getToken() ?? '';
     this.http.get<any>(url, { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) }).subscribe({
