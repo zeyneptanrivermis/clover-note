@@ -1,15 +1,15 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { NoteService, NoteListItem, VisibilityType, CreateNoteRequest } from '../../core/services/note.service';
 import { RepositoryService } from '../repository/repository.service';
-import { PaymentService, PaidAccess } from '../../core/services/payment.service';
+import { PaymentService } from '../../core/services/payment.service';
 import { CollectionService, CollectionDto } from '../../core/services/collection.service';
 import { AuthService } from '../auth/auth.service';
 
-export type MySpaceTab = 'notes' | 'repositories' | 'saved' | 'purchases';
+export type MySpaceTab = 'notes' | 'repositories' | 'saved' | 'liked';
 
 @Component({
   selector: 'app-my-space',
@@ -23,6 +23,19 @@ export class MySpaceComponent implements OnInit, OnDestroy {
 
   // Global search in My Space
   searchQuery = '';
+  searchFocused = false;
+
+  focusSearch(input?: HTMLInputElement): void {
+    if (input) input.focus();
+  }
+
+  clearSearch(event?: Event): void {
+    if (event) event.stopPropagation();
+    this.searchQuery = '';
+  }
+
+  // Minimal create dropdown state
+  showCreateDropdown = false;
 
   // Notes state
   notes: NoteListItem[] = [];
@@ -53,9 +66,9 @@ export class MySpaceComponent implements OnInit, OnDestroy {
   collections: CollectionDto[] = [];
   isLoadingSaved = false;
 
-  // Purchases state
-  purchases: PaidAccess[] = [];
-  isLoadingPurchases = false;
+  // Liked state
+  likedNotes: NoteListItem[] = [];
+  isLoadingLiked = false;
 
   constructor(
     private noteService: NoteService,
@@ -68,11 +81,43 @@ export class MySpaceComponent implements OnInit, OnDestroy {
     private router: Router
   ) {}
 
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.create-dropdown-container')) {
+      this.showCreateDropdown = false;
+    }
+  }
+
+  get tabs(): { id: MySpaceTab; key: string; count: number }[] {
+    return [
+      { id: 'notes', key: 'MY_SPACE.NOTES', count: this.notes.length },
+      { id: 'repositories', key: 'MY_SPACE.REPOSITORIES', count: this.repos.length },
+      { id: 'saved', key: 'MY_SPACE.SAVED', count: this.collections.length + this.savedNotes.length },
+      { id: 'liked', key: 'MY_SPACE.LIKED', count: this.likedNotes.length }
+    ];
+  }
+
+  get activeTabCount(): number {
+    switch (this.activeTab) {
+      case 'notes': return this.filteredNotes.length;
+      case 'repositories': return this.filteredRepos.length;
+      case 'saved': return this.collections.length + this.savedNotes.length;
+      case 'liked': return this.filteredLikedNotes.length;
+      default: return 0;
+    }
+  }
+
+  toggleCreateDropdown(event: Event): void {
+    event.stopPropagation();
+    this.showCreateDropdown = !this.showCreateDropdown;
+  }
+
   ngOnInit(): void {
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       if (params['tab']) {
         const t = params['tab'] as MySpaceTab;
-        if (['notes', 'repositories', 'saved', 'purchases'].includes(t)) {
+        if (['notes', 'repositories', 'saved', 'liked'].includes(t)) {
           this.activeTab = t;
         }
       }
@@ -88,7 +133,7 @@ export class MySpaceComponent implements OnInit, OnDestroy {
     this.loadNotes();
     this.loadRepositories();
     this.loadSaved();
-    this.loadPurchases();
+    this.loadLikedNotes();
   }
 
   ngOnDestroy(): void {
@@ -139,8 +184,12 @@ export class MySpaceComponent implements OnInit, OnDestroy {
     return Array.from(set).sort();
   }
 
-  setTagFilter(tag: string): void {
-    this.activeTag = this.activeTag === tag ? null : tag;
+  setTagFilter(tag: string | null): void {
+    if (tag === null) {
+      this.activeTag = null;
+    } else {
+      this.activeTag = this.activeTag === tag ? null : tag;
+    }
   }
 
   openCreateNoteModal(): void {
@@ -294,15 +343,43 @@ export class MySpaceComponent implements OnInit, OnDestroy {
     });
   }
 
-  // --- Purchases Methods ---
-  loadPurchases(): void {
-    this.isLoadingPurchases = true;
-    this.paymentService.getMyAccessList().subscribe({
-      next: (res: any) => {
-        this.purchases = res?.data || [];
-        this.isLoadingPurchases = false;
+  // --- Liked Methods ---
+  loadLikedNotes(): void {
+    this.isLoadingLiked = true;
+    this.noteService.getLikedNotes().subscribe({
+      next: (res) => {
+        this.likedNotes = res.succeeded ? (res.data || []) : [];
+        this.isLoadingLiked = false;
       },
-      error: () => { this.isLoadingPurchases = false; }
+      error: () => { this.isLoadingLiked = false; }
     });
+  }
+
+  get filteredLikedNotes(): NoteListItem[] {
+    if (!this.searchQuery.trim()) return this.likedNotes;
+    const q = this.searchQuery.toLowerCase().trim();
+    return this.likedNotes.filter(n =>
+      n.title?.toLowerCase().includes(q) ||
+      n.description?.toLowerCase().includes(q) ||
+      n.creatorName?.toLowerCase().includes(q) ||
+      n.tags?.some(t => t.toLowerCase().includes(q))
+    );
+  }
+
+  toggleLike(note: NoteListItem, event: Event): void {
+    event.stopPropagation();
+    this.noteService.toggleLike(note.id).subscribe({
+      next: () => {
+        note.isLikedByMe = !note.isLikedByMe;
+        note.likeCount += note.isLikedByMe ? 1 : -1;
+        if (!note.isLikedByMe) {
+          this.likedNotes = this.likedNotes.filter(n => n.id !== note.id);
+        }
+      }
+    });
+  }
+
+  goToNoteDetail(noteId: string): void {
+    this.router.navigate(['/notes', noteId]);
   }
 }

@@ -6,9 +6,9 @@ class ApiEndpoints {
       !kIsWeb && Platform.isAndroid && File('/dev/socket/qemu_pipe').existsSync();
 
   static String get serverUrl {
-    if (kIsWeb) return 'http://127.0.0.1:5000';
-    if (_isEmulator) return 'http://10.0.2.2:5000';
-    return 'http://localhost:5000'; // replace with your local IP for physical device
+    if (kIsWeb) return 'http://127.0.0.1:5050';
+    if (_isEmulator) return 'http://10.0.2.2:5050';
+    return 'http://localhost:5050'; // replace with your local IP for physical device
   }
 
   static String get baseUrl => '$serverUrl/api/';

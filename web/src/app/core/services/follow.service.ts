@@ -11,9 +11,12 @@ export interface FollowStatusDto {
 export interface FollowUserDto {
   userId: string;
   userName: string;
-  firstName: string;
-  lastName: string;
+  fullName?: string;
+  firstName?: string;
+  lastName?: string;
   avatarUrl?: string;
+  isFollowing?: boolean;
+  isPending?: boolean;
   followStatus?: string;
 }
 

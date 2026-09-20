@@ -1,87 +1,258 @@
-<div class="w-full min-h-[calc(100vh-61px)] flex flex-col" style="background-color: var(--surface-canvas); color: var(--text-primary);">
+<div class="flex-1 flex flex-col" style="background-color: var(--surface-canvas);">
 
-  <!-- Generous, Balanced Page Container (max-w-7xl) -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 flex flex-col space-y-6">
-
-    <!-- Top Action Bar & Tab Navigation -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--border-subtle);">
-
-      <!-- Tabs Navigation -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
-        <!-- Notes Tab -->
-        <button (click)="setTab('notes')"
-          class="myspace-tab-btn"
-          [class.active]="activeTab === 'notes'">
-          <app-icon name="book-open" [size]="16"></app-icon>
-          <span>Notes</span>
-          <span *ngIf="notes.length > 0" class="myspace-badge">
+  <!-- ─── Desktop Left Vertical Dock (Single Capsule Div matching Navbar & Feed) ─── -->
+  <aside class="hidden md:flex page-vertical-dock" aria-label="My Space Navigation">
+    <div class="glass-nav-pill-vertical">
+      
+      <!-- Notes Tab -->
+      <button (click)="setTab('notes')"
+        type="button"
+        class="glass-dock-item"
+        [class.active]="activeTab === 'notes'"
+        [attr.aria-label]="'MY_SPACE.NOTES' | transloco">
+        <span class="dock-icon-box">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </span>
+        <span class="dock-label">
+          <span>{{ 'MY_SPACE.NOTES' | transloco }}</span>
+          <span *ngIf="notes.length > 0" class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
             {{ notes.length }}
           </span>
-        </button>
+        </span>
+      </button>
 
-        <!-- Repositories Tab -->
-        <button (click)="setTab('repositories')"
-          class="myspace-tab-btn"
-          [class.active]="activeTab === 'repositories'">
-          <app-icon name="folder" [size]="16"></app-icon>
-          <span>Repositories</span>
-          <span *ngIf="repos.length > 0" class="myspace-badge">
+      <!-- Repositories Tab -->
+      <button (click)="setTab('repositories')"
+        type="button"
+        class="glass-dock-item"
+        [class.active]="activeTab === 'repositories'"
+        [attr.aria-label]="'MY_SPACE.REPOSITORIES' | transloco">
+        <span class="dock-icon-box">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+          </svg>
+        </span>
+        <span class="dock-label">
+          <span>{{ 'MY_SPACE.REPOSITORIES' | transloco }}</span>
+          <span *ngIf="repos.length > 0" class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
             {{ repos.length }}
           </span>
-        </button>
+        </span>
+      </button>
 
-        <!-- Saved Tab -->
-        <button (click)="setTab('saved')"
-          class="myspace-tab-btn"
-          [class.active]="activeTab === 'saved'">
-          <app-icon name="bookmark" [size]="16"></app-icon>
-          <span>Saved</span>
-          <span *ngIf="collections.length > 0 || savedNotes.length > 0" class="myspace-badge">
+      <!-- Saved Tab -->
+      <button (click)="setTab('saved')"
+        type="button"
+        class="glass-dock-item"
+        [class.active]="activeTab === 'saved'"
+        [attr.aria-label]="'MY_SPACE.SAVED' | transloco">
+        <span class="dock-icon-box">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+          </svg>
+        </span>
+        <span class="dock-label">
+          <span>{{ 'MY_SPACE.SAVED' | transloco }}</span>
+          <span *ngIf="(collections.length + savedNotes.length) > 0" class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
             {{ collections.length + savedNotes.length }}
           </span>
-        </button>
+        </span>
+      </button>
 
-        <!-- Purchases Tab -->
-        <button (click)="setTab('purchases')"
-          class="myspace-tab-btn"
-          [class.active]="activeTab === 'purchases'">
-          <app-icon name="credit-card" [size]="16"></app-icon>
-          <span>Purchases</span>
-          <span *ngIf="purchases.length > 0" class="myspace-badge">
-            {{ purchases.length }}
+      <!-- Liked Tab -->
+      <button (click)="setTab('liked')"
+        type="button"
+        class="glass-dock-item"
+        [class.active]="activeTab === 'liked'"
+        [attr.aria-label]="'MY_SPACE.LIKED' | transloco">
+        <span class="dock-icon-box">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </span>
+        <span class="dock-label">
+          <span>{{ 'MY_SPACE.LIKED' | transloco }}</span>
+          <span *ngIf="likedNotes.length > 0" class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
+            {{ likedNotes.length }}
           </span>
-        </button>
-      </div>
+        </span>
+      </button>
 
-      <!-- Right Controls: In-Page Search & Primary Action -->
-      <div class="flex items-center gap-3 w-full md:w-auto">
-        <!-- In-Page Search Input -->
-        <div class="relative flex-1 md:w-64">
-          <app-icon name="search" [size]="15" class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);"></app-icon>
-          <input type="text" [(ngModel)]="searchQuery"
-            placeholder="Search in My Space..."
-            class="input-base pl-9 pr-8 py-2 text-xs rounded-xl"
-            style="background-color: var(--surface-subtle); border-color: var(--border-default); color: var(--text-primary);" />
-          <button *ngIf="searchQuery" (click)="searchQuery = ''"
-            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400 hover:text-neutral-600">
+      <!-- Search in Vertical Capsule -->
+      <div class="glass-dock-item dock-search-item"
+        [class.is-active]="searchFocused || !!searchQuery"
+        (click)="focusSearch(mySpaceSearchInput)">
+        <span class="dock-icon-box">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </span>
+        <div class="dock-search-box">
+          <input #mySpaceSearchInput
+            type="text"
+            [(ngModel)]="searchQuery"
+            (focus)="searchFocused = true"
+            (blur)="searchFocused = false"
+            [placeholder]="'MY_SPACE.SEARCH_PLACEHOLDER' | transloco"
+            class="dock-search-input" />
+          <button *ngIf="searchQuery"
+            type="button"
+            class="dock-search-clear"
+            (click)="clearSearch($event)"
+            title="Temizle">
             ✕
           </button>
         </div>
+      </div>
 
-        <!-- Action Button based on active tab -->
-        <button *ngIf="activeTab === 'notes'" (click)="openCreateNoteModal()"
-          class="btn-primary py-2 px-3.5 text-xs font-bold gap-1.5 shadow-xs whitespace-nowrap">
-          <app-icon name="plus" [size]="14" [strokeWidth]="2.5"></app-icon>
-          <span>New Note</span>
+      <!-- Subtle separator -->
+      <div class="dock-divider"></div>
+
+      <!-- Create Dropdown Container inside Capsule -->
+      <div class="relative create-dropdown-container">
+        <!-- New (+) Button inside the same capsule div -->
+        <button (click)="toggleCreateDropdown($event)"
+          type="button"
+          class="glass-dock-item dock-create-item"
+          title="Oluştur"
+          aria-label="Oluştur">
+          <span class="dock-icon-box">
+            <svg class="w-4 h-4 flex-shrink-0 text-white transition-transform duration-200" [class.rotate-45]="showCreateDropdown" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+            </svg>
+          </span>
+          <span class="dock-label text-white">Oluştur</span>
         </button>
 
-        <button *ngIf="activeTab === 'repositories'" (click)="openCreateRepoModal()"
-          class="btn-primary py-2 px-3.5 text-xs font-bold gap-1.5 shadow-xs whitespace-nowrap">
-          <app-icon name="plus" [size]="14" [strokeWidth]="2.5"></app-icon>
-          <span>New Repo</span>
+        <!-- Create Dropdown Menu (pops out to the right of the vertical dock) -->
+        <div *ngIf="showCreateDropdown"
+          class="absolute left-full ml-3 bottom-0 z-50 w-44 bg-white/95 dark:bg-[#000000]/95 border border-slate-200/90 dark:border-neutral-800/80 rounded-2xl shadow-xl py-1.5 animate-fade text-xs font-semibold overflow-hidden backdrop-blur-md">
+          <button (click)="openCreateNoteModal(); showCreateDropdown = false"
+            class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900 transition-colors text-left cursor-pointer">
+            <svg class="w-4 h-4 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span>{{ 'MY_SPACE.NEW_NOTE' | transloco }}</span>
+          </button>
+          <button (click)="openCreateRepoModal(); showCreateDropdown = false"
+            class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900 transition-colors text-left cursor-pointer border-t border-slate-100 dark:border-neutral-900">
+            <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+            </svg>
+            <span>{{ 'MY_SPACE.NEW_REPO' | transloco }}</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ─── Mobile Top Bar (Only visible on screens < md) ─── -->
+  <div class="md:hidden sticky top-0 z-20 w-full py-2.5 bg-transparent pointer-events-none">
+    <div class="px-4 flex items-center justify-between gap-2">
+      <div class="pointer-events-auto flex items-center glass-nav-pill overflow-x-auto max-w-full custom-scrollbar">
+        <button *ngFor="let tab of tabs"
+          (click)="setTab(tab.id)"
+          class="glass-nav-item"
+          [class.active]="activeTab === tab.id">
+          <span>{{ tab.key | transloco }}</span>
+          <span *ngIf="tab.count > 0"
+            class="ml-1 px-1.5 py-0.2 text-[10px] font-bold rounded-full transition-colors"
+            [ngClass]="activeTab === tab.id ? 'bg-green-100 dark:bg-green-950/60 text-green-700 dark:text-green-300' : 'bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-neutral-400'">
+            {{ tab.count }}
+          </span>
         </button>
       </div>
 
+      <!-- Right Actions: Minimal '+' Button with dropdown -->
+      <div class="pointer-events-auto relative create-dropdown-container">
+        <button (click)="toggleCreateDropdown($event)"
+          class="action-create-btn"
+          title="Create">
+          <svg class="w-4 h-4 transition-transform duration-200" [class.rotate-45]="showCreateDropdown" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+        </button>
+
+        <!-- Mobile Create Dropdown Menu -->
+        <div *ngIf="showCreateDropdown"
+          class="absolute right-0 top-11 z-30 w-44 bg-white dark:bg-[#000000] border border-slate-200 dark:border-neutral-800 rounded-2xl shadow-xl py-1.5 animate-fade text-xs font-semibold overflow-hidden backdrop-blur-md">
+          <button (click)="openCreateNoteModal(); showCreateDropdown = false"
+            class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900 transition-colors text-left cursor-pointer">
+            <svg class="w-4 h-4 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span>{{ 'MY_SPACE.NEW_NOTE' | transloco }}</span>
+          </button>
+          <button (click)="openCreateRepoModal(); showCreateDropdown = false"
+            class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-slate-700 dark:text-neutral-200 hover:bg-slate-50 dark:hover:bg-neutral-900 transition-colors text-left cursor-pointer border-t border-slate-100 dark:border-neutral-900">
+            <svg class="w-4 h-4 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+            </svg>
+            <span>{{ 'MY_SPACE.NEW_REPO' | transloco }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Container (max-w-5xl, matching Feed) -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 md:pl-24 lg:pl-28 xl:pl-8 pb-12 w-full flex-1 flex flex-col pt-2 md:pt-4">
+
+    <!-- ─── Minimal Section Info ─── -->
+    <div class="mb-3 text-xs text-slate-400 dark:text-neutral-500">
+      <div [ngSwitch]="activeTab">
+        <p *ngSwitchCase="'notes'">
+          <span class="font-medium text-slate-600 dark:text-neutral-300">{{ 'MY_SPACE.TAB_INFO.NOTES_TITLE' | transloco }}</span>
+          <span class="mx-1.5 opacity-40">·</span>
+          <span>{{ 'MY_SPACE.TAB_INFO.NOTES_DESC' | transloco }}</span>
+        </p>
+        <p *ngSwitchCase="'repositories'">
+          <span class="font-medium text-slate-600 dark:text-neutral-300">{{ 'MY_SPACE.TAB_INFO.REPOSITORIES_TITLE' | transloco }}</span>
+          <span class="mx-1.5 opacity-40">·</span>
+          <span>{{ 'MY_SPACE.TAB_INFO.REPOSITORIES_DESC' | transloco }}</span>
+        </p>
+        <p *ngSwitchCase="'saved'">
+          <span class="font-medium text-slate-600 dark:text-neutral-300">{{ 'MY_SPACE.TAB_INFO.SAVED_TITLE' | transloco }}</span>
+          <span class="mx-1.5 opacity-40">·</span>
+          <span>{{ 'MY_SPACE.TAB_INFO.SAVED_DESC' | transloco }}</span>
+        </p>
+        <p *ngSwitchCase="'liked'">
+          <span class="font-medium text-slate-600 dark:text-neutral-300">{{ 'MY_SPACE.TAB_INFO.LIKED_TITLE' | transloco }}</span>
+          <span class="mx-1.5 opacity-40">·</span>
+          <span>{{ 'MY_SPACE.TAB_INFO.LIKED_DESC' | transloco }}</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Mobile Search Input (Only on < md) -->
+    <div class="md:hidden relative mb-3">
+      <svg class="w-4 h-4 text-slate-400 dark:text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input type="text" [(ngModel)]="searchQuery"
+        [placeholder]="'MY_SPACE.SEARCH_PLACEHOLDER' | transloco"
+        class="w-full pl-10 pr-9 py-2.5 bg-white/95 dark:bg-[#000000]/90 border border-slate-200/90 dark:border-neutral-800/80 rounded-2xl text-xs sm:text-sm font-medium text-slate-900 dark:text-neutral-100 placeholder-slate-400 dark:placeholder-neutral-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500 transition-all backdrop-blur-md" />
+      <button *ngIf="searchQuery" (click)="searchQuery = ''"
+        class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs font-bold flex items-center justify-center cursor-pointer">
+        ✕
+      </button>
+    </div>
+
+    <!-- Tag Filters for Notes if applicable -->
+    <div *ngIf="activeTab === 'notes' && allTags.length > 0" class="flex items-center gap-1.5 overflow-x-auto pb-3 custom-scrollbar flex-shrink-0">
+      <button (click)="setTagFilter(null)"
+        class="px-3 py-1.5 text-xs font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer"
+        [ngClass]="!activeTag ? 'bg-green-500 text-white shadow-sm' : 'bg-white dark:bg-[#000000] border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'">
+        {{ 'MY_SPACE.ALL' | transloco }}
+      </button>
+      <button *ngFor="let tag of allTags" (click)="setTagFilter(tag)"
+        class="px-3 py-1.5 text-xs font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer"
+        [ngClass]="activeTag === tag ? 'bg-green-500 text-white shadow-sm' : 'bg-white dark:bg-[#000000] border border-slate-200 dark:border-neutral-800 text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'">
+        #{{ tag }}
+      </button>
     </div>
 
     <!-- ========================================================== -->
@@ -89,40 +260,29 @@
     <!-- ========================================================== -->
     <div *ngIf="activeTab === 'notes'" class="space-y-4">
 
-      <!-- Tag Filter Pills -->
-      <div *ngIf="allTags.length > 0" class="flex items-center gap-2 overflow-x-auto pb-1">
-        <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Tags:</span>
-        <button *ngFor="let tag of allTags" (click)="setTagFilter(tag)"
-          class="tag-pill cursor-pointer transition-all"
-          [style.background-color]="activeTag === tag ? 'var(--brand)' : 'var(--surface-subtle)'"
-          [style.color]="activeTag === tag ? '#ffffff' : 'var(--text-secondary)'"
-          [style.border]="activeTag === tag ? '1px solid var(--brand)' : '1px solid var(--border-default)'">
-          #{{ tag }}
-        </button>
-      </div>
-
       <!-- Loading skeleton -->
       <div *ngIf="isLoadingNotes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div *ngFor="let i of [1,2,3,4,5,6]" class="p-5 rounded-2xl animate-pulse space-y-3" style="background-color: var(--surface-card); border: 1px solid var(--border-default);">
-          <div class="h-4 rounded w-3/4" style="background-color: var(--surface-muted);"></div>
-          <div class="h-3 rounded w-1/2" style="background-color: var(--surface-subtle);"></div>
-          <div class="h-8 rounded" style="background-color: var(--surface-subtle);"></div>
+        <div *ngFor="let i of [1,2,3,4,5,6]"
+          class="bg-white dark:bg-[#000000] p-5 rounded-2xl border border-slate-200/80 dark:border-neutral-800/80 animate-pulse space-y-3 shadow-sm">
+          <div class="h-4 bg-slate-100 dark:bg-neutral-800 rounded w-3/4"></div>
+          <div class="h-3 bg-slate-100 dark:bg-neutral-800 rounded w-1/2"></div>
+          <div class="h-8 bg-slate-100 dark:bg-neutral-800 rounded"></div>
         </div>
       </div>
 
       <!-- Empty State -->
       <div *ngIf="!isLoadingNotes && filteredNotes.length === 0"
-        class="flex flex-col items-center justify-center text-center py-20 rounded-3xl"
-        style="background-color: var(--surface-card); border: 1px dashed var(--border-default);">
-        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style="background-color: var(--brand-soft); color: var(--brand);">
-          <app-icon name="book-open" [size]="28"></app-icon>
+        class="flex flex-col items-center justify-center text-center py-20 bg-white dark:bg-[#000000] rounded-3xl border border-dashed border-slate-200 dark:border-neutral-800 my-4 shadow-sm">
+        <div class="w-14 h-14 bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400 rounded-2xl flex items-center justify-center mb-4 border border-green-100 dark:border-green-800/30">
+          <app-icon name="book-open" [size]="26"></app-icon>
         </div>
-        <h3 class="text-base font-bold" style="color: var(--text-primary);">No notes found</h3>
-        <p class="text-xs mt-1 max-w-sm" style="color: var(--text-muted);">
-          {{ searchQuery ? 'No notes match your search query.' : 'Upload your first lecture note, study document, or cheat sheet.' }}
+        <h3 class="text-base font-bold text-slate-900 dark:text-neutral-100">{{ 'MY_SPACE.NO_NOTES_TITLE' | transloco }}</h3>
+        <p class="text-xs text-slate-500 dark:text-neutral-400 mt-1 max-w-sm">
+          {{ searchQuery ? 'No notes match your search query.' : ('MY_SPACE.NO_NOTES_DESC' | transloco) }}
         </p>
-        <button *ngIf="!searchQuery" (click)="openCreateNoteModal()" class="btn-primary mt-4 py-2 px-4 text-xs font-bold">
-          Upload Your First Note
+        <button *ngIf="!searchQuery" (click)="openCreateNoteModal()"
+          class="mt-4 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl shadow-md shadow-green-500/20 transition-all cursor-pointer">
+          {{ 'MY_SPACE.UPLOAD_NOTE' | transloco }}
         </button>
       </div>
 
@@ -130,46 +290,45 @@
       <div *ngIf="!isLoadingNotes && filteredNotes.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div *ngFor="let note of filteredNotes"
           (click)="openPreview(note)"
-          class="card-interactive p-5 rounded-2xl cursor-pointer flex flex-col justify-between group"
-          style="background-color: var(--surface-card); border: 1px solid var(--border-default);">
+          class="bg-white dark:bg-[#000000] p-5 rounded-2xl border border-slate-200/80 dark:border-neutral-800/80 hover:border-slate-300 dark:hover:border-neutral-700 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group">
 
           <div>
             <!-- Header: Type Icon & Date -->
             <div class="flex items-center justify-between gap-3 mb-3">
               <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                [style.background-color]="isPdf(note) ? 'rgba(59, 130, 246, 0.12)' : isImage(note) ? 'rgba(168, 85, 247, 0.12)' : 'var(--brand-soft)'"
-                [style.color]="isPdf(note) ? '#3b82f6' : isImage(note) ? '#a855f7' : 'var(--brand)'">
+                [style.background-color]="isPdf(note) ? 'rgba(59, 130, 246, 0.12)' : isImage(note) ? 'rgba(168, 85, 247, 0.12)' : 'rgba(25, 195, 125, 0.12)'"
+                [style.color]="isPdf(note) ? '#3b82f6' : isImage(note) ? '#a855f7' : '#19C37D'">
                 <app-icon [name]="isPdf(note) ? 'file-text' : isImage(note) ? 'image' : 'book-open'" [size]="20"></app-icon>
               </div>
 
               <div class="flex items-center gap-2">
-                <span *ngIf="note.isPaid" class="badge-brand text-[10px] font-bold px-2 py-0.5 rounded-md">
+                <span *ngIf="note.isPaid" class="bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40 text-[10px] font-bold px-2 py-0.5 rounded-full">
                   Paid
                 </span>
-                <span class="text-[11px] font-mono" style="color: var(--text-muted);">
+                <span class="text-[11px] font-mono text-slate-400 dark:text-neutral-500">
                   {{ formatDate(note.createdAt) }}
                 </span>
               </div>
             </div>
 
             <!-- Title & Description -->
-            <h4 class="text-sm font-bold line-clamp-1 group-hover:text-brand-500 transition-colors" style="color: var(--text-primary);">
+            <h4 class="text-sm font-bold line-clamp-1 text-slate-900 dark:text-neutral-100 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
               {{ note.title }}
             </h4>
-            <p *ngIf="note.description" class="text-xs line-clamp-2 mt-1 leading-relaxed" style="color: var(--text-secondary);">
+            <p *ngIf="note.description" class="text-xs line-clamp-2 mt-1 leading-relaxed text-slate-600 dark:text-neutral-400">
               {{ note.description }}
             </p>
           </div>
 
           <!-- Footer Tags -->
-          <div class="pt-4 mt-3 flex items-center justify-between text-xs" style="border-top: 1px solid var(--border-subtle);">
+          <div class="pt-4 mt-3 flex items-center justify-between text-xs border-t border-slate-100 dark:border-neutral-900">
             <div class="flex items-center gap-1.5 overflow-hidden">
-              <span *ngFor="let t of note.tags?.slice(0, 2)" class="text-[10px] font-semibold px-2 py-0.5 rounded-md"
-                style="background-color: var(--surface-subtle); color: var(--text-secondary);">
+              <span *ngFor="let t of note.tags?.slice(0, 2)"
+                class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-neutral-900 text-slate-600 dark:text-neutral-400 border border-slate-200/50 dark:border-neutral-800">
                 #{{ t }}
               </span>
             </div>
-            <span class="text-xs font-semibold group-hover:translate-x-0.5 transition-transform" style="color: var(--brand);">
+            <span class="text-xs font-semibold text-green-600 dark:text-green-400 group-hover:translate-x-0.5 transition-transform">
               View →
             </span>
           </div>
@@ -186,26 +345,27 @@
 
       <!-- Loading skeleton -->
       <div *ngIf="isLoadingRepos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div *ngFor="let i of [1,2,3,4,5,6]" class="p-5 rounded-2xl animate-pulse space-y-3" style="background-color: var(--surface-card); border: 1px solid var(--border-default);">
-          <div class="h-4 rounded w-3/4" style="background-color: var(--surface-muted);"></div>
-          <div class="h-3 rounded w-1/2" style="background-color: var(--surface-subtle);"></div>
-          <div class="h-8 rounded" style="background-color: var(--surface-subtle);"></div>
+        <div *ngFor="let i of [1,2,3,4,5,6]"
+          class="bg-white dark:bg-[#000000] p-5 rounded-2xl border border-slate-200/80 dark:border-neutral-800/80 animate-pulse space-y-3 shadow-sm">
+          <div class="h-4 bg-slate-100 dark:bg-neutral-800 rounded w-3/4"></div>
+          <div class="h-3 bg-slate-100 dark:bg-neutral-800 rounded w-1/2"></div>
+          <div class="h-8 bg-slate-100 dark:bg-neutral-800 rounded"></div>
         </div>
       </div>
 
       <!-- Empty State -->
       <div *ngIf="!isLoadingRepos && filteredRepos.length === 0"
-        class="flex flex-col items-center justify-center text-center py-20 rounded-3xl"
-        style="background-color: var(--surface-card); border: 1px dashed var(--border-default);">
-        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style="background-color: var(--brand-soft); color: var(--brand);">
-          <app-icon name="folder" [size]="28"></app-icon>
+        class="flex flex-col items-center justify-center text-center py-20 bg-white dark:bg-[#000000] rounded-3xl border border-dashed border-slate-200 dark:border-neutral-800 my-4 shadow-sm">
+        <div class="w-14 h-14 bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400 rounded-2xl flex items-center justify-center mb-4 border border-green-100 dark:border-green-800/30">
+          <app-icon name="folder" [size]="26"></app-icon>
         </div>
-        <h3 class="text-base font-bold" style="color: var(--text-primary);">No repositories yet</h3>
-        <p class="text-xs mt-1 max-w-sm" style="color: var(--text-muted);">
-          {{ searchQuery ? 'No repositories match your query.' : 'Create repositories to organize and collaborate on course resources.' }}
+        <h3 class="text-base font-bold text-slate-900 dark:text-neutral-100">{{ 'MY_SPACE.NO_REPOS_TITLE' | transloco }}</h3>
+        <p class="text-xs text-slate-500 dark:text-neutral-400 mt-1 max-w-sm">
+          {{ searchQuery ? 'No repositories match your query.' : ('MY_SPACE.NO_REPOS_DESC' | transloco) }}
         </p>
-        <button *ngIf="!searchQuery" (click)="openCreateRepoModal()" class="btn-primary mt-4 py-2 px-4 text-xs font-bold">
-          Create Your First Repository
+        <button *ngIf="!searchQuery" (click)="openCreateRepoModal()"
+          class="mt-4 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl shadow-md shadow-green-500/20 transition-all cursor-pointer">
+          {{ 'MY_SPACE.CREATE_REPO' | transloco }}
         </button>
       </div>
 
@@ -213,34 +373,32 @@
       <div *ngIf="!isLoadingRepos && filteredRepos.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div *ngFor="let repo of filteredRepos"
           (click)="goToRepo(repo.id)"
-          class="card-interactive p-5 rounded-2xl cursor-pointer flex flex-col justify-between group"
-          style="background-color: var(--surface-card); border: 1px solid var(--border-default);">
+          class="bg-white dark:bg-[#000000] p-5 rounded-2xl border border-slate-200/80 dark:border-neutral-800/80 hover:border-slate-300 dark:hover:border-neutral-700 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group">
 
           <div>
             <div class="flex items-start justify-between gap-3 mb-3">
               <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white font-bold"
-                [style.background-color]="repo.color || 'var(--brand)'">
+                [style.background-color]="repo.color || '#19C37D'">
                 <app-icon name="folder" [size]="20"></app-icon>
               </div>
 
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                [style.background-color]="repo.visibility === 1 ? 'var(--brand-soft)' : 'var(--surface-muted)'"
-                [style.color]="repo.visibility === 1 ? 'var(--brand)' : 'var(--text-secondary)'">
+                [ngClass]="repo.visibility === 1 ? 'bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800/30' : 'bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-neutral-400 border border-slate-200 dark:border-neutral-700'">
                 {{ repo.visibility === 1 ? 'Public' : 'Private' }}
               </span>
             </div>
 
-            <h4 class="text-sm font-bold line-clamp-1 group-hover:text-brand-500 transition-colors" style="color: var(--text-primary);">
+            <h4 class="text-sm font-bold line-clamp-1 text-slate-900 dark:text-neutral-100 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
               {{ repo.name }}
             </h4>
-            <p *ngIf="repo.description" class="text-xs line-clamp-2 mt-1 leading-relaxed" style="color: var(--text-secondary);">
+            <p *ngIf="repo.description" class="text-xs line-clamp-2 mt-1 leading-relaxed text-slate-600 dark:text-neutral-400">
               {{ repo.description }}
             </p>
           </div>
 
-          <div class="pt-4 mt-3 flex items-center justify-between text-xs" style="border-top: 1px solid var(--border-subtle); color: var(--text-muted);">
+          <div class="pt-4 mt-3 flex items-center justify-between text-xs border-t border-slate-100 dark:border-neutral-900 text-slate-500 dark:text-neutral-400">
             <span>{{ repo.itemCount || 0 }} items</span>
-            <span class="font-semibold group-hover:translate-x-0.5 transition-transform" style="color: var(--brand);">
+            <span class="font-semibold text-green-600 dark:text-green-400 group-hover:translate-x-0.5 transition-transform">
               Open Repo →
             </span>
           </div>
@@ -255,28 +413,26 @@
     <!-- ========================================================== -->
     <div *ngIf="activeTab === 'saved'" class="space-y-4">
       <div *ngIf="collections.length === 0 && savedNotes.length === 0"
-        class="flex flex-col items-center justify-center text-center py-20 rounded-3xl"
-        style="background-color: var(--surface-card); border: 1px dashed var(--border-default);">
-        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style="background-color: var(--brand-soft); color: var(--brand);">
-          <app-icon name="bookmark" [size]="28"></app-icon>
+        class="flex flex-col items-center justify-center text-center py-20 bg-white dark:bg-[#000000] rounded-3xl border border-dashed border-slate-200 dark:border-neutral-800 my-4 shadow-sm">
+        <div class="w-14 h-14 bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400 rounded-2xl flex items-center justify-center mb-4 border border-green-100 dark:border-green-800/30">
+          <app-icon name="bookmark" [size]="26"></app-icon>
         </div>
-        <h3 class="text-base font-bold" style="color: var(--text-primary);">No saved items</h3>
-        <p class="text-xs mt-1 max-w-sm" style="color: var(--text-muted);">
-          Bookmark notes and collections to access them quickly here.
+        <h3 class="text-base font-bold text-slate-900 dark:text-neutral-100">{{ 'MY_SPACE.NO_SAVED_TITLE' | transloco }}</h3>
+        <p class="text-xs text-slate-500 dark:text-neutral-400 mt-1 max-w-sm">
+          {{ 'MY_SPACE.NO_SAVED_DESC' | transloco }}
         </p>
       </div>
 
       <div *ngIf="collections.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div *ngFor="let col of collections"
-          class="card-interactive p-5 rounded-2xl cursor-pointer"
-          style="background-color: var(--surface-card); border: 1px solid var(--border-default);">
+          class="bg-white dark:bg-[#000000] p-5 rounded-2xl border border-slate-200/80 dark:border-neutral-800/80 hover:border-slate-300 dark:hover:border-neutral-700 shadow-sm hover:shadow-md transition-all cursor-pointer">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background-color: var(--brand-soft); color: var(--brand);">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-green-50 dark:bg-green-950/40 text-green-600 dark:text-green-400 border border-green-200/50 dark:border-green-800/30">
               <app-icon name="bookmark" [size]="20"></app-icon>
             </div>
             <div>
-              <h4 class="text-sm font-bold" style="color: var(--text-primary);">{{ col.name }}</h4>
-              <p class="text-xs" style="color: var(--text-muted);">{{ col.noteCount || 0 }} items</p>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-neutral-100">{{ col.name }}</h4>
+              <p class="text-xs text-slate-500 dark:text-neutral-400">{{ col.noteCount || 0 }} items</p>
             </div>
           </div>
         </div>
@@ -284,124 +440,195 @@
     </div>
 
     <!-- ========================================================== -->
-    <!-- 4. PURCHASES TAB CONTENT                                   -->
+    <!-- 4. LIKED TAB CONTENT                                       -->
     <!-- ========================================================== -->
-    <div *ngIf="activeTab === 'purchases'" class="space-y-4">
-      <div *ngIf="purchases.length === 0"
-        class="flex flex-col items-center justify-center text-center py-20 rounded-3xl"
-        style="background-color: var(--surface-card); border: 1px dashed var(--border-default);">
-        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style="background-color: var(--brand-soft); color: var(--brand);">
-          <app-icon name="credit-card" [size]="28"></app-icon>
+    <div *ngIf="activeTab === 'liked'" class="space-y-4">
+
+      <!-- Loading skeleton -->
+      <div *ngIf="isLoadingLiked" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div *ngFor="let i of [1,2,3,4,5,6]"
+          class="bg-white dark:bg-[#000000] p-5 rounded-2xl border border-slate-200/80 dark:border-neutral-800/80 animate-pulse space-y-3 shadow-sm">
+          <div class="h-4 bg-slate-100 dark:bg-neutral-800 rounded w-3/4"></div>
+          <div class="h-3 bg-slate-100 dark:bg-neutral-800 rounded w-1/2"></div>
+          <div class="h-8 bg-slate-100 dark:bg-neutral-800 rounded"></div>
         </div>
-        <h3 class="text-base font-bold" style="color: var(--text-primary);">No purchases yet</h3>
-        <p class="text-xs mt-1 max-w-sm" style="color: var(--text-muted);">
-          Any premium documents or paid resources you acquire will appear here.
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!isLoadingLiked && filteredLikedNotes.length === 0"
+        class="flex flex-col items-center justify-center text-center py-20 bg-white dark:bg-[#000000] rounded-3xl border border-dashed border-slate-200 dark:border-neutral-800 my-4 shadow-sm">
+        <div class="w-14 h-14 bg-rose-50 dark:bg-rose-950/40 text-rose-500 rounded-2xl flex items-center justify-center mb-4 border border-rose-100 dark:border-rose-800/30">
+          <app-icon name="heart" [size]="26"></app-icon>
+        </div>
+        <h3 class="text-base font-bold text-slate-900 dark:text-neutral-100">{{ 'MY_SPACE.NO_LIKED_TITLE' | transloco }}</h3>
+        <p class="text-xs text-slate-500 dark:text-neutral-400 mt-1 max-w-sm">
+          {{ searchQuery ? 'No liked notes match your search query.' : ('MY_SPACE.NO_LIKED_DESC' | transloco) }}
         </p>
       </div>
 
-      <div *ngIf="purchases.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div *ngFor="let p of purchases" class="surface-card p-4 rounded-2xl flex items-center justify-between">
+      <!-- Responsive 3-Column Card Grid -->
+      <div *ngIf="!isLoadingLiked && filteredLikedNotes.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div *ngFor="let note of filteredLikedNotes"
+          (click)="openPreview(note)"
+          class="bg-white dark:bg-[#000000] p-5 rounded-2xl border border-slate-200/80 dark:border-neutral-800/80 hover:border-slate-300 dark:hover:border-neutral-700 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group">
+
           <div>
-            <p class="text-sm font-bold" style="color: var(--text-primary);">Access Grant</p>
-            <p class="text-xs" style="color: var(--text-muted);">Resource ID: {{ p.resourceId }}</p>
+            <!-- Header: Type Icon & Like Toggle & Date -->
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                [style.background-color]="isPdf(note) ? 'rgba(59, 130, 246, 0.12)' : isImage(note) ? 'rgba(168, 85, 247, 0.12)' : 'rgba(25, 195, 125, 0.12)'"
+                [style.color]="isPdf(note) ? '#3b82f6' : isImage(note) ? '#a855f7' : '#19C37D'">
+                <app-icon [name]="isPdf(note) ? 'file-text' : isImage(note) ? 'image' : 'book-open'" [size]="20"></app-icon>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button (click)="toggleLike(note, $event)"
+                  title="Unlike"
+                  class="flex items-center gap-1 text-[11px] font-bold text-rose-500 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/40 px-2.5 py-1 rounded-lg transition-all cursor-pointer">
+                  <app-icon name="heart" [size]="13" [strokeWidth]="2.5" class="fill-current"></app-icon>
+                  <span>{{ note.likeCount || 0 }}</span>
+                </button>
+                <span class="text-[11px] font-mono text-slate-400 dark:text-neutral-500">
+                  {{ formatDate(note.createdAt) }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Title & Description -->
+            <h4 class="text-sm font-bold line-clamp-1 text-slate-900 dark:text-neutral-100 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
+              {{ note.title }}
+            </h4>
+            <p *ngIf="note.description" class="text-xs line-clamp-2 mt-1 leading-relaxed text-slate-600 dark:text-neutral-400">
+              {{ note.description }}
+            </p>
+            <p *ngIf="note.creatorName" class="text-[11px] mt-2 flex items-center gap-1 text-slate-400 dark:text-neutral-500">
+              <span>by</span>
+              <span class="font-medium text-slate-600 dark:text-neutral-300">{{ note.creatorName }}</span>
+            </p>
           </div>
-          <span class="badge-brand text-xs font-bold px-2 py-1 rounded-md">Active</span>
+
+          <!-- Footer Tags & Actions -->
+          <div class="pt-4 mt-3 flex items-center justify-between text-xs border-t border-slate-100 dark:border-neutral-900 text-slate-500 dark:text-neutral-400">
+            <div class="flex items-center gap-1.5 overflow-hidden">
+              <span *ngFor="let t of note.tags?.slice(0, 2)"
+                class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-neutral-900 text-slate-600 dark:text-neutral-400 border border-slate-200/50 dark:border-neutral-800">
+                #{{ t }}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button (click)="$event.stopPropagation(); goToNoteDetail(note.id)" 
+                class="text-xs font-semibold hover:underline text-slate-500 dark:text-neutral-400 cursor-pointer">
+                Details ↗
+              </button>
+              <span class="text-xs font-semibold text-green-600 dark:text-green-400 group-hover:translate-x-0.5 transition-transform">
+                View →
+              </span>
+            </div>
+          </div>
+
         </div>
       </div>
+
     </div>
 
   </div>
 
   <!-- Note Upload Modal -->
-  <div *ngIf="showCreateNoteModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.65);">
-    <div class="surface-card w-full max-w-lg p-6 rounded-3xl space-y-4 shadow-xl relative" style="background-color: var(--surface-card); border: 1px solid var(--border-default);">
-      <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-subtle);">
-        <h3 class="text-base font-bold" style="color: var(--text-primary);">Upload New Note</h3>
-        <button (click)="closeCreateNoteModal()" class="text-sm font-bold text-neutral-400 hover:text-neutral-600">✕</button>
+  <div *ngIf="showCreateNoteModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade">
+    <div class="bg-white dark:bg-[#000000] text-slate-900 dark:text-neutral-100 w-full max-w-lg p-6 rounded-3xl space-y-4 shadow-2xl relative border border-slate-200 dark:border-neutral-800">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-neutral-800">
+        <h3 class="text-base font-bold text-slate-900 dark:text-neutral-100">{{ 'MY_SPACE.NEW_NOTE' | transloco }}</h3>
+        <button (click)="closeCreateNoteModal()" class="text-sm font-bold text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">✕</button>
       </div>
 
-      <div *ngIf="noteErrorMessage" class="p-3 rounded-xl text-xs font-semibold" style="background-color: var(--status-error-bg); color: var(--status-error);">
+      <div *ngIf="noteErrorMessage" class="p-3 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40">
         {{ noteErrorMessage }}
       </div>
 
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Title *</label>
+          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-neutral-300">Title *</label>
           <input type="text" [(ngModel)]="newNoteTitle" placeholder="e.g. Data Structures Week 4 Lecture Notes"
-            class="input-base text-sm" style="background-color: var(--surface-subtle); border-color: var(--border-default);" />
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Description</label>
+          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-neutral-300">Description</label>
           <textarea [(ngModel)]="newNoteDescription" rows="3" placeholder="Brief summary of what this document covers..."
-            class="input-base text-sm" style="background-color: var(--surface-subtle); border-color: var(--border-default);"></textarea>
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500"></textarea>
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Select File *</label>
-          <input type="file" (change)="onNoteFileSelected($event)" class="text-xs" style="color: var(--text-secondary);" />
-          <p *ngIf="newNoteFileName" class="text-xs mt-1 font-mono" style="color: var(--brand);">Selected: {{ newNoteFileName }}</p>
+          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-neutral-300">Select File *</label>
+          <input type="file" (change)="onNoteFileSelected($event)" class="text-xs text-slate-600 dark:text-neutral-400 cursor-pointer" />
+          <p *ngIf="newNoteFileName" class="text-xs mt-1 font-mono text-green-600 dark:text-green-400">Selected: {{ newNoteFileName }}</p>
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-3 pt-3 border-t" style="border-color: var(--border-subtle);">
-        <button (click)="closeCreateNoteModal()" class="btn-ghost text-xs font-semibold">Cancel</button>
-        <button (click)="saveNewNote()" [disabled]="isSavingNote" class="btn-primary text-xs font-bold py-2 px-5">
-          {{ isSavingNote ? 'Uploading...' : 'Upload Note' }}
+      <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-neutral-800">
+        <button (click)="closeCreateNoteModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+          {{ 'FEED.CANCEL' | transloco }}
+        </button>
+        <button (click)="saveNewNote()" [disabled]="isSavingNote"
+          class="px-5 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl shadow-md shadow-green-500/20 transition-all cursor-pointer disabled:opacity-50">
+          {{ isSavingNote ? 'Uploading...' : ('MY_SPACE.UPLOAD_NOTE' | transloco) }}
         </button>
       </div>
     </div>
   </div>
 
   <!-- Repository Create Modal -->
-  <div *ngIf="showCreateRepoModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.65);">
-    <div class="surface-card w-full max-w-lg p-6 rounded-3xl space-y-4 shadow-xl relative" style="background-color: var(--surface-card); border: 1px solid var(--border-default);">
-      <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-subtle);">
-        <h3 class="text-base font-bold" style="color: var(--text-primary);">Create Repository</h3>
-        <button (click)="closeCreateRepoModal()" class="text-sm font-bold text-neutral-400 hover:text-neutral-600">✕</button>
+  <div *ngIf="showCreateRepoModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade">
+    <div class="bg-white dark:bg-[#000000] text-slate-900 dark:text-neutral-100 w-full max-w-lg p-6 rounded-3xl space-y-4 shadow-2xl relative border border-slate-200 dark:border-neutral-800">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-neutral-800">
+        <h3 class="text-base font-bold text-slate-900 dark:text-neutral-100">{{ 'MY_SPACE.NEW_REPO' | transloco }}</h3>
+        <button (click)="closeCreateRepoModal()" class="text-sm font-bold text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">✕</button>
       </div>
 
-      <div *ngIf="repoErrorMessage" class="p-3 rounded-xl text-xs font-semibold" style="background-color: var(--status-error-bg); color: var(--status-error);">
+      <div *ngIf="repoErrorMessage" class="p-3 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40">
         {{ repoErrorMessage }}
       </div>
 
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Repository Name *</label>
+          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-neutral-300">Repository Name *</label>
           <input type="text" [(ngModel)]="newRepo.name" placeholder="e.g. CS101-Intro-To-CS"
-            class="input-base text-sm" style="background-color: var(--surface-subtle); border-color: var(--border-default);" />
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Description</label>
+          <label class="block text-xs font-bold mb-1 text-slate-700 dark:text-neutral-300">Description</label>
           <textarea [(ngModel)]="newRepo.description" rows="3" placeholder="What is this repository about?"
-            class="input-base text-sm" style="background-color: var(--surface-subtle); border-color: var(--border-default);"></textarea>
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500"></textarea>
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-3 pt-3 border-t" style="border-color: var(--border-subtle);">
-        <button (click)="closeCreateRepoModal()" class="btn-ghost text-xs font-semibold">Cancel</button>
-        <button (click)="saveNewRepo()" [disabled]="isCreatingRepo" class="btn-primary text-xs font-bold py-2 px-5">
-          {{ isCreatingRepo ? 'Creating...' : 'Create Repository' }}
+      <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-neutral-800">
+        <button (click)="closeCreateRepoModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white cursor-pointer">
+          {{ 'FEED.CANCEL' | transloco }}
+        </button>
+        <button (click)="saveNewRepo()" [disabled]="isCreatingRepo"
+          class="px-5 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl shadow-md shadow-green-500/20 transition-all cursor-pointer disabled:opacity-50">
+          {{ isCreatingRepo ? 'Creating...' : ('MY_SPACE.CREATE_REPO' | transloco) }}
         </button>
       </div>
     </div>
   </div>
 
   <!-- Note Preview Modal -->
-  <div *ngIf="previewNote" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.75);">
-    <div class="surface-card w-full max-w-4xl h-[85vh] p-6 rounded-3xl flex flex-col shadow-2xl relative" style="background-color: var(--surface-card); border: 1px solid var(--border-default);">
-      <div class="flex items-center justify-between pb-3 border-b mb-3" style="border-color: var(--border-subtle);">
+  <div *ngIf="previewNote" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade">
+    <div class="bg-white dark:bg-[#000000] text-slate-900 dark:text-neutral-100 w-full max-w-4xl h-[85vh] p-6 rounded-3xl flex flex-col shadow-2xl relative border border-slate-200 dark:border-neutral-800">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-neutral-800 mb-3">
         <div>
-          <h3 class="text-base font-bold truncate" style="color: var(--text-primary);">{{ previewNote.title }}</h3>
-          <p class="text-xs" style="color: var(--text-muted);">{{ previewNote.fileType }}</p>
+          <h3 class="text-base font-bold truncate text-slate-900 dark:text-neutral-100">{{ previewNote.title }}</h3>
+          <p class="text-xs text-slate-400 dark:text-neutral-500">{{ previewNote.fileType }}</p>
         </div>
-        <button (click)="closePreview()" class="text-sm font-bold text-neutral-400 hover:text-neutral-600">✕</button>
+        <button (click)="closePreview()" class="text-sm font-bold text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">✕</button>
       </div>
 
-      <div class="flex-1 min-h-0 bg-neutral-900 rounded-2xl overflow-hidden flex items-center justify-center">
+      <div class="flex-1 min-h-0 bg-slate-100 dark:bg-neutral-900 rounded-2xl overflow-hidden flex items-center justify-center border border-slate-200 dark:border-neutral-800">
         <iframe *ngIf="safePreviewUrl" [src]="safePreviewUrl" class="w-full h-full border-0"></iframe>
-        <p *ngIf="!safePreviewUrl" class="text-xs text-neutral-400">Loading preview...</p>
+        <p *ngIf="!safePreviewUrl" class="text-xs text-slate-400 dark:text-neutral-500">Loading preview...</p>
       </div>
     </div>
   </div>

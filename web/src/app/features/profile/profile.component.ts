@@ -27,7 +27,7 @@ export class ProfileComponent implements OnInit {
   profile: UserProfile | null = null;
   targetUserId: string | null = null;
   isOwnProfile = true;
-  private currentUserId: string | undefined;
+  private _currentUserId: string | null = null;
   followStatus: string = 'None';
   isLoading = true;
   isSaving = false;
@@ -36,7 +36,7 @@ export class ProfileComponent implements OnInit {
   heatmapCells: { classes: string; count: number; date: string }[] = [];
   streakData: ContributionStreakDto | null = null;
 
-  activeTab: 'overview' | 'repositories' | 'notes' | 'liked' | 'communities' | 'posts' = 'overview';
+  activeTab: 'overview' | 'repositories' | 'notes' | 'communities' | 'posts' = 'overview';
 
   userPosts: PostDto[] = [];
   isLoadingPosts = false;
@@ -112,6 +112,9 @@ export class ProfileComponent implements OnInit {
   followingList: any[] = [];
   isLoadingFollowers = false;
   isLoadingFollowing = false;
+  followersSearchQuery = '';
+  followingSearchQuery = '';
+  actionLoadingUserIds: { [userId: string]: boolean } = {};
 
   // Note preview
   previewNote: NoteListItem | null = null;
@@ -247,14 +250,14 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.heatmapCells = Array(364).fill(0).map(() => ({ classes: 'bg-slate-100', count: 0, date: '' }));
+    this.heatmapCells = Array(364).fill(0).map(() => ({ classes: 'bg-slate-200 dark:bg-neutral-900', count: 0, date: '' }));
     this.initForm();
     this.subscribeToProfile();
     this.loadEnums();
 
     this.route.queryParamMap.subscribe(qp => {
       const tab = qp.get('tab');
-      if (tab && ['overview','repositories','notes','liked','communities','posts'].includes(tab)) {
+      if (tab && ['overview','repositories','notes','communities','posts'].includes(tab)) {
         this.activeTab = tab as any;
       }
     });
@@ -351,6 +354,7 @@ export class ProfileComponent implements OnInit {
                 this.isOwnProfile = true;
                 this.loadMyNotes();
                 this.loadMyRepos();
+                this.loadMyPosts();
               } else if (res.data.id) {
                 // Now that we have the GUID from the public profile, load the notes
                 this.loadUserNotes(res.data.id);
@@ -742,9 +746,40 @@ export class ProfileComponent implements OnInit {
     this.heatmapCells = cells;
   }
 
+  get currentUserId(): string | null {
+    return this._currentUserId || this.authService.getUserId();
+  }
+
+  set currentUserId(val: string | null | undefined) {
+    this._currentUserId = val ?? null;
+  }
+
+  isCurrentUser(userId: string): boolean {
+    return this.currentUserId === userId;
+  }
+
+  get filteredFollowersList(): any[] {
+    if (!this.followersSearchQuery?.trim()) return this.followersList;
+    const q = this.followersSearchQuery.toLowerCase().trim();
+    return this.followersList.filter((u: any) =>
+      (u.userName && u.userName.toLowerCase().includes(q)) ||
+      (u.fullName && u.fullName.toLowerCase().includes(q))
+    );
+  }
+
+  get filteredFollowingList(): any[] {
+    if (!this.followingSearchQuery?.trim()) return this.followingList;
+    const q = this.followingSearchQuery.toLowerCase().trim();
+    return this.followingList.filter((u: any) =>
+      (u.userName && u.userName.toLowerCase().includes(q)) ||
+      (u.fullName && u.fullName.toLowerCase().includes(q))
+    );
+  }
+
   openFollowersModal(): void {
     const userId = this.targetUserId || this.profile?.id;
     if (!userId) return;
+    this.followersSearchQuery = '';
     this.showFollowersModal = true;
     this.isLoadingFollowers = true;
     this.followersList = [];
@@ -757,11 +792,19 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  removeFollower(followerId: string): void {
+  removeFollower(followerId: string, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.actionLoadingUserIds[followerId] = true;
     this.followService.removeFollower(followerId).subscribe({
       next: () => {
+        this.actionLoadingUserIds[followerId] = false;
         this.followersList = this.followersList.filter((u: any) => u.userId !== followerId);
         if (this.profile) this.profile.followersCount = Math.max(0, (this.profile.followersCount || 1) - 1);
+        this.toastService.success('Takipçi kaldırıldı');
+      },
+      error: () => {
+        this.actionLoadingUserIds[followerId] = false;
+        this.toastService.error('Takipçi kaldırılamadı');
       }
     });
   }
@@ -769,6 +812,7 @@ export class ProfileComponent implements OnInit {
   openFollowingModal(): void {
     const userId = this.targetUserId || this.profile?.id;
     if (!userId) return;
+    this.followingSearchQuery = '';
     this.showFollowingModal = true;
     this.isLoadingFollowing = true;
     this.followingList = [];
@@ -779,6 +823,53 @@ export class ProfileComponent implements OnInit {
       },
       error: () => { this.isLoadingFollowing = false; }
     });
+  }
+
+  toggleFollowUser(user: any, event?: Event): void {
+    if (event) event.stopPropagation();
+    if (!user || !user.userId || this.actionLoadingUserIds[user.userId]) return;
+    this.actionLoadingUserIds[user.userId] = true;
+
+    if (user.isFollowing || user.isPending) {
+      // Unfollow or cancel pending follow request
+      this.followService.unfollow(user.userId).subscribe({
+        next: () => {
+          this.actionLoadingUserIds[user.userId] = false;
+          const wasFollowing = user.isFollowing;
+          user.isFollowing = false;
+          user.isPending = false;
+          if (wasFollowing && this.isOwnProfile && this.profile) {
+            this.profile.followingCount = Math.max(0, (this.profile.followingCount || 1) - 1);
+          }
+        },
+        error: () => {
+          this.actionLoadingUserIds[user.userId] = false;
+          this.toastService.error('İşlem gerçekleştirilemedi');
+        }
+      });
+    } else {
+      // Follow user
+      this.followService.follow(user.userId).subscribe({
+        next: (res) => {
+          this.actionLoadingUserIds[user.userId] = false;
+          const isPending = res.data?.status === 1 || res.data?.status === 'Pending';
+          if (isPending) {
+            user.isPending = true;
+            user.isFollowing = false;
+          } else {
+            user.isFollowing = true;
+            user.isPending = false;
+            if (this.isOwnProfile && this.profile) {
+              this.profile.followingCount = (this.profile.followingCount || 0) + 1;
+            }
+          }
+        },
+        error: () => {
+          this.actionLoadingUserIds[user.userId] = false;
+          this.toastService.error('Takip edilemedi');
+        }
+      });
+    }
   }
 
   loadUserNotes(userId: string): void {
@@ -872,8 +963,19 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  selectTab(tab: 'overview' | 'repositories' | 'notes' | 'communities' | 'posts'): void {
+    this.activeTab = tab;
+    if (tab === 'posts' && this.userPosts.length === 0) {
+      if (this.isOwnProfile) {
+        this.loadMyPosts();
+      } else if (this.targetUserId) {
+        this.loadUserPosts(this.targetUserId);
+      }
+    }
+  }
+
   loadMyPosts(): void {
-    const userId = this.profile?.id;
+    const userId = this.profile?.id || this.currentUserId;
     if (!userId) return;
     this.isLoadingPosts = true;
     this.postService.getUserPosts(userId).subscribe({

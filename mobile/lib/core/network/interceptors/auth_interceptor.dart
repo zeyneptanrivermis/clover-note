@@ -11,10 +11,17 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final token = await storage.getAccessToken();
+    final isAuthEndpoint = options.path.contains('Account/authenticate') ||
+        options.path.contains('Account/register') ||
+        options.path.contains('Account/forgot-password') ||
+        options.path.contains('Account/reset-password');
 
-    if (token != null && token.isNotEmpty) {
-      options.headers['Authorization'] = 'Bearer $token';
+    if (!isAuthEndpoint) {
+      final token = await storage.getAccessToken();
+
+      if (token != null && token.isNotEmpty) {
+        options.headers['Authorization'] = 'Bearer $token';
+      }
     }
 
     handler.next(options);

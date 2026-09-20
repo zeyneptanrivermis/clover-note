@@ -128,4 +128,13 @@ export class FeedService {
       .get<ApiResponse<PagedFeedResponse>>(`${this.baseUrl}/for-you`, { headers: this.getHeaders(), params })
       .pipe(map(res => res.data ?? { items: [], posts: [], totalCount: 0, page, pageSize, totalPages: 0, hasMore: false }));
   }
+
+  getCommunityFeed(page = 1, pageSize = 20): Observable<PagedFeedResponse> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('pageSize', pageSize.toString());
+    return this.http
+      .get<ApiResponse<PagedFeedResponse>>(`${this.baseUrl}/community`, { headers: this.getHeaders(), params })
+      .pipe(map(res => res.data ?? { items: [], posts: [], totalCount: 0, page, pageSize, totalPages: 0, hasMore: false }));
+  }
 }

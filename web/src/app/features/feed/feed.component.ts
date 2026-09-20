@@ -9,7 +9,7 @@ import { ProfileService } from '../../core/services/profile.service';
 import { AuthService } from '../auth/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 
-type FeedTab = 'following' | 'trending' | 'for-you' | 'posts';
+type FeedTab = 'for-you' | 'following' | 'community' | 'trending';
 
 @Component({
   selector: 'app-feed',
@@ -19,7 +19,14 @@ type FeedTab = 'following' | 'trending' | 'for-you' | 'posts';
 })
 export class FeedComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
-  activeTab: FeedTab = 'following';
+  activeTab: FeedTab = 'for-you';
+
+  forYouNotes: FeedNoteItem[] = [];
+  forYouPosts: FeedPostItem[] = [];
+  forYouPage = 1;
+  forYouHasMore = false;
+  forYouLoading = false;
+  forYouLoadingMore = false;
 
   followingNotes: FeedNoteItem[] = [];
   followingPosts: FeedPostItem[] = [];
@@ -27,6 +34,13 @@ export class FeedComponent implements OnInit, OnDestroy {
   followingHasMore = false;
   followingLoading = false;
   followingLoadingMore = false;
+
+  communityNotes: FeedNoteItem[] = [];
+  communityPosts: FeedPostItem[] = [];
+  communityPage = 1;
+  communityHasMore = false;
+  communityLoading = false;
+  communityLoadingMore = false;
 
   trendingNotes: FeedNoteItem[] = [];
   trendingPosts: FeedPostItem[] = [];
@@ -37,40 +51,24 @@ export class FeedComponent implements OnInit, OnDestroy {
   trendingLoading = false;
   trendingLoadingMore = false;
 
-  forYouNotes: FeedNoteItem[] = [];
-  forYouPosts: FeedPostItem[] = [];
-  forYouPage = 1;
-  forYouHasMore = false;
-  forYouLoading = false;
-  forYouLoadingMore = false;
-
-  readonly sortOptions: { label: string; value: FeedSortBy }[] = [
-    { label: 'Trending', value: 'Trending' },
-    { label: 'Most Liked', value: 'MostLiked' },
-    { label: 'Most Viewed', value: 'MostViewed' },
+  readonly sortOptions: { label: string; labelKey: string; value: FeedSortBy }[] = [
+    { label: 'Trending', labelKey: 'FEED.SORT.TRENDING', value: 'Trending' },
+    { label: 'Most Liked', labelKey: 'FEED.SORT.MOST_LIKED', value: 'MostLiked' },
+    { label: 'Most Viewed', labelKey: 'FEED.SORT.MOST_VIEWED', value: 'MostViewed' },
   ];
 
-  readonly timeOptions: { label: string; value: number | null }[] = [
-    { label: '7 days', value: 7 },
-    { label: '30 days', value: 30 },
-    { label: '3 months', value: 90 },
-    { label: 'All time', value: null },
+  readonly timeOptions: { label: string; labelKey: string; value: number | null }[] = [
+    { label: '7 days', labelKey: 'FEED.TIME.SEVEN_DAYS', value: 7 },
+    { label: '30 days', labelKey: 'FEED.TIME.THIRTY_DAYS', value: 30 },
+    { label: '3 months', labelKey: 'FEED.TIME.THREE_MONTHS', value: 90 },
+    { label: 'All time', labelKey: 'FEED.TIME.ALL_TIME', value: null },
   ];
-
-  // My Posts tab
-  myPosts: PostDto[] = [];
-  myPostsLoading = false;
 
   // Post actions
   likingPostId: string | null = null;
   myVotedOptions: { [postId: string]: string[] } = {};
   votingPostId: string | null = null;
-  activePostMenu: string | null = null;
-  editingPost: PostDto | null = null;
-  editTitle = '';
-  editContent = '';
-  isSavingEdit = false;
-  editError = '';
+
 
   // Inline comments
 
@@ -103,6 +101,8 @@ export class FeedComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute
   ) {}
 
+  activeFeedItems: Array<{ kind: 'note'; data: FeedNoteItem } | { kind: 'post'; data: FeedPostItem }> = [];
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
@@ -110,65 +110,58 @@ export class FeedComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
-      if (params['tab']) {
-        this.activeTab = params['tab'] as FeedTab;
-        if (this.activeTab === 'trending' && this.trendingNotes.length === 0) this.loadTrendingFeed();
-        if (this.activeTab === 'for-you' && this.forYouNotes.length === 0) this.loadForYouFeed();
-        if (this.activeTab === 'posts' && this.myPosts.length === 0) this.loadMyPosts();
+      const tab = (params['tab'] as FeedTab) || 'for-you';
+      if (tab !== this.activeTab || this.isTabEmpty(tab)) {
+        this.activeTab = tab;
+        this.loadTabFeed(tab);
       } else {
-        this.loadFollowingFeed();
-      }
-
-      // Ensure posts are loaded if we start on the posts tab
-      if (this.activeTab === 'posts' && this.myPosts.length === 0) {
-        this.loadMyPosts();
+        this.updateActiveFeedItems();
       }
 
       if (params['action'] === 'post') {
-        this.activeTab = 'posts';
         setTimeout(() => this.openPostCompose(), 100);
       }
     });
+  }
+
+  private isTabEmpty(tab: FeedTab): boolean {
+    if (tab === 'for-you') return this.forYouNotes.length === 0 && this.forYouPosts.length === 0;
+    if (tab === 'following') return this.followingNotes.length === 0 && this.followingPosts.length === 0;
+    if (tab === 'community') return this.communityNotes.length === 0 && this.communityPosts.length === 0;
+    if (tab === 'trending') return this.trendingNotes.length === 0 && this.trendingPosts.length === 0;
+    return true;
+  }
+
+  private loadTabFeed(tab: FeedTab): void {
+    if (tab === 'for-you') {
+      if (this.isTabEmpty('for-you')) this.loadForYouFeed();
+      else this.updateActiveFeedItems();
+    } else if (tab === 'following') {
+      if (this.isTabEmpty('following')) this.loadFollowingFeed();
+      else this.updateActiveFeedItems();
+    } else if (tab === 'community') {
+      if (this.isTabEmpty('community')) this.loadCommunityFeed();
+      else this.updateActiveFeedItems();
+    } else if (tab === 'trending') {
+      if (this.isTabEmpty('trending')) this.loadTrendingFeed();
+      else this.updateActiveFeedItems();
+    }
   }
 
   selectTab(tab: string): void {
     if (this.activeTab === tab) return;
     this.activeTab = tab as FeedTab;
     
-    // Update URL without reloading
+    // Update URL without page reload
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { tab: tab },
       queryParamsHandling: 'merge'
     });
-
-    if (tab === 'trending' && this.trendingNotes.length === 0) this.loadTrendingFeed();
-    if (tab === 'for-you' && this.forYouNotes.length === 0) this.loadForYouFeed();
-    if (tab === 'posts' && this.myPosts.length === 0) this.loadMyPosts();
   }
 
-  loadMyPosts(): void {
-    this.myPostsLoading = true;
-    
-    // Önce profil bilgilerini çekip gerçek Profile ID'yi alıyoruz
-    this.profileService.getMyProfile().subscribe({
-      next: (res) => {
-        const profileId = res.data.id;
-        if (!profileId) {
-          this.myPostsLoading = false;
-          return;
-        }
-        
-        this.postService.getUserPosts(profileId).subscribe({
-          next: (posts) => {
-            this.myPosts = posts;
-            this.myPostsLoading = false;
-          },
-          error: () => { this.myPostsLoading = false; }
-        });
-      },
-      error: () => { this.myPostsLoading = false; }
-    });
+  trackByItem(index: number, item: { kind: 'note' | 'post'; data: FeedNoteItem | FeedPostItem }): string {
+    return item.kind + '_' + item.data.id;
   }
 
   getPostAuthorAvatar(post: PostDto | FeedPostItem): string {
@@ -243,6 +236,7 @@ export class FeedComponent implements OnInit, OnDestroy {
         this.followingHasMore = res.hasMore;
         this.followingLoading = false;
         this.followingLoadingMore = false;
+        this.updateActiveFeedItems();
       },
       error: () => {
         this.followingLoading = false;
@@ -270,6 +264,7 @@ export class FeedComponent implements OnInit, OnDestroy {
         this.trendingHasMore = res.hasMore;
         this.trendingLoading = false;
         this.trendingLoadingMore = false;
+        this.updateActiveFeedItems();
       },
       error: () => {
         this.trendingLoading = false;
@@ -297,10 +292,39 @@ export class FeedComponent implements OnInit, OnDestroy {
         this.forYouHasMore = res.hasMore;
         this.forYouLoading = false;
         this.forYouLoadingMore = false;
+        this.updateActiveFeedItems();
       },
       error: () => {
         this.forYouLoading = false;
         this.forYouLoadingMore = false;
+      }
+    });
+  }
+
+  loadCommunityFeed(loadMore = false): void {
+    if (loadMore) {
+      if (this.communityLoadingMore || !this.communityHasMore) return;
+      this.communityPage++;
+      this.communityLoadingMore = true;
+    } else {
+      this.communityPage = 1;
+      this.communityNotes = [];
+      this.communityPosts = [];
+      this.communityLoading = true;
+    }
+
+    this.feedService.getCommunityFeed(this.communityPage).subscribe({
+      next: (res) => {
+        this.communityNotes = loadMore ? [...this.communityNotes, ...res.items] : res.items;
+        this.communityPosts = loadMore ? [...this.communityPosts, ...(res.posts ?? [])] : (res.posts ?? []);
+        this.communityHasMore = res.hasMore;
+        this.communityLoading = false;
+        this.communityLoadingMore = false;
+        this.updateActiveFeedItems();
+      },
+      error: () => {
+        this.communityLoading = false;
+        this.communityLoadingMore = false;
       }
     });
   }
@@ -356,48 +380,59 @@ export class FeedComponent implements OnInit, OnDestroy {
   }
 
   get activeNotes(): FeedNoteItem[] {
+    if (this.activeTab === 'for-you') return this.forYouNotes;
     if (this.activeTab === 'following') return this.followingNotes;
+    if (this.activeTab === 'community') return this.communityNotes;
     if (this.activeTab === 'trending') return this.trendingNotes;
-    return this.forYouNotes;
+    return [];
   }
 
   get activePosts(): FeedPostItem[] {
+    if (this.activeTab === 'for-you') return this.forYouPosts;
     if (this.activeTab === 'following') return this.followingPosts;
+    if (this.activeTab === 'community') return this.communityPosts;
     if (this.activeTab === 'trending') return this.trendingPosts;
-    return this.forYouPosts;
+    return [];
   }
 
-  /** Notes and posts merged, sorted by createdAt DESC. Each item has a `kind` discriminator. */
-  get activeFeedItems(): Array<{ kind: 'note'; data: FeedNoteItem } | { kind: 'post'; data: FeedPostItem }> {
+  /** Updates activeFeedItems by merging notes and posts sorted by createdAt DESC. */
+  updateActiveFeedItems(): void {
     const notes = this.activeNotes.map(n => ({ kind: 'note' as const, data: n, ts: new Date(n.createdAt).getTime() }));
     const posts = this.activePosts.map(p => ({ kind: 'post' as const, data: p, ts: new Date(p.createdAt).getTime() }));
-    return [...notes, ...posts]
+    this.activeFeedItems = [...notes, ...posts]
       .sort((a, b) => b.ts - a.ts)
       .map(({ kind, data }) => ({ kind, data } as { kind: 'note'; data: FeedNoteItem } | { kind: 'post'; data: FeedPostItem }));
   }
 
   get isLoading(): boolean {
+    if (this.activeTab === 'for-you') return this.forYouLoading;
     if (this.activeTab === 'following') return this.followingLoading;
+    if (this.activeTab === 'community') return this.communityLoading;
     if (this.activeTab === 'trending') return this.trendingLoading;
-    return this.forYouLoading;
+    return false;
   }
 
   get isLoadingMore(): boolean {
+    if (this.activeTab === 'for-you') return this.forYouLoadingMore;
     if (this.activeTab === 'following') return this.followingLoadingMore;
+    if (this.activeTab === 'community') return this.communityLoadingMore;
     if (this.activeTab === 'trending') return this.trendingLoadingMore;
-    return this.forYouLoadingMore;
+    return false;
   }
 
   get hasMore(): boolean {
+    if (this.activeTab === 'for-you') return this.forYouHasMore;
     if (this.activeTab === 'following') return this.followingHasMore;
+    if (this.activeTab === 'community') return this.communityHasMore;
     if (this.activeTab === 'trending') return this.trendingHasMore;
-    return this.forYouHasMore;
+    return false;
   }
 
   loadMore(): void {
-    if (this.activeTab === 'following') this.loadFollowingFeed(true);
+    if (this.activeTab === 'for-you') this.loadForYouFeed(true);
+    else if (this.activeTab === 'following') this.loadFollowingFeed(true);
+    else if (this.activeTab === 'community') this.loadCommunityFeed(true);
     else if (this.activeTab === 'trending') this.loadTrendingFeed(true);
-    else this.loadForYouFeed(true);
   }
 
   openPostCompose(): void {
@@ -453,56 +488,6 @@ export class FeedComponent implements OnInit, OnDestroy {
     if (this.newPollOptions.length > 2) this.newPollOptions.splice(i, 1);
   }
 
-  @HostListener('document:click')
-  onDocumentClick(): void {
-    this.activePostMenu = null;
-  }
-
-  togglePostMenu(event: Event, postId: string): void {
-    event.stopPropagation();
-    this.activePostMenu = this.activePostMenu === postId ? null : postId;
-  }
-
-  openEditPost(event: Event, post: PostDto): void {
-    event.stopPropagation();
-    this.activePostMenu = null;
-    this.editingPost = post;
-    this.editTitle = post.title;
-    this.editContent = post.content || '';
-    this.editError = '';
-  }
-
-  closeEditPost(): void {
-    this.editingPost = null;
-  }
-
-  saveEditPost(): void {
-    if (!this.editingPost || !this.editTitle.trim() || this.isSavingEdit) return;
-    this.isSavingEdit = true;
-    this.editError = '';
-    this.postService.update(this.editingPost.id, { title: this.editTitle.trim(), content: this.editContent.trim() || undefined }).subscribe({
-      next: (updated) => {
-        const idx = this.myPosts.findIndex(p => p.id === updated.id);
-        if (idx !== -1) { this.myPosts[idx] = { ...this.myPosts[idx], ...updated }; }
-        this.isSavingEdit = false;
-        this.editingPost = null;
-      },
-      error: (err) => {
-        this.isSavingEdit = false;
-        this.editError = err?.error?.message || 'Failed to save changes.';
-      }
-    });
-  }
-
-  deletePost(event: Event, post: PostDto): void {
-    event.stopPropagation();
-    this.activePostMenu = null;
-    if (!confirm('Delete this post?')) return;
-    this.postService.delete(post.id).subscribe({
-      next: () => { this.myPosts = this.myPosts.filter(p => p.id !== post.id); }
-    });
-  }
-
   getCurrentUserId(): string | null {
     return this.authService.getUserId();
   }
@@ -552,10 +537,7 @@ export class FeedComponent implements OnInit, OnDestroy {
         this.linkedNoteId = null;
 
         this.toastService.success('Post shared successfully!');
-
-        // Add to view immediately
-        this.myPosts = [createdPost, ...this.myPosts];
-        this.activeTab = 'posts';
+        this.loadTabFeed(this.activeTab);
       },
       error: (err) => {
         this.isCreatingPost = false;

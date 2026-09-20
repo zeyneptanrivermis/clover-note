@@ -1,324 +1,516 @@
-<div class="flex-1 flex flex-col" style="background-color: var(--surface-canvas); color: var(--text-primary); min-height: calc(100vh - 61px);">
+<div class="min-h-screen pb-20 bg-slate-50/50 dark:bg-[#000000] text-slate-900 dark:text-neutral-100 transition-colors">
 
-  <!-- TOP BAR -->
-  <div class="sticky top-0 z-10 comm-topbar backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[56px] flex items-center justify-between gap-4">
-      <div class="flex-1 max-w-md relative">
-        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style="color: var(--text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-        </svg>
-        <input [(ngModel)]="searchQuery" type="text" placeholder="Search communities..."
-          class="w-full pl-10 pr-4 py-2 text-sm comm-search-input" />
+  <!-- ─── Desktop Left Vertical Dock (Single Capsule Div matching Navbar & Feed) ─── -->
+  <aside class="hidden md:flex page-vertical-dock" aria-label="Community Navigation">
+    <div class="glass-nav-pill-vertical">
+      <!-- Discover Tab -->
+      <button (click)="selectTab('discover')"
+        type="button"
+        class="glass-dock-item"
+        [class.active]="activeTab === 'discover'"
+        [attr.aria-label]="'COMMUNITIES_PAGE.TABS.DISCOVER' | transloco">
+        <span class="dock-icon-box">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" stroke-width="2"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="dock-label">{{ 'COMMUNITIES_PAGE.TABS.DISCOVER' | transloco }}</span>
+      </button>
+
+      <!-- My Communities Tab -->
+      <button (click)="selectTab('my-communities')"
+        type="button"
+        class="glass-dock-item"
+        [class.active]="activeTab === 'my-communities'"
+        [attr.aria-label]="'COMMUNITIES_PAGE.TABS.MY_COMMUNITIES' | transloco">
+        <span class="dock-icon-box">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </span>
+        <span class="dock-label">
+          <span>{{ 'COMMUNITIES_PAGE.TABS.MY_COMMUNITIES' | transloco }}</span>
+          <span *ngIf="allJoinedCount > 0" class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
+            {{ allJoinedCount }}
+          </span>
+        </span>
+      </button>
+
+      <!-- Search in Vertical Capsule -->
+      <div class="glass-dock-item dock-search-item"
+        [class.is-active]="searchFocused || !!searchQuery"
+        (click)="focusSearch(commSearchInput)">
+        <span class="dock-icon-box">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </span>
+        <div class="dock-search-box">
+          <input #commSearchInput
+            type="text"
+            [(ngModel)]="searchQuery"
+            (focus)="searchFocused = true"
+            (blur)="searchFocused = false"
+            [placeholder]="'COMMUNITIES_PAGE.SEARCH_PLACEHOLDER' | transloco"
+            class="dock-search-input" />
+          <button *ngIf="searchQuery"
+            type="button"
+            class="dock-search-clear"
+            (click)="clearSearch($event)"
+            title="Temizle">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle separator -->
+      <div class="dock-divider"></div>
+
+      <!-- New Community (+) Button inside the same capsule div -->
+      <button (click)="openCreateModal()"
+        type="button"
+        class="glass-dock-item dock-create-item"
+        [title]="'COMMUNITIES_PAGE.NEW_COMMUNITY' | transloco"
+        [attr.aria-label]="'COMMUNITIES_PAGE.NEW_COMMUNITY' | transloco">
+        <span class="dock-icon-box">
+          <svg class="w-4 h-4 flex-shrink-0 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+          </svg>
+        </span>
+        <span class="dock-label text-white">{{ 'COMMUNITIES_PAGE.NEW_COMMUNITY' | transloco }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ─── Mobile Top Bar (Only visible on screens < md) ─── -->
+  <div class="md:hidden sticky top-0 z-20 w-full py-2.5 bg-transparent pointer-events-none">
+    <div class="px-4 flex items-center justify-between gap-2">
+      <div class="pointer-events-auto flex items-center glass-nav-pill overflow-x-auto max-w-full custom-scrollbar">
+        <button (click)="selectTab('discover')"
+          class="glass-nav-item"
+          [class.active]="activeTab === 'discover'">
+          <svg class="w-4 h-4 mr-1.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" stroke-width="2"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <span>{{ 'COMMUNITIES_PAGE.TABS.DISCOVER' | transloco }}</span>
+        </button>
+        <button (click)="selectTab('my-communities')"
+          class="glass-nav-item"
+          [class.active]="activeTab === 'my-communities'">
+          <svg class="w-4 h-4 mr-1.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span>{{ 'COMMUNITIES_PAGE.TABS.MY_COMMUNITIES' | transloco }}</span>
+          <span *ngIf="allJoinedCount > 0" class="ml-1 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-green-500/15 text-green-600 dark:text-green-400">
+            {{ allJoinedCount }}
+          </span>
+        </button>
       </div>
 
       <button (click)="openCreateModal()"
-        class="flex items-center gap-1.5 px-4 py-2 text-white text-sm font-bold rounded-xl shadow-sm transition-all active:scale-95 flex-shrink-0"
-        style="background-color: var(--brand);">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        [title]="'COMMUNITIES_PAGE.NEW_COMMUNITY' | transloco"
+        class="pointer-events-auto action-create-btn"
+        [attr.aria-label]="'COMMUNITIES_PAGE.NEW_COMMUNITY' | transloco">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
         </svg>
-        New Community
       </button>
     </div>
   </div>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full space-y-8 flex-1">
+  <!-- MAIN BODY -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 md:pl-24 lg:pl-28 xl:pl-8 space-y-4 pt-2 md:pt-4">
 
-    <!-- PENDING INVITATIONS -->
-    <div *ngIf="pendingInvitations.length > 0" class="space-y-3">
-      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pending Invitations</p>
-      <div class="bg-amber-50/60 rounded-2xl border border-amber-100 overflow-hidden shadow-sm">
-        <div class="flex items-center gap-3 px-5 py-3 border-b border-amber-100/70 bg-amber-50">
-          <div class="w-7 h-7 rounded-full bg-amber-400 flex items-center justify-center flex-shrink-0">
-            <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-            </svg>
-          </div>
-          <p class="text-xs font-bold text-amber-700">You have {{ pendingInvitations.length }} pending invitation{{ pendingInvitations.length !== 1 ? 's' : '' }}</p>
+    <!-- ─── Minimal Section Info ─── -->
+    <div class="mb-3 text-xs text-slate-400 dark:text-neutral-500">
+      <div [ngSwitch]="activeTab">
+        <p *ngSwitchCase="'discover'">
+          <span class="font-medium text-slate-600 dark:text-neutral-300">{{ 'COMMUNITIES_PAGE.TAB_INFO.DISCOVER_TITLE' | transloco }}</span>
+          <span class="mx-1.5 opacity-40">·</span>
+          <span>{{ 'COMMUNITIES_PAGE.TAB_INFO.DISCOVER_DESC' | transloco }}</span>
+        </p>
+        <p *ngSwitchCase="'my-communities'">
+          <span class="font-medium text-slate-600 dark:text-neutral-300">{{ 'COMMUNITIES_PAGE.TAB_INFO.MY_COMMUNITIES_TITLE' | transloco }}</span>
+          <span class="mx-1.5 opacity-40">·</span>
+          <span>{{ 'COMMUNITIES_PAGE.TAB_INFO.MY_COMMUNITIES_DESC' | transloco }}</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- SEARCH & FILTER ROW -->
+    <div class="space-y-3">
+      <!-- Mobile Search Input (Only on < md) -->
+      <div class="md:hidden relative">
+        <svg class="w-4 h-4 text-slate-400 dark:text-neutral-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input [(ngModel)]="searchQuery" type="text"
+          [placeholder]="'COMMUNITIES_PAGE.SEARCH_PLACEHOLDER' | transloco"
+          class="w-full pl-11 pr-10 py-2.5 bg-white dark:bg-[#000000] border border-slate-200/80 dark:border-neutral-800/80 rounded-2xl text-xs sm:text-sm text-slate-900 dark:text-neutral-100 placeholder:text-slate-400 dark:placeholder:text-neutral-500 shadow-xs focus:ring-2 focus:ring-green-500/20 focus:border-green-500 outline-none transition-all" />
+        <button *ngIf="searchQuery" (click)="searchQuery = ''"
+          class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-neutral-300 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Category Filter Pills (Only on Discover Tab) -->
+      <div *ngIf="activeTab === 'discover' && categories.length > 0"
+        class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+        <button (click)="selectedCategory = null"
+          class="flex-shrink-0 px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer"
+          [ngClass]="selectedCategory === null
+            ? 'bg-green-500 text-white shadow-xs font-bold'
+            : 'bg-white dark:bg-[#000000] border border-slate-200/80 dark:border-neutral-800/80 text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'">
+          {{ 'COMMUNITIES_PAGE.ALL_CATEGORIES' | transloco }}
+        </button>
+        <button *ngFor="let cat of categories" (click)="selectedCategory = selectedCategory === cat.id ? null : cat.id"
+          class="flex-shrink-0 px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer"
+          [ngClass]="selectedCategory === cat.id
+            ? 'bg-green-500 text-white shadow-xs font-bold'
+            : 'bg-white dark:bg-[#000000] border border-slate-200/80 dark:border-neutral-800/80 text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'">
+          {{ cat.name }}
+        </button>
+      </div>
+    </div>
+
+    <!-- PENDING INVITATIONS BANNER (If Any) -->
+    <div *ngIf="pendingInvitations.length > 0" class="rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 overflow-hidden shadow-xs">
+      <div class="flex items-center gap-3 px-5 py-3 border-b border-amber-200/60 dark:border-amber-800/40 bg-amber-100/50 dark:bg-amber-950/30">
+        <div class="w-7 h-7 rounded-full bg-amber-500 flex items-center justify-center flex-shrink-0 text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
         </div>
-        <div *ngFor="let inv of pendingInvitations; let last = last"
-          class="flex items-center justify-between px-5 py-4"
-          [class.border-b]="!last" [class.border-amber-100]="!last">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <p class="text-sm font-bold text-slate-800">{{ inv.communityName }}</p>
-              <span *ngIf="inv.invitedRole && roleLabel(inv.invitedRole)"
-                class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-tight rounded-full"
-                [ngClass]="{
-                  'bg-amber-100 text-amber-700': inv.invitedRole === 4,
-                  'bg-rose-100 text-rose-600': inv.invitedRole === 3,
-                  'bg-violet-100 text-violet-600': inv.invitedRole === 2,
-                  'bg-slate-200 text-slate-600': inv.invitedRole === 1
-                }">
-                {{ roleLabel(inv.invitedRole) }}
-              </span>
-            </div>
-            <p class="text-xs text-amber-600/80 mt-0.5">Invited by <span class="font-semibold">{{ inv.invitedByName || 'a member' }}</span></p>
+        <p class="text-xs font-bold text-amber-800 dark:text-amber-300">
+          {{ pendingInvitations.length }} {{ 'COMMUNITIES_PAGE.PENDING_INVITATIONS_TITLE' | transloco }}
+        </p>
+      </div>
+      <div *ngFor="let inv of pendingInvitations; let last = last"
+        class="flex items-center justify-between px-5 py-3.5"
+        [ngClass]="{'border-b border-amber-200/40 dark:border-amber-800/30': !last}">
+        <div class="min-w-0 pr-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-neutral-100">{{ inv.communityName }}</p>
+            <span *ngIf="inv.invitedRole && roleLabel(inv.invitedRole)"
+              class="px-2 py-0.5 text-[9px] font-bold uppercase rounded-full bg-amber-200 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300">
+              {{ roleLabel(inv.invitedRole) }}
+            </span>
           </div>
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <button (click)="acceptInvitation(inv)"
-              class="px-4 py-2 text-xs font-bold bg-green-500 text-white rounded-xl hover:bg-green-600 transition-colors shadow-sm">
-              Accept
-            </button>
-            <button (click)="declineInvitation(inv)"
-              class="px-4 py-2 text-xs font-bold text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">
-              Decline
-            </button>
-          </div>
+          <p class="text-[11px] text-amber-700/80 dark:text-amber-400/80 mt-0.5">
+            {{ 'COMMUNITIES_PAGE.INVITED_BY' | transloco }} <span class="font-semibold">{{ inv.invitedByName || 'a member' }}</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button (click)="acceptInvitation(inv)"
+            class="px-3.5 py-1.5 text-xs font-bold bg-green-500 text-white rounded-xl hover:bg-green-600 transition-colors shadow-xs cursor-pointer">
+            {{ 'COMMUNITIES_PAGE.ACCEPT' | transloco }}
+          </button>
+          <button (click)="declineInvitation(inv)"
+            class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-neutral-300 border border-slate-200 dark:border-neutral-700 rounded-xl hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer">
+            {{ 'COMMUNITIES_PAGE.DECLINE' | transloco }}
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- YOUR COMMUNITIES -->
-    <div *ngIf="joinedCommunities.length > 0" class="space-y-3">
-      <div class="flex items-center justify-between">
-        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Your Communities</p>
-        <span class="text-[10px] text-slate-400">{{ joinedCommunities.length }} joined</span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <div *ngFor="let c of joinedCommunities"
-          (click)="openCommunity(c.id)"
-          class="group comm-card cursor-pointer flex flex-col overflow-hidden">
+    <!-- LOADING STATE -->
+    <div *ngIf="isLoading" class="flex flex-col items-center justify-center py-20">
+      <div class="w-8 h-8 border-3 border-slate-200 dark:border-neutral-800 border-t-green-500 rounded-full animate-spin"></div>
+    </div>
 
-          <!-- Banner -->
-          <div class="h-12 bg-gradient-to-br from-green-600/15 via-emerald-700/5 to-transparent relative overflow-hidden flex-shrink-0 border-b border-white/5">
+    <!-- ===== TAB 1: DISCOVER COMMUNITIES ===== -->
+    <div *ngIf="!isLoading && activeTab === 'discover'" class="space-y-4">
+      
+      <!-- Empty State -->
+      <div *ngIf="discoverCommunities.length === 0"
+        class="flex flex-col items-center text-center py-16 bg-white dark:bg-[#000000] rounded-2xl border border-slate-200/80 dark:border-neutral-800/80 shadow-xs p-8">
+        <div class="w-14 h-14 bg-slate-100 dark:bg-neutral-900 rounded-2xl flex items-center justify-center mb-3 border border-slate-200 dark:border-neutral-800">
+          <svg class="w-7 h-7 text-slate-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-bold text-slate-800 dark:text-neutral-100">{{ 'COMMUNITIES_PAGE.NO_COMMUNITIES_FOUND' | transloco }}</p>
+        <p class="text-xs text-slate-400 dark:text-neutral-500 mt-1 max-w-sm">
+          {{ 'COMMUNITIES_PAGE.NO_COMMUNITIES_DESC' | transloco }}
+        </p>
+        <button (click)="openCreateModal()"
+          class="mt-5 flex items-center gap-1.5 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+          {{ 'COMMUNITIES_PAGE.NEW_COMMUNITY' | transloco }}
+        </button>
+      </div>
+
+      <!-- Discover Cards Grid -->
+      <div *ngIf="discoverCommunities.length > 0"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        
+        <div *ngFor="let c of discoverCommunities"
+          (click)="openCommunity(c.id)"
+          class="group bg-white dark:bg-[#000000] border border-slate-200/80 dark:border-neutral-800/80 rounded-2xl shadow-xs hover:border-green-500/50 hover:shadow-md transition-all cursor-pointer overflow-hidden flex flex-col">
+          
+          <!-- Category Theme Banner -->
+          <div class="h-16 bg-gradient-to-r relative overflow-hidden flex-shrink-0"
+            [ngClass]="getCategoryGradient(c.categoryId ?? c.category)">
             <img *ngIf="c.bannerUrl" [src]="c.bannerUrl" [alt]="c.name" class="w-full h-full object-cover opacity-30 mix-blend-overlay" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent"></div>
           </div>
 
-          <div class="px-4 pb-4 flex-1">
-            <div class="flex items-end justify-between -mt-5 mb-3">
-              <div class="w-11 h-11 rounded-xl overflow-hidden border-2 border-white shadow-sm bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center flex-shrink-0">
+          <div class="px-4 pb-4 flex-1 flex flex-col">
+            <!-- Avatar & Action Button -->
+            <div class="flex items-end justify-between -mt-6 mb-3">
+              <div class="w-12 h-12 rounded-xl overflow-hidden border-2 border-white dark:border-neutral-900 shadow-md bg-gradient-to-br flex items-center justify-center flex-shrink-0"
+                [ngClass]="getCategoryAvatarGradient(c.categoryId ?? c.category)">
                 <img *ngIf="c.avatarUrl" [src]="c.avatarUrl" [alt]="c.name" class="w-full h-full object-cover" />
-                <span *ngIf="!c.avatarUrl" class="text-white text-base font-bold">{{ c.name?.charAt(0) }}</span>
+                <span *ngIf="!c.avatarUrl" class="text-base font-extrabold">{{ c.name?.charAt(0) }}</span>
               </div>
+
+              <!-- Join / View Button -->
+              <button *ngIf="!isPrivate(c)" (click)="joinCommunity($event, c)"
+                class="px-3.5 py-1.5 text-xs font-bold text-white rounded-xl shadow-xs bg-green-500 hover:bg-green-600 transition-all active:scale-95 cursor-pointer">
+                {{ 'COMMUNITIES_PAGE.JOIN' | transloco }}
+              </button>
+              <button *ngIf="isPrivate(c)" (click)="openCommunity(c.id); $event.stopPropagation()"
+                class="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-neutral-300 bg-slate-100 dark:bg-neutral-800 rounded-xl hover:bg-slate-200 dark:hover:bg-neutral-700 transition-all cursor-pointer">
+                {{ 'COMMUNITIES_PAGE.VIEW' | transloco }}
+              </button>
+            </div>
+
+            <!-- Title & Description -->
+            <h3 class="text-sm font-bold text-slate-900 dark:text-neutral-100 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors truncate mb-1">
+              {{ c.name }}
+            </h3>
+            <p *ngIf="c.description" class="text-xs text-slate-500 dark:text-neutral-400 line-clamp-2 leading-relaxed mb-3 flex-1">
+              {{ c.description }}
+            </p>
+            <p *ngIf="!c.description" class="text-xs text-slate-400 dark:text-neutral-600 italic mb-3 flex-1">
+              {{ 'COMMUNITIES_PAGE.NO_COMMUNITIES_DESC' | transloco }}
+            </p>
+
+            <!-- Footer: Members & Category -->
+            <div class="flex items-center gap-2 mt-auto pt-3 border-t border-slate-100 dark:border-neutral-900">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-neutral-400 flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-slate-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                {{ c.memberCount || 0 }} {{ 'COMMUNITIES_PAGE.MEMBERS' | transloco }}
+              </span>
+
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 dark:bg-neutral-900 text-slate-600 dark:text-neutral-300 border border-slate-200/60 dark:border-neutral-800">
+                {{ categoryName(c.categoryId ?? c.category) || 'General' }}
+              </span>
+
+              <span class="ml-auto text-[10px] font-bold uppercase tracking-wide"
+                [ngClass]="isPrivate(c) ? 'text-amber-500' : 'text-blue-500'">
+                {{ (isPrivate(c) ? 'COMMUNITIES_PAGE.PRIVATE' : 'COMMUNITIES_PAGE.PUBLIC') | transloco }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== TAB 2: MY COMMUNITIES ===== -->
+    <div *ngIf="!isLoading && activeTab === 'my-communities'" class="space-y-4">
+      
+      <!-- Empty State for Joined -->
+      <div *ngIf="joinedCommunities.length === 0"
+        class="flex flex-col items-center text-center py-16 bg-white dark:bg-[#000000] rounded-2xl border border-slate-200/80 dark:border-neutral-800/80 shadow-xs p-8">
+        <div class="w-14 h-14 bg-green-50 dark:bg-green-950/40 rounded-2xl flex items-center justify-center mb-3 border border-green-200 dark:border-green-800/30 text-green-600 dark:text-green-400">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </div>
+        <p class="text-sm font-bold text-slate-800 dark:text-neutral-100">{{ 'COMMUNITIES_PAGE.NO_JOINED_TITLE' | transloco }}</p>
+        <p class="text-xs text-slate-400 dark:text-neutral-500 mt-1 max-w-sm">
+          {{ 'COMMUNITIES_PAGE.NO_JOINED_DESC' | transloco }}
+        </p>
+        <button (click)="selectTab('discover')"
+          class="mt-5 flex items-center gap-1.5 px-4 py-2 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          {{ 'COMMUNITIES_PAGE.EXPLORE_COMMUNITIES' | transloco }}
+        </button>
+      </div>
+
+      <!-- Joined Cards Grid -->
+      <div *ngIf="joinedCommunities.length > 0"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        
+        <div *ngFor="let c of joinedCommunities"
+          (click)="openCommunity(c.id)"
+          class="group bg-white dark:bg-[#000000] border border-slate-200/80 dark:border-neutral-800/80 rounded-2xl shadow-xs hover:border-green-500/50 hover:shadow-md transition-all cursor-pointer overflow-hidden flex flex-col">
+          
+          <!-- Category Theme Banner -->
+          <div class="h-16 bg-gradient-to-r relative overflow-hidden flex-shrink-0"
+            [ngClass]="getCategoryGradient(c.categoryId ?? c.category)">
+            <img *ngIf="c.bannerUrl" [src]="c.bannerUrl" [alt]="c.name" class="w-full h-full object-cover opacity-30 mix-blend-overlay" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent"></div>
+          </div>
+
+          <div class="px-4 pb-4 flex-1 flex flex-col">
+            <!-- Avatar & Role Badge -->
+            <div class="flex items-end justify-between -mt-6 mb-3">
+              <div class="w-12 h-12 rounded-xl overflow-hidden border-2 border-white dark:border-neutral-900 shadow-md bg-gradient-to-br flex items-center justify-center flex-shrink-0"
+                [ngClass]="getCategoryAvatarGradient(c.categoryId ?? c.category)">
+                <img *ngIf="c.avatarUrl" [src]="c.avatarUrl" [alt]="c.name" class="w-full h-full object-cover" />
+                <span *ngIf="!c.avatarUrl" class="text-base font-extrabold">{{ c.name?.charAt(0) }}</span>
+              </div>
+
+              <!-- Role Badge -->
               <span *ngIf="c.userRole && roleLabel(c.userRole)"
-                class="px-2 py-0.5 text-[9px] font-bold rounded-full uppercase tracking-tight flex-shrink-0"
+                class="px-2.5 py-1 text-[10px] font-extrabold rounded-lg uppercase tracking-wider flex-shrink-0"
                 [ngClass]="{
-                  'bg-amber-50 text-amber-600': c.userRole === 4,
-                  'bg-rose-50 text-rose-600': c.userRole === 3,
-                  'bg-violet-50 text-violet-600': c.userRole === 2,
-                  'bg-slate-100 text-slate-500': c.userRole === 1
+                  'bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border border-amber-300/60 dark:border-amber-800/40': c.userRole === 4,
+                  'bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-300/60 dark:border-rose-800/40': c.userRole === 3,
+                  'bg-purple-100 dark:bg-purple-950/50 text-purple-700 dark:text-purple-400 border border-purple-300/60 dark:border-purple-800/40': c.userRole === 2,
+                  'bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-neutral-300 border border-slate-200 dark:border-neutral-700': c.userRole === 1
                 }">
                 {{ roleLabel(c.userRole) }}
               </span>
             </div>
 
-            <p class="text-sm font-bold truncate group-hover:text-green-600 transition-colors" style="color: var(--text-primary);">{{ c.name }}</p>
-            <p *ngIf="c.description" class="text-xs line-clamp-1 mt-0.5" style="color: var(--text-secondary);">{{ c.description }}</p>
-            
-            <div class="mt-3 flex items-center gap-2">
-              <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded-full" style="background-color: var(--surface-subtle); color: var(--text-muted); border: 1px solid var(--border-subtle);">
-                {{ categoryName(c.categoryId ?? c.category) || 'General' }}
-              </span>
-              <span class="ml-auto text-[10px] font-bold uppercase" [ngClass]="isPrivate(c) ? 'text-amber-500' : 'text-blue-500'">
-                {{ isPrivate(c) ? 'Private' : 'Public' }}
-              </span>
-            </div>
-          </div>
+            <!-- Title & Description -->
+            <h3 class="text-sm font-bold text-slate-900 dark:text-neutral-100 group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors truncate mb-1">
+              {{ c.name }}
+            </h3>
+            <p *ngIf="c.description" class="text-xs text-slate-500 dark:text-neutral-400 line-clamp-2 leading-relaxed mb-3 flex-1">
+              {{ c.description }}
+            </p>
 
-          <div class="flex items-center justify-between px-4 py-2.5 border-t" style="border-color: var(--border-subtle); background-color: var(--surface-subtle);">
-            <span class="text-[11px] flex items-center gap-1" style="color: var(--text-muted);">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
-              {{ c.memberCount || 0 }} members
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- DISCOVER -->
-    <div class="space-y-3">
-      <div class="flex items-center justify-between">
-        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-          {{ joinedCommunities.length > 0 ? 'Discover More' : 'Discover Communities' }}
-        </p>
-      </div>
-
-      <!-- Category filter pills -->
-      <div *ngIf="categories.length > 0" class="flex flex-wrap gap-2">
-        <button (click)="selectedCategory = null"
-          class="px-3 py-1.5 text-xs font-bold rounded-full border transition-all"
-          [ngClass]="selectedCategory === null ? 'bg-green-500 text-white border-green-500' : 'bg-white text-slate-500 border-slate-200 hover:border-green-300 hover:text-green-600'">
-          All
-        </button>
-        <button *ngFor="let cat of categories" (click)="selectedCategory = selectedCategory === cat.id ? null : cat.id"
-          class="px-3 py-1.5 text-xs font-bold rounded-full border transition-all"
-          [ngClass]="selectedCategory === cat.id ? 'bg-green-500 text-white border-green-500' : 'bg-white text-slate-500 border-slate-200 hover:border-green-300 hover:text-green-600'">
-          {{ cat.name }}
-        </button>
-      </div>
-
-      <!-- Loading -->
-      <div *ngIf="isLoading" class="flex justify-center py-12">
-        <div class="w-6 h-6 border-2 border-slate-200 border-t-green-500 rounded-full animate-spin"></div>
-      </div>
-
-      <!-- Empty -->
-      <div *ngIf="!isLoading && filteredCommunities.length === 0"
-        class="flex flex-col items-center text-center py-16 bg-white rounded-2xl border border-dashed border-slate-200">
-        <div class="w-14 h-14 bg-slate-50 rounded-full flex items-center justify-center mb-4">
-          <svg class="w-7 h-7 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-        </div>
-        <p class="text-sm font-bold text-slate-700">No communities found</p>
-        <p class="text-xs text-slate-400 mt-1 max-w-[240px]">
-          {{ searchQuery ? 'Try a different search term.' : 'Be the first to create a community!' }}
-        </p>
-        <button *ngIf="!searchQuery" (click)="openCreateModal()"
-          class="mt-6 flex items-center gap-1.5 px-5 py-2 bg-green-500 hover:bg-green-600 text-white text-sm font-bold rounded-xl shadow-sm shadow-green-500/20 transition-all active:scale-95">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-          </svg>
-          Create Community
-        </button>
-      </div>
-
-      <!-- Cards grid -->
-      <div *ngIf="!isLoading && discoverCommunities.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <div *ngFor="let c of discoverCommunities"
-          (click)="openCommunity(c.id)"
-          class="group comm-card cursor-pointer overflow-hidden flex flex-col">
-
-          <!-- Banner -->
-          <div class="h-14 bg-gradient-to-br from-green-600/20 via-emerald-700/10 to-transparent relative overflow-hidden flex-shrink-0 border-b border-white/5">
-            <img *ngIf="c.bannerUrl" [src]="c.bannerUrl" [alt]="c.name" class="w-full h-full object-cover opacity-40 mix-blend-overlay" />
-            <div class="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent dark:from-black/20"></div>
-          </div>
-
-          <div class="px-4 pb-4 flex-1 flex flex-col">
-            <div class="flex items-end justify-between -mt-5 mb-3">
-              <div class="w-11 h-11 rounded-xl overflow-hidden border-2 border-white shadow-sm bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center flex-shrink-0">
-                <img *ngIf="c.avatarUrl" [src]="c.avatarUrl" [alt]="c.name" class="w-full h-full object-cover" />
-                <span *ngIf="!c.avatarUrl" class="text-white text-base font-bold">{{ c.name?.charAt(0) }}</span>
-              </div>
-              <button *ngIf="!isPrivate(c)" (click)="joinCommunity($event, c)"
-                class="px-3 py-1.5 text-xs font-bold text-white rounded-xl shadow-sm transition-all active:scale-95"
-                style="background-color: var(--brand);">
-                Join
-              </button>
-              <button *ngIf="isPrivate(c)" (click)="openCommunity(c.id); $event.stopPropagation()"
-                class="px-3 py-1.5 text-xs font-bold rounded-xl transition-all"
-                style="border: 1px solid var(--border-default); color: var(--text-secondary); background-color: var(--surface-card);">
-                View
-              </button>
-            </div>
-
-            <p class="text-sm font-bold mb-0.5 group-hover:text-green-600 transition-colors" style="color: var(--text-primary);">{{ c.name }}</p>
-            <p *ngIf="c.description" class="text-xs line-clamp-2 leading-relaxed mb-3 flex-1" style="color: var(--text-secondary);">{{ c.description }}</p>
-
-            <div class="flex items-center gap-2 mt-auto pt-3 border-t" style="border-color: var(--border-subtle);">
-              <span class="text-[10px] flex items-center gap-1" style="color: var(--text-muted);">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Footer: Members & Category -->
+            <div class="flex items-center gap-2 mt-auto pt-3 border-t border-slate-100 dark:border-neutral-900">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-neutral-400 flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-slate-400 dark:text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
-                {{ c.memberCount || 0 }}
+                {{ c.memberCount || 0 }} {{ 'COMMUNITIES_PAGE.MEMBERS' | transloco }}
               </span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--surface-subtle); color: var(--text-muted); border: 1px solid var(--border-subtle);">{{ categoryName(c.categoryId ?? c.category) || 'General' }}</span>
-              <span class="ml-auto text-[10px] font-bold uppercase" [ngClass]="isPrivate(c) ? 'text-amber-500' : 'text-blue-500'">
-                {{ isPrivate(c) ? 'Private' : 'Public' }}
+
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 dark:bg-neutral-900 text-slate-600 dark:text-neutral-300 border border-slate-200/60 dark:border-neutral-800">
+                {{ categoryName(c.categoryId ?? c.category) || 'General' }}
+              </span>
+
+              <span class="ml-auto text-[10px] font-bold text-green-600 dark:text-green-400 flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                {{ 'COMMUNITIES_PAGE.ENTER' | transloco }} →
               </span>
             </div>
           </div>
         </div>
+
       </div>
     </div>
 
   </div>
+
 </div>
 
 <!-- CREATE COMMUNITY MODAL -->
 <div *ngIf="showCreateModal"
-  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-  <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-md overflow-hidden">
-    <div class="flex items-center justify-between px-8 py-6 border-b border-slate-100 bg-slate-50/50">
-      <h2 class="text-xl font-bold flex items-center gap-2.5 text-slate-800">
-        <div class="w-8 h-8 bg-green-500 rounded-xl flex items-center justify-center text-white">
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+  <div class="bg-white dark:bg-neutral-900 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-neutral-100">
+    
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-neutral-800 bg-slate-50/50 dark:bg-neutral-900/50">
+      <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2.5">
+        <div class="w-8 h-8 bg-green-500 rounded-xl flex items-center justify-center text-white shadow-xs">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
           </svg>
         </div>
-        New Community
+        {{ 'COMMUNITIES_PAGE.CREATE_MODAL_TITLE' | transloco }}
       </h2>
-      <button (click)="closeCreateModal()" class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
+      <button (click)="closeCreateModal()" class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-neutral-200 hover:bg-slate-100 dark:hover:bg-neutral-800 transition-all cursor-pointer">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
         </svg>
       </button>
     </div>
 
-    <div class="p-8 space-y-5">
+    <!-- Modal Form Body -->
+    <div class="p-6 space-y-4">
+      <!-- Name -->
       <div>
-        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Community Name</label>
-        <input type="text" [(ngModel)]="newCommunity.name" placeholder="e.g. Physics Study Group"
-          class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all placeholder:text-slate-300 font-medium outline-none" />
+        <label class="block text-[10px] font-bold text-slate-400 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+          {{ 'COMMUNITIES_PAGE.NAME_LABEL' | transloco }}
+        </label>
+        <input type="text" [(ngModel)]="newCommunity.name"
+          [placeholder]="'COMMUNITIES_PAGE.NAME_PLACEHOLDER' | transloco"
+          class="w-full px-4 py-3 bg-slate-50 dark:bg-neutral-800/80 border border-slate-200 dark:border-neutral-700 rounded-xl text-xs sm:text-sm font-medium focus:ring-2 focus:ring-green-500/20 focus:border-green-500 outline-none text-slate-900 dark:text-neutral-100 placeholder:text-slate-400 dark:placeholder:text-neutral-500 transition-all" />
       </div>
 
+      <!-- Description -->
       <div>
-        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Description <span class="normal-case font-normal text-slate-300">(optional)</span></label>
-        <textarea [(ngModel)]="newCommunity.description" placeholder="What is this community about?" rows="3"
-          class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all resize-none placeholder:text-slate-300 font-medium outline-none"></textarea>
+        <label class="block text-[10px] font-bold text-slate-400 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+          {{ 'COMMUNITIES_PAGE.DESC_LABEL' | transloco }}
+        </label>
+        <textarea [(ngModel)]="newCommunity.description"
+          [placeholder]="'COMMUNITIES_PAGE.DESC_PLACEHOLDER' | transloco" rows="3"
+          class="w-full px-4 py-3 bg-slate-50 dark:bg-neutral-800/80 border border-slate-200 dark:border-neutral-700 rounded-xl text-xs sm:text-sm font-medium focus:ring-2 focus:ring-green-500/20 focus:border-green-500 outline-none resize-none text-slate-900 dark:text-neutral-100 placeholder:text-slate-400 dark:placeholder:text-neutral-500 transition-all"></textarea>
       </div>
 
+      <!-- Category Select -->
       <div>
-        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Category</label>
+        <label class="block text-[10px] font-bold text-slate-400 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+          {{ 'COMMUNITIES_PAGE.CATEGORY_LABEL' | transloco }}
+        </label>
         <select [(ngModel)]="newCommunity.category"
-          class="w-full px-5 py-3.5 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-green-500/20 focus:bg-white transition-all font-medium appearance-none bg-no-repeat bg-[right_1.25rem_center] bg-[length:1rem] outline-none"
-          style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 fill=%22none%22 stroke=%22%2394a3b8%22 stroke-width=%222%22 viewBox=%220 0 24 24%22><path d=%22M19 9l-7 7-7-7%22/></svg>');">
-          <option [ngValue]="null" disabled>Choose a category</option>
+          class="w-full px-4 py-3 bg-slate-50 dark:bg-neutral-800/80 border border-slate-200 dark:border-neutral-700 rounded-xl text-xs sm:text-sm font-medium focus:ring-2 focus:ring-green-500/20 focus:border-green-500 outline-none text-slate-900 dark:text-neutral-100 transition-all">
+          <option [ngValue]="null" disabled>{{ 'COMMUNITIES_PAGE.CATEGORY_SELECT' | transloco }}</option>
           <option *ngFor="let cat of categories" [ngValue]="cat.id">{{ cat.name }}</option>
         </select>
       </div>
 
+      <!-- Privacy Radio -->
       <div>
-        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Privacy</label>
+        <label class="block text-[10px] font-bold text-slate-400 dark:text-neutral-400 uppercase tracking-widest mb-1.5">
+          {{ 'COMMUNITIES_PAGE.VISIBILITY_LABEL' | transloco }}
+        </label>
         <div class="grid grid-cols-2 gap-3">
-          <button (click)="newCommunity.visibility = 1"
-            [class.ring-2]="newCommunity.visibility === 1"
-            [class.ring-green-500]="newCommunity.visibility === 1"
-            [class.bg-green-50]="newCommunity.visibility === 1"
-            class="p-4 rounded-2xl bg-slate-50 text-left border-2 border-transparent hover:border-slate-100 transition-all">
+          <button type="button" (click)="newCommunity.visibility = 1"
+            [ngClass]="newCommunity.visibility === 1 ? 'ring-2 ring-green-500 bg-green-50 dark:bg-green-950/30' : ''"
+            class="p-3 rounded-xl bg-slate-50 dark:bg-neutral-800/80 text-left border border-slate-200 dark:border-neutral-700 transition-all cursor-pointer">
             <div class="flex items-center gap-2 mb-1">
               <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
-              <p class="text-xs font-bold text-slate-700">Public</p>
+              <p class="text-xs font-bold text-slate-800 dark:text-neutral-200">{{ 'COMMUNITIES_PAGE.PUBLIC' | transloco }}</p>
             </div>
-            <p class="text-[10px] text-slate-400 leading-tight">Anyone can join and view</p>
+            <p class="text-[10px] text-slate-400 dark:text-neutral-400 leading-tight">{{ 'COMMUNITIES_PAGE.VISIBILITY_PUBLIC' | transloco }}</p>
           </button>
-          <button (click)="newCommunity.visibility = 2"
-            [class.ring-2]="newCommunity.visibility === 2"
-            [class.ring-green-500]="newCommunity.visibility === 2"
-            [class.bg-green-50]="newCommunity.visibility === 2"
-            class="p-4 rounded-2xl bg-slate-50 text-left border-2 border-transparent hover:border-slate-100 transition-all">
+
+          <button type="button" (click)="newCommunity.visibility = 2"
+            [ngClass]="newCommunity.visibility === 2 ? 'ring-2 ring-green-500 bg-green-50 dark:bg-green-950/30' : ''"
+            class="p-3 rounded-xl bg-slate-50 dark:bg-neutral-800/80 text-left border border-slate-200 dark:border-neutral-700 transition-all cursor-pointer">
             <div class="flex items-center gap-2 mb-1">
               <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
               </svg>
-              <p class="text-xs font-bold text-slate-700">Private</p>
+              <p class="text-xs font-bold text-slate-800 dark:text-neutral-200">{{ 'COMMUNITIES_PAGE.PRIVATE' | transloco }}</p>
             </div>
-            <p class="text-[10px] text-slate-400 leading-tight">Invitation only access</p>
+            <p class="text-[10px] text-slate-400 dark:text-neutral-400 leading-tight">{{ 'COMMUNITIES_PAGE.VISIBILITY_PRIVATE' | transloco }}</p>
           </button>
         </div>
       </div>
 
-      <div *ngIf="createError" class="p-4 bg-rose-50 border border-rose-100 rounded-2xl text-xs font-bold text-rose-500">
+      <div *ngIf="createError" class="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400">
         {{ createError }}
       </div>
     </div>
 
-    <div class="px-8 py-5 bg-slate-50/50 border-t border-slate-100 flex items-center gap-3">
+    <!-- Modal Footer -->
+    <div class="px-6 py-4 bg-slate-50 dark:bg-neutral-900/80 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-end gap-2.5">
       <button (click)="closeCreateModal()"
-        class="px-4 py-2 border border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition-all">
-        Cancel
+        class="px-4 py-2 border border-slate-200 dark:border-neutral-700 text-slate-700 dark:text-neutral-300 text-xs font-bold rounded-xl hover:bg-slate-100 dark:hover:bg-neutral-800 transition-all cursor-pointer">
+        {{ 'COMMUNITIES_PAGE.CANCEL' | transloco }}
       </button>
       <button (click)="submitCreate()" [disabled]="isCreating || !newCommunity.name.trim()"
-        class="flex-1 py-2.5 bg-green-500 text-white text-sm font-bold rounded-xl hover:bg-green-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm shadow-green-500/20">
-        <span *ngIf="isCreating" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-        Create Community
+        class="px-5 py-2 bg-green-500 text-white text-xs font-bold rounded-xl hover:bg-green-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-xs cursor-pointer">
+        <span *ngIf="isCreating" class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+        {{ 'COMMUNITIES_PAGE.CREATE_BTN' | transloco }}
       </button>
     </div>
+
   </div>
 </div>

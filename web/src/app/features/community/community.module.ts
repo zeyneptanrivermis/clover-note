@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { CommunityRoutingModule } from './community-routing.module';
 import { CommunityComponent } from './community.component';
 import { CommunityDetailComponent } from './community-detail/community-detail.component';
+import { SharedModule } from '../../shared/shared.module';
 
 @NgModule({
   declarations: [
@@ -14,7 +15,8 @@ import { CommunityDetailComponent } from './community-detail/community-detail.co
   imports: [
     CommonModule,
     FormsModule,
-    CommunityRoutingModule
+    CommunityRoutingModule,
+    SharedModule
   ]
 })
 export class CommunityModule { }

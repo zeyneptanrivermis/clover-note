@@ -6,6 +6,7 @@ import 'package:mobile/core/theme/app_colors.dart';
 import 'package:mobile/features/auth/presentation/views/login/login_view.dart';
 import 'package:mobile/features/auth/presentation/views/register/register_view.dart';
 import 'package:mobile/shared/ui/domain/note/filter_chip_list.dart';
+import 'package:mobile/shared/ui/widgets/clover_logo.dart';
 import '../providers/auth_provider.dart';
 
 class AuthPage extends ConsumerStatefulWidget {
@@ -49,15 +50,13 @@ class _AuthPageState extends ConsumerState<AuthPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Header Brand Text
-                  Text(
-                    'CloverNote',
-                    style: GoogleFonts.outfit(
-                      fontSize: 40,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.brandPrimary,
-                      letterSpacing: -1.5,
-                    ),
+                  // Header Brand with Logo
+                  const CloverBrand(
+                    logoSize: 52,
+                    fontSize: 36,
+                    spacing: 12,
+                    isVertical: true,
+                    noteColor: AppColors.pureBlack,
                   ),
 
                   const SizedBox(height: 24),

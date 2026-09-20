@@ -1,5 +1,7 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/network/interceptors/error_interceptor.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/constants/storage_keys.dart';
 import '../../domain/entities/user_entity.dart';
@@ -16,6 +18,22 @@ class AuthRepositoryImpl implements AuthRepository {
     required this.storageService,
   });
 
+  String _extractErrorMessage(dynamic e, [String defaultMessage = 'Bir hata oluştu.']) {
+    if (e is DioException) {
+      if (e.error is ApiException) {
+        return (e.error as ApiException).message;
+      }
+      final data = e.response?.data;
+      if (data is Map<String, dynamic>) {
+        if (data['message'] != null) return data['message'].toString();
+        if (data['Message'] != null) return data['Message'].toString();
+      }
+      if (data is String && data.isNotEmpty) return data;
+      return e.message ?? defaultMessage;
+    }
+    return e.toString();
+  }
+
   @override
   Future<Either<Failure, UserEntity>> login(String email, String password) async {
     try {
@@ -23,7 +41,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await _saveTokens(authModel);
       return Right(authModel.toEntity());
     } catch (e) {
-      return Left(AuthFailure(e.toString()));
+      return Left(AuthFailure(_extractErrorMessage(e, 'Giriş yapılamadı.')));
     }
   }
 
@@ -40,7 +58,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await _saveTokens(authModel);
       return Right(authModel.toEntity());
     } catch (e) {
-      return Left(AuthFailure(e.toString()));
+      return Left(AuthFailure(_extractErrorMessage(e, 'Kayıt işlemi başarısız.')));
     }
   }
 
@@ -75,7 +93,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await remoteDataSource.confirmEmail(userId, code);
       return const Right(null);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(_extractErrorMessage(e, 'E-posta doğrulanamadı.')));
     }
   }
 
@@ -85,7 +103,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final token = await remoteDataSource.forgotPassword(email);
       return Right(token);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(_extractErrorMessage(e, 'İşlem başarısız.')));
     }
   }
 
@@ -95,7 +113,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final result = await remoteDataSource.resetPassword(email, password, token);
       return Right(result);
     } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      return Left(ServerFailure(_extractErrorMessage(e, 'Şifre sıfırlanamadı.')));
     }
   }
 

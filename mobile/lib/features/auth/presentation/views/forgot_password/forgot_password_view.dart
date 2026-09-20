@@ -7,6 +7,7 @@ import 'package:mobile/shared/ui/base/app_text_field.dart';
 import 'package:mobile/shared/ui/base/app_button.dart';
 import 'new_password_view.dart';
 import 'package:mobile/shared/ui/widgets/clover_alert.dart';
+import 'package:mobile/shared/ui/widgets/clover_logo.dart';
 
 class ForgotPasswordView extends ConsumerStatefulWidget {
   final TextEditingController? controller;
@@ -95,15 +96,13 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Header Brand Text
-                      Text(
-                        'CloverNote',
-                        style: GoogleFonts.outfit(
-                          fontSize: 40,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.brandPrimary,
-                          letterSpacing: -1.5,
-                        ),
+                      // Header Brand with Logo
+                      const CloverBrand(
+                        logoSize: 52,
+                        fontSize: 36,
+                        spacing: 12,
+                        isVertical: true,
+                        noteColor: AppColors.pureBlack,
                       ),
 
                       const SizedBox(height: 48),
