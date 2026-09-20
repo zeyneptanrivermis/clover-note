@@ -1,56 +1,81 @@
-using AutoFixture;
-using CleanArchitecture.Core.Entities;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using CleanArchitecture.Core.Entities.Notes;
 using CleanArchitecture.Core.Interfaces;
 using CleanArchitecture.Infrastructure.Contexts;
-using CleanArchitecture.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Moq;
+using Xunit;
 
 namespace CleanArchitecture.Infrastructure.Tests
 {
-    public class ProductRepositoryTest
+    public class DbContextTests
     {
-        private readonly Fixture _fixture;
         private readonly Mock<IDateTimeService> _dateTimeService;
         private readonly Mock<IAuthenticatedUserService> _authenticatedUserService;
-        private readonly Product existingProduct;
-        private readonly ApplicationDbContext context;
 
-
-        public ProductRepositoryTest() {
-
-            this._fixture = new Fixture();
-            this.existingProduct = _fixture.Create<Product>();
+        public DbContextTests()
+        {
             _dateTimeService = new Mock<IDateTimeService>();
-            _authenticatedUserService = new Mock<IAuthenticatedUserService>();  
-
-            var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>()
-                .UseInMemoryDatabase(_fixture.Create<string>());
-
-            context = new ApplicationDbContext(optionsBuilder.Options, _dateTimeService.Object, _authenticatedUserService.Object);
-
-            context.Products.Add(existingProduct);
-            context.SaveChanges();
+            _dateTimeService.Setup(d => d.NowUtc).Returns(DateTime.UtcNow);
+            _authenticatedUserService = new Mock<IAuthenticatedUserService>();
+            _authenticatedUserService.Setup(u => u.UserId).Returns("test-user-id");
         }
 
-
-        [Fact]
-        public void When_IsUniqueBarcodeAsyncCalledWithExistingBarcode_ShouldReturnFalse()
+        private ApplicationDbContext CreateContext()
         {
-            var repository = new ProductRepositoryAsync(context);
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
 
-            var result = repository.IsUniqueBarcodeAsync(existingProduct.Barcode).Result;
-            Assert.False(result);
+            return new ApplicationDbContext(options, _dateTimeService.Object, _authenticatedUserService.Object);
         }
 
+        [Fact]
+        public async Task SaveChangesAsync_AutomaticallySetsAuditFields()
+        {
+            using var context = CreateContext();
+
+            var note = new Note
+            {
+                Title = "Physics Mechanics",
+                Description = "Newton laws notes"
+            };
+
+            context.Notes.Add(note);
+            await context.SaveChangesAsync();
+
+            Assert.Equal("test-user-id", note.CreatedBy);
+            Assert.True(note.Created > DateTime.MinValue);
+        }
 
         [Fact]
-        public void When_IsUniqueBarcodeAsyncCalledWithNotExistingBarcode_ShouldReturnTrue()
+        public async Task SoftDelete_QueryFilter_HidesDeletedRecords()
         {
-            var repository = new ProductRepositoryAsync(context);
+            using var context = CreateContext();
 
-            var result = repository.IsUniqueBarcodeAsync(_fixture.Create<string>()).Result;
-            Assert.True(result);
+            var note = new Note
+            {
+                Title = "Active Note",
+                Description = "Visible note",
+                DeletedAt = null
+            };
+
+            var deletedNote = new Note
+            {
+                Title = "Deleted Note",
+                Description = "Should be hidden",
+                DeletedAt = DateTime.UtcNow
+            };
+
+            context.Notes.AddRange(note, deletedNote);
+            await context.SaveChangesAsync();
+
+            var visibleNotes = await context.Notes.ToListAsync();
+
+            Assert.Single(visibleNotes);
+            Assert.Equal("Active Note", visibleNotes.First().Title);
         }
     }
 }

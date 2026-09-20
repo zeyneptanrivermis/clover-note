@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Http;
 using CleanArchitecture.Core.Interfaces;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using Azure.Storage.Blobs.Models;
 using System.Threading;
 
 namespace CleanArchitecture.Infrastructure.Services

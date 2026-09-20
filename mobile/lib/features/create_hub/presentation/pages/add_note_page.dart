@@ -98,6 +98,8 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
     );
 
     if (noteId != null && mounted) {
+      // Stripe devre dışı (İleride aktif edilebilir)
+      /*
       if (_enablePricing) {
         final priceValue = double.tryParse(_priceController.text.replaceAll(',', '.'));
         if (priceValue != null && priceValue > 0) {
@@ -111,6 +113,7 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
           );
         }
       }
+      */
       if (mounted) {
         CloverAlert.show(
           context,
@@ -220,8 +223,9 @@ class _AddNotePageState extends ConsumerState<AddNotePage> {
             ),
             const SizedBox(height: 32),
 
-            _buildPricingSection(isDark),
-            const SizedBox(height: 48),
+            // Stripe devre dışı (İleride aktif edilebilir)
+            // _buildPricingSection(isDark),
+            // const SizedBox(height: 48),
 
             HubButton(
               text: 'Notu Yayınla',

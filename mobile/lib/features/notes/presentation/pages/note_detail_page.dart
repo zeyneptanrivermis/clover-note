@@ -328,12 +328,13 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
                   onShare: () => _shareNote(detail),
                   onSave: () => _showCollectionSelector(detail.id),
                   onEdit: () => _showEditNoteSheet(context, detail),
-                  onSetPricing: () => showSetPricingSheet(
-                    context,
-                    resourceType: PaidResourceType.note,
-                    resourceId: _noteId,
-                    existing: pricing,
-                  ),
+                  // Stripe devre dışı (İleride aktif edilebilir)
+                  // onSetPricing: () => showSetPricingSheet(
+                  //   context,
+                  //   resourceType: PaidResourceType.note,
+                  //   resourceId: _noteId,
+                  //   existing: pricing,
+                  // ),
                   customContent: Column(
                     children: [
                       if (isPaidAndLocked)
@@ -653,6 +654,9 @@ class _NoteDetailPageState extends ConsumerState<NoteDetailPage> {
   }
 
   Widget _buildPaymentSection(bool isDark, {required bool isOwner, required PricingEntity? pricing, bool isPaid = false, bool hasAccess = true}) {
+    // Stripe devre dışı (İleride aktif edilebilir)
+    return const SizedBox.shrink();
+
     final detail = _detail;
 
     if (detail == null) return const SizedBox.shrink();
