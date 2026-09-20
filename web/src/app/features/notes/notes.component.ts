@@ -68,10 +68,22 @@ export class NotesComponent implements OnInit {
 
   queryRepoId: string | null = null;
   activeTag: string | null = null;
+  searchQuery: string = '';
 
   get filteredNotes(): NoteListItem[] {
-    if (!this.activeTag) return this.notes;
-    return this.notes.filter(n => n.tags?.includes(this.activeTag!));
+    let result = this.notes;
+    if (this.activeTag) {
+      result = result.filter(n => n.tags?.includes(this.activeTag!));
+    }
+    if (this.searchQuery.trim()) {
+      const q = this.searchQuery.toLowerCase().trim();
+      result = result.filter(n =>
+        n.title?.toLowerCase().includes(q) ||
+        n.description?.toLowerCase().includes(q) ||
+        n.tags?.some(t => t.toLowerCase().includes(q))
+      );
+    }
+    return result;
   }
 
   get allTags(): string[] {

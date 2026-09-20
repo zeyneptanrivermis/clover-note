@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+
+.chat-header-bar {
+  background: var(--surface-card);
+  border-color: var(--border-subtle);
+}

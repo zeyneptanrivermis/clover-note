@@ -174,7 +174,9 @@ public class FollowService : IFollowService
                                   UserName = identity.UserName,
                                   AvatarUrl = f.Follower.Profile != null ? f.Follower.Profile.AvatarUrl : null,
                                   IsFollowing = currentUser != null && _dbContext.Follows.Any(
-                                      ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowerId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
+                                      ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowerId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following),
+                                  IsPending = currentUser != null && _dbContext.Follows.Any(
+                                      ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowerId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Pending)
                               }).ToListAsync();
 
         return new Response<List<object>>(followers.Cast<object>().ToList());
@@ -186,7 +188,7 @@ public class FollowService : IFollowService
 
         var following = await (from f in _dbContext.Follows
                               join identity in _dbContext.Users on f.Following.IdentityId equals identity.Id
-                              where f.FollowerId == userId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following
+                              where f.FollowerId == userId && (f.Status == CleanArchitecture.Core.Enums.FollowStatus.Following || (currentUser != null && currentUser.Id == userId && f.Status == CleanArchitecture.Core.Enums.FollowStatus.Pending))
                               select new FollowUserDto
                               {
                                   UserId = f.FollowingId,
@@ -194,7 +196,9 @@ public class FollowService : IFollowService
                                   UserName = identity.UserName,
                                   AvatarUrl = f.Following.Profile != null ? f.Following.Profile.AvatarUrl : null,
                                   IsFollowing = currentUser != null && _dbContext.Follows.Any(
-                                      ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowingId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following)
+                                      ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowingId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Following),
+                                  IsPending = currentUser != null && _dbContext.Follows.Any(
+                                      ff => ff.FollowerId == currentUser.Id && ff.FollowingId == f.FollowingId && ff.Status == CleanArchitecture.Core.Enums.FollowStatus.Pending)
                               }).ToListAsync();
 
         return new Response<List<object>>(following.Cast<object>().ToList());

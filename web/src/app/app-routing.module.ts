@@ -21,6 +21,7 @@ const routes: Routes = [
       canActivate: [AuthGuard],
       children: [
         { path: 'feed', loadChildren: () => import('./features/feed/feed.module').then(m => m.FeedModule) },
+        { path: 'my-space', loadChildren: () => import('./features/my-space/my-space.module').then(m => m.MySpaceModule) },
         { path: 'community', loadChildren: () => import('./features/community/community.module').then(m => m.CommunityModule) },
         { path: 'notes', loadChildren: () => import('./features/notes/notes.module').then(m => m.NotesModule) },
         { path: 'repository', loadChildren: () => import('./features/repository/repository.module').then(m => m.RepositoryModule) },

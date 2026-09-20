@@ -390,6 +390,33 @@ public class ProfileService : IProfileService
         return new Response<string>(avatarUrl, "Profile avatar updated successfully.");
     }
 
+    public async Task<Response<List<string>>> GetDefaultBannersAsync()
+    {
+        var urls = await _blobStorage.GetDefaultBannersAsync();
+        return new Response<List<string>>(urls);
+    }
+
+    public async Task<Response<string>> SetDefaultBannerAsync(string bannerUrl)
+    {
+        var user = await GetCurrentUserAsync(tracking: true, includeProfile: true, includeInterests: false);
+
+        if (user == null) return new Response<string>("User not found.");
+
+        if (user.Profile == null)
+        {
+            user.Profile = new UserProfile
+            {
+                UserId = user.Id
+            };
+            _dbContext.Profiles.Add(user.Profile);
+        }
+
+        user.Profile.BannerUrl = bannerUrl;
+        await _dbContext.SaveChangesAsync();
+
+        return new Response<string>(bannerUrl, "Profile banner updated successfully.");
+    }
+
     public async Task<Response<string>> DeleteUserAsync()
     {
         var user = await GetCurrentUserAsync(tracking: true, includeProfile: true, includeInterests: true);

@@ -49,7 +49,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   @override
   void dispose() {
-    ref.read(messagingProvider.notifier).clearActiveConversation(widget.conversationId);
+    try {
+      ref.read(messagingProvider.notifier).clearActiveConversation(widget.conversationId);
+    } catch (_) {}
     _textController.dispose();
     _scrollController.dispose();
     super.dispose();

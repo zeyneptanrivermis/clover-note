@@ -1,0 +1,245 @@
+/**
+ * Dark Theme Semantics — Tier 2
+ * 
+ * Active when body has .dark-mode class.
+ * True OLED Black (#000000) base, layered dark surfaces, subtle borders, and luminous accents.
+ */
+
+body.dark-mode {
+  /* -------------------------------------------------------------
+   * 1. Brand Tokens (Luminous for OLED)
+   * ----------------------------------------------------------- */
+  --brand: var(--brand-500);
+  --brand-hover: var(--brand-400);
+  --brand-active: var(--brand-600);
+  --brand-soft: rgba(25, 195, 125, 0.12);
+  --brand-soft-border: rgba(25, 195, 125, 0.28);
+  --brand-ring: rgba(25, 195, 125, 0.25);
+
+  /* -------------------------------------------------------------
+   * 2. Dark Surface Hierarchy (True OLED Black Canvas)
+   * ----------------------------------------------------------- */
+  --surface-canvas: var(--pure-black);
+  --surface-subtle: #0c0c0e;
+  --surface-muted: #16161a;
+  --surface-card: #121214;
+  --surface-overlay: #1c1c20;
+
+  /* -------------------------------------------------------------
+   * 3. Dark Borders & Dividers
+   * ----------------------------------------------------------- */
+  --border-subtle: #1e1e24;
+  --border-default: #27272e;
+  --border-strong: #383842;
+
+  /* -------------------------------------------------------------
+   * 4. Dark Text Hierarchy
+   * ----------------------------------------------------------- */
+  --text-primary: var(--pure-white);
+  --text-secondary: var(--neutral-400);
+  --text-muted: var(--neutral-500);
+  --text-faint: var(--neutral-600);
+  --text-inverse: var(--pure-black);
+
+  /* -------------------------------------------------------------
+   * 5. Dark Status Overlays
+   * ----------------------------------------------------------- */
+  --status-success: var(--color-success);
+  --status-success-bg: rgba(25, 195, 125, 0.14);
+  --status-error: var(--color-error);
+  --status-error-bg: rgba(239, 68, 68, 0.14);
+  --status-warning: var(--color-warning);
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-info: var(--color-info);
+  --status-info-bg: rgba(59, 130, 246, 0.14);
+
+  /* -------------------------------------------------------------
+   * 6. Dark Elevation Shadows (Deep Ambient)
+   * ----------------------------------------------------------- */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.7);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.75);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.85);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.9);
+  --shadow-brand: 0 4px 14px 0 rgba(25, 195, 125, 0.35);
+  --shadow-brand-lg: 0 8px 24px 0 rgba(25, 195, 125, 0.45);
+
+  /* Legacy aliases for existing views */
+  --bg-base: #000000;
+  --bg-muted: #000000;
+  --surface: #121214;
+  --border-subtle: #1e1e24;
+  --border: #27272e;
+  --text-strong: #ffffff;
+  --text-default: #ffffff;
+  --text-muted: #a1a1aa;
+  --text-faint: #71717a;
+  --shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.6);
+  --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.8);
+}
+
+/* -------------------------------------------------------------
+ * Dark Mode Scrollbar
+ * ----------------------------------------------------------- */
+body.dark-mode ::-webkit-scrollbar-thumb {
+  background: rgba(82, 82, 91, 0.6);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.8);
+}
+
+/* -------------------------------------------------------------
+ * Dark Mode Form Elements
+ * ----------------------------------------------------------- */
+body.dark-mode input:not(.msg-textarea):not(.msg-edit-input),
+body.dark-mode textarea:not(.msg-textarea),
+body.dark-mode select {
+  background-color: var(--surface-card) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-default) !important;
+  box-shadow: none !important;
+}
+
+body.dark-mode input:not(.msg-textarea):not(.msg-edit-input):focus,
+body.dark-mode textarea:not(.msg-textarea):focus {
+  border-color: var(--brand) !important;
+  background-color: var(--surface-overlay) !important;
+}
+
+/* -------------------------------------------------------------
+ * Dark Mode Overlays, Toasts & Modals
+ * ----------------------------------------------------------- */
+body.dark-mode .toast-container .bg-white,
+body.dark-mode .search-overlay .bg-white {
+  background-color: var(--surface-card) !important;
+  border-color: var(--border-default) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8) !important;
+}
+
+body.dark-mode .bg-slate-900\/80 { background-color: rgba(0, 0, 0, 0.85) !important; }
+body.dark-mode .bg-black\/50     { background-color: rgba(0, 0, 0, 0.7) !important; }
+
+/* -------------------------------------------------------------
+ * Dark Mode Profile Banner & Footer
+ * ----------------------------------------------------------- */
+body.dark-mode .profile-default-banner {
+  background-image: linear-gradient(135deg, #052f20 0%, #09090b 100%) !important;
+}
+
+body.dark-mode .profile-hero-name {
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+body.dark-mode .profile-hero-username,
+body.dark-mode .profile-hero-bio {
+  color: var(--text-secondary) !important;
+}
+
+body.dark-mode .profile-stat-count {
+  color: #ffffff !important;
+}
+
+body.dark-mode .footer {
+  background: var(--surface-card) !important;
+  border-top: 1px solid var(--border-default) !important;
+}
+
+body.dark-mode .footer-links a {
+  color: var(--text-secondary) !important;
+}
+
+body.dark-mode .footer-links a:hover {
+  color: var(--brand) !important;
+}
+
+body.dark-mode .footer-copy {
+  color: var(--text-muted) !important;
+}
+
+/* -------------------------------------------------------------
+ * Legacy Compatibility Layer (Ensures screens work during migration)
+ * ----------------------------------------------------------- */
+body.dark-mode main { background-color: var(--surface-canvas) !important; }
+
+body.dark-mode .bg-white        { background-color: var(--surface-card) !important; }
+body.dark-mode .bg-slate-50     { background-color: var(--surface-canvas) !important; }
+body.dark-mode .bg-slate-100    { background-color: var(--surface-subtle) !important; }
+body.dark-mode .bg-slate-200    { background-color: var(--surface-muted) !important; }
+body.dark-mode .bg-gray-50      { background-color: var(--surface-canvas) !important; }
+body.dark-mode .bg-gray-100     { background-color: var(--surface-subtle) !important; }
+
+body.dark-mode .text-slate-950,
+body.dark-mode .text-slate-900,
+body.dark-mode .text-slate-800,
+body.dark-mode .text-slate-700,
+body.dark-mode .text-slate-600 { color: var(--text-primary) !important; }
+
+body.dark-mode .text-slate-500,
+body.dark-mode .text-slate-400,
+body.dark-mode .text-slate-300 { color: var(--text-muted) !important; }
+
+body.dark-mode .border-slate-50,
+body.dark-mode .border-slate-100,
+body.dark-mode .border-slate-200,
+body.dark-mode .border-slate-300 { border-color: var(--border-default) !important; }
+body.dark-mode .border-slate-200\/60,
+body.dark-mode .border-slate-200\/80 { border-color: var(--border-subtle) !important; }
+
+body.dark-mode .bg-green-500,
+body.dark-mode .bg-green-600     { background-color: var(--brand) !important; }
+body.dark-mode .text-green-500,
+body.dark-mode .text-green-600,
+body.dark-mode .text-green-700   { color: var(--brand) !important; }
+body.dark-mode .bg-green-50      { background-color: var(--brand-soft) !important; }
+body.dark-mode .bg-green-100     { background-color: rgba(25, 195, 125, 0.15) !important; }
+
+/* -------------------------------------------------------------
+ * Glassmorphism Navigation Capsule & Navbar Controls in Dark Mode
+ * ----------------------------------------------------------- */
+body.dark-mode .glass-nav-pill {
+  background: rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.5), inset 0 1px 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark-mode .glass-nav-item {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+body.dark-mode .glass-nav-item:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.dark-mode .glass-nav-item.active {
+  color: var(--brand) !important;
+  background: rgba(25, 195, 125, 0.16) !important;
+  border-color: rgba(25, 195, 125, 0.3) !important;
+  box-shadow: 0 2px 12px rgba(25, 195, 125, 0.25) !important;
+}
+
+body.dark-mode .profile-dropdown-modern {
+  background-color: var(--surface-card) !important;
+  border-color: var(--border-subtle) !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.dark-mode .navbar-profile-pill {
+  background-color: var(--surface-muted) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+body.dark-mode .navbar-profile-pill:hover,
+body.dark-mode .navbar-profile-pill.navbar-profile-expanded {
+  background-color: var(--surface-subtle) !important;
+  border-color: var(--brand-soft-border) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+}
+

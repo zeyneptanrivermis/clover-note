@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { ProfileRoutingModule } from './profile-routing.module';
 import { ProfileComponent } from './profile.component';
 import { LayoutsModule } from '../../layouts/layouts.module';
+import { SharedModule } from '../../shared/shared.module';
 import { CompleteProfileComponent } from './pages/complete-profile/complete-profile.component';
 import { UserPostsComponent } from './user-posts/user-posts.component';
 
@@ -21,8 +22,8 @@ import { UserPostsComponent } from './user-posts/user-posts.component';
     ReactiveFormsModule,
     RouterModule,
     ProfileRoutingModule,
-    LayoutsModule
+    LayoutsModule,
+    SharedModule
   ]
 })
 export class ProfileModule { }
-

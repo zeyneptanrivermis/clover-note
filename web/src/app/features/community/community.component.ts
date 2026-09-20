@@ -17,6 +17,7 @@ const ROLE_LABELS: Record<number, string> = {
   styleUrl: './community.component.css'
 })
 export class CommunityComponent implements OnInit {
+  activeTab: 'discover' | 'my-communities' = 'discover';
   communities: any[] = [];
   isLoading = true;
   currentUserId: string | null = null;
@@ -35,10 +36,24 @@ export class CommunityComponent implements OnInit {
 
   pendingInvitations: any[] = [];
   searchQuery = '';
+  searchFocused = false;
   selectedCategory: number | null = null;
+
+  focusSearch(input?: HTMLInputElement): void {
+    if (input) input.focus();
+  }
+
+  clearSearch(event?: Event): void {
+    if (event) event.stopPropagation();
+    this.searchQuery = '';
+  }
 
   roleLabel(role?: number | null): string {
     return role && ROLE_LABELS[role] ? ROLE_LABELS[role] : '';
+  }
+
+  get allJoinedCount(): number {
+    return this.communities.filter(c => c.isJoined).length;
   }
 
   constructor(
@@ -51,6 +66,9 @@ export class CommunityComponent implements OnInit {
   ngOnInit(): void {
     this.currentUserId = this.authService.getUserId();
     this.route.queryParams.subscribe(params => {
+      if (params['tab'] === 'my-communities' || params['tab'] === 'discover') {
+        this.activeTab = params['tab'];
+      }
       if (params['action'] === 'create') {
         setTimeout(() => this.openCreateModal(), 100);
       }
@@ -58,6 +76,61 @@ export class CommunityComponent implements OnInit {
     this.loadCommunities();
     this.loadMyInvitations();
     this.loadCategories();
+  }
+
+  selectTab(tab: 'discover' | 'my-communities'): void {
+    this.activeTab = tab;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  getCategoryGradient(categoryVal?: string | number | null): string {
+    const name = this.categoryName(categoryVal).toLowerCase();
+    if (name.includes('bilim') || name.includes('science') || name.includes('matematik') || name.includes('fizik')) {
+      return 'from-blue-600/25 via-indigo-600/10 to-transparent';
+    }
+    if (name.includes('yazılım') || name.includes('teknoloji') || name.includes('tech') || name.includes('kod')) {
+      return 'from-emerald-600/25 via-teal-600/10 to-transparent';
+    }
+    if (name.includes('tıp') || name.includes('sağlık') || name.includes('medikal')) {
+      return 'from-cyan-600/25 via-blue-600/10 to-transparent';
+    }
+    if (name.includes('hukuk') || name.includes('law') || name.includes('adalet')) {
+      return 'from-purple-600/25 via-violet-600/10 to-transparent';
+    }
+    if (name.includes('sanat') || name.includes('müzik') || name.includes('sinema') || name.includes('edebiyat')) {
+      return 'from-rose-600/25 via-pink-600/10 to-transparent';
+    }
+    if (name.includes('ekonomi') || name.includes('kariyer') || name.includes('girişim') || name.includes('finans')) {
+      return 'from-amber-600/25 via-orange-600/10 to-transparent';
+    }
+    return 'from-green-600/25 via-emerald-600/10 to-transparent';
+  }
+
+  getCategoryAvatarGradient(categoryVal?: string | number | null): string {
+    const name = this.categoryName(categoryVal).toLowerCase();
+    if (name.includes('bilim') || name.includes('science') || name.includes('matematik') || name.includes('fizik')) {
+      return 'from-blue-500 to-indigo-600 text-white';
+    }
+    if (name.includes('yazılım') || name.includes('teknoloji') || name.includes('tech') || name.includes('kod')) {
+      return 'from-emerald-500 to-teal-600 text-white';
+    }
+    if (name.includes('tıp') || name.includes('sağlık') || name.includes('medikal')) {
+      return 'from-cyan-500 to-blue-600 text-white';
+    }
+    if (name.includes('hukuk') || name.includes('law') || name.includes('adalet')) {
+      return 'from-purple-500 to-violet-600 text-white';
+    }
+    if (name.includes('sanat') || name.includes('müzik') || name.includes('sinema') || name.includes('edebiyat')) {
+      return 'from-rose-500 to-pink-600 text-white';
+    }
+    if (name.includes('ekonomi') || name.includes('kariyer') || name.includes('girişim') || name.includes('finans')) {
+      return 'from-amber-500 to-orange-600 text-white';
+    }
+    return 'from-green-500 to-emerald-600 text-white';
   }
 
   loadCategories() {

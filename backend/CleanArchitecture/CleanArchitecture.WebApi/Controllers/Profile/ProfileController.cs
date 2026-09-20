@@ -79,4 +79,16 @@ public class ProfileController : ControllerBase
     {
         return Ok(await _profileService.SetDefaultAvatarAsync(request.AvatarUrl));
     }
+
+    [HttpGet("default-banners")]
+    public async Task<IActionResult> GetDefaultBanners()
+    {
+        return Ok(await _profileService.GetDefaultBannersAsync());
+    }
+
+    [HttpPost("set-default-banner")]
+    public async Task<IActionResult> SetDefaultBanner(SetDefaultBannerRequest request)
+    {
+        return Ok(await _profileService.SetDefaultBannerAsync(request.BannerUrl));
+    }
 }

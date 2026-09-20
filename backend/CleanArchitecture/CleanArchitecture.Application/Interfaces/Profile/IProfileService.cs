@@ -20,4 +20,6 @@ public interface IProfileService
     Task<Response<List<int>>> GetInterestsAsync();
      Task<Response<List<string>>> GetDefaultAvatarsAsync();
     Task<Response<string>> SetDefaultAvatarAsync(string avatarUrl);
+    Task<Response<List<string>>> GetDefaultBannersAsync();
+    Task<Response<string>> SetDefaultBannerAsync(string bannerUrl);
 }

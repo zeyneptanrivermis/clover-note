@@ -78,22 +78,22 @@ class UserSearchCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      user.fullName,
+                      user.userName.isNotEmpty ? user.userName : user.fullName,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 16,
+                        fontSize: 15,
                         color: isDark ? AppColors.n0 : AppColors.lightHeading,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
-                      user.userName.isNotEmpty ? '@${user.userName}' : '@user',
+                      user.fullName.isNotEmpty ? user.fullName : (user.userName.isNotEmpty ? '@${user.userName}' : ''),
                       style: TextStyle(
                         fontSize: 13,
                         color: isDark 
-                          ? AppColors.white.withOpacity(0.6)
+                          ? AppColors.white.withOpacity(0.55)
                           : AppColors.lightSubtle,
                       ),
                       maxLines: 1,
@@ -122,13 +122,23 @@ class UserSearchCard extends StatelessWidget {
         onTap: onRemoveTap,
         borderRadius: BorderRadius.circular(8),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           decoration: BoxDecoration(
-            color: Colors.red.withOpacity(0.12),
+            color: isDark ? const Color(0xFF262626) : const Color(0xFFEFEFEF),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.red.withOpacity(0.3), width: 0.8),
+            border: Border.all(
+              color: isDark ? Colors.white.withOpacity(0.12) : Colors.black.withOpacity(0.08),
+              width: 0.8,
+            ),
           ),
-          child: const Icon(Icons.close, color: Colors.red, size: 16),
+          child: Text(
+            'Kaldır',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: isDark ? AppColors.white : AppColors.lightHeading,
+            ),
+          ),
         ),
       ),
     );
@@ -137,62 +147,56 @@ class UserSearchCard extends StatelessWidget {
   Widget _buildFollowButton(bool isDark) {
     Color buttonColor;
     Color buttonTextColor;
-    IconData icon;
+    String label;
+    Border? border;
 
     switch (user.followStatus) {
       case FollowStatus.following:
-        buttonColor = AppColors.lightPrimary.withOpacity(0.15);
-        buttonTextColor = AppColors.lightPrimary;
-        icon = Icons.check_rounded;
+        buttonColor = isDark ? const Color(0xFF262626) : const Color(0xFFEFEFEF);
+        buttonTextColor = isDark ? AppColors.white : AppColors.lightHeading;
+        label = 'Takip Ediliyor';
+        border = Border.all(
+          color: isDark ? Colors.white.withOpacity(0.12) : Colors.black.withOpacity(0.08),
+          width: 0.8,
+        );
         break;
       case FollowStatus.pending:
-        buttonColor = Colors.orange.withOpacity(0.15);
-        buttonTextColor = Colors.orange;
-        icon = Icons.access_time;
+        buttonColor = isDark ? const Color(0xFF262626) : const Color(0xFFEFEFEF);
+        buttonTextColor = isDark ? const Color(0xFFE0A050) : const Color(0xFFD97706);
+        label = 'İstek Atıldı';
+        border = Border.all(
+          color: isDark ? Colors.white.withOpacity(0.12) : Colors.black.withOpacity(0.08),
+          width: 0.8,
+        );
         break;
       case FollowStatus.none:
       default:
         buttonColor = AppColors.lightPrimary;
         buttonTextColor = AppColors.white;
-        icon = Icons.person_add;
+        label = 'Takip Et';
+        border = null;
         break;
     }
 
     return Material(
-      color: AppColors.transparent,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onFollowTap,
         borderRadius: BorderRadius.circular(8),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           decoration: BoxDecoration(
             color: buttonColor,
             borderRadius: BorderRadius.circular(8),
-            border: user.followStatus == FollowStatus.none
-              ? null
-              : Border.all(
-                  color: buttonTextColor.withOpacity(0.3),
-                  width: 0.8,
-                ),
+            border: border,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: buttonTextColor, size: 16),
-              if (user.followStatus != FollowStatus.none) ...[
-                const SizedBox(width: 4),
-                Text(
-                  user.followStatus == FollowStatus.following
-                    ? 'Takip Ediliyor'
-                    : 'Beklemede',
-                  style: TextStyle(
-                    color: buttonTextColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ],
+          child: Text(
+            label,
+            style: TextStyle(
+              color: buttonTextColor,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),

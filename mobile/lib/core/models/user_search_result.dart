@@ -18,11 +18,14 @@ class UserSearchResult {
   });
 
   factory UserSearchResult.fromJson(Map<String, dynamic> json) {
-    // Handle follow status from either bool (IsFollowing) or int (followStatus)
+    // Handle follow status from either bool (IsFollowing), isPending, or int (followStatus)
     dynamic rawFollowStatus = json['followStatus'] ?? json['FollowStatus'] ?? json['isFollowing'] ?? json['IsFollowing'];
+    bool isPending = (json['isPending'] ?? json['IsPending']) == true;
     FollowStatus status = FollowStatus.none;
     
-    if (rawFollowStatus is bool) {
+    if (isPending) {
+      status = FollowStatus.pending;
+    } else if (rawFollowStatus is bool) {
       status = rawFollowStatus ? FollowStatus.following : FollowStatus.none;
     } else if (rawFollowStatus is int) {
       status = FollowStatus.fromInt(rawFollowStatus);

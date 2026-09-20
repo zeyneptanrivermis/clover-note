@@ -1,109 +1,183 @@
-<div class="auth-wrap">
-  <!-- Left Panel -->
-  <div class="auth-left">
-    <div class="auth-left-inner">
-      <div class="auth-logo">
-        <span class="auth-logo-icon">🍀</span>
-        <span class="auth-logo-name">CloverNote</span>
-      </div>
-      <div class="auth-tagline">
-        <h1>Start your academic<br><span class="auth-accent">journey today.</span></h1>
-        <p>Create an account and join a growing community of students and researchers.</p>
-      </div>
-      <div class="auth-features">
-        <div class="auth-feature"><span class="auth-feature-dot"></span>Free to get started</div>
-        <div class="auth-feature"><span class="auth-feature-dot"></span>Share and discover notes</div>
-        <div class="auth-feature"><span class="auth-feature-dot"></span>Build your academic profile</div>
-      </div>
+<app-auth-layout
+  [badgeTitleKey]="'AUTH.STUDENT_BADGE'"
+  [badgeDescKey]="'AUTH.STUDENT_BADGE_DESC'"
+  [heroTitleKey]="'AUTH.HERO_TITLE'"
+  [heroDescKey]="'AUTH.HERO_DESC'">
+
+  <div class="space-y-[3%]">
+    <!-- Header Title -->
+    <div class="space-y-[1%]">
+      <h2 class="text-[clamp(1.65rem,2.2vw,2.2rem)] font-heading font-extrabold text-neutral-900 tracking-tight leading-tight">
+        {{ 'AUTH.REGISTER_TITLE' | transloco }}
+      </h2>
+      <p class="text-[clamp(0.82rem,0.9vw,0.88rem)] font-sans text-neutral-500">
+        {{ 'AUTH.REGISTER_SUBTITLE' | transloco }}
+      </p>
     </div>
-  </div>
 
-  <!-- Right Panel -->
-  <div class="auth-right">
-    <div class="auth-form-wrap">
-      <div class="auth-form-header">
-        <h2>Create account</h2>
-        <p>Fill in your details to get started</p>
-      </div>
-
-      <div *ngIf="errorMessage" class="auth-error">
-        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+    <!-- Error Banner -->
+    <div *ngIf="errorMessage" 
+      class="flex items-start gap-2.5 p-3 rounded-2xl bg-red-50/80 border border-red-200 text-status-error text-xs animate-fade-in">
+      <app-icon name="alert-circle" [size]="16" class="text-red-600 flex-shrink-0 mt-0.5"></app-icon>
+      <div class="flex-1 font-sans leading-relaxed font-medium">
         {{ errorMessage }}
       </div>
+    </div>
 
-      <div *ngIf="successMessage" class="auth-success">
-        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+    <!-- Success Banner -->
+    <div *ngIf="successMessage" 
+      class="flex items-start gap-2.5 p-3 rounded-2xl bg-brand-50 border border-brand-200 text-brand-800 text-xs animate-fade-in">
+      <app-icon name="check-circle-2" [size]="16" class="text-brand-600 flex-shrink-0 mt-0.5"></app-icon>
+      <div class="flex-1 font-sans leading-relaxed font-medium">
         {{ successMessage }}
       </div>
+    </div>
 
-      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
-        <div class="auth-row">
-          <div class="auth-field">
-            <label>First Name</label>
-            <input type="text" formControlName="firstName" placeholder="Jane"
-              [class.auth-input-error]="f['firstName'].invalid && f['firstName'].touched" />
-            <span class="auth-field-err" *ngIf="f['firstName'].invalid && f['firstName'].touched">Required</span>
-          </div>
-          <div class="auth-field">
-            <label>Last Name</label>
-            <input type="text" formControlName="lastName" placeholder="Doe"
-              [class.auth-input-error]="f['lastName'].invalid && f['lastName'].touched" />
-            <span class="auth-field-err" *ngIf="f['lastName'].invalid && f['lastName'].touched">Required</span>
-          </div>
+    <!-- Register Form -->
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-[2.5%] pt-[0.5%]">
+      
+      <!-- Name Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- First Name -->
+        <div class="space-y-[1%]">
+          <label class="block text-[11px] font-semibold text-neutral-600 uppercase tracking-wider font-sans">
+            {{ 'AUTH.FIRST_NAME' | transloco }}
+          </label>
+          <input 
+            type="text" 
+            formControlName="firstName" 
+            [placeholder]="'AUTH.FIRST_NAME_PLACEHOLDER' | transloco"
+            class="w-full px-4 py-2.8 bg-neutral-50 hover:bg-neutral-100/70 border border-neutral-200/70 focus:border-brand-500 focus:bg-white text-neutral-900 text-xs sm:text-sm rounded-2xl outline-none transition-all duration-200 focus:ring-4 focus:ring-brand-500/10 placeholder-neutral-400 shadow-xs"
+            [class.border-status-error]="f['firstName'].invalid && f['firstName'].touched" />
+          <p *ngIf="f['firstName'].invalid && f['firstName'].touched" class="text-[10px] text-status-error pl-3 font-medium">
+            {{ 'AUTH.ERR_REQUIRED' | transloco }}
+          </p>
         </div>
 
-        <div class="auth-field">
-          <label>Email</label>
-          <div class="auth-input-wrap">
-            <svg class="auth-input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/></svg>
-            <input type="email" formControlName="email" placeholder="name@university.edu"
-              [class.auth-input-error]="f['email'].invalid && f['email'].touched" />
-          </div>
-          <span class="auth-field-err" *ngIf="f['email'].invalid && f['email'].touched">Valid email required</span>
+        <!-- Last Name -->
+        <div class="space-y-[1%]">
+          <label class="block text-[11px] font-semibold text-neutral-600 uppercase tracking-wider font-sans">
+            {{ 'AUTH.LAST_NAME' | transloco }}
+          </label>
+          <input 
+            type="text" 
+            formControlName="lastName" 
+            [placeholder]="'AUTH.LAST_NAME_PLACEHOLDER' | transloco"
+            class="w-full px-4 py-2.8 bg-neutral-50 hover:bg-neutral-100/70 border border-neutral-200/70 focus:border-brand-500 focus:bg-white text-neutral-900 text-xs sm:text-sm rounded-2xl outline-none transition-all duration-200 focus:ring-4 focus:ring-brand-500/10 placeholder-neutral-400 shadow-xs"
+            [class.border-status-error]="f['lastName'].invalid && f['lastName'].touched" />
+          <p *ngIf="f['lastName'].invalid && f['lastName'].touched" class="text-[10px] text-status-error pl-3 font-medium">
+            {{ 'AUTH.ERR_REQUIRED' | transloco }}
+          </p>
         </div>
+      </div>
 
-        <div class="auth-field">
-          <label>Username</label>
-          <div class="auth-input-wrap">
-            <svg class="auth-input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-            <input type="text" formControlName="username" placeholder="Choose a username"
-              [class.auth-input-error]="f['username'].invalid && f['username'].touched" />
+      <!-- Email Field -->
+      <div class="space-y-[1%]">
+        <label class="block text-[11px] font-semibold text-neutral-600 uppercase tracking-wider font-sans">
+          {{ 'AUTH.EMAIL' | transloco }}
+        </label>
+        <div class="relative group">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-neutral-400 group-focus-within:text-brand-500 transition-colors">
+            <app-icon name="mail" [size]="15"></app-icon>
           </div>
-          <span class="auth-field-err" *ngIf="f['username'].invalid && f['username'].touched">Required</span>
+          <input 
+            type="email" 
+            formControlName="email" 
+            [placeholder]="'AUTH.EMAIL_PLACEHOLDER' | transloco"
+            class="w-full pl-11 pr-4 py-2.8 bg-neutral-50 hover:bg-neutral-100/70 border border-neutral-200/70 focus:border-brand-500 focus:bg-white text-neutral-900 text-xs sm:text-sm rounded-2xl outline-none transition-all duration-200 focus:ring-4 focus:ring-brand-500/10 placeholder-neutral-400 shadow-xs"
+            [class.border-status-error]="f['email'].invalid && f['email'].touched" />
         </div>
+        <p *ngIf="f['email'].invalid && f['email'].touched" class="text-[10px] text-status-error pl-3 font-medium">
+          {{ 'AUTH.ERR_EMAIL' | transloco }}
+        </p>
+      </div>
 
-        <div class="auth-field">
-          <label>Password</label>
-          <div class="auth-input-wrap">
-            <svg class="auth-input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Min. 6 characters"
-              [class.auth-input-error]="f['password'].invalid && f['password'].touched" />
-            <button type="button" (click)="togglePasswordVisibility()" class="auth-toggle-pass">
-              <svg *ngIf="!showPassword" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-              <svg *ngIf="showPassword" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+      <!-- Username Field -->
+      <div class="space-y-[1%]">
+        <label class="block text-[11px] font-semibold text-neutral-600 uppercase tracking-wider font-sans">
+          {{ 'AUTH.USERNAME' | transloco }}
+        </label>
+        <div class="relative group">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-neutral-400 group-focus-within:text-brand-500 transition-colors">
+            <app-icon name="user" [size]="15"></app-icon>
+          </div>
+          <input 
+            type="text" 
+            formControlName="username" 
+            [placeholder]="'AUTH.USERNAME_PLACEHOLDER' | transloco"
+            class="w-full pl-11 pr-4 py-2.8 bg-neutral-50 hover:bg-neutral-100/70 border border-neutral-200/70 focus:border-brand-500 focus:bg-white text-neutral-900 text-xs sm:text-sm rounded-2xl outline-none transition-all duration-200 focus:ring-4 focus:ring-brand-500/10 placeholder-neutral-400 shadow-xs"
+            [class.border-status-error]="f['username'].invalid && f['username'].touched" />
+        </div>
+        <p *ngIf="f['username'].invalid && f['username'].touched" class="text-[10px] text-status-error pl-3 font-medium">
+          {{ 'AUTH.ERR_REQUIRED' | transloco }}
+        </p>
+      </div>
+
+      <!-- Password & Confirm Password Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Password Field -->
+        <div class="space-y-[1%]">
+          <label class="block text-[11px] font-semibold text-neutral-600 uppercase tracking-wider font-sans">
+            {{ 'AUTH.PASSWORD' | transloco }}
+          </label>
+          <div class="relative group">
+            <input 
+              [type]="showPassword ? 'text' : 'password'" 
+              formControlName="password" 
+              [placeholder]="'AUTH.PASSWORD_PLACEHOLDER' | transloco"
+              class="w-full pl-4 pr-11 py-2.8 bg-neutral-50 hover:bg-neutral-100/70 border border-neutral-200/70 focus:border-brand-500 focus:bg-white text-neutral-900 text-xs sm:text-sm rounded-2xl outline-none transition-all duration-200 focus:ring-4 focus:ring-brand-500/10 placeholder-neutral-400 shadow-xs"
+              [class.border-status-error]="f['password'].invalid && f['password'].touched" />
+            <button 
+              type="button" 
+              (click)="togglePasswordVisibility()" 
+              class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-neutral-400 hover:text-neutral-700 cursor-pointer"
+              tabindex="-1">
+              <app-icon [name]="showPassword ? 'eye-off' : 'eye'" [size]="15"></app-icon>
             </button>
           </div>
-          <span class="auth-field-err" *ngIf="f['password'].invalid && f['password'].touched">Min. 6 characters</span>
+          <p *ngIf="f['password'].invalid && f['password'].touched" class="text-[10px] text-status-error pl-3 font-medium">
+            {{ 'AUTH.ERR_MIN_LENGTH' | transloco }}
+          </p>
         </div>
 
-        <div class="auth-field">
-          <label>Confirm Password</label>
-          <div class="auth-input-wrap">
-            <svg class="auth-input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            <input [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" placeholder="Repeat password"
-              [class.auth-input-error]="f['confirmPassword'].errors?.['passwordMismatch'] && f['confirmPassword'].touched" />
-          </div>
-          <span class="auth-field-err" *ngIf="f['confirmPassword'].errors?.['passwordMismatch'] && f['confirmPassword'].touched">Passwords do not match</span>
+        <!-- Confirm Password Field -->
+        <div class="space-y-[1%]">
+          <label class="block text-[11px] font-semibold text-neutral-600 uppercase tracking-wider font-sans">
+            {{ 'AUTH.CONFIRM_PASSWORD' | transloco }}
+          </label>
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            formControlName="confirmPassword" 
+            [placeholder]="'AUTH.CONFIRM_PASSWORD_PLACEHOLDER' | transloco"
+            class="w-full px-4 py-2.8 bg-neutral-50 hover:bg-neutral-100/70 border border-neutral-200/70 focus:border-brand-500 focus:bg-white text-neutral-900 text-xs sm:text-sm rounded-2xl outline-none transition-all duration-200 focus:ring-4 focus:ring-brand-500/10 placeholder-neutral-400 shadow-xs"
+            [class.border-status-error]="f['confirmPassword'].errors?.['passwordMismatch'] && f['confirmPassword'].touched" />
+          <p *ngIf="f['confirmPassword'].errors?.['passwordMismatch'] && f['confirmPassword'].touched" class="text-[10px] text-status-error pl-3 font-medium">
+            {{ 'AUTH.ERR_PASSWORD_MISMATCH' | transloco }}
+          </p>
         </div>
+      </div>
 
-        <button type="submit" [disabled]="isLoading" class="auth-submit">
-          <span *ngIf="!isLoading">Create Account</span>
-          <span *ngIf="isLoading" class="auth-spinner"></span>
-          <svg *ngIf="!isLoading" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      <!-- Submit Action Button -->
+      <div class="pt-[2%]">
+        <button 
+          type="submit" 
+          [disabled]="isLoading || registerForm.invalid" 
+          class="btn-primary w-full sm:w-auto min-w-[160px] py-3 px-7 rounded-2xl shadow-brand hover:shadow-brand-lg active:scale-[0.98] text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group">
+          <span *ngIf="!isLoading">{{ 'AUTH.SIGN_UP' | transloco }}</span>
+          <span *ngIf="isLoading" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+          <app-icon *ngIf="!isLoading" name="chevron-right" [size]="15" class="transition-transform group-hover:translate-x-0.5"></app-icon>
         </button>
-      </form>
+      </div>
 
-      <p class="auth-switch">Already have an account? <a (click)="setTab('login')">Sign in</a></p>
+    </form>
+
+    <!-- Switch to Login -->
+    <div class="pt-[1%] text-xs text-neutral-500 font-sans">
+      <span>{{ 'AUTH.ALREADY_HAVE_ACCOUNT' | transloco }}</span>
+      <a (click)="setTab('login')" class="ml-1.5 font-bold text-brand-600 hover:text-brand-700 hover:underline cursor-pointer">
+        {{ 'AUTH.LOG_IN_HERE' | transloco }}
+      </a>
     </div>
   </div>
-</div>
+
+</app-auth-layout>

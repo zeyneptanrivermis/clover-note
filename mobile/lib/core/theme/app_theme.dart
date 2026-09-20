@@ -1,186 +1,156 @@
-﻿import 'package:flutter/material.dart';
-import 'package:mobile/core/theme/app_colors.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
+import 'app_text_styles.dart';
 
-class AppTheme {
+/// App Theme Data (Light & Dark)
+/// Synchronized with web styles (theme-light.css, theme-dark.css).
+abstract final class AppTheme {
   AppTheme._();
 
-  static ThemeData lightTheme = ThemeData(
+  // ===============================
+  // LIGHT THEME
+  // ===============================
+  static final ThemeData lightTheme = ThemeData(
+    useMaterial3: true,
     brightness: Brightness.light,
-    scaffoldBackgroundColor: AppColors.lightBackground,
+    scaffoldBackgroundColor: AppColors.pureWhite,
     fontFamily: GoogleFonts.inter().fontFamily,
-    colorScheme: ColorScheme.light(
-      primary: AppColors.lightPrimary,
-      surface: AppColors.lightSurface,
-      error: AppColors.statusError,
-      onPrimary: AppColors.white,
-      onSurface: AppColors.lightHeading,
-      secondary: AppColors.brandPrimary,
+    colorScheme: const ColorScheme.light(
+      primary: AppColors.brandPrimary,
+      surface: AppColors.pureWhite,
+      error: AppColors.errorPrimary,
+      onPrimary: AppColors.pureWhite,
+      onSurface: AppColors.pureBlack,
+      secondary: AppColors.brand600,
     ),
-    textTheme: GoogleFonts.interTextTheme(
-      const TextTheme(
-        headlineLarge: TextStyle(
-          color: AppColors.lightHeading,
-          fontWeight: FontWeight.bold,
-          fontSize: 32,
-        ),
-        headlineMedium: TextStyle(
-          color: AppColors.lightHeading,
-          fontWeight: FontWeight.bold,
-          fontSize: 24,
-        ),
-        titleLarge: TextStyle(
-          color: AppColors.lightHeading,
-          fontWeight: FontWeight.w600,
-          fontSize: 20,
-        ),
-        bodyLarge: TextStyle(
-          color: AppColors.lightBody,
-          fontSize: 16,
-        ),
-        bodyMedium: TextStyle(
-          color: AppColors.lightBody,
-          fontSize: 14,
-        ),
-        labelLarge: TextStyle(
-          color: AppColors.lightSubtle,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
+    textTheme: TextTheme(
+      headlineLarge: AppTextStyles.h1,
+      headlineMedium: AppTextStyles.h2,
+      titleLarge: AppTextStyles.h3,
+      titleMedium: AppTextStyles.h4,
+      bodyLarge: AppTextStyles.bodyLarge,
+      bodyMedium: AppTextStyles.bodyMedium,
+      bodySmall: AppTextStyles.bodySmall,
+      labelLarge: AppTextStyles.label,
     ),
-    dividerColor: AppColors.lightBorder,
-    cardTheme: CardThemeData(
-      color: AppColors.lightSurface,
+    dividerColor: AppColors.n200,
+    dividerTheme: const DividerThemeData(
+      color: AppColors.n200,
+      thickness: 1,
+      space: 1,
+    ),
+    cardTheme: const CardThemeData(
+      color: AppColors.pureWhite,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: AppColors.lightBorder, width: 1),
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        side: BorderSide(color: AppColors.n200, width: 1),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.lightSurface,
+      fillColor: AppColors.pureWhite,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.lightBorder),
+        borderSide: const BorderSide(color: AppColors.n200),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.lightBorder),
+        borderSide: const BorderSide(color: AppColors.n200),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.lightPrimary),
+        borderSide: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
       ),
-      labelStyle: const TextStyle(color: AppColors.lightSubtle, fontSize: 14),
-      hintStyle: const TextStyle(color: AppColors.lightSubtle, fontSize: 14),
+      labelStyle: const TextStyle(color: AppColors.n500, fontSize: 14),
+      hintStyle: const TextStyle(color: AppColors.n400, fontSize: 14),
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: AppColors.pureWhite,
       elevation: 0,
-      iconTheme: IconThemeData(color: AppColors.lightHeading),
-      titleTextStyle: GoogleFonts.inter(
-        color: AppColors.lightHeading,
+      scrolledUnderElevation: 0,
+      iconTheme: const IconThemeData(color: AppColors.pureBlack),
+      titleTextStyle: GoogleFonts.outfit(
+        color: AppColors.pureBlack,
         fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
       ),
     ),
   );
 
-  static ThemeData darkTheme = ThemeData(
+  // ===============================
+  // DARK THEME (True OLED Black Canvas)
+  // ===============================
+  static final ThemeData darkTheme = ThemeData(
+    useMaterial3: true,
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: AppColors.darkBackground,
+    scaffoldBackgroundColor: AppColors.surfaceCanvasDark, // #000000 True OLED Black
     fontFamily: GoogleFonts.inter().fontFamily,
-    colorScheme: ColorScheme.dark(
-      primary: AppColors.darkPrimary,
-      surface: AppColors.darkSurface,
-      error: AppColors.statusError,
-      onPrimary: AppColors.white,
-      onSurface: AppColors.darkHeading,
-      secondary: AppColors.brandPrimary,
+    colorScheme: const ColorScheme.dark(
+      primary: AppColors.brandPrimary,
+      surface: AppColors.surfaceCardDark, // #121214
+      error: AppColors.errorPrimary,
+      onPrimary: AppColors.pureWhite,
+      onSurface: AppColors.pureWhite,
+      secondary: AppColors.brand400,
     ),
-    textTheme: GoogleFonts.interTextTheme(
-      const TextTheme(
-        headlineLarge: TextStyle(
-          color: AppColors.darkHeading,
-          fontWeight: FontWeight.bold,
-          fontSize: 32,
-        ),
-        headlineMedium: TextStyle(
-          color: AppColors.darkHeading,
-          fontWeight: FontWeight.bold,
-          fontSize: 24,
-        ),
-        titleLarge: TextStyle(
-          color: AppColors.darkHeading,
-          fontWeight: FontWeight.w600,
-          fontSize: 20,
-        ),
-        bodyLarge: TextStyle(
-          color: AppColors.darkBody,
-          fontSize: 16,
-        ),
-        bodyMedium: TextStyle(
-          color: AppColors.darkBody,
-          fontSize: 14,
-        ),
-        labelLarge: TextStyle(
-          color: AppColors.darkSubtle,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
+    textTheme: TextTheme(
+      headlineLarge: AppTextStyles.h1.copyWith(color: AppColors.pureWhite),
+      headlineMedium: AppTextStyles.h2.copyWith(color: AppColors.pureWhite),
+      titleLarge: AppTextStyles.h3.copyWith(color: AppColors.pureWhite),
+      titleMedium: AppTextStyles.h4.copyWith(color: AppColors.pureWhite),
+      bodyLarge: AppTextStyles.bodyLarge.copyWith(color: AppColors.pureWhite),
+      bodyMedium: AppTextStyles.bodyMedium.copyWith(color: AppColors.n400),
+      bodySmall: AppTextStyles.bodySmall.copyWith(color: AppColors.n500),
+      labelLarge: AppTextStyles.label.copyWith(color: AppColors.n400),
     ),
-    dividerColor: AppColors.darkBorder,
-    cardTheme: CardThemeData(
-      color: AppColors.darkSurface,
+    dividerColor: AppColors.borderDefaultDark,
+    dividerTheme: const DividerThemeData(
+      color: AppColors.borderDefaultDark,
+      thickness: 1,
+      space: 1,
+    ),
+    cardTheme: const CardThemeData(
+      color: AppColors.surfaceCardDark,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: AppColors.darkBorder, width: 1),
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        side: BorderSide(color: AppColors.borderDefaultDark, width: 1),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.darkSurface,
+      fillColor: AppColors.surfaceCardDark,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.darkBorder),
+        borderSide: const BorderSide(color: AppColors.borderDefaultDark),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.darkBorder),
+        borderSide: const BorderSide(color: AppColors.borderDefaultDark),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.darkPrimary),
+        borderSide: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
       ),
-      labelStyle: const TextStyle(color: AppColors.darkSubtle, fontSize: 14),
-      hintStyle: const TextStyle(color: AppColors.darkSubtle, fontSize: 14),
+      labelStyle: const TextStyle(color: AppColors.n400, fontSize: 14),
+      hintStyle: const TextStyle(color: AppColors.n500, fontSize: 14),
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: AppColors.surfaceCanvasDark,
       elevation: 0,
-      iconTheme: IconThemeData(color: AppColors.darkHeading),
-      titleTextStyle: GoogleFonts.inter(
-        color: AppColors.darkHeading,
+      scrolledUnderElevation: 0,
+      iconTheme: const IconThemeData(color: AppColors.pureWhite),
+      titleTextStyle: GoogleFonts.outfit(
+        color: AppColors.pureWhite,
         fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
       ),
     ),
   );
 }
-
-
-
-
-
-
-
-
-
-

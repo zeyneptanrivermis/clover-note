@@ -1,0 +1,47 @@
+.discovery-search-input {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  border-radius: var(--radius-xl);
+  transition: all var(--duration-fast) ease;
+}
+
+.discovery-search-input:focus {
+  border-color: var(--brand);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--brand-ring);
+}
+
+.discovery-tab-btn {
+  padding: 0.625rem 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  transition: all var(--duration-fast) ease;
+  background: transparent;
+  cursor: pointer;
+}
+
+.discovery-tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.discovery-tab-btn.active {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+}
+
+.discovery-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--duration-fast) var(--ease-spring);
+}
+
+.discovery-card:hover {
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}

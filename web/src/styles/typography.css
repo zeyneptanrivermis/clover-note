@@ -1,0 +1,63 @@
+/**
+ * Typography System — Academic Notes Platform
+ * 
+ * - Primary Typeface: Satoshi (UI, Body, Controls, Tables)
+ * - Secondary Typeface: Cabinet Grotesk (Headings, Display, Hero, Badges)
+ */
+
+:root {
+  --font-sans: 'Satoshi', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
+  --font-display: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* -------------------------------------------------------------
+ * Headings Defaults
+ * ----------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6,
+.font-heading,
+.font-display {
+  font-family: var(--font-heading);
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+h1 { font-size: 2rem; line-height: 1.2; font-weight: 800; }
+h2 { font-size: 1.5rem; line-height: 1.25; font-weight: 700; }
+h3 { font-size: 1.25rem; line-height: 1.3; font-weight: 700; }
+h4 { font-size: 1.125rem; line-height: 1.35; font-weight: 600; }
+
+/* -------------------------------------------------------------
+ * Typographic Helpers
+ * ----------------------------------------------------------- */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.display-hero {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.prose-reading {
+  line-height: 1.65;
+  letter-spacing: -0.005em;
+  color: var(--text-secondary);
+}

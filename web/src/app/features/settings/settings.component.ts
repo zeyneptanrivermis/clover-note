@@ -1,7 +1,41 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ProfileService, UserProfile } from '../../core/services/profile.service';
 import { AuthService } from '../auth/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
+import { LanguageService, SupportedLang } from '../../core/services/language.service';
+
+export type SettingsTab = 'notifications' | 'appearance' | 'privacy' | 'account';
+
+export interface NotificationSettings {
+  commentsPush: boolean;
+  commentsEmail: boolean;
+  commentsSms: boolean;
+  tagsPush: boolean;
+  tagsEmail: boolean;
+  tagsSms: boolean;
+  remindersPush: boolean;
+  remindersEmail: boolean;
+  remindersSms: boolean;
+  activityPush: boolean;
+  activityEmail: boolean;
+  activitySms: boolean;
+}
+
+const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
+  commentsPush: true,
+  commentsEmail: true,
+  commentsSms: false,
+  tagsPush: true,
+  tagsEmail: false,
+  tagsSms: false,
+  remindersPush: false,
+  remindersEmail: false,
+  remindersSms: false,
+  activityPush: false,
+  activityEmail: false,
+  activitySms: false,
+};
 
 @Component({
   selector: 'app-settings',
@@ -10,15 +44,15 @@ import { AuthService } from '../auth/auth.service';
   styleUrl: './settings.component.css'
 })
 export class SettingsComponent implements OnInit {
+  activeTab: SettingsTab = 'notifications';
+
+  notifications: NotificationSettings = { ...DEFAULT_NOTIFICATION_SETTINGS };
+  savedNotice = false;
+  private savedNoticeTimer: any;
+
   showDeleteModal = false;
   isDeleting = false;
   deleteError = '';
-
-  defaultAvatars: string[] = [];
-  selectedAvatar: string | null = null;
-  isSettingAvatar = false;
-  avatarSuccessMessage = '';
-  avatarErrorMessage = '';
 
   profile: UserProfile | null = null;
   isPrivate = false;
@@ -30,17 +64,32 @@ export class SettingsComponent implements OnInit {
   constructor(
     private profileService: ProfileService,
     private authService: AuthService,
-    private router: Router
+    public themeService: ThemeService,
+    public langService: LanguageService,
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
-    this.profileService.getDefaultAvatars().subscribe({
-      next: (res) => {
-        if (res.succeeded) this.defaultAvatars = res.data;
-      },
-      error: () => {}
+    // Check tab query parameter
+    this.route.queryParams.subscribe((params) => {
+      const tab = params['tab'];
+      if (tab && ['notifications', 'appearance', 'privacy', 'account'].includes(tab)) {
+        this.activeTab = tab as SettingsTab;
+      }
     });
 
+    // Load persisted notification preferences
+    try {
+      const raw = localStorage.getItem('clover_notification_settings');
+      if (raw) {
+        this.notifications = { ...DEFAULT_NOTIFICATION_SETTINGS, ...JSON.parse(raw) };
+      }
+    } catch {
+      this.notifications = { ...DEFAULT_NOTIFICATION_SETTINGS };
+    }
+
+    // Load profile
     this.profileService.getMyProfile().subscribe({
       next: (res) => {
         if (res.succeeded && res.data) {
@@ -50,6 +99,38 @@ export class SettingsComponent implements OnInit {
       },
       error: () => {}
     });
+  }
+
+  setActiveTab(tab: SettingsTab): void {
+    this.activeTab = tab;
+  }
+
+  toggleNotif(key: keyof NotificationSettings): void {
+    this.notifications[key] = !this.notifications[key];
+    try {
+      localStorage.setItem('clover_notification_settings', JSON.stringify(this.notifications));
+    } catch {
+      // Ignore localStorage errors
+    }
+    this.triggerSavedNotice();
+  }
+
+  private triggerSavedNotice(): void {
+    this.savedNotice = true;
+    if (this.savedNoticeTimer) {
+      clearTimeout(this.savedNoticeTimer);
+    }
+    this.savedNoticeTimer = setTimeout(() => {
+      this.savedNotice = false;
+    }, 2000);
+  }
+
+  setTheme(isDark: boolean): void {
+    this.themeService.setDarkMode(isDark);
+  }
+
+  setLanguage(lang: SupportedLang): void {
+    this.langService.setLanguage(lang);
   }
 
   togglePrivacy(): void {
@@ -86,38 +167,9 @@ export class SettingsComponent implements OnInit {
         this.router.navigate(['/auth/login']);
       },
       error: () => {
-        // Even on error, sign out locally
         this.authService.clearToken();
         localStorage.removeItem('refreshToken');
         this.router.navigate(['/auth/login']);
-      }
-    });
-  }
-
-  selectAvatar(url: string): void {
-    this.selectedAvatar = url;
-    this.avatarSuccessMessage = '';
-    this.avatarErrorMessage = '';
-  }
-
-  applyAvatar(): void {
-    if (!this.selectedAvatar) return;
-    this.isSettingAvatar = true;
-    this.avatarSuccessMessage = '';
-    this.avatarErrorMessage = '';
-
-    this.profileService.setDefaultAvatar(this.selectedAvatar).subscribe({
-      next: (res) => {
-        this.isSettingAvatar = false;
-        if (res.succeeded) {
-          this.avatarSuccessMessage = 'Avatar güncellendi.';
-        } else {
-          this.avatarErrorMessage = res.message || 'Güncellenemedi.';
-        }
-      },
-      error: () => {
-        this.isSettingAvatar = false;
-        this.avatarErrorMessage = 'Bir hata oluştu.';
       }
     });
   }

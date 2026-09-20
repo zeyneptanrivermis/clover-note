@@ -43,7 +43,7 @@ export class NotificationService {
 
   private get baseUrl(): string {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return `${protocol}//localhost:${port}/api/Notification`;
   }
 

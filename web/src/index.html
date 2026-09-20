@@ -1,14 +1,38 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>AcademicNotesWeb</title>
-  <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
-<body>
-  <app-root></app-root>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Clover Note</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,900&f[]=cabinet-grotesk@500,700,800,900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-white text-neutral-900 transition-colors duration-200">
+    <script>
+      (function () {
+        try {
+          const token = localStorage.getItem('access_token');
+          const savedTheme = localStorage.getItem('theme-preference');
+          // Non-authenticated users always see light mode
+          if (token && savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            document.documentElement.classList.add('dark');
+            document.body.style.backgroundColor = '#000000';
+            document.body.style.color = '#ffffff';
+          } else {
+            document.body.classList.add('light-mode');
+            document.documentElement.classList.remove('dark');
+            document.body.style.backgroundColor = '#ffffff';
+            document.body.style.color = '#000000';
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <app-root></app-root>
+  </body>
 </html>

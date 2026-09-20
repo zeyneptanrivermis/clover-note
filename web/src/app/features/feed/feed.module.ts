@@ -9,6 +9,7 @@ import { FeedPageComponent } from './feed-page/feed-page.component';
 import { PostDetailComponent } from './post-detail/post-detail.component';
 
 import { LayoutsModule } from '../../layouts/layouts.module';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @NgModule({
   declarations: [
@@ -21,7 +22,8 @@ import { LayoutsModule } from '../../layouts/layouts.module';
     FormsModule,
     RouterModule,
     FeedRoutingModule,
-    LayoutsModule
+    LayoutsModule,
+    TranslocoModule
   ]
 })
 export class FeedModule { }

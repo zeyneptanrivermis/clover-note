@@ -98,7 +98,7 @@ export class ProfileService {
   public userProfile$ = this.userProfileSubject.asObservable();
   private get baseUrl(): string {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return `${protocol}//localhost:${port}/api/Profile`;
   }
 
@@ -148,7 +148,7 @@ export class ProfileService {
 
   getUniversities(): Observable<EnumModel[]> {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return this.http.get<EnumModel[]>(`${protocol}//localhost:${port}/api/Enum/universities`, {
       headers: this.getHeaders()
     });
@@ -156,7 +156,7 @@ export class ProfileService {
 
   getDepartments(): Observable<EnumModel[]> {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return this.http.get<EnumModel[]>(`${protocol}//localhost:${port}/api/Enum/departments`, {
       headers: this.getHeaders()
     });
@@ -164,7 +164,7 @@ export class ProfileService {
 
   getInterests(): Observable<EnumModel[]> {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return this.http.get<EnumModel[]>(`${protocol}//localhost:${port}/api/Enum/interests`, {
       headers: this.getHeaders()
     });
@@ -196,7 +196,7 @@ export class ProfileService {
 
   getCommunityCategories(): Observable<EnumModel[]> {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return this.http.get<EnumModel[]>(`${protocol}//localhost:${port}/api/Enum/community-categories`, {
       headers: this.getHeaders()
     });
@@ -248,6 +248,18 @@ export class ProfileService {
 
   setDefaultAvatar(avatarUrl: string): Observable<ProfileResponse<string>> {
     return this.http.post<ProfileResponse<string>>(`${this.baseUrl}/set-default-avatar`, { avatarUrl }, {
+      headers: this.getHeaders()
+    });
+  }
+
+  getDefaultBanners(): Observable<ProfileResponse<string[]>> {
+    return this.http.get<ProfileResponse<string[]>>(`${this.baseUrl}/default-banners`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  setDefaultBanner(bannerUrl: string): Observable<ProfileResponse<string>> {
+    return this.http.post<ProfileResponse<string>>(`${this.baseUrl}/set-default-banner`, { bannerUrl }, {
       headers: this.getHeaders()
     });
   }

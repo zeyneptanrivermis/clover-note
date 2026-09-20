@@ -124,6 +124,10 @@ export class CompleteProfileComponent implements OnInit {
     }
   }
 
+  onInterestsChanged(ids: (number | string)[]): void {
+    this.selectedInterests = ids.map(id => Number(id));
+  }
+
   isSelected(interestId: number): boolean {
     return this.selectedInterests.includes(interestId);
   }

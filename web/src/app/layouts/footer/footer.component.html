@@ -1,14 +1,44 @@
-<footer class="footer">
-  <div class="footer-inner">
-    <span class="footer-brand">🍀 CloverNote</span>
-    <nav class="footer-links">
-      <a href="#">Home</a>
-      <a href="#">Explore</a>
-      <a href="#">Communities</a>
-      <a href="#">Privacy Policy</a>
-      <a href="#">Terms of Use</a>
-      <a href="#">Contact</a>
-    </nav>
-    <span class="footer-copy">&copy; 2026 CloverNote</span>
+<footer class="w-full transition-colors duration-200 py-3 px-6 sm:px-8 flex-shrink-0"
+  style="background-color: var(--surface-canvas); border-top: 1px solid var(--border-default); color: var(--text-secondary); font-family: var(--font-sans);">
+  <div class="w-full max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
+    
+    <!-- Left: Brand Text Logo & Dynamic Year Copyright -->
+    <div class="flex items-center gap-2.5">
+      <app-clover-logo [size]="20"></app-clover-logo>
+      <span class="font-extrabold text-sm tracking-tight"
+        style="font-family: var(--font-display); color: var(--text-primary);">
+        <span style="color: var(--brand);">Clover</span>Note
+      </span>
+
+      <span style="color: var(--border-strong);">|</span>
+
+      <span class="font-medium" style="color: var(--text-muted);">
+        &copy; {{ currentYear }} CloverNote Inc. {{ 'APP.ALL_RIGHTS_RESERVED' | transloco }}
+      </span>
+    </div>
+
+    <!-- Right: Support & Legal Links -->
+    <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 font-medium" style="color: var(--text-secondary);">
+      <a routerLink="/support" class="transition-colors hover:underline" style="color: var(--brand);">
+        {{ 'FOOTER.SUPPORT' | transloco }}
+      </a>
+      <span style="color: var(--border-strong);">•</span>
+      <a routerLink="/privacy" class="transition-colors hover:opacity-100 opacity-80" style="color: var(--text-primary);">
+        {{ 'FOOTER.PRIVACY' | transloco }}
+      </a>
+      <span style="color: var(--border-strong);">•</span>
+      <a routerLink="/terms" class="transition-colors hover:opacity-100 opacity-80" style="color: var(--text-primary);">
+        {{ 'FOOTER.TERMS' | transloco }}
+      </a>
+      <span style="color: var(--border-strong);">•</span>
+      <a routerLink="/compliance" class="transition-colors hover:opacity-100 opacity-80" style="color: var(--text-primary);">
+        {{ 'FOOTER.KVKK' | transloco }}
+      </a>
+      <span style="color: var(--border-strong);">•</span>
+      <a routerLink="/cookies" class="transition-colors hover:opacity-100 opacity-80" style="color: var(--text-primary);">
+        {{ 'FOOTER.COOKIES' | transloco }}
+      </a>
+    </div>
+
   </div>
 </footer>

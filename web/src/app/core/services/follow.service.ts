@@ -11,9 +11,12 @@ export interface FollowStatusDto {
 export interface FollowUserDto {
   userId: string;
   userName: string;
-  firstName: string;
-  lastName: string;
+  fullName?: string;
+  firstName?: string;
+  lastName?: string;
   avatarUrl?: string;
+  isFollowing?: boolean;
+  isPending?: boolean;
   followStatus?: string;
 }
 
@@ -44,7 +47,7 @@ export interface PagedResponse<T> {
 export class FollowService {
   private get baseUrl(): string {
     const protocol = window.location.protocol;
-    const port = protocol === 'https:' ? '9001' : '5000';
+    const port = protocol === 'https:' ? '9001' : '5050';
     return `${protocol}//localhost:${port}/api`;
   }
 

@@ -20,4 +20,26 @@ ios/Pods/
 *.pdf
 
 
+# Environment & Local Secrets
+*.env
+*.env.*
+!.env.example
+appsettings.Development.json
+appsettings.*.Development.json
+appsettings.local.json
+appsettings.*.local.json
+secrets.json
+
 .claude/settings.local.json
+
+# OS & Build Artifacts
+.DS_Store
+.local/
+Library/
+.nuget/
+**/Library/
+**/.local/
+**/.nuget/
+**/.aspnet/
+**/uploads/
+web/generate_clover_mesh.py

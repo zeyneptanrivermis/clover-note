@@ -10,6 +10,9 @@ import { FormsModule } from '@angular/forms';
 import { LayoutsModule } from './layouts/layouts.module';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
+import { APP_LUCIDE_ICONS_PROVIDER } from './shared/components/icon/icons.provider';
+import { TranslocoRootModule } from './core/i18n/transloco-root.module';
+
 @NgModule({
   declarations: [
     AppComponent
@@ -20,9 +23,11 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     LayoutsModule,
     HttpClientModule,
     AppRoutingModule,
-    FormsModule
+    FormsModule,
+    TranslocoRootModule
   ],
   providers: [
+    APP_LUCIDE_ICONS_PROVIDER,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,

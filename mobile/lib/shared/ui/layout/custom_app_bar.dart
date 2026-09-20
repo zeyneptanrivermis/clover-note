@@ -10,6 +10,7 @@ import '../../../../features/profile/presentation/pages/profile_page.dart';
 import '../../../../features/navigation/presentation/pages/main_wrapper.dart';
 import '../../../../features/messaging/presentation/pages/conversations_page.dart';
 import '../../../../features/messaging/presentation/providers/messaging_provider.dart';
+import '../widgets/clover_logo.dart';
 
 enum AppBarAction { calendar, notifications, none }
 
@@ -102,14 +103,10 @@ class CustomAppBar extends ConsumerWidget implements PreferredSizeWidget {
                           }
                           MainWrapper.globalKey.currentState?.switchToTab(0);
                         },
-                        child: const Text(
-                          'CloverNote',
-                          style: TextStyle(
-                            color: AppColors.brandPrimary,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.8,
-                          ),
+                        child: const CloverBrand(
+                          logoSize: 26,
+                          fontSize: 20,
+                          spacing: 8,
                         ),
                       ),
                     

@@ -11,6 +11,10 @@ import { ToastComponent } from '../shared/components/toast/toast.component';
 import { SearchOverlayComponent } from '../shared/components/search-overlay/search-overlay.component';
 
 
+import { IconComponent } from '../shared/components/icon/icon.component';
+import { CloverLogoComponent } from '../shared/components/logo/clover-logo.component';
+import { TranslocoModule } from '@jsverse/transloco';
+
 @NgModule({
   declarations: [
     MainLayoutComponent,
@@ -24,7 +28,10 @@ import { SearchOverlayComponent } from '../shared/components/search-overlay/sear
   imports: [
     CommonModule,
     FormsModule,
-    RouterModule
+    RouterModule,
+    IconComponent,
+    CloverLogoComponent,
+    TranslocoModule
   ],
   exports: [
     SidebarComponent,
@@ -33,7 +40,10 @@ import { SearchOverlayComponent } from '../shared/components/search-overlay/sear
     MainLayoutComponent,
     BlankLayoutComponent,
     ToastComponent,
-    SearchOverlayComponent
+    SearchOverlayComponent,
+    IconComponent,
+    CloverLogoComponent,
+    TranslocoModule
   ]
 })
 export class LayoutsModule { }

@@ -1,0 +1,68 @@
+/**
+ * Primitive Design Tokens — Tier 1
+ * 
+ * Raw scales for colors, radii, elevation shadows, and animation durations.
+ * These are theme-agnostic foundational building blocks.
+ */
+
+:root {
+  /* -------------------------------------------------------------
+   * 1. Brand Palette (#19C37D)
+   * ----------------------------------------------------------- */
+  --brand-50: #edfcf4;
+  --brand-100: #d4f7e5;
+  --brand-200: #abedd0;
+  --brand-300: #74ddb3;
+  --brand-400: #3ec492;
+  --brand-500: #19C37D; /* Primary Brand Token */
+  --brand-600: #0ea365;
+  --brand-700: #0d8152;
+  --brand-800: #0f6643;
+  --brand-900: #0e5438;
+  --brand-950: #052f20;
+
+  /* -------------------------------------------------------------
+   * 2. Pure Bases & Neutrals (Zinc Scale)
+   * ----------------------------------------------------------- */
+  --pure-white: #ffffff;
+  --pure-black: #000000;
+
+  --neutral-50: #fafafa;
+  --neutral-100: #f4f4f5;
+  --neutral-200: #e4e4e7;
+  --neutral-300: #d4d4d8;
+  --neutral-400: #a1a1aa;
+  --neutral-500: #71717a;
+  --neutral-600: #52525b;
+  --neutral-700: #3f3f46;
+  --neutral-800: #27272a;
+  --neutral-900: #18181b;
+  --neutral-950: #09090b;
+
+  /* -------------------------------------------------------------
+   * 3. Status Primitives
+   * ----------------------------------------------------------- */
+  --color-success: #19C37D;
+  --color-error: #ef4444;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+
+  /* -------------------------------------------------------------
+   * 4. Radius Geometry Scale
+   * ----------------------------------------------------------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* -------------------------------------------------------------
+   * 5. Transitions & Motion
+   * ----------------------------------------------------------- */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+}
