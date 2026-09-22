@@ -23,6 +23,41 @@ namespace CleanArchitecture.Infrastructure.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "uuid-ossp");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CleanArchitecture.Core.Entities.Auth.EmailVerificationCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("uuid_generate_v1mc()");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsUsed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Code");
+
+                    b.ToTable("EmailVerificationCodes", (string)null);
+                });
+
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Auth.PushToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -146,6 +181,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("ScheduledHardDeleteAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Surname")
                         .IsRequired()
@@ -1516,9 +1554,6 @@ namespace CleanArchitecture.Infrastructure.Migrations
                     b.Property<Guid>("PostId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("PostId1")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Question")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -1526,9 +1561,7 @@ namespace CleanArchitecture.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PostId");
-
-                    b.HasIndex("PostId1")
+                    b.HasIndex("PostId")
                         .IsUnique();
 
                     b.ToTable("Polls", (string)null);
@@ -2893,14 +2926,10 @@ namespace CleanArchitecture.Infrastructure.Migrations
             modelBuilder.Entity("CleanArchitecture.Core.Entities.Polls.Poll", b =>
                 {
                     b.HasOne("CleanArchitecture.Core.Entities.Posts.Post", "Post")
-                        .WithMany()
-                        .HasForeignKey("PostId")
+                        .WithOne("Poll")
+                        .HasForeignKey("CleanArchitecture.Core.Entities.Polls.Poll", "PostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("CleanArchitecture.Core.Entities.Posts.Post", null)
-                        .WithOne("Poll")
-                        .HasForeignKey("CleanArchitecture.Core.Entities.Polls.Poll", "PostId1");
 
                     b.Navigation("Post");
                 });

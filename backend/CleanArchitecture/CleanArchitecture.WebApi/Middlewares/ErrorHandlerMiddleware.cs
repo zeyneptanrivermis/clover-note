@@ -35,8 +35,8 @@ namespace CleanArchitecture.WebApi.Middlewares
 
                 switch (error)
                 {
-                    case ApiException e:
-                        _logger.LogWarning("API Exception: {Message}", e.Message);
+                    case AppException e:
+                        _logger.LogWarning("Application Exception: {Message}", e.Message);
                         response.StatusCode = (int)HttpStatusCode.BadRequest;
                         errorResponse.Message = e.Message;
                         break;
@@ -48,16 +48,34 @@ namespace CleanArchitecture.WebApi.Middlewares
                         errorResponse.Errors = e.Errors;
                         break;
 
-                    case EntityNotFoundException e:
-                        _logger.LogWarning("Entity Not Found: {Message}", e.Message);
-                        response.StatusCode = (int)HttpStatusCode.NotFound;
-                        errorResponse.Message = e.Message;
-                        break;
-
                     case KeyNotFoundException e:
                         _logger.LogWarning("Key Not Found: {Message}", e.Message);
                         response.StatusCode = (int)HttpStatusCode.NotFound;
                         errorResponse.Message = !string.IsNullOrWhiteSpace(e.Message) ? e.Message : "Resource not found.";
+                        break;
+
+                    case NotFoundException e:
+                        _logger.LogWarning("Not Found Exception: {Message}", e.Message);
+                        response.StatusCode = (int)HttpStatusCode.NotFound;
+                        errorResponse.Message = e.Message;
+                        break;
+
+                    case ForbiddenException e:
+                        _logger.LogWarning("Forbidden Exception: {Message}", e.Message);
+                        response.StatusCode = (int)HttpStatusCode.Forbidden;
+                        errorResponse.Message = e.Message;
+                        break;
+
+                    case ConflictException e:
+                        _logger.LogWarning("Conflict Exception: {Message}", e.Message);
+                        response.StatusCode = (int)HttpStatusCode.Conflict;
+                        errorResponse.Message = e.Message;
+                        break;
+
+                    case BusinessRuleException e:
+                        _logger.LogWarning("Business Rule Exception: {Message}", e.Message);
+                        response.StatusCode = (int)HttpStatusCode.UnprocessableEntity;
+                        errorResponse.Message = e.Message;
                         break;
 
                     case UnauthorizedAccessException e:

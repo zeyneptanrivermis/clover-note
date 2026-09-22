@@ -12,6 +12,7 @@ public class User : AuditableEntity, ISoftDeletable
     public string IdentityId { get; set; } = null!;
     public bool IsActive { get; set; }
     public DateTime? DeletedAt { get; set; }
+    public DateTime? ScheduledHardDeleteAt { get; set; }
     public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
     public ICollection<PushToken> PushTokens { get; set; } = new List<PushToken>();
     public UserNotificationSettings NotificationSettings { get; set; } = null!;

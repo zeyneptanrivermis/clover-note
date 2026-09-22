@@ -172,6 +172,23 @@ namespace CleanArchitecture.Application.Services
         // ✅ GET COMMUNITY REPOSITORIES
         public async Task<IEnumerable<RepositoryListDto>> GetCommunityRepositoriesAsync(Guid communityId)
         {
+            var userId = _userContext.UserId;
+
+            // P0-4: Private community üyelik kontrolü
+            var community = await _dbContext.Communities
+                .FirstOrDefaultAsync(c => c.Id == communityId && c.DeletedAt == null);
+
+            if (community == null)
+                return Enumerable.Empty<RepositoryListDto>();
+
+            if (community.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Private)
+            {
+                var isMember = await _dbContext.CommunityMembers
+                    .AnyAsync(m => m.CommunityId == communityId && m.UserId == userId && !m.IsBanned);
+                if (!isMember)
+                    return Enumerable.Empty<RepositoryListDto>();
+            }
+
             var repos = await _dbContext.Repositories
                 .Where(r => r.CommunityId == communityId && r.DeletedAt == null)
                 .Select(r => new RepositoryListDto
@@ -252,7 +269,6 @@ namespace CleanArchitecture.Application.Services
             return true;
         }
 
-        // ✅ ADD NOTE TO REPOSITORY (CONTRIBUTOR + ADMIN + OWNER)
         public async Task<bool> AddNoteToRepositoryAsync(Guid repositoryId, Guid noteId)
         {
             var userId = _userContext.UserId;
@@ -269,7 +285,11 @@ namespace CleanArchitecture.Application.Services
             if (note == null)
                 return false;
 
-            // Note zaten bu repository'de mi?
+            // P0-3: Sadece notun sahibi başka bir repoya taşıyabilir
+            if (note.CreatorId != userId)
+                return false;
+
+            // Not zaten bu repository'de mi?
             if (note.RepositoryId == repositoryId)
                 return false;
 

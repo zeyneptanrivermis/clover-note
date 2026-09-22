@@ -60,6 +60,31 @@ namespace CleanArchitecture.WebApi.Controllers
             await _accountService.RevokeTokenAsync(token, ipAddress);
             return Ok(new { message = "Session revoked securely" });
         }
+        [HttpPost("restore")]
+        public async Task<IActionResult> RestoreAccountAsync([FromBody] AuthenticationRequest request)
+        {
+            var ipAddress = GenerateIPAddress();
+            return Ok(await _accountService.RestoreAccountAsync(request, ipAddress));
+        }
+
+        /// <summary>
+        /// Kayıt sonrası gönderilen 6 haneli OTP kodu ile email doğrulama.
+        /// </summary>
+        [HttpPost("verify-otp")]
+        public async Task<IActionResult> VerifyEmailOtp([FromBody] VerifyOtpRequest request)
+        {
+            return Ok(await _accountService.VerifyEmailOtpAsync(request.UserId, request.Code));
+        }
+
+        /// <summary>
+        /// Doğrulama kodunu yeniden gönder (email değişmez, yeni kod üretilir).
+        /// </summary>
+        [HttpPost("resend-verification")]
+        public async Task<IActionResult> ResendVerification([FromBody] ResendVerificationRequest request)
+        {
+            return Ok(await _accountService.ResendVerificationEmailAsync(request.Email));
+        }
+
         private string GenerateIPAddress()
         {
             if (Request.Headers.ContainsKey("X-Forwarded-For"))

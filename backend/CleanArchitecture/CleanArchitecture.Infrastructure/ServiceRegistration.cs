@@ -16,6 +16,7 @@ using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.Interfaces.Notes;
+using CleanArchitecture.Infrastructure.Services.Note;
 using CleanArchitecture.Core.Interfaces.Service;
 using CleanArchitecture.Core.Interfaces.Community;
 using CleanArchitecture.Infrastructure.Services.Community;
@@ -25,12 +26,17 @@ using CleanArchitecture.Core.Interfaces.Posts;
 using CleanArchitecture.Infrastructure.Services.Posts;
 using CleanArchitecture.Core.Interfaces.DirectMessages;
 using CleanArchitecture.Infrastructure.Services.DirectMessages;
-using CleanArchitecture.Infrastructure.Services.Note;
 using CleanArchitecture.Application.Services;
 using CleanArchitecture.Infrastructure.Services.Contribution;
 using CleanArchitecture.Core.Interfaces.Activity;
 using CleanArchitecture.Infrastructure.Services.Activity;
 using CleanArchitecture.Infrastructure.Services.Storage;
+using CleanArchitecture.Core.Interfaces.Calendar;
+using CleanArchitecture.Infrastructure.Services.Calendar;
+using CleanArchitecture.Core.Interfaces.QA;
+using CleanArchitecture.Infrastructure.Services.QA;
+using CleanArchitecture.Core.Interfaces.Notifications;
+using CleanArchitecture.Infrastructure.Services.Notifications;
 using System;
 using System.Text;
 
@@ -55,10 +61,19 @@ namespace CleanArchitecture.Infrastructure
 
 
 
-            services.AddIdentity<ApplicationUser, IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
+            services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                // Brute-force koruması: 5 başarısız giriş → 15 dakika kilit
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.AllowedForNewUsers = true;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
             #region Services
             services.AddTransient<IAccountService, AccountService>();
             services.AddTransient<IProfileService, ProfileService>();
+            services.AddScoped<IUserDataPurgeService, CleanArchitecture.Infrastructure.Services.profile.UserDataPurgeService>();
             services.AddScoped<IFollowService, FollowService>();
             services.AddScoped<INotificationService, NotificationService>();
             services.AddTransient<IPushNotificationService, PushNotificationService>();
@@ -71,6 +86,7 @@ namespace CleanArchitecture.Infrastructure
             #endregion
             services.Configure<JWTSettings>(configuration.GetSection("JWTSettings"));
             services.Configure<NotificationHubSettings>(configuration.GetSection("NotificationHub"));
+            services.Configure<FirebaseSettings>(configuration.GetSection("Firebase"));
             services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -109,9 +125,10 @@ namespace CleanArchitecture.Infrastructure
                         OnAuthenticationFailed = c =>
                         {
                             c.NoResult();
-                            c.Response.StatusCode = 500;
-                            c.Response.ContentType = "text/plain";
-                            return c.Response.WriteAsync(c.Exception.ToString());
+                            c.Response.StatusCode = 401;
+                            c.Response.ContentType = "application/json";
+                            // Stack trace gizlendi — iç sistem bilgisi sızdırılmıyor
+                            return c.Response.WriteAsync("{\"error\": \"Authentication failed\"}");
                         },
                         OnChallenge = context =>
                         {
@@ -139,7 +156,6 @@ namespace CleanArchitecture.Infrastructure
             services.AddTransient<IEmailService, EmailService>();
 
             services.AddScoped<INoteService, NoteService>();
-            services.AddScoped<INoteStorage, NoteStorage>();
             services.AddScoped<IFeedService, FeedService>();
             services.AddScoped<IPostService, PostService>();
             services.AddScoped<IPollService, PollService>();
@@ -149,27 +165,21 @@ namespace CleanArchitecture.Infrastructure
             services.AddScoped<IRepositoryInvitationService, RepositoryInvitationService>();
             services.AddScoped<ICommunityService, CommunityService>();
             services.AddScoped<ICommunityMemberService, CommunityMemberService>();
-            services.Configure<R2Settings>(configuration.GetSection("R2Settings"));
             services.Configure<SupabaseSettings>(configuration.GetSection("Supabase"));
             services.AddHttpClient();
             services.AddMemoryCache();
-            var r2Settings = configuration.GetSection("R2Settings").Get<R2Settings>() ?? new R2Settings();
-            if (!r2Settings.UseLocalStorageFallback)
-            {
-                services.AddScoped<IFileStorage, CloudflareR2StorageService>();
-            }
-            else
-            {
-                services.AddScoped<IFileStorage, LocalStorageService>();
-            }
+            services.AddScoped<IFileStorage, LocalStorageService>();
 
             services.AddScoped<IBlobService, BlobStorageService>();
-            services.AddScoped<INoteStorage, NoteStorage>();
             services.AddScoped<IDirectMessageService, DirectMessageService>();
             services.AddScoped<INoteBookmarkService, NoteBookmarkService>();
             services.AddScoped<ICollectionService, CollectionService>();
             services.AddScoped<IContributionService, ContributionService>();
             services.AddScoped<IActivityService, ActivityService>();
+            services.AddScoped<ICalendarService, CalendarService>();
+            services.AddScoped<IQaService, QaService>();
+            services.AddScoped<IInlineCommentService, InlineCommentService>();
+            services.AddScoped<IUserNotificationSettingsService, UserNotificationSettingsService>();
             services.AddHostedService<CommunityStoryCleanupService>();
 
             #region Repositories

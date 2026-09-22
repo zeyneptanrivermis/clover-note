@@ -427,25 +427,47 @@ public class ProfileService : IProfileService
         if (user.Profile == null)
             return new Response<string>("Profile not found.");
 
-        // Soft delete: domain User entity (query filter - authenticate check buraya bakıyor)
+        // 1. Soft delete with 15-day grace period
         user.IsActive = false;
         user.DeletedAt = DateTime.UtcNow;
+        user.ScheduledHardDeleteAt = DateTime.UtcNow.AddDays(15);
 
-        // Interests temizle
+        // 2. Revoke all active Refresh Tokens immediately (force logout on all devices)
+        var activeRefreshTokens = await _dbContext.RefreshTokens
+            .AsTracking()
+            .Where(rt => rt.UserId == user.Id && !rt.IsRevoked)
+            .ToListAsync();
+        foreach (var token in activeRefreshTokens)
+        {
+            token.IsRevoked = true;
+        }
+
+        // 3. Remove all Push Tokens so no notifications are dispatched to deleted user
+        var pushTokens = await _dbContext.PushTokens
+            .AsTracking()
+            .Where(pt => pt.UserId == user.Id)
+            .ToListAsync();
+        if (pushTokens.Count > 0)
+        {
+            _dbContext.PushTokens.RemoveRange(pushTokens);
+        }
+
+        // 4. Clear user interests
         if (user.UserInterests.Any())
         {
             _dbContext.UserInterests.RemoveRange(user.UserInterests);
         }
 
-        // Avatar temizle
+        // 5. Clear avatar reference
         if (!string.IsNullOrEmpty(user.Profile.AvatarUrl))
         {
-            //await _blobStorage.DeleteAsync(user.Profile.AvatarUrl);
             user.Profile.AvatarUrl = null;
         }
 
         await _dbContext.SaveChangesAsync();
 
-        return new Response<string>("Profile deleted (soft) successfully.", "Success");
+        return new Response<string>(
+            user.ScheduledHardDeleteAt?.ToString("o") ?? "",
+            $"Hesabınız silinmek üzere donduruldu. 15 gün içerisinde ({user.ScheduledHardDeleteAt:dd.MM.yyyy}) tekrar giriş yaparak hesabınızı geri yükleyebilirsiniz. Bu süre sonunda tüm verileriniz kalıcı olarak silinecektir.");
     }
 }

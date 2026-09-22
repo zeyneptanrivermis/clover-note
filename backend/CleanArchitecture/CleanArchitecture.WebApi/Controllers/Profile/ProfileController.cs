@@ -14,10 +14,14 @@ namespace CleanArchitecture.WebApi.Controllers;
 public class ProfileController : ControllerBase
 {
     private readonly IProfileService _profileService;
+    private readonly IUserDataPurgeService _purgeService;
 
-    public ProfileController(IProfileService profileService)
+    public ProfileController(
+        IProfileService profileService,
+        IUserDataPurgeService purgeService)
     {
         _profileService = profileService;
+        _purgeService = purgeService;
     }
 
     [HttpGet]
@@ -60,6 +64,13 @@ public class ProfileController : ControllerBase
     public async Task<IActionResult> DeleteUser()
     {
         return Ok(await _profileService.DeleteUserAsync());
+    }
+
+    [HttpPost("hard-delete-expired")]
+    [Authorize(Roles = "SuperAdmin")] // GDPR hard-delete: yalnızca SuperAdmin tetikleyebilir
+    public async Task<IActionResult> ProcessScheduledHardDeletes()
+    {
+        return Ok(await _purgeService.ProcessScheduledHardDeletesAsync());
     }
     
     [HttpGet("interests")]

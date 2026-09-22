@@ -20,24 +20,42 @@ using System.IO;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+// P0-7: CORS — dev: localhost izinli, prod: config'den al
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy", policy =>
     {
-        policy
-            .SetIsOriginAllowed(origin =>
+        policy.AllowAnyMethod().AllowAnyHeader().AllowCredentials();
+
+        if (builder.Environment.IsDevelopment())
+        {
+            policy.SetIsOriginAllowed(origin =>
             {
                 var host = new Uri(origin).Host;
                 return host == "localhost" || host == "127.0.0.1" || host == "10.0.2.2";
-            })
-            .AllowAnyMethod()
-            .AllowAnyHeader()
-            .AllowCredentials();
+            });
+        }
+        else
+        {
+            var allowedOrigins = builder.Configuration
+                .GetSection("AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+            policy.WithOrigins(allowedOrigins);
+        }
     });
 });
 //Add configurations
 builder.Configuration.AddJsonFile("appsettings.json");
 builder.Configuration.AddJsonFile("appsettings.Development.json", optional: true);
+
+// P0-1: JWT secret boşsa uygulamayı başlatma (production'da env variable zorunlu)
+var jwtKey = builder.Configuration["JWTSettings:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.StartsWith("DEVELOPMENT_SECRET"))
+{
+    if (!builder.Environment.IsDevelopment())
+        throw new InvalidOperationException(
+            "JWTSettings:Key is not configured for production. Set the environment variable JWTSettings__Key.");
+}
 
 // Add services to the container.
 builder.Services.AddApplicationLayer();

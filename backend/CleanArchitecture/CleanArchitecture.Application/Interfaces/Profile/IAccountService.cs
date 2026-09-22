@@ -14,5 +14,8 @@ namespace CleanArchitecture.Core.Interfaces
         Task<string> ResetPassword(ResetPasswordRequest model);
         Task<AuthenticationResponse> RefreshTokenAsync(string token, string ipAddress);
         Task<bool> RevokeTokenAsync(string token, string ipAddress);
+        Task<AuthenticationResponse> RestoreAccountAsync(AuthenticationRequest request, string ipAddress);
+        Task<string> VerifyEmailOtpAsync(string userId, string code);
+        Task<string> ResendVerificationEmailAsync(string email);
     }
 }
