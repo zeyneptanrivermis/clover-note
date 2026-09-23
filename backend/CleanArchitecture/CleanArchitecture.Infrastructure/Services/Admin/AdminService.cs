@@ -123,31 +123,56 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
                 .Take(filter.PageSize)
                 .ToListAsync();
 
-            var identityIds = pagedAppUsers.Select(u => u.IdentityId).ToList();
-            var identityUsers = await _userManager.Users
-                .Where(u => identityIds.Contains(u.Id))
-                .ToDictionaryAsync(u => u.Id);
+            var validIdentityIds = pagedAppUsers
+                .Select(u => u.IdentityId)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+
+            var identityUsersList = await _userManager.Users
+                .Where(u => validIdentityIds.Contains(u.Id))
+                .ToListAsync();
+
+            var identityUsers = identityUsersList
+                .GroupBy(u => u.Id)
+                .ToDictionary(g => g.Key, g => g.First());
+
+            var rolesByUserId = new Dictionary<string, List<string>>();
+            foreach (var idUser in identityUsersList)
+            {
+                var userRoles = await _userManager.GetRolesAsync(idUser);
+                rolesByUserId[idUser.Id] = userRoles.ToList();
+            }
 
             var userIds = pagedAppUsers.Select(u => u.Id).ToList();
             
-            var noteCounts = await _dbContext.Notes
-                .Where(n => userIds.Contains(n.UserId) && n.DeletedAt == null)
-                .GroupBy(n => n.UserId)
+            var noteCountsList = await _dbContext.Notes
+                .Where(n => userIds.Contains(n.CreatorId) && n.DeletedAt == null)
+                .GroupBy(n => n.CreatorId)
                 .Select(g => new { UserId = g.Key, Count = g.Count() })
-                .ToDictionaryAsync(g => g.UserId, g => g.Count);
+                .ToListAsync();
+            var noteCounts = noteCountsList.ToDictionary(g => g.UserId, g => g.Count);
 
-            var postCounts = await _dbContext.Posts
+            var postCountsList = await _dbContext.Posts
                 .Where(p => userIds.Contains(p.UserId) && p.DeletedAt == null)
                 .GroupBy(p => p.UserId)
                 .Select(g => new { UserId = g.Key, Count = g.Count() })
-                .ToDictionaryAsync(g => g.UserId, g => g.Count);
+                .ToListAsync();
+            var postCounts = postCountsList.ToDictionary(g => g.UserId, g => g.Count);
 
             var resultList = new List<AdminUserListDto>();
 
             foreach (var appUser in pagedAppUsers)
             {
-                identityUsers.TryGetValue(appUser.IdentityId, out var idUser);
-                var roles = idUser != null ? (await _userManager.GetRolesAsync(idUser)).ToList() : new List<string>();
+                ApplicationUser? idUser = null;
+                if (!string.IsNullOrEmpty(appUser.IdentityId))
+                {
+                    identityUsers.TryGetValue(appUser.IdentityId, out idUser);
+                }
+
+                var roles = (idUser != null && rolesByUserId.TryGetValue(idUser.Id, out var rList))
+                    ? rList
+                    : new List<string>();
 
                 // Rol filtresi uygulandıysa
                 if (!string.IsNullOrWhiteSpace(filter.Role))
@@ -161,7 +186,7 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
                 resultList.Add(new AdminUserListDto
                 {
                     AppUserId = appUser.Id,
-                    IdentityId = appUser.IdentityId,
+                    IdentityId = appUser.IdentityId ?? string.Empty,
                     FullName = $"{appUser.Name} {appUser.Surname}".Trim(),
                     Email = idUser?.Email ?? string.Empty,
                     UserName = idUser?.UserName ?? string.Empty,
@@ -195,7 +220,7 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
             var idUser = await _userManager.FindByIdAsync(appUser.IdentityId);
             var roles = idUser != null ? (await _userManager.GetRolesAsync(idUser)).ToList() : new List<string>();
 
-            var notesCount = await _dbContext.Notes.CountAsync(n => n.UserId == appUserId && n.DeletedAt == null);
+            var notesCount = await _dbContext.Notes.CountAsync(n => n.CreatorId == appUserId && n.DeletedAt == null);
             var postsCount = await _dbContext.Posts.CountAsync(p => p.UserId == appUserId && p.DeletedAt == null);
             var commentsCount = await _dbContext.Comments.CountAsync(c => c.UserId == appUserId && c.DeletedAt == null);
             var communitiesJoined = await _dbContext.CommunityMembers.CountAsync(cm => cm.UserId == appUserId);
@@ -280,7 +305,7 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
             }
 
             // Validating valid roles
-            var validRoleNames = Enum.GetNames<Roles>();
+            var validRoleNames = Enum.GetNames(typeof(Roles));
             foreach (var role in request.Roles)
             {
                 if (!validRoleNames.Contains(role, StringComparer.OrdinalIgnoreCase))

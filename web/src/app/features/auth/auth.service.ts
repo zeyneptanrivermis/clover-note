@@ -146,7 +146,7 @@ export class AuthService {
     return 'Bir hata oluştu.';
   }
 
-  getUserId(): string | null {
+  getPayload(): any {
     const token = this.getToken();
     if (!token) return null;
     try {
@@ -155,11 +155,33 @@ export class AuthService {
       const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
         return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
       }).join(''));
-      const payload = JSON.parse(jsonPayload);
-      // Modern tokens usually use 'sub' or a custom claim like 'uid' for ID
-      return payload.uid || payload.sub || payload.id || null;
+      return JSON.parse(jsonPayload);
     } catch (e) {
       return null;
     }
+  }
+
+  getUserId(): string | null {
+    const payload = this.getPayload();
+    if (!payload) return null;
+    return payload.uid || payload.sub || payload.id || null;
+  }
+
+  getUserRoles(): string[] {
+    const payload = this.getPayload();
+    if (!payload) return [];
+    const roles = payload.roles || payload.role || payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+    if (!roles) return [];
+    return Array.isArray(roles) ? roles : [roles];
+  }
+
+  hasRole(role: string): boolean {
+    const roles = this.getUserRoles();
+    return roles.some(r => r.toLowerCase() === role.toLowerCase());
+  }
+
+  hasAdminAccess(): boolean {
+    const roles = this.getUserRoles();
+    return roles.some(r => ['superadmin', 'admin', 'moderator'].includes(r.toLowerCase()));
   }
 }

@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from './features/auth/auth.guard';
+import { AdminGuard } from './core/guards/admin.guard';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { BlankLayoutComponent } from './layouts/blank-layout/blank-layout.component';
 
@@ -32,6 +33,7 @@ const routes: Routes = [
         { path: 'messages', loadChildren: () => import('./features/messages/messages.module').then(m => m.MessagesModule) },
         { path: 'saved', loadChildren: () => import('./features/saved/saved.module').then(m => m.SavedModule) },
         { path: 'notifications', loadChildren: () => import('./features/notifications/notifications.module').then(m => m.NotificationsModule) },
+        { path: 'admin', canActivate: [AdminGuard], loadChildren: () => import('./features/admin/admin.module').then(m => m.AdminModule) },
       ]
     }
 ];

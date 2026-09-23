@@ -32,7 +32,30 @@ public class UserContext : IUserContext
                 .FirstOrDefault(u => u.IdentityId == identityId);
 
             if (user == null)
-                throw new Exception("User not found");
+            {
+                var identityUser = _dbContext.Users.FirstOrDefault(u => u.Id == identityId);
+                user = new CleanArchitecture.Core.Entities.Auth.User
+                {
+                    Name = identityUser?.UserName ?? "Super",
+                    Surname = "Admin",
+                    IdentityId = identityId,
+                    IsActive = true,
+                    CreatedBy = identityId,
+                    Created = DateTime.UtcNow
+                };
+                _dbContext.AppUsers.Add(user);
+                _dbContext.SaveChanges();
+
+                var profile = new CleanArchitecture.Core.Entities.UserProfile
+                {
+                    UserId = user.Id,
+                    Bio = "Sistem Yöneticisi",
+                    CreatedBy = identityId,
+                    Created = DateTime.UtcNow
+                };
+                _dbContext.Profiles.Add(profile);
+                _dbContext.SaveChanges();
+            }
 
             return user.Id;
         }
