@@ -1,45 +1,166 @@
-# Node
-node_modules/
-dist/
+# ==============================================================================
+# CloverNote Monorepo - Comprehensive .gitignore
+# Covering: Backend (.NET 8 Clean Architecture), Mobile (Flutter), Web (Angular)
+# ==============================================================================
 
-# .NET
-bin/
-obj/
+# ------------------------------------------------------------------------------
+# 1. General & OS Specific Artifacts
+# ------------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
 
-# Flutter
-build/
-.dart_tool/
-ios/Pods/
+# Linux / System Caches
+.local/
+**/.local/
+.nuget/
+**/.nuget/
+.aspnet/
+**/.aspnet/
+Library/
+**/Library/
 
-# IDE
+# ------------------------------------------------------------------------------
+# 2. IDE & Editor Files
+# ------------------------------------------------------------------------------
 .vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
 .idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+.claude/
+.claude/settings.local.json
 
-# Documents
-*.docx
-*.pdf
-
-
-# Environment & Local Secrets
+# ------------------------------------------------------------------------------
+# 3. Environment Variables & Secret Credentials (Never Commit!)
+# ------------------------------------------------------------------------------
 *.env
 *.env.*
 !.env.example
+*.local.env
+secrets.json
+
+# Firebase & Cloud Credentials
+*firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+
+# Private Keys & Certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.crt
+
+# ------------------------------------------------------------------------------
+# 4. Backend (.NET 8 / C# / ASP.NET Core)
+# ------------------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+_ReSharper*/
+*.resharper
+.fake/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Local ASP.NET Configuration Files (Contains local passwords/connection strings)
 appsettings.Development.json
 appsettings.*.Development.json
 appsettings.local.json
 appsettings.*.local.json
-secrets.json
+CleanArchitecture.WebApi/appsettings.Development.json
 
-.claude/settings.local.json
-
-# OS & Build Artifacts
-.DS_Store
-.local/
-Library/
-.nuget/
-**/Library/
-**/.local/
-**/.nuget/
-**/.aspnet/
+# Backend User Uploads (Local Storage Fallback)
+[Uu]ploads/
 **/uploads/
+**/[Uu]ploads/
+
+# ------------------------------------------------------------------------------
+# 5. Mobile (Flutter & Dart)
+# ------------------------------------------------------------------------------
+.dart_tool/
+**/.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+**/build/
+.pub-cache/
+.pub/
+
+# Android Specific
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/**/*.keystore
+mobile/android/**/*.jks
+mobile/android/key.properties
+mobile/android/app/build/
+**/.gradle/
+*.apk
+*.aab
+
+# iOS Specific
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/ios/Flutter/Flutter.framework
+mobile/ios/Flutter/Flutter.podspec
+mobile/ios/Flutter/Generated.xcconfig
+mobile/ios/Flutter/app.flx
+mobile/ios/Flutter/flutter_assets/
+mobile/ios/Flutter/ephemeral/
+mobile/ios/ServiceDefinitions.json
+*.mode1v3
+*.mode2v3
+*.moved-aside
+*.pbxuser
+*.perspectivev3
+**/xcuserdata/
+DerivedData/
+
+# macOS / Linux / Windows Flutter Ephemerals
+mobile/macos/Flutter/ephemeral/
+mobile/windows/flutter/ephemeral/
+mobile/linux/flutter/ephemeral/
+
+# ------------------------------------------------------------------------------
+# 6. Web (Angular / TypeScript / Node.js)
+# ------------------------------------------------------------------------------
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.angular/
+**/.angular/
+out-tsc/
+**/out-tsc/
+.npm/
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ------------------------------------------------------------------------------
+# 7. Document & Media Artifacts
+# ------------------------------------------------------------------------------
+*.docx
+*.pdf
 web/generate_clover_mesh.py

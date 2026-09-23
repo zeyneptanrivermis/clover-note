@@ -40,7 +40,9 @@ namespace CleanArchitecture.Infrastructure.Tests
             var note = new Note
             {
                 Title = "Physics Mechanics",
-                Description = "Newton laws notes"
+                Description = "Newton laws notes",
+                FileType = "pdf",
+                FileUrl = "https://example.com/test.pdf"
             };
 
             context.Notes.Add(note);
@@ -59,6 +61,8 @@ namespace CleanArchitecture.Infrastructure.Tests
             {
                 Title = "Active Note",
                 Description = "Visible note",
+                FileType = "pdf",
+                FileUrl = "https://example.com/test1.pdf",
                 DeletedAt = null
             };
 
@@ -66,6 +70,8 @@ namespace CleanArchitecture.Infrastructure.Tests
             {
                 Title = "Deleted Note",
                 Description = "Should be hidden",
+                FileType = "pdf",
+                FileUrl = "https://example.com/test2.pdf",
                 DeletedAt = DateTime.UtcNow
             };
 

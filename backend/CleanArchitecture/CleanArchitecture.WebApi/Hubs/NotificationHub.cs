@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.SignalR;
 namespace CleanArchitecture.WebApi.Hubs;
 
 [Authorize]
-public class NotificationHub : Hub
+public class NotificationHub : Hub<INotificationHub>
 {
     public override async Task OnConnectedAsync()
     {

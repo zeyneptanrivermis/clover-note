@@ -73,20 +73,29 @@ namespace CleanArchitecture.Infrastructure.Services
             }
 
             // Status checking from domain User table
-            var domainUser = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.IdentityId == user.Id);
+            var domainUser = await _dbContext.AppUsers
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(u => u.IdentityId == user.Id);
+
             if (domainUser != null && !domainUser.IsActive && domainUser.DeletedAt != null)
             {
-                throw new ApiException("Hesabınız silinmiştir.");
+                if (domainUser.ScheduledHardDeleteAt.HasValue && domainUser.ScheduledHardDeleteAt.Value > DateTime.UtcNow)
+                {
+                    var remainingDays = Math.Ceiling((domainUser.ScheduledHardDeleteAt.Value - DateTime.UtcNow).TotalDays);
+                    throw new ApiException($"Hesabınız silinmek üzere dondurulmuştur (Kalan süre: {remainingDays} gün). 15 günlük süre dolmadan hesabınızı kurtarmak için '/api/account/restore' endpoint'ini kullanabilirsiniz.");
+                }
+
+                throw new ApiException("Bu hesap silinmiştir.");
             }
-            var result = await _signInManager.PasswordSignInAsync(user.UserName, request.Password, false, lockoutOnFailure: false);
+            var result = await _signInManager.PasswordSignInAsync(user.UserName, request.Password, false, lockoutOnFailure: true);
             if (!result.Succeeded)
             {
                 throw new ApiException($"Invalid Credentials for '{request.Email}'.");
             }
-            //if (!user.EmailConfirmed)
-            //{
-            //    throw new ApiException($"Account Not Confirmed for '{request.Email}'.");
-            //}
+            if (!user.EmailConfirmed)
+            {
+                throw new ApiException($"Lütfen önce email adresinizi doğrulayın. '{request.Email}' adresine gönderilen 6 haneli kodu kullanın.");
+            }
             JwtSecurityToken jwtSecurityToken = await GenerateJWToken(user);
             AuthenticationResponse response = new AuthenticationResponse();
             response.Id = Guid.Parse(user.Id);
@@ -175,7 +184,7 @@ namespace CleanArchitecture.Infrastructure.Services
             // Email gönderimi transaction dışında — başarısız olsa bile kayıt tamamlanır
             try
             {
-                await SendVerificationEmail(appUser, origin);
+                await SendVerificationEmail(appUser);
             }
             catch (Exception ex)
             {
@@ -233,35 +242,105 @@ namespace CleanArchitecture.Infrastructure.Services
             return BitConverter.ToString(randomBytes).Replace("-", "");
         }
 
-        private async Task<string> SendVerificationEmail(ApplicationUser user, string origin)
+        private async Task SendVerificationEmail(ApplicationUser user)
         {
-            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-            var route = "api/account/confirm-email/";
-            
-            // Origin boş gelirse (mobile app) fallback kullan
-            if (string.IsNullOrWhiteSpace(origin))
-                origin = "http://localhost:5050";
-            
-            var _enpointUri = new Uri(string.Concat($"{origin}/", route));
-            var verificationUri = QueryHelpers.AddQueryString(_enpointUri.ToString(), "userId", user.Id.ToString());
-            verificationUri = QueryHelpers.AddQueryString(verificationUri, "code", code);
-            
+            // Önce bu kullanıcıya ait kullanılmamış eski kodları iptal et
+            var existingCodes = await _dbContext.EmailVerificationCodes
+                .AsTracking()
+                .Where(c => c.UserId == user.Id && !c.IsUsed && c.ExpiresAt > DateTime.UtcNow)
+                .ToListAsync();
+            foreach (var old in existingCodes)
+                old.IsUsed = true;
+
+            // 6 haneli OTP üret
+            var otp = GenerateOtpCode();
+
+            var verificationCode = new CleanArchitecture.Core.Entities.Auth.EmailVerificationCode
+            {
+                UserId = user.Id,
+                Code = otp,
+                ExpiresAt = DateTime.UtcNow.AddMinutes(15),
+                IsUsed = false,
+                CreatedAt = DateTime.UtcNow
+            };
+            _dbContext.EmailVerificationCodes.Add(verificationCode);
+            await _dbContext.SaveChangesAsync();
+
             try
             {
-                await _emailService.SendAsync(new EmailRequest()
+                await _emailService.SendAsync(new EmailRequest
                 {
                     To = user.Email,
-                    Body = $"Please confirm your account by clicking this link: <a href='{verificationUri}'>{verificationUri}</a>",
-                    Subject = "Confirm Registration"
+                    Subject = "Clover Note — Email Doğrulama Kodunuz",
+                    Body = $"""
+                        <h2>Email Adresinizi Doğrulayın</h2>
+                        <p>Uygulamaya giriş yapmak için aşağıdaki 6 haneli kodu kullanın:</p>
+                        <h1 style="letter-spacing: 8px; font-size: 40px;">{otp}</h1>
+                        <p>Bu kod <strong>15 dakika</strong> geçerlidir.</p>
+                        <p>Eğer bu isteği siz yapmadıysanız bu emaili görmezden gelebilirsiniz.</p>
+                        """
                 });
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Verification email could not be sent to {Email}", user.Email);
             }
+        }
 
-            return verificationUri;
+        private static string GenerateOtpCode()
+        {
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[4];
+            rng.GetBytes(bytes);
+            // 100000-999999 arası 6 haneli kod
+            var value = Math.Abs(BitConverter.ToInt32(bytes, 0)) % 900000 + 100000;
+            return value.ToString();
+        }
+
+        public async Task<string> VerifyEmailOtpAsync(string userId, string code)
+        {
+            var otpRecord = await _dbContext.EmailVerificationCodes
+                .AsTracking()
+                .FirstOrDefaultAsync(c =>
+                    c.UserId == userId &&
+                    c.Code == code &&
+                    !c.IsUsed &&
+                    c.ExpiresAt > DateTime.UtcNow);
+
+            if (otpRecord == null)
+                throw new ApiException("Geçersiz veya süresi dolmuş doğrulama kodu.");
+
+            // Kodu kullanılmış olarak işaretle
+            otpRecord.IsUsed = true;
+
+            // Identity'de email confirmed yap
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                throw new ApiException("Kullanıcı bulunamadı.");
+
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var result = await _userManager.ConfirmEmailAsync(user, token);
+            if (!result.Succeeded)
+                throw new ApiException("Email doğrulama işlemi sırasında bir hata oluştu.");
+
+            await _dbContext.SaveChangesAsync();
+            _logger.LogInformation("Email verified successfully for user {Email}", user.Email);
+
+            return "Email adresiniz başarıyla doğrulandı. Artık giriş yapabilirsiniz.";
+        }
+
+        public async Task<string> ResendVerificationEmailAsync(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+
+            // Güvenlik: hesap bulunamasa bile aynı mesajı dön (email enumeration engeli)
+            if (user == null || user.EmailConfirmed)
+                return "Eğer bu email adresi kayıtlıysa ve henüz doğrulanmamışsa, yeni bir kod gönderildi.";
+
+            await SendVerificationEmail(user);
+
+            _logger.LogInformation("Verification email resent to {Email}", email);
+            return "Eğer bu email adresi kayıtlıysa ve henüz doğrulanmamışsa, yeni bir kod gönderildi.";
         }
 
         public async Task<string> ConfirmEmailAsync(string userId, string code)
@@ -294,8 +373,8 @@ namespace CleanArchitecture.Infrastructure.Services
         {
             var account = await _userManager.FindByEmailAsync(model.Email);
 
-            // always return ok response to prevent email enumeration
-            if (account == null) throw new ApiException("User not found");
+            // Email enumeration engeli: hesap bulunamasa bile aynı mesajı dön
+            if (account == null) return "Password reset email sent.";
 
             var code = await _userManager.GeneratePasswordResetTokenAsync(account);
             var route = "api/account/reset-password/";
@@ -396,6 +475,75 @@ namespace CleanArchitecture.Infrastructure.Services
             _logger.LogInformation("Token revoked successfully for user {UserId} from {IP}", refreshTokenEntity.UserId, ipAddress);
 
             return true;
+        }
+
+        public async Task<AuthenticationResponse> RestoreAccountAsync(AuthenticationRequest request, string ipAddress)
+        {
+            var user = await _userManager.FindByEmailAsync(request.Email) ?? await _userManager.FindByNameAsync(request.Email);
+            if (user == null)
+            {
+                throw new ApiException($"No Accounts Registered with {request.Email}.");
+            }
+
+            var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
+            if (!result.Succeeded)
+            {
+                throw new ApiException("Geçersiz kullanıcı adı veya şifre.");
+            }
+
+            var domainUser = await _dbContext.AppUsers
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(u => u.IdentityId == user.Id);
+
+            if (domainUser == null)
+            {
+                throw new ApiException("Kullanıcı kaydı bulunamadı.");
+            }
+
+            if (domainUser.IsActive && domainUser.DeletedAt == null)
+            {
+                throw new ApiException("Bu hesap zaten aktif durumdadır.");
+            }
+
+            if (domainUser.ScheduledHardDeleteAt.HasValue && domainUser.ScheduledHardDeleteAt.Value <= DateTime.UtcNow)
+            {
+                throw new ApiException("15 günlük kurtarma süresi dolduğu için bu hesap geri yüklenemez.");
+            }
+
+            // Restore user account
+            domainUser.IsActive = true;
+            domainUser.DeletedAt = null;
+            domainUser.ScheduledHardDeleteAt = null;
+            domainUser.LastModified = DateTime.UtcNow;
+
+            await _dbContext.SaveChangesAsync();
+            _logger.LogInformation("Account restored successfully for user {Email}", user.Email);
+
+            var jwtSecurityToken = await GenerateJWToken(user);
+            var refreshTokenStr = RandomTokenString();
+            var refreshTokenEntity = new CleanArchitecture.Core.Entities.Auth.RefreshToken
+            {
+                UserId = domainUser.Id,
+                Token = refreshTokenStr,
+                ExpiresAt = DateTime.UtcNow.AddDays(7),
+                IsRevoked = false,
+                CreatedByIp = ipAddress
+            };
+            _dbContext.RefreshTokens.Add(refreshTokenEntity);
+            await _dbContext.SaveChangesAsync();
+
+            var rolesList = await _userManager.GetRolesAsync(user);
+            return new AuthenticationResponse
+            {
+                Id = Guid.Parse(user.Id),
+                AppUserId = domainUser.Id,
+                JWToken = new JwtSecurityTokenHandler().WriteToken(jwtSecurityToken),
+                Email = user.Email,
+                UserName = user.UserName,
+                Roles = rolesList.ToList(),
+                IsVerified = user.EmailConfirmed,
+                RefreshToken = refreshTokenStr
+            };
         }
     }
 }

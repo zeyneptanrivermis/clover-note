@@ -20,20 +20,20 @@ namespace CleanArchitecture.Infrastructure.Services;
 public class NoteService : INoteService
 {
     private readonly ApplicationDbContext _dbContext;
-    private readonly INoteStorage _noteStorage;
+    private readonly IBlobService _blobService;
     private readonly IUserContext _userContext;
     private readonly INotificationService _notificationService;
     private readonly IPaidAccessService _paidAccessService;
 
     public NoteService(
         ApplicationDbContext dbContext,
-        INoteStorage noteStorage,
+        IBlobService blobService,
         IUserContext userContext,
         INotificationService notificationService,
         IPaidAccessService paidAccessService)
     {
         _dbContext = dbContext;
-        _noteStorage = noteStorage;
+        _blobService = blobService;
         _userContext = userContext;
         _notificationService = notificationService;
         _paidAccessService = paidAccessService;
@@ -43,17 +43,20 @@ public class NoteService : INoteService
     {
         var userId = _userContext.UserId;
 
-        // 🔹 1. File upload
-        var noteId = Guid.NewGuid();
-        var extension = Path.GetExtension(dto.File.FileName);
-        var blobName = $"{userId}/{noteId}{extension}";
+        // P0-6: Dosya tipi ve boyut validasyonu — upload'dan önce
+        if (dto.File == null || dto.File.Length == 0)
+            return new Response<object>("Dosya boş olamaz.");
+        if (dto.File.Length > 50 * 1024 * 1024)
+            return new Response<object>("Dosya 50 MB sınırını aşıyor.");
+        var allowedTypes = new[] { "application/pdf", "image/jpeg", "image/png", "image/webp" };
+        if (!allowedTypes.Contains(dto.File.ContentType))
+            return new Response<object>($"'{dto.File.ContentType}' dosya tipi desteklenmiyor. İzin verilenler: PDF, JPEG, PNG, WebP.");
 
-        var fileUrl = await _noteStorage.UploadNoteAsync("notes", dto.File, blobName);
-        // 🔹 Repository kontrolü
+        // P0-5: Repository kontrolü upload'dan ÖNCE yapılıyor
         if (dto.RepositoryId.HasValue)
         {
             var member = await _dbContext.RepositoryMembers
-                .FirstOrDefaultAsync(m => m.RepositoryId == dto.RepositoryId.Value 
+                .FirstOrDefaultAsync(m => m.RepositoryId == dto.RepositoryId.Value
                                     && m.UserId == userId);
 
             if (member == null)
@@ -62,10 +65,18 @@ public class NoteService : INoteService
             if (member.Role.Equals(CommunityMemberRole.Member))
                 return new Response<object>("Not eklemek için yetkiniz yok. En az Contributor rolü gereklidir.");
         }
+
+        // 🔹 1. Tüm kontroller geçtikten sonra dosyayı yükle
+        var noteId = Guid.NewGuid();
+        var extension = Path.GetExtension(dto.File.FileName);
+        var blobName = $"{userId}/{noteId}{extension}";
+
+        var fileUrl = await _blobService.UploadAsync("notes", dto.File, blobName);
+
         // 🔹 2. Note oluştur
         var note = new CleanArchitecture.Core.Entities.Notes.Note
         {
-            Id = Guid.NewGuid(),
+            Id = noteId,
             RepositoryId = dto.RepositoryId,
             CreatorId = userId,
             Title = dto.Title,
@@ -254,7 +265,7 @@ public class NoteService : INoteService
             var extension = Path.GetExtension(dto.File.FileName);
             var blobName = $"{userId}/{note.Id}_{DateTime.UtcNow.Ticks}{extension}";
 
-            var fileUrl = await _noteStorage.UploadNoteAsync("notes", dto.File, blobName);
+            var fileUrl = await _blobService.UploadAsync("notes", dto.File, blobName);
 
             note.FileUrl = fileUrl;
             note.FileType = dto.File.ContentType;
@@ -391,7 +402,7 @@ public class NoteService : INoteService
 
         if (hasAccess_Paid) 
         {
-            files = await _noteStorage.GetNoteFilesAsync("notes", prefix);
+            files = await _blobService.GetBlobsAsync("notes", prefix);
             
             // 🔹 3. fallback (eski sistem)
             if (!files.Any() && !string.IsNullOrEmpty(note.FileUrl))
@@ -413,7 +424,7 @@ public class NoteService : INoteService
                     ? uri.AbsolutePath.Substring(notesIdx + 7)
                     : uri.AbsolutePath.TrimStart('/');
                 
-                var sasUrl = await _noteStorage.GenerateSasUrlAsync("notes", blobName, TimeSpan.FromMinutes(15));
+                var sasUrl = await _blobService.GenerateSasUrlAsync("notes", blobName, TimeSpan.FromMinutes(15));
                 if (!string.IsNullOrEmpty(sasUrl))
                 {
                     fileUrl_Result = sasUrl;
@@ -622,9 +633,9 @@ public class NoteService : INoteService
         var userId = _userContext.UserId;
         var today = DateTime.UtcNow.Date;
 
-        // Aynı kullanıcı bugün bu notu zaten gördüyse tekrar sayma (performans + spam koruması)
-        // TEST: Günde 1 kez kuralını geçici olarak devre dışı bırakıyoruz
-        bool alreadyViewedToday = false;
+        // P0-8: Aynı kullanıcı bugün bu notu zaten gördüyse tekrar sayma
+        var alreadyViewedToday = await _dbContext.NoteViews
+            .AnyAsync(v => v.NoteId == noteId && v.UserId == userId && v.ViewedAt.Date == today);
 
         if (!alreadyViewedToday)
         {

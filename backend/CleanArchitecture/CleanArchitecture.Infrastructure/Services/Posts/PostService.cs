@@ -68,33 +68,46 @@ public class PostService : IPostService
             LinkedNoteId = dto.LinkedNoteId
         };
 
-        _db.Posts.Add(post);
-        await _db.SaveChangesAsync();
-
-        // Poll oluştur
-        if (dto.PostType == PostType.Poll && dto.Poll != null)
+        // P0-10: Post + Poll + Options tek transaction içinde
+        await using var tx = await _db.Database.BeginTransactionAsync();
+        try
         {
-            var poll = new Poll
-            {
-                PostId           = post.Id,
-                Question         = dto.Poll.Question,
-                IsMultipleChoice = dto.Poll.IsMultipleChoice,
-                EndsAt           = dto.Poll.EndsAt
-            };
-
-            _db.Polls.Add(poll);
+            _db.Posts.Add(post);
             await _db.SaveChangesAsync();
 
-            foreach (var optionText in dto.Poll.Options)
+            // Poll oluştur
+            if (dto.PostType == PostType.Poll && dto.Poll != null)
             {
-                _db.PollOptions.Add(new PollOption
+                if (dto.Poll.Options == null || dto.Poll.Options.Count < 2)
+                    return new Response<PostDto>("Anket en az 2 seçenek içermelidir.");
+
+                var poll = new Poll
                 {
-                    PollId     = poll.Id,
-                    OptionText = optionText,
-                    VoteCount  = 0
-                });
+                    PostId           = post.Id,
+                    Question         = dto.Poll.Question,
+                    IsMultipleChoice = dto.Poll.IsMultipleChoice,
+                    EndsAt           = dto.Poll.EndsAt
+                };
+                _db.Polls.Add(poll);
+
+                foreach (var optionText in dto.Poll.Options)
+                {
+                    _db.PollOptions.Add(new PollOption
+                    {
+                        PollId     = poll.Id,
+                        OptionText = optionText,
+                        VoteCount  = 0
+                    });
+                }
+                await _db.SaveChangesAsync();
             }
-            await _db.SaveChangesAsync();
+
+            await tx.CommitAsync();
+        }
+        catch
+        {
+            await tx.RollbackAsync();
+            throw;
         }
 
         return new Response<PostDto>(await BuildPostDtoAsync(post.Id, userId), "Post oluşturuldu.");
@@ -155,6 +168,19 @@ public class PostService : IPostService
         pageSize = Math.Clamp(pageSize, 1, 50);
         var userId = _userContext.UserId;
 
+        // P0-4: Private community için üyelik kontrolü
+        var community = await _db.Communities
+            .FirstOrDefaultAsync(c => c.Id == communityId && c.DeletedAt == null);
+        if (community == null)
+            return new Response<List<PostDto>>("Community bulunamadı.");
+        if (community.Visibility == CleanArchitecture.Core.Enums.VisibilityType.Private)
+        {
+            var isMember = await _db.CommunityMembers
+                .AnyAsync(m => m.CommunityId == communityId && m.UserId == userId && !m.IsBanned);
+            if (!isMember)
+                return new Response<List<PostDto>>("Bu community'ye erişim yetkiniz yok.");
+        }
+
         var postIds = await _db.Posts
             .Where(p => p.CommunityId == communityId && p.DeletedAt == null)
             .OrderByDescending(p => p.IsPinned)
@@ -208,14 +234,20 @@ public class PostService : IPostService
         if (existing != null)
         {
             _db.PostLikes.Remove(existing);
-            post.LikeCount = Math.Max(post.LikeCount - 1, 0);
             isLiked = false;
+            // P0-9: Atomik SQL decrement
+            await _db.Posts
+                .Where(p => p.Id == postId)
+                .ExecuteUpdateAsync(p => p.SetProperty(x => x.LikeCount, x => x.LikeCount > 0 ? x.LikeCount - 1 : 0));
         }
         else
         {
             _db.PostLikes.Add(new PostLike { PostId = postId, UserId = userId, CreatedAt = DateTime.UtcNow });
-            post.LikeCount++;
             isLiked = true;
+            // P0-9: Atomik SQL increment
+            await _db.Posts
+                .Where(p => p.Id == postId)
+                .ExecuteUpdateAsync(p => p.SetProperty(x => x.LikeCount, x => x.LikeCount + 1));
 
             if (post.UserId != userId)
                 await _notificationService.CreateNotificationAsync(
@@ -226,7 +258,8 @@ public class PostService : IPostService
         }
 
         await _db.SaveChangesAsync();
-        return new Response<object>(new { isLiked, likeCount = post.LikeCount });
+        var updatedLikeCount = await _db.Posts.Where(p => p.Id == postId).Select(p => p.LikeCount).FirstOrDefaultAsync();
+        return new Response<object>(new { isLiked, likeCount = updatedLikeCount });
     }
 
     public async Task<Response<object>> PinPostAsync(Guid postId)
@@ -366,9 +399,10 @@ public class PostService : IPostService
         var userId = _userContext.UserId;
         var today = DateTime.UtcNow.Date;
 
-        // TEST: Günde 1 kez kuralını geçici olarak devre dışı bırakıyoruz (her girişte artsın diye)
-        bool alreadyViewed = false; 
-        
+        // P0-8: Günde 1 kez deduplication
+        var alreadyViewed = await _db.PostViews
+            .AnyAsync(v => v.PostId == postId && v.UserId == userId && v.ViewedAt.Date == today);
+
         if (!alreadyViewed)
         {
             await _db.PostViews.AddAsync(new PostView
@@ -417,19 +451,29 @@ public class PostService : IPostService
         foreach (var vote in toRemove)
         {
             _db.PollVotes.Remove(vote);
-            var opt = poll.Options.First(o => o.Id == vote.PollOptionId);
-            opt.VoteCount = Math.Max(opt.VoteCount - 1, 0);
+        }
+        await _db.SaveChangesAsync();
+
+        // P0-9: Atomik SQL decrement (sıfırın altına düşmez)
+        foreach (var vote in toRemove)
+        {
+            await _db.PollOptions
+                .Where(o => o.Id == vote.PollOptionId)
+                .ExecuteUpdateAsync(o => o.SetProperty(x => x.VoteCount, x => x.VoteCount > 0 ? x.VoteCount - 1 : 0));
         }
 
+        // P0-9: Atomik SQL increment
         foreach (var optionId in toAdd)
         {
             var opt = poll.Options.FirstOrDefault(o => o.Id == optionId);
             if (opt == null) continue;
             _db.PollVotes.Add(new PollVote { PollOptionId = optionId, UserId = userId, VotedAt = DateTime.UtcNow });
-            opt.VoteCount++;
+            await _db.PollOptions
+                .Where(o => o.Id == optionId)
+                .ExecuteUpdateAsync(o => o.SetProperty(x => x.VoteCount, x => x.VoteCount + 1));
         }
-
         await _db.SaveChangesAsync();
+
         return new Response<PollDto>(await BuildPollDtoAsync(poll.Id, userId));
     }
 

@@ -30,12 +30,29 @@ public class ErrorHandlerTests
     }
 
     [Fact]
-    public async Task ErrorHandlerMiddleware_OnEntityNotFoundException_ReturnsNotFound()
+    public async Task ErrorHandlerMiddleware_OnAppException_ReturnsBadRequest()
     {
         var loggerMock = new Mock<ILogger<ErrorHandlerMiddleware>>();
         var middleware = new ErrorHandlerMiddleware((innerContext) =>
         {
-            throw new EntityNotFoundException("Note", Guid.NewGuid());
+            throw new AppException("Domain rule violation.");
+        }, loggerMock.Object);
+
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+
+        await middleware.Invoke(context);
+
+        Assert.Equal(400, context.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ErrorHandlerMiddleware_OnNotFoundException_ReturnsNotFound()
+    {
+        var loggerMock = new Mock<ILogger<ErrorHandlerMiddleware>>();
+        var middleware = new ErrorHandlerMiddleware((innerContext) =>
+        {
+            throw new NotFoundException("Note", Guid.NewGuid());
         }, loggerMock.Object);
 
         var context = new DefaultHttpContext();
