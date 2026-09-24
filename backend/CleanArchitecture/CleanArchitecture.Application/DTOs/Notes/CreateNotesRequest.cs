@@ -26,4 +26,11 @@ namespace CleanArchitecture.Core.DTOs.Notes
 
         public decimal? Price { get; set; }
     }
+
+    public class NoteCreateResultDto
+    {
+        public Guid Id { get; set; }
+        public string Title { get; set; } = null!;
+        public string FileUrl { get; set; } = null!;
+    }
 }

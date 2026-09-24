@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using CleanArchitecture.Application.Interfaces;
+using CleanArchitecture.Core.Exceptions;
 using CleanArchitecture.Core.Interfaces;
 using CleanArchitecture.Infrastructure.Contexts;
 
@@ -10,6 +11,7 @@ public class UserContext : IUserContext
 {
     private readonly IAuthenticatedUserService _authenticatedUser;
     private readonly ApplicationDbContext _dbContext;
+    private Guid? _cachedUserId;
 
     public UserContext(
         IAuthenticatedUserService authenticatedUser,
@@ -19,44 +21,27 @@ public class UserContext : IUserContext
         _dbContext = dbContext;
     }
 
+    public string? IdentityId => _authenticatedUser.UserId;
+
     public Guid UserId
     {
         get
         {
+            if (_cachedUserId.HasValue)
+                return _cachedUserId.Value;
+
             var identityId = _authenticatedUser.UserId;
 
-            if (string.IsNullOrEmpty(identityId))
-                throw new Exception("IdentityId not found");
+            if (string.IsNullOrWhiteSpace(identityId))
+                throw new UnauthorizedAccessException("User identity could not be verified from token.");
 
             var user = _dbContext.AppUsers
                 .FirstOrDefault(u => u.IdentityId == identityId);
 
             if (user == null)
-            {
-                var identityUser = _dbContext.Users.FirstOrDefault(u => u.Id == identityId);
-                user = new CleanArchitecture.Core.Entities.Auth.User
-                {
-                    Name = identityUser?.UserName ?? "Super",
-                    Surname = "Admin",
-                    IdentityId = identityId,
-                    IsActive = true,
-                    CreatedBy = identityId,
-                    Created = DateTime.UtcNow
-                };
-                _dbContext.AppUsers.Add(user);
-                _dbContext.SaveChanges();
+                throw new UnauthorizedAccessException($"No application account found for identity '{identityId}'.");
 
-                var profile = new CleanArchitecture.Core.Entities.UserProfile
-                {
-                    UserId = user.Id,
-                    Bio = "Sistem Yöneticisi",
-                    CreatedBy = identityId,
-                    Created = DateTime.UtcNow
-                };
-                _dbContext.Profiles.Add(profile);
-                _dbContext.SaveChanges();
-            }
-
+            _cachedUserId = user.Id;
             return user.Id;
         }
     }

@@ -57,8 +57,14 @@ clover-note/backend/
 │   ├── CleanArchitecture.Application/                   # 1. CORE / APPLICATION KATMANI
 │   │   ├── CleanArchitecture.Core.csproj
 │   │   ├── ServiceExtensions.cs                         # FluentValidation DI kayıtları
+│   │   ├── Validators/                                  # FluentValidation iş kuralları ve şema doğrulayıcıları
+│   │   │   ├── Account/                                 # RegisterRequestValidator, AuthenticationRequestValidator
+│   │   │   ├── Notes/                                   # CreateNoteDtoValidator
+│   │   │   ├── Posts/                                   # CreatePostDtoValidator
+│   │   │   └── Admin/                                   # AdminRequestValidators
 │   │   ├── DTOs/                                        # İstek ve yanıt veri transfer nesneleri
 │   │   │   ├── Account/                                 # Giriş, kayıt, OTP doğrulama (OtpRequests.cs), şifre sıfırlama DTO'ları
+│   │   │   ├── Admin/                                   # Admin paneli kullanıcı yönetimi, istatistik ve rapor DTO'ları
 │   │   │   ├── Notes/                                   # Not oluşturma, güncelleme, filtreleme, versiyon DTO'ları
 │   │   │   ├── Posts/                                   # Gönderi, anket, yorum DTO'ları
 │   │   │   ├── Community/                               # Topluluk, üye, kural, davetiye DTO'ları

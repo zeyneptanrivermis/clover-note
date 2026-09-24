@@ -27,10 +27,10 @@ public interface IPollService
     Task<Response<PollDto>> VoteAsync(Guid postId, VotePollDto dto);
 
     /// <summary>Anketi erken kapat (sadece oluşturan veya admin).</summary>
-    Task<Response<object>> ClosePollAsync(Guid postId);
+    Task<Response<bool>> ClosePollAsync(Guid postId);
 
     /// <summary>Anketi sil.</summary>
-    Task<Response<object>> DeletePollAsync(Guid postId);
+    Task<Response<bool>> DeletePollAsync(Guid postId);
 }
 
 /// <summary>Post wrapper'ı olmadan doğrudan anket oluşturmak için DTO.</summary>

@@ -16,7 +16,7 @@ public class CommentConfiguration : IEntityTypeConfiguration<Comment>
 
         builder
             .HasOne(x => x.Note)
-            .WithMany()
+            .WithMany(x => x.Comments)
             .HasForeignKey(x => x.NoteId)
             .OnDelete(DeleteBehavior.Restrict);
 

@@ -39,18 +39,18 @@ public class NoteService : INoteService
         _paidAccessService = paidAccessService;
     }
 
-    public async Task<Response<object>> CreateNoteAsync(CreateNoteDto dto)
+    public async Task<Response<NoteCreateResultDto>> CreateNoteAsync(CreateNoteDto dto)
     {
         var userId = _userContext.UserId;
 
         // P0-6: Dosya tipi ve boyut validasyonu — upload'dan önce
         if (dto.File == null || dto.File.Length == 0)
-            return new Response<object>("Dosya boş olamaz.");
+            return new Response<NoteCreateResultDto>("Dosya boş olamaz.");
         if (dto.File.Length > 50 * 1024 * 1024)
-            return new Response<object>("Dosya 50 MB sınırını aşıyor.");
+            return new Response<NoteCreateResultDto>("Dosya 50 MB sınırını aşıyor.");
         var allowedTypes = new[] { "application/pdf", "image/jpeg", "image/png", "image/webp" };
         if (!allowedTypes.Contains(dto.File.ContentType))
-            return new Response<object>($"'{dto.File.ContentType}' dosya tipi desteklenmiyor. İzin verilenler: PDF, JPEG, PNG, WebP.");
+            return new Response<NoteCreateResultDto>($"'{dto.File.ContentType}' dosya tipi desteklenmiyor. İzin verilenler: PDF, JPEG, PNG, WebP.");
 
         // P0-5: Repository kontrolü upload'dan ÖNCE yapılıyor
         if (dto.RepositoryId.HasValue)
@@ -60,10 +60,10 @@ public class NoteService : INoteService
                                     && m.UserId == userId);
 
             if (member == null)
-                return new Response<object>("Bu repoya erişiminiz yok.");
+                return new Response<NoteCreateResultDto>("Bu repoya erişiminiz yok.");
 
             if (member.Role.Equals(CommunityMemberRole.Member))
-                return new Response<object>("Not eklemek için yetkiniz yok. En az Contributor rolü gereklidir.");
+                return new Response<NoteCreateResultDto>("Not eklemek için yetkiniz yok. En az Contributor rolü gereklidir.");
         }
 
         // 🔹 1. Tüm kontroller geçtikten sonra dosyayı yükle
@@ -131,14 +131,14 @@ public class NoteService : INoteService
         }
 
         // 🔹 7. Minimal response dön
-        var result = new
+        var result = new NoteCreateResultDto
         {
-            note.Id,
-            note.Title,
-            note.FileUrl
+            Id = note.Id,
+            Title = note.Title,
+            FileUrl = note.FileUrl
         };
 
-        return new Response<object>(result);
+        return new Response<NoteCreateResultDto>(result);
     }
 
     public async Task<Response<List<NoteListDto>>> GetMyNotesAsync(Guid? repositoryId = null)
@@ -184,7 +184,7 @@ public class NoteService : INoteService
         return new Response<List<NoteListDto>>(notes);
     }
 
-    public async Task<Response<object>> UpdateNoteAsync(Guid noteId, UpdateNoteDto dto)
+    public async Task<Response<NoteCreateResultDto>> UpdateNoteAsync(Guid noteId, UpdateNoteDto dto)
     {
         var userId = _userContext.UserId;
 
@@ -195,10 +195,10 @@ public class NoteService : INoteService
             .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
 
         if (note == null)
-            return new Response<object>("Note not found");
+            return new Response<NoteCreateResultDto>("Note not found");
 
         if (note.CreatorId != userId)
-            return new Response<object>("Unauthorized");
+            return new Response<NoteCreateResultDto>("Unauthorized");
 
         bool isUpdated = false;
 
@@ -313,14 +313,14 @@ public class NoteService : INoteService
         }
 
         // 🔹 7. Minimal response dön
-        var result = new
+        var result = new NoteCreateResultDto
         {
-            note.Id,
-            note.Title,
-            note.FileUrl
+            Id = note.Id,
+            Title = note.Title,
+            FileUrl = note.FileUrl
         };
 
-        return new Response<object>(result);
+        return new Response<NoteCreateResultDto>(result);
     }
 
     public async Task<Response<NoteListDto>> OpenNoteByIdAsync(Guid noteId)
@@ -473,7 +473,7 @@ public class NoteService : INoteService
         return new Response<NoteListDto>(dto);
     }
 
-    public async Task<Response<object>> DeleteNoteAsync(Guid noteId)
+    public async Task<Response<bool>> DeleteNoteAsync(Guid noteId)
     {
         var userId = _userContext.UserId;
 
@@ -483,18 +483,18 @@ public class NoteService : INoteService
             .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
 
         if (note == null)
-            return new Response<object>("Note not found");
+            return new Response<bool>("Note not found");
 
         // 🔐 Sadece sahibi silebilir
         if (note.CreatorId != userId)
-            return new Response<object>("Unauthorized");
+            return new Response<bool>("Unauthorized");
 
         // 🔒 Community içinde paylaşılmış mı? (herhangi bir Post'a LinkedNoteId olarak bağlıysa)
         var isLinkedToCommunity = await _dbContext.Posts
             .AnyAsync(p => p.LinkedNoteId == noteId && p.DeletedAt == null);
 
         if (isLinkedToCommunity)
-            return new Response<object>(
+            return new Response<bool>(
                 "Bu not bir community içinde paylaşılmış. " +
                 "Community silinmeden notu silemezsiniz.");
 
@@ -504,10 +504,10 @@ public class NoteService : INoteService
         _dbContext.Notes.Update(note);
         await _dbContext.SaveChangesAsync();
 
-        return new Response<object>(new { noteId, deleted = true });
+        return new Response<bool>(true, "Not başarıyla silindi.");
     }
 
-    public async Task<Response<object>> ShareNoteAsync(Guid noteId, ShareNoteDto dto)
+    public async Task<Response<bool>> ShareNoteAsync(Guid noteId, ShareNoteDto dto)
     {
         var userId = _userContext.UserId;
 
@@ -516,14 +516,14 @@ public class NoteService : INoteService
             .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
 
         if (note == null)
-            return new Response<object>("Note not found");
+            return new Response<bool>("Note not found");
 
         if (note.CreatorId != userId)
-            return new Response<object>("Unauthorized");
+            return new Response<bool>("Unauthorized");
 
         if (note.Visibility != CleanArchitecture.Core.Enums.VisibilityType.Shared)
         {
-            return new Response<object>("Note must be \"Shared\" to invite people");
+            return new Response<bool>("Note must be \"Shared\" to invite people");
         }
 
         var currentPermissions = note.Permissions.ToList();
@@ -570,10 +570,10 @@ public class NoteService : INoteService
 
         await _dbContext.SaveChangesAsync();
 
-        return new Response<object>(new { id = noteId }, "Note shared successfully");
+        return new Response<bool>(true, "Note shared successfully");
     }
 
-    public async Task<Response<object>> ToggleLikeAsync(Guid noteId)
+    public async Task<Response<bool>> ToggleLikeAsync(Guid noteId)
     {
         var userId = _userContext.UserId;
 
@@ -581,7 +581,7 @@ public class NoteService : INoteService
         var note = await _dbContext.Notes
             .FirstOrDefaultAsync(n => n.Id == noteId && n.DeletedAt == null);
 
-        if (note == null) return new Response<object>("Note not found");
+        if (note == null) return new Response<bool>("Note not found");
 
         var existingLike = await _dbContext.NoteLikes
             .FirstOrDefaultAsync(l => l.NoteId == noteId && l.UserId == userId);
@@ -622,13 +622,10 @@ public class NoteService : INoteService
 
         await _dbContext.SaveChangesAsync();
 
-        // Güncel count'u dön
-        var count = await _dbContext.NoteLikes.CountAsync(l => l.NoteId == noteId);
-
-        return new Response<object>(new { isLiked, count });
+        return new Response<bool>(isLiked, isLiked ? "Not beğenildi." : "Beğeni kaldırıldı.");
     }
 
-    public async Task<Response<object>> RecordViewAsync(Guid noteId)
+    public async Task<Response<bool>> RecordViewAsync(Guid noteId)
     {
         var userId = _userContext.UserId;
         var today = DateTime.UtcNow.Date;
@@ -654,7 +651,7 @@ public class NoteService : INoteService
             await _dbContext.SaveChangesAsync();
         }
 
-        return new Response<object>(true);
+        return new Response<bool>(true, "Görüntülenme kaydedildi.");
     }
 
     public async Task<Response<List<NoteListDto>>> GetUserNotesAsync(Guid targetUserId)

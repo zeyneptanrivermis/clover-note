@@ -116,12 +116,12 @@ public class PollService : IPollService
     //  CLOSE
     // ─────────────────────────────────────────────────────────────────────────
 
-    public async Task<Response<object>> ClosePollAsync(Guid postId)
+    public async Task<Response<bool>> ClosePollAsync(Guid postId)
     {
         var userId = _userContext.UserId;
 
         var post = await _db.Posts.FirstOrDefaultAsync(p => p.Id == postId && p.PostType == PostType.Poll && p.DeletedAt == null);
-        if (post == null) return new Response<object>("Anket bulunamadı.");
+        if (post == null) return new Response<bool>("Anket bulunamadı.");
 
         // Yetki: sahibi veya community admin/moderatör
         var isOwner = post.UserId == userId;
@@ -130,22 +130,22 @@ public class PollService : IPollService
             (m.Role == CommunityMemberRole.Admin || m.Role == CommunityMemberRole.Moderator));
 
         if (!isOwner && !isAdmin)
-            return new Response<object>("Bu anketi kapatma yetkiniz yok.");
+            return new Response<bool>("Bu anketi kapatma yetkiniz yok.");
 
         var poll = await _db.Polls.AsTracking().FirstOrDefaultAsync(p => p.PostId == postId);
-        if (poll == null) return new Response<object>("Anket verisi bulunamadı.");
+        if (poll == null) return new Response<bool>("Anket verisi bulunamadı.");
 
         poll.EndsAt = DateTime.UtcNow;  // şimdiye çek → hemen kapanmış sayılır
         await _db.SaveChangesAsync();
 
-        return new Response<object>(new { postId, closed = true, closedAt = poll.EndsAt });
+        return new Response<bool>(true, "Anket başarıyla kapatıldı.");
     }
 
     // ─────────────────────────────────────────────────────────────────────────
     //  DELETE
     // ─────────────────────────────────────────────────────────────────────────
 
-    public Task<Response<object>> DeletePollAsync(Guid postId)
+    public Task<Response<bool>> DeletePollAsync(Guid postId)
         => _postService.DeletePostAsync(postId);
 
     // ─────────────────────────────────────────────────────────────────────────

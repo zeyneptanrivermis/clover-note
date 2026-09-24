@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CleanArchitecture.Application.Interfaces;
 using CleanArchitecture.Core.DTOs.Posts;
+using CleanArchitecture.Core.Entities.Comments;
 using CleanArchitecture.Core.Entities.Communities;
 using CleanArchitecture.Core.Entities.Interactions;
 using CleanArchitecture.Core.Entities.Posts;
@@ -128,12 +129,12 @@ public class PostService : IPostService
         return new Response<PostDto>(await BuildPostDtoAsync(post.Id, userId));
     }
 
-    public async Task<Response<object>> DeletePostAsync(Guid postId)
+    public async Task<Response<bool>> DeletePostAsync(Guid postId)
     {
         var userId = _userContext.UserId;
         var post   = await _db.Posts.AsTracking().FirstOrDefaultAsync(p => p.Id == postId && p.DeletedAt == null);
 
-        if (post == null) return new Response<object>("Post bulunamadı.");
+        if (post == null) return new Response<bool>("Post bulunamadı.");
 
         // Sahibi veya community admin silebilir
         var isOwner = post.UserId == userId;
@@ -143,11 +144,11 @@ public class PostService : IPostService
             (m.Role == CommunityMemberRole.Admin || m.Role == CommunityMemberRole.Moderator));
 
         if (!isOwner && !isAdmin)
-            return new Response<object>("Bu postu silme yetkiniz yok.");
+            return new Response<bool>("Bu postu silme yetkiniz yok.");
 
         post.DeletedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
-        return new Response<object>(new { postId, deleted = true });
+        return new Response<bool>(true, "Post başarıyla silindi.");
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -222,11 +223,11 @@ public class PostService : IPostService
     //  LIKE / PIN
     // ─────────────────────────────────────────────────────────────────────────
 
-    public async Task<Response<object>> ToggleLikeAsync(Guid postId)
+    public async Task<Response<bool>> ToggleLikeAsync(Guid postId)
     {
         var userId = _userContext.UserId;
         var post   = await _db.Posts.AsTracking().FirstOrDefaultAsync(p => p.Id == postId && p.DeletedAt == null);
-        if (post == null) return new Response<object>("Post bulunamadı.");
+        if (post == null) return new Response<bool>("Post bulunamadı.");
 
         var existing = await _db.PostLikes.FirstOrDefaultAsync(l => l.PostId == postId && l.UserId == userId);
         bool isLiked;
@@ -258,34 +259,65 @@ public class PostService : IPostService
         }
 
         await _db.SaveChangesAsync();
-        var updatedLikeCount = await _db.Posts.Where(p => p.Id == postId).Select(p => p.LikeCount).FirstOrDefaultAsync();
-        return new Response<object>(new { isLiked, likeCount = updatedLikeCount });
+        return new Response<bool>(isLiked, isLiked ? "Post beğenildi." : "Beğeni kaldırıldı.");
     }
 
-    public async Task<Response<object>> PinPostAsync(Guid postId)
+    public async Task<Response<bool>> PinPostAsync(Guid postId)
         => await SetPinAsync(postId, true);
 
-    public async Task<Response<object>> UnpinPostAsync(Guid postId)
+    public async Task<Response<bool>> UnpinPostAsync(Guid postId)
         => await SetPinAsync(postId, false);
 
-    private async Task<Response<object>> SetPinAsync(Guid postId, bool pin)
+    private async Task<Response<bool>> SetPinAsync(Guid postId, bool pin)
     {
         var userId = _userContext.UserId;
         var post   = await _db.Posts.AsTracking().FirstOrDefaultAsync(p => p.Id == postId && p.DeletedAt == null);
-        if (post == null) return new Response<object>("Post bulunamadı.");
+        if (post == null) return new Response<bool>("Post bulunamadı.");
 
         if (!post.CommunityId.HasValue)
-            return new Response<object>("Sadece community postları sabitlenebilir.");
+            return new Response<bool>("Sadece community postları sabitlenebilir.");
 
         var isAdmin = await _db.CommunityMembers.AnyAsync(m =>
             m.CommunityId == post.CommunityId.Value && m.UserId == userId &&
             (m.Role == CommunityMemberRole.Admin || m.Role == CommunityMemberRole.Moderator));
 
-        if (!isAdmin) return new Response<object>("Bu işlem için admin/moderatör yetkisi gereklidir.");
+        if (!isAdmin) return new Response<bool>("Bu işlem için admin/moderatör yetkisi gereklidir.");
 
         post.IsPinned = pin;
         await _db.SaveChangesAsync();
-        return new Response<object>(new { postId, isPinned = pin });
+        return new Response<bool>(true, pin ? "Post sabitlendi." : "Post sabitlemesi kaldırıldı.");
+    }
+
+    public async Task<Response<bool>> ReportPostAsync(Guid postId, CreateReportRequest request)
+    {
+        var userId = _userContext.UserId;
+        var post = await _db.Posts.FirstOrDefaultAsync(p => p.Id == postId && p.DeletedAt == null);
+        if (post == null)
+            return new Response<bool>("Post bulunamadı.");
+
+        if (string.IsNullOrWhiteSpace(request?.Reason))
+            return new Response<bool>("Şikayet gerekçesi belirtilmelidir.");
+
+        var existingReport = await _db.PostReports
+            .FirstOrDefaultAsync(pr => pr.PostId == postId && pr.ReportedBy == userId && pr.Status == ReportStatus.Pending);
+
+        if (existingReport != null)
+            return new Response<bool>("Bu post için henüz sonuçlanmamış bir şikayetiniz bulunmaktadır.");
+
+        var report = new PostReport
+        {
+            PostId = postId,
+            ReportedBy = userId,
+            Reason = request.Reason.Trim(),
+            Status = ReportStatus.Pending,
+            Created = DateTime.UtcNow,
+            CreatedBy = userId.ToString()
+        };
+
+        _db.PostReports.Add(report);
+        await _db.SaveChangesAsync();
+
+        return new Response<bool>(true, "Şikayetiniz başarıyla iletildi. İncelenecektir.");
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -321,21 +353,21 @@ public class PostService : IPostService
         return new Response<PostCommentDto>(await BuildCommentDtoAsync(comment.Id, userId));
     }
 
-    public async Task<Response<object>> DeleteCommentAsync(Guid commentId)
+    public async Task<Response<bool>> DeleteCommentAsync(Guid commentId)
     {
         var userId  = _userContext.UserId;
         var comment = await _db.PostComments.AsTracking()
             .Include(c => c.Post)
             .FirstOrDefaultAsync(c => c.Id == commentId && c.DeletedAt == null);
 
-        if (comment == null) return new Response<object>("Yorum bulunamadı.");
+        if (comment == null) return new Response<bool>("Yorum bulunamadı.");
 
         var isOwner = comment.UserId == userId;
         var isAdmin = comment.Post.CommunityId.HasValue && await _db.CommunityMembers.AnyAsync(m =>
             m.CommunityId == comment.Post.CommunityId.Value && m.UserId == userId &&
             (m.Role == CommunityMemberRole.Admin || m.Role == CommunityMemberRole.Moderator));
 
-        if (!isOwner && !isAdmin) return new Response<object>("Bu yorumu silme yetkiniz yok.");
+        if (!isOwner && !isAdmin) return new Response<bool>("Bu yorumu silme yetkiniz yok.");
 
         comment.DeletedAt = DateTime.UtcNow;
 
@@ -343,7 +375,7 @@ public class PostService : IPostService
         if (post != null) post.CommentCount = Math.Max(post.CommentCount - 1, 0);
 
         await _db.SaveChangesAsync();
-        return new Response<object>(new { commentId, deleted = true });
+        return new Response<bool>(true, "Yorum silindi.");
     }
 
     public async Task<Response<List<PostCommentDto>>> GetCommentsAsync(Guid postId)
@@ -363,11 +395,11 @@ public class PostService : IPostService
         return new Response<List<PostCommentDto>>(result);
     }
 
-    public async Task<Response<object>> ToggleCommentLikeAsync(Guid commentId)
+    public async Task<Response<bool>> ToggleCommentLikeAsync(Guid commentId)
     {
         var userId  = _userContext.UserId;
         var comment = await _db.PostComments.FirstOrDefaultAsync(c => c.Id == commentId && c.DeletedAt == null);
-        if (comment == null) return new Response<object>("Yorum bulunamadı.");
+        if (comment == null) return new Response<bool>("Yorum bulunamadı.");
 
         var existing = await _db.PostCommentLikes
             .FirstOrDefaultAsync(l => l.PostCommentId == commentId && l.UserId == userId);
@@ -385,16 +417,46 @@ public class PostService : IPostService
         }
 
         await _db.SaveChangesAsync();
+        return new Response<bool>(isLiked, isLiked ? "Yorum beğenildi." : "Yorum beğenisi kaldırıldı.");
+    }
 
-        var likeCount = await _db.PostCommentLikes.CountAsync(l => l.PostCommentId == commentId);
-        return new Response<object>(new { isLiked, likeCount });
+    public async Task<Response<bool>> ReportCommentAsync(Guid commentId, CreateReportRequest request)
+    {
+        var userId = _userContext.UserId;
+        var comment = await _db.PostComments.FirstOrDefaultAsync(c => c.Id == commentId && c.DeletedAt == null);
+        if (comment == null)
+            return new Response<bool>("Yorum bulunamadı.");
+
+        if (string.IsNullOrWhiteSpace(request?.Reason))
+            return new Response<bool>("Şikayet gerekçesi belirtilmelidir.");
+
+        var existingReport = await _db.CommentReports
+            .FirstOrDefaultAsync(cr => cr.CommentId == commentId && cr.ReportedBy == userId && cr.Status == ReportStatus.Pending);
+
+        if (existingReport != null)
+            return new Response<bool>("Bu yorum için henüz sonuçlanmamış bir şikayetiniz bulunmaktadır.");
+
+        var report = new CommentReport
+        {
+            CommentId = commentId,
+            ReportedBy = userId,
+            Reason = request.Reason.Trim(),
+            Status = ReportStatus.Pending,
+            Created = DateTime.UtcNow,
+            CreatedBy = userId.ToString()
+        };
+
+        _db.CommentReports.Add(report);
+        await _db.SaveChangesAsync();
+
+        return new Response<bool>(true, "Şikayetiniz başarıyla iletildi. İncelenecektir.");
     }
 
     // ─────────────────────────────────────────────────────────────────────────
     //  POLL VOTE
     // ─────────────────────────────────────────────────────────────────────────
 
-    public async Task<Response<object>> RecordViewAsync(Guid postId)
+    public async Task<Response<bool>> RecordViewAsync(Guid postId)
     {
         var userId = _userContext.UserId;
         var today = DateTime.UtcNow.Date;
@@ -419,7 +481,7 @@ public class PostService : IPostService
             await _db.SaveChangesAsync();
         }
 
-        return new Response<object>(new { recorded = !alreadyViewed });
+        return new Response<bool>(true, "Görüntülenme kaydedildi.");
     }
 
     public async Task<Response<PollDto>> VoteAsync(Guid postId, VotePollDto dto)

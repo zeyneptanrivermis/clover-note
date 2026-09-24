@@ -126,3 +126,8 @@ public class VotePollDto
     /// <summary>Seçilen option ID'leri. IsMultipleChoice == false ise tek eleman olmalı.</summary>
     public List<Guid> OptionIds { get; set; } = new();
 }
+
+public class CreateReportRequest
+{
+    public string Reason { get; set; } = null!;
+}

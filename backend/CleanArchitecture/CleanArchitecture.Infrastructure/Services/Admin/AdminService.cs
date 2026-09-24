@@ -99,6 +99,25 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
                 }
             }
 
+            if (!string.IsNullOrWhiteSpace(filter.Role))
+            {
+                var roleName = filter.Role.Trim();
+                var role = await _roleManager.FindByNameAsync(roleName);
+                if (role != null)
+                {
+                    var userIdsInRole = await _dbContext.UserRoles
+                        .Where(ur => ur.RoleId == role.Id)
+                        .Select(ur => ur.UserId)
+                        .ToListAsync();
+
+                    query = query.Where(u => userIdsInRole.Contains(u.IdentityId));
+                }
+                else
+                {
+                    query = query.Where(u => false);
+                }
+            }
+
             if (!string.IsNullOrWhiteSpace(filter.University))
             {
                 if (Enum.TryParse<Universite>(filter.University, true, out var uniEnum))
@@ -117,8 +136,20 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
 
             var totalRecords = await query.CountAsync();
 
+            query = (filter.SortBy?.ToLower()) switch
+            {
+                "name" => filter.IsDescending 
+                    ? query.OrderByDescending(u => u.Name).ThenByDescending(u => u.Surname)
+                    : query.OrderBy(u => u.Name).ThenBy(u => u.Surname),
+                "created" => filter.IsDescending 
+                    ? query.OrderByDescending(u => u.Created)
+                    : query.OrderBy(u => u.Created),
+                _ => filter.IsDescending 
+                    ? query.OrderByDescending(u => u.Created)
+                    : query.OrderBy(u => u.Created)
+            };
+
             var pagedAppUsers = await query
-                .OrderByDescending(u => u.Created)
                 .Skip((filter.PageNumber - 1) * filter.PageSize)
                 .Take(filter.PageSize)
                 .ToListAsync();
@@ -160,6 +191,13 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
                 .ToListAsync();
             var postCounts = postCountsList.ToDictionary(g => g.UserId, g => g.Count);
 
+            var postReportsCountList = await _dbContext.PostReports
+                .Where(pr => _dbContext.Posts.Any(p => p.Id == pr.PostId && userIds.Contains(p.UserId)))
+                .GroupBy(pr => _dbContext.Posts.Where(p => p.Id == pr.PostId).Select(p => p.UserId).FirstOrDefault())
+                .Select(g => new { UserId = g.Key, Count = g.Count() })
+                .ToListAsync();
+            var reportCounts = postReportsCountList.ToDictionary(g => g.UserId, g => g.Count);
+
             var resultList = new List<AdminUserListDto>();
 
             foreach (var appUser in pagedAppUsers)
@@ -173,13 +211,6 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
                 var roles = (idUser != null && rolesByUserId.TryGetValue(idUser.Id, out var rList))
                     ? rList
                     : new List<string>();
-
-                // Rol filtresi uygulandıysa
-                if (!string.IsNullOrWhiteSpace(filter.Role))
-                {
-                    if (!roles.Any(r => r.Equals(filter.Role, StringComparison.OrdinalIgnoreCase)))
-                        continue;
-                }
 
                 bool isLockedOut = idUser?.LockoutEnd != null && idUser.LockoutEnd > DateTimeOffset.UtcNow;
 
@@ -201,7 +232,7 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
                     CreatedAt = appUser.Created,
                     NotesCount = noteCounts.TryGetValue(appUser.Id, out var nc) ? nc : 0,
                     PostsCount = postCounts.TryGetValue(appUser.Id, out var pc) ? pc : 0,
-                    ReportsReceivedCount = 0
+                    ReportsReceivedCount = reportCounts.TryGetValue(appUser.Id, out var rc) ? rc : 0
                 });
             }
 
@@ -383,21 +414,43 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
             var postReports = await _dbContext.PostReports
                 .Where(pr => pr.Status == ReportStatus.Pending)
                 .OrderByDescending(pr => pr.Created)
-                .Take(pageSize)
                 .ToListAsync();
 
             var commentReports = await _dbContext.CommentReports
                 .Where(cr => cr.Status == ReportStatus.Pending)
                 .OrderByDescending(cr => cr.Created)
-                .Take(pageSize)
                 .ToListAsync();
+
+            var postIds = postReports.Select(pr => pr.PostId).Distinct().ToList();
+            var posts = await _dbContext.Posts
+                .Include(p => p.User)
+                .Where(p => postIds.Contains(p.Id))
+                .ToDictionaryAsync(p => p.Id, p => p);
+
+            var commentIds = commentReports.Select(cr => cr.CommentId).Distinct().ToList();
+            var postComments = await _dbContext.PostComments
+                .Include(c => c.User)
+                .Where(c => commentIds.Contains(c.Id))
+                .ToDictionaryAsync(c => c.Id, c => c);
+            var noteComments = await _dbContext.Comments
+                .Include(c => c.User)
+                .Where(c => commentIds.Contains(c.Id))
+                .ToDictionaryAsync(c => c.Id, c => c);
+
+            var reporterIds = postReports.Select(pr => pr.ReportedBy)
+                .Concat(commentReports.Select(cr => cr.ReportedBy))
+                .Distinct()
+                .ToList();
+            var reporters = await _dbContext.AppUsers
+                .Where(u => reporterIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u);
 
             var combinedList = new List<AdminReportListDto>();
 
             foreach (var pr in postReports)
             {
-                var post = await _dbContext.Posts.Include(p => p.User).FirstOrDefaultAsync(p => p.Id == pr.PostId);
-                var reporter = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.Id == pr.ReportedBy);
+                posts.TryGetValue(pr.PostId, out var post);
+                reporters.TryGetValue(pr.ReportedBy, out var reporter);
 
                 combinedList.Add(new AdminReportListDto
                 {
@@ -406,9 +459,9 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
                     TargetId = pr.PostId,
                     TargetContentPreview = post?.Title ?? "[Post Not Found / Deleted]",
                     TargetAuthorId = post?.UserId ?? Guid.Empty,
-                    TargetAuthorName = post?.User != null ? $"{post.User.Name} {post.User.Surname}" : "Unknown",
+                    TargetAuthorName = post?.User != null ? $"{post.User.Name} {post.User.Surname}".Trim() : "Unknown",
                     ReportedById = pr.ReportedBy,
-                    ReportedByName = reporter != null ? $"{reporter.Name} {reporter.Surname}" : "Anonymous",
+                    ReportedByName = reporter != null ? $"{reporter.Name} {reporter.Surname}".Trim() : "Anonymous",
                     Reason = pr.Reason,
                     CreatedAt = pr.Created
                 });
@@ -416,21 +469,26 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
 
             foreach (var cr in commentReports)
             {
-                var comment = await _dbContext.Comments.Include(c => c.User).FirstOrDefaultAsync(c => c.Id == cr.CommentId);
-                var reporter = await _dbContext.AppUsers.FirstOrDefaultAsync(u => u.Id == cr.ReportedBy);
+                postComments.TryGetValue(cr.CommentId, out var postComment);
+                noteComments.TryGetValue(cr.CommentId, out var noteComment);
+                reporters.TryGetValue(cr.ReportedBy, out var reporter);
+
+                var commentText = postComment?.Content ?? noteComment?.Content;
+                var author = postComment?.User ?? noteComment?.User;
+                var authorId = postComment?.UserId ?? noteComment?.UserId ?? Guid.Empty;
 
                 combinedList.Add(new AdminReportListDto
                 {
                     ReportId = cr.Id,
                     ReportType = "Comment",
                     TargetId = cr.CommentId,
-                    TargetContentPreview = comment?.Content != null && comment.Content.Length > 80 
-                        ? comment.Content.Substring(0, 80) + "..." 
-                        : comment?.Content ?? "[Comment Deleted]",
-                    TargetAuthorId = comment?.UserId ?? Guid.Empty,
-                    TargetAuthorName = comment?.User != null ? $"{comment.User.Name} {comment.User.Surname}" : "Unknown",
+                    TargetContentPreview = commentText != null && commentText.Length > 80 
+                        ? commentText.Substring(0, 80) + "..." 
+                        : commentText ?? "[Comment Deleted]",
+                    TargetAuthorId = authorId,
+                    TargetAuthorName = author != null ? $"{author.Name} {author.Surname}".Trim() : "Unknown",
                     ReportedById = cr.ReportedBy,
-                    ReportedByName = reporter != null ? $"{reporter.Name} {reporter.Surname}" : "Anonymous",
+                    ReportedByName = reporter != null ? $"{reporter.Name} {reporter.Surname}".Trim() : "Anonymous",
                     Reason = cr.Reason,
                     CreatedAt = cr.Created
                 });
@@ -448,6 +506,8 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
 
         public async Task<Response<bool>> ResolveReportAsync(Guid reportId, ResolveReportRequest request)
         {
+            var callerAppUserId = _userContext.UserId;
+
             var postReport = await _dbContext.PostReports.FirstOrDefaultAsync(pr => pr.Id == reportId);
             if (postReport != null)
             {
@@ -460,6 +520,10 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
                     }
                 }
                 postReport.Status = request.DeleteContent ? ReportStatus.Resolved : ReportStatus.Dismissed;
+                postReport.ResolvedBy = callerAppUserId;
+                postReport.ResolvedAt = DateTime.UtcNow;
+                postReport.ActionNotes = request.ActionNotes;
+
                 await _dbContext.SaveChangesAsync();
                 return new Response<bool>(true, "Post report resolved successfully.");
             }
@@ -469,13 +533,23 @@ namespace CleanArchitecture.Infrastructure.Services.Admin
             {
                 if (request.DeleteContent)
                 {
-                    var comment = await _dbContext.Comments.FirstOrDefaultAsync(c => c.Id == commentReport.CommentId);
-                    if (comment != null)
+                    var noteComment = await _dbContext.Comments.FirstOrDefaultAsync(c => c.Id == commentReport.CommentId);
+                    if (noteComment != null)
                     {
-                        comment.DeletedAt = DateTime.UtcNow;
+                        noteComment.DeletedAt = DateTime.UtcNow;
+                    }
+
+                    var postComment = await _dbContext.PostComments.FirstOrDefaultAsync(c => c.Id == commentReport.CommentId);
+                    if (postComment != null)
+                    {
+                        postComment.DeletedAt = DateTime.UtcNow;
                     }
                 }
                 commentReport.Status = request.DeleteContent ? ReportStatus.Resolved : ReportStatus.Dismissed;
+                commentReport.ResolvedBy = callerAppUserId;
+                commentReport.ResolvedAt = DateTime.UtcNow;
+                commentReport.ActionNotes = request.ActionNotes;
+
                 await _dbContext.SaveChangesAsync();
                 return new Response<bool>(true, "Comment report resolved successfully.");
             }

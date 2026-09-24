@@ -512,6 +512,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("uuid_generate_v1mc()");
 
+                    b.Property<string>("ActionNotes")
+                        .HasColumnType("text");
+
                     b.Property<Guid>("CommentId")
                         .HasColumnType("uuid");
 
@@ -534,6 +537,12 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .HasColumnType("character varying(500)");
 
                     b.Property<Guid>("ReportedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ResolvedBy")
                         .HasColumnType("uuid");
 
                     b.Property<int>("Status")
@@ -1776,6 +1785,9 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("uuid_generate_v1mc()");
 
+                    b.Property<string>("ActionNotes")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("timestamp with time zone");
 
@@ -1798,6 +1810,12 @@ namespace CleanArchitecture.Infrastructure.Migrations
                         .HasColumnType("character varying(500)");
 
                     b.Property<Guid>("ReportedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ResolvedBy")
                         .HasColumnType("uuid");
 
                     b.Property<int>("Status")

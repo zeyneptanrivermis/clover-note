@@ -157,4 +157,19 @@ public class PostsController : ControllerBase
         return result.Succeeded ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>Postu topluluk kuralları ihlali nedeniyle şikayet eder.</summary>
+    [HttpPost("{id}/report")]
+    public async Task<IActionResult> ReportPost(Guid id, [FromBody] CreateReportRequest request)
+    {
+        var result = await _postService.ReportPostAsync(id, request);
+        return result.Succeeded ? Ok(result) : BadRequest(result);
+    }
+
+    /// <summary>Yorumu topluluk kuralları ihlali nedeniyle şikayet eder.</summary>
+    [HttpPost("comments/{commentId}/report")]
+    public async Task<IActionResult> ReportComment(Guid commentId, [FromBody] CreateReportRequest request)
+    {
+        var result = await _postService.ReportCommentAsync(commentId, request);
+        return result.Succeeded ? Ok(result) : BadRequest(result);
+    }
 }

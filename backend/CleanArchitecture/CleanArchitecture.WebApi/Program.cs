@@ -126,14 +126,21 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var dbContext = services.GetRequiredService<CleanArchitecture.Infrastructure.Contexts.ApplicationDbContext>();
-        await dbContext.Database.MigrateAsync();
+        if (dbContext.Database.IsInMemory())
+        {
+            await dbContext.Database.EnsureCreatedAsync();
+        }
+        else
+        {
+            await dbContext.Database.MigrateAsync();
+        }
 
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
         await CleanArchitecture.Infrastructure.Seeds.DefaultRoles.SeedAsync(userManager, roleManager);
-        await CleanArchitecture.Infrastructure.Seeds.DefaultSuperAdmin.SeedAsync(userManager, roleManager);
-        await CleanArchitecture.Infrastructure.Seeds.DefaultBasicUser.SeedAsync(userManager, roleManager);
+        await CleanArchitecture.Infrastructure.Seeds.DefaultSuperAdmin.SeedAsync(userManager, roleManager, dbContext);
+        await CleanArchitecture.Infrastructure.Seeds.DefaultBasicUser.SeedAsync(userManager, roleManager, dbContext);
         await CleanArchitecture.Infrastructure.Seeds.DefaultTestUsers.SeedAsync(userManager, dbContext);
         await CleanArchitecture.Infrastructure.Seeds.DefaultTestContent.SeedAsync(dbContext);
         Log.Information("Finished Seeding Default Data");
@@ -142,10 +149,6 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         Log.Warning(ex, "An error occurred seeding the DB");
-    }
-    finally
-    {
-        Log.CloseAndFlush();
     }
 }
 

@@ -48,7 +48,10 @@ namespace CleanArchitecture.Infrastructure
     {
         public static void AddPersistenceInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
-            if (configuration.GetValue<bool>("UseInMemoryDatabase"))
+            var defaultConnection = configuration.GetConnectionString("DefaultConnection");
+            var useInMemory = configuration.GetValue<bool>("UseInMemoryDatabase") || string.IsNullOrWhiteSpace(defaultConnection);
+
+            if (useInMemory)
             {
                 services.AddDbContext<ApplicationDbContext>(options =>
                     options.UseInMemoryDatabase("ApplicationDb"));
@@ -56,9 +59,9 @@ namespace CleanArchitecture.Infrastructure
             else
             {
                 services.AddDbContext<ApplicationDbContext>(options =>
-               options.UseNpgsql(
-                   configuration.GetConnectionString("DefaultConnection"),
-                   b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
+                    options.UseNpgsql(
+                        defaultConnection,
+                        b => b.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName)));
             }
 
 
