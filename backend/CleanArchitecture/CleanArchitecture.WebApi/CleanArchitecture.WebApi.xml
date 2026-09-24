@@ -10,6 +10,56 @@
         <member name="M:CleanArchitecture.WebApi.Controllers.Activity.ActivityController.GetUserActivity(System.Guid,System.Int32)">
             <summary>Belirli bir kullanıcının son aktivitelerini döner (profil sayfası için).</summary>
         </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Admin.AdminController.GetDashboardStats">
+            <summary>
+            Retrieves high-level dashboard metrics (Total users, active daily users, notes, communities, posts, and pending reports).
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Admin.AdminController.GetUsers(CleanArchitecture.Core.DTOs.Admin.AdminUserFilterRequest)">
+            <summary>
+            Retrieves a paginated list of users with search and filtering capabilities.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Admin.AdminController.GetUserDetail(System.Guid)">
+            <summary>
+            Retrieves comprehensive details and activity statistics for a specific user.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Admin.AdminController.UpdateUserRoles(System.Guid,CleanArchitecture.Core.DTOs.Admin.UpdateUserRolesRequest)">
+            <summary>
+            Updates system roles (Basic, Moderator, Admin) for a specified user.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Admin.AdminController.ToggleUserLockout(System.Guid,CleanArchitecture.Core.DTOs.Admin.ToggleUserLockoutRequest)">
+            <summary>
+            Suspends (bans) or unlocks a specified user account.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Admin.AdminController.GetPendingReports(System.Int32,System.Int32)">
+            <summary>
+            Retrieves pending content reports for posts and comments.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Admin.AdminController.ResolveReport(System.Guid,CleanArchitecture.Core.DTOs.Admin.ResolveReportRequest)">
+            <summary>
+            Resolves a content report by either deleting the offending content or dismissing the report.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Admin.AdminController.DeletePost(System.Guid,System.String)">
+            <summary>
+            Administratively soft-deletes a post that violates community guidelines.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Admin.AdminController.DeleteCommunity(System.Guid,System.String)">
+            <summary>
+            Administratively soft-deletes/closes a community.
+            </summary>
+        </member>
+        <member name="M:CleanArchitecture.WebApi.Controllers.Admin.AdminController.DeleteNote(System.Guid,System.String)">
+            <summary>
+            Administratively soft-deletes a note due to copyright or guidelines violations.
+            </summary>
+        </member>
         <member name="M:CleanArchitecture.WebApi.Controllers.Community.CommunityController.Create(CleanArchitecture.Core.DTOs.Community.CreateCommunityRequest)">
             <summary>
             Create a Community and become owner.

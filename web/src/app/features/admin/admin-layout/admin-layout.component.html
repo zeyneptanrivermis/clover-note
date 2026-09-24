@@ -1,0 +1,49 @@
+<div class="min-h-full py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+  <!-- Top Admin Header -->
+  <div class="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-6">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+        <app-icon name="shield-check" [size]="26"></app-icon>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Yönetim Paneli</h1>
+          <span *ngIf="isSuperAdmin()" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+            SuperAdmin
+          </span>
+          <span *ngIf="!isSuperAdmin() && isAdmin()" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            Admin
+          </span>
+          <span *ngIf="!isAdmin()" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+            Moderator
+          </span>
+        </div>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Platform denetimi, kullanıcı rolleri ve moderasyon işlemleri</p>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1 bg-gray-100 dark:bg-gray-800/80 p-1.5 rounded-xl border border-gray-200/80 dark:border-gray-700/60 shadow-inner">
+      <a routerLink="/admin/dashboard" routerLinkActive="bg-white dark:bg-gray-900 text-emerald-600 dark:text-emerald-400 shadow-sm"
+         class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-all">
+        <app-icon name="layout-dashboard" [size]="18"></app-icon>
+        <span>Genel Bakış</span>
+      </a>
+
+      <a *ngIf="isAdmin()" routerLink="/admin/users" routerLinkActive="bg-white dark:bg-gray-900 text-emerald-600 dark:text-emerald-400 shadow-sm"
+         class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-all">
+        <app-icon name="users" [size]="18"></app-icon>
+        <span>Kullanıcılar</span>
+      </a>
+
+      <a routerLink="/admin/moderation" routerLinkActive="bg-white dark:bg-gray-900 text-emerald-600 dark:text-emerald-400 shadow-sm"
+         class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-all">
+        <app-icon name="flag" [size]="18"></app-icon>
+        <span>Moderasyon</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Router Outlet for Child Views -->
+  <router-outlet></router-outlet>
+</div>

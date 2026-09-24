@@ -278,6 +278,14 @@
             <span class="font-medium text-[13.5px] flex-1 text-left">{{ 'NAV.SETTINGS' | transloco }}</span>
           </button>
 
+          <!-- Admin Panel Link (Only for authorized roles) -->
+          <a *ngIf="authService.hasAdminAccess()" routerLink="/admin" (click)="showProfileMenu = false"
+            class="profile-modern-item text-emerald-600 dark:text-emerald-400 font-semibold">
+            <app-icon name="shield-check" [size]="18" class="text-emerald-600 dark:text-emerald-400"></app-icon>
+            <span class="font-semibold text-[13.5px] flex-1 text-left">Yönetim Paneli</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Admin</span>
+          </a>
+
           <!-- Divider -->
           <div class="border-t my-1" style="border-color: var(--border-subtle);"></div>
 

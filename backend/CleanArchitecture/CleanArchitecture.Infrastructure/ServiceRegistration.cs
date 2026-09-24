@@ -37,6 +37,8 @@ using CleanArchitecture.Core.Interfaces.QA;
 using CleanArchitecture.Infrastructure.Services.QA;
 using CleanArchitecture.Core.Interfaces.Notifications;
 using CleanArchitecture.Infrastructure.Services.Notifications;
+using CleanArchitecture.Core.Interfaces.Admin;
+using CleanArchitecture.Infrastructure.Services.Admin;
 using System;
 using System.Text;
 
@@ -180,6 +182,7 @@ namespace CleanArchitecture.Infrastructure
             services.AddScoped<IQaService, QaService>();
             services.AddScoped<IInlineCommentService, InlineCommentService>();
             services.AddScoped<IUserNotificationSettingsService, UserNotificationSettingsService>();
+            services.AddScoped<IAdminService, AdminService>();
             services.AddHostedService<CommunityStoryCleanupService>();
 
             #region Repositories

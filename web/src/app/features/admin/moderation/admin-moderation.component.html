@@ -1,0 +1,152 @@
+<div class="space-y-8">
+  <!-- Toast Alert -->
+  <div *ngIf="successToast" class="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-emerald-600 text-white shadow-2xl flex items-center gap-3 animate-bounce">
+    <app-icon name="check-circle-2" [size]="20"></app-icon>
+    <span class="text-sm font-medium">{{ successToast }}</span>
+  </div>
+
+  <!-- Header & Filters -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700/60 shadow-sm">
+    <div class="flex items-center gap-2">
+      <button (click)="filterType = 'all'"
+              [ngClass]="filterType === 'all' ? 'bg-emerald-600 text-white' : 'bg-gray-100 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-200'"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors">
+        Tümü ({{ reports.length }})
+      </button>
+      <button (click)="filterType = 'post'"
+              [ngClass]="filterType === 'post' ? 'bg-emerald-600 text-white' : 'bg-gray-100 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-200'"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors">
+        Gönderiler
+      </button>
+      <button (click)="filterType = 'comment'"
+              [ngClass]="filterType === 'comment' ? 'bg-emerald-600 text-white' : 'bg-gray-100 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-200'"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors">
+        Yorumlar
+      </button>
+    </div>
+
+    <button (click)="loadReports()" class="flex items-center gap-2 text-xs font-medium text-gray-500 hover:text-emerald-600 transition-colors">
+      <app-icon name="rotate-cw" [size]="16" [class]="isLoading ? 'animate-spin' : ''"></app-icon>
+      <span>Listeyi Yenile</span>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="flex flex-col items-center justify-center py-20 space-y-3">
+    <div class="w-8 h-8 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin"></div>
+    <span class="text-sm text-gray-500">Şikayetler inceleniyor...</span>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Reports Feed -->
+  <div *ngIf="!isLoading && !errorMessage" class="space-y-4">
+    <div *ngFor="let report of filteredReports" class="p-5 rounded-2xl bg-white dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700/60 shadow-sm hover:shadow-md transition-shadow">
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+        <!-- Content & Details -->
+        <div class="space-y-3 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span [ngClass]="report.reportType === 'Post' ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300' : 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'"
+                  class="px-2.5 py-0.5 text-xs font-bold rounded-full uppercase">
+              {{ report.reportType }}
+            </span>
+            <span class="text-xs text-gray-400">
+              Şikayet Tarihi: {{ report.createdAt | date:'dd.MM.yyyy HH:mm' }}
+            </span>
+          </div>
+
+          <!-- Offending Content Preview Box -->
+          <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-200/60 dark:border-gray-700/60">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 block mb-1">Şikayet Edilen İçerik</span>
+            <p class="text-sm font-medium text-gray-900 dark:text-white leading-relaxed">
+              {{ report.targetContentPreview }}
+            </p>
+            <div class="mt-2 text-xs text-gray-500">
+              Yazar: <span class="font-semibold text-gray-700 dark:text-gray-300">{{ report.targetAuthorName }}</span>
+            </div>
+          </div>
+
+          <!-- Reason & Reporter -->
+          <div class="flex items-center gap-4 text-xs">
+            <div class="flex items-center gap-1.5 text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-3 py-1 rounded-lg border border-amber-200/60 dark:border-amber-800/60">
+              <app-icon name="alert-triangle" [size]="14"></app-icon>
+              <span><strong>Gerekçe:</strong> {{ report.reason }}</span>
+            </div>
+            <span class="text-gray-400">
+              Bildiren: <strong class="text-gray-600 dark:text-gray-300">{{ report.reportedByName }}</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex md:flex-col gap-2 shrink-0 justify-end">
+          <button (click)="dismissReport(report)"
+                  class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 transition-colors">
+            <app-icon name="check" [size]="15"></app-icon>
+            <span>Yoksay (Reddet)</span>
+          </button>
+          <button (click)="deleteAndResolve(report)"
+                  class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition-colors">
+            <app-icon name="trash-2" [size]="15"></app-icon>
+            <span>İçeriği Sil & Çöz</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredReports.length === 0" class="py-16 text-center rounded-2xl bg-white dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700/60">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center mb-3">
+        <app-icon name="check-check" [size]="24"></app-icon>
+      </div>
+      <h3 class="text-base font-bold text-gray-900 dark:text-white">Moderasyon Kuyruğu Temiz</h3>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">İncelenmeyi bekleyen herhangi bir şikayet bulunmamaktadır.</p>
+    </div>
+  </div>
+
+  <!-- Direct ID Removal Tool -->
+  <div class="mt-12 p-6 rounded-2xl bg-white dark:bg-gray-800/80 border border-gray-200/80 dark:border-gray-700/60 shadow-sm space-y-4">
+    <div>
+      <h3 class="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+        <app-icon name="shield-ban" [size]="18" class="text-rose-500"></app-icon>
+        <span>Doğrudan Varlık Silme Aracı</span>
+      </h3>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Şikayet kuyruğunda olmasa bile ID bilgisi bilinen bir gönderi, topluluk veya notu doğrudan kaldırın.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div>
+        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Varlık Türü</label>
+        <select [(ngModel)]="manualDeleteType"
+                class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-xs font-medium focus:ring-2 focus:ring-rose-500">
+          <option value="post">Gönderi (Post)</option>
+          <option value="community">Topluluk (Community)</option>
+          <option value="note">Ders Notu (Note)</option>
+        </select>
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Varlık ID (GUID)</label>
+        <input type="text" [(ngModel)]="manualDeleteId" placeholder="Örn: 3fa85f64-5717-4562-b3fc-2c963f66afa6"
+               class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-xs focus:ring-2 focus:ring-rose-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Gerekçe (Opsiyonel)</label>
+        <input type="text" [(ngModel)]="manualDeleteReason" placeholder="Kural ihlali"
+               class="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-xs focus:ring-2 focus:ring-rose-500" />
+      </div>
+    </div>
+
+    <div class="flex justify-end pt-2">
+      <button (click)="executeManualDelete()" [disabled]="isProcessingManualDelete"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition-colors disabled:opacity-50 flex items-center gap-1.5">
+        <app-icon name="trash" [size]="15"></app-icon>
+        <span>{{ isProcessingManualDelete ? 'Siliniyor...' : 'Varlığı Kaldır' }}</span>
+      </button>
+    </div>
+  </div>
+</div>
